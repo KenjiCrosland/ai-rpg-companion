@@ -1,0 +1,87 @@
+# Direction for the next big round: what the GM typed is answered from the catalog first
+
+Fable with the owner, 30 November 2026. **This is a direction, not a work order.** It replaces
+"Part D: one writer for each ask still open" in the design of 25 November. A work order follows
+once the step in section 5 is done. Evidence: `scripts/smoke-evidence/MEASURE-row-soundness-2026-11-30.md`.
+
+## 1. What changed and why
+
+The agreed order of work had, as its fourth round, "one writer per open ask": each typed ability
+still without a row gets its own short call that writes it. Before planning it Fable described it
+to the owner, who said:
+
+> "I'm not worried about more calls, I'm worried about the new rows corresponding to sound
+> mechanics."
+
+So the existing one-row writer was measured. The end-of-sheet audit flags its rows 68% of the
+time, 26% seriously, against 2% for print's own rows. Traits are worst (88%); half of them ask
+the table to track something it cannot. A writer per leftover would add about 25 rows on the GM
+forty and roughly 17 would be flagged. More of that writer is the wrong round.
+
+The owner's direction:
+
+> "We tried doing templates for things that don't exist in print. Do we still have that? I know
+> it's a bit of whackamole and we don't know what will be input, but I do think that we can
+> create a library of what can reasonably be expected that aren't covered by print."
+
+## 2. The catalog exists and is mostly passed over
+
+`reskin/templates.mjs` holds 114 templates: 54 cite a printed row, about 60 were written for
+things print does not cover (self-invisibility, phase-slip, relic object, curse debt, rally).
+`reskin/library.mjs` holds 31 stock rows.
+
+Of 150 signature ideas on the two forties, 29 landed on a template. The nearest template was
+declined 98 times, 96 of them as "nothing fits", and a call then wrote freehand 61 times.
+The cause is the order: the model invents an ability first and is asked afterwards whether a
+template matches. What it invents is usually a two-part combination no single template carries.
+
+## 3. Why the engine came to work this way
+
+Three decisions, each reasonable, none of them a decision to abandon the catalog:
+
+1. **A forced nearest template was the wrong ability five times in six** (measured, in the code
+   at the "closest refused" site). So nothing is forced: the slot stays empty.
+2. **Stock rows made monsters look alike.** The owner: "refusals lead to sameness because we
+   borrow a stock row from the chassis." The sameness came from filler nobody asked for, drawn
+   from a few defaults. It still does: 41 of today's 52 catalog rows were not asked for.
+3. **A freely invented row is a feature** (owner, 5 November), provided it is sound, fits the
+   action economy and is not a dead row. The "sound" condition is the one not being met.
+
+## 4. The direction
+
+For something the GM typed:
+
+1. **Pick from the catalog first.** Show the call what the GM typed and the templates; it picks
+   one. No inventing first. A request for "parry" answered by Parry is not sameness: the GM
+   asked for it, and print repeats its own rows the same way.
+2. **Nothing is forced.** If no template fits, the freehand writer writes it, as now.
+3. **Proof the catalog once.** A template is one fixed sentence, so a hole in it (a curse with no
+   way to end, a tracker over "the last 24 hours", Interpose's "a creature it guards") is fixed
+   once and stays fixed. A freehand row has a new problem every roll.
+4. **Add templates for what GMs asked for and the catalog lacks.** First candidates, from the
+   open asks: allies or pets that fight alongside, multiple phases, turning to mist when hurt,
+   damage at the start of a held creature's turn.
+
+Unchanged: the surprise row nobody asked for is still invented, and the limits on borrowed
+filler stay.
+
+**The owner is not concerned about extra model calls for this** (30 November). Soundness is the
+constraint.
+
+## 5. Before a work order is written
+
+Fable's sort of the 35 open asks is by eye. It has to be done properly: each real request against
+the 114 templates, giving three counts: a template already does this; no template does; not an
+ability at all. Those counts size parts 1 and 4. Also to measure: of the 33 templates drawn on
+the forties, which audit complaints are real holes in the template's text and which are false
+alarms. That sizes part 3.
+
+## 6. What the round must report, whatever its shape
+
+- **Soundness by writer**, by rerunning `scripts/measure-row-soundness.mjs`: the flagged rate of
+  rows answering typed requests must fall, not just the count of open asks.
+- **Spread.** For typed requests: how many different templates served them, and whether any one
+  template absorbed requests that do not mean the same thing. That would bring back both
+  sameness and wrong rows; if it shows, stop.
+- A row left out because nothing sound could be written is said so on the card (the owner's
+  "honest exit" ruling), not silently dropped.
