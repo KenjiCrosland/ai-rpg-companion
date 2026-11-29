@@ -228,7 +228,7 @@ does what was asked is a fair question, and the sort is the right tool to ask it
   `reskin/generate.mjs` modified; `reskin/sort-asks.mjs` and
   `reskin/__tests__/a-call-sorts-the-open-requests.spec.js` new.
 - **Fable's 77 tapes are in the recordings directory, untracked,** one folder per sheet, named
-  `…-live-from-2026-11-29T23-…` and later. They are the run the numbers above were read from.
+  `…-live-from-2026-11-29T22-42-32` through `…T22-46-44` (the machine's clock). They are the run the numbers above were read from.
   **Install these; do not re-roll.** A third roll would only move the numbers again.
 
 ### What is left
