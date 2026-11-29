@@ -24,7 +24,10 @@ const LEDGERS = [];
 const ledgerScoreboard = () => {
   const withL = LEDGERS.filter((x) => Array.isArray(x.ledger));
   if (!withL.length) return '';
-  const all = withL.flatMap((x) => x.ledger.filter((e) => e.status !== 'header'));
+  // ASKS AND FACTS APART (29 Nov). Round two's facts are ledger entries of their own kind; counting
+  // them as asks put 69 "asks" on gm40 where there are 61 asks and 8 facts.
+  const all = withL.flatMap((x) => x.ledger.filter((e) => e.status !== 'header' && e.kind !== 'fact'));
+  const facts = withL.flatMap((x) => x.ledger.filter((e) => e.kind === 'fact'));
   const n = (f) => all.filter(f).length;
   const reasons = {};
   for (const e of all.filter((x) => x.status === 'open')) reasons[e.reason ?? 'unknown'] = (reasons[e.reason ?? 'unknown'] ?? 0) + 1;
@@ -35,6 +38,7 @@ const ledgerScoreboard = () => {
     + `(${byReceiptOrAnchor} by receipt or anchor, ${answered.length - byReceiptOrAnchor} handed), `
     + `${n((e) => e.status === 'mismatch')} mismatch, ${n((e) => e.status === 'open')} open.**\n\n`
     + (Object.keys(reasons).length ? `Open by reason: ${Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}.\n` : '')
+    + (facts.length ? `\n**${facts.length} typed fact(s): ${facts.filter((e) => e.status === 'answered').length} the sheet agrees with, ${facts.filter((e) => e.status === 'mismatch').length} it does not.**${facts.filter((e) => e.status === 'mismatch').map((e) => ` ${e.field}: ${e.detail}.`).join('')}\n` : '')
     + (all.filter((e) => e.conditionUnchecked).length ? `\n${all.filter((e) => e.conditionUnchecked).length} entr(ies) name a condition the engine could not check against the row.\n` : '');
 };
 
