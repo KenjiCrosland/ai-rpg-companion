@@ -1836,9 +1836,10 @@ export function spellsNamedIn(text, spellNames = KNOWN_SPELLS) {
 /**
  * THE SPELLS THE GM NAMED (work order of 30 November). An SRD spell's name counts only inside the
  * route call's validated `casts` quote — the GM's own words about magic. Read off the whole typed
- * text, "lance and shield", "a shield wall" and "he can heal another troll" named Shield and Heal
- * on 3 of the 5 inputs where a spell name appears across both forties; inside the quote all 5 are
- * right. No quote means no named spell: the exception does not happen.
+ * text, "cone of cold breath", "lance and shield", "a shield wall" and "he can heal another troll"
+ * named Cone of Cold, Shield and Heal on 4 of the 5 inputs where a spell name appears across both
+ * forties; inside the quote all 5 are right. No quote means no named spell: the exception does not
+ * happen.
  */
 export function spellsTheGmNamed(castsQuote, spellNames = KNOWN_SPELLS) {
   return castsQuote ? spellsNamedIn(castsQuote, spellNames) : [];
