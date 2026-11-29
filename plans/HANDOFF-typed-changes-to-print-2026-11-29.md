@@ -4,7 +4,7 @@ Fable to Opus, 29 November 2026. Branch `statblock-enhancments-part-2`.
 Evidence for every number here: `scripts/smoke-evidence/PROBE-print-changes-2026-11-29.md`
 (script `scripts/probe-print-changes.mjs`), and the two blocks files of 28 November.
 
-**Do not start until the owner says go.** Section 8 has two decisions that are his.
+**The owner ruled on both decisions in section 8 on 29 November. This is ready to build.**
 
 ## 1. The problem
 
@@ -135,8 +135,8 @@ Applied to print's row once print canon has put it on the sheet. For s17 that is
   **answered** and the removal of the engine's own `Necrotic Breath` is no longer an open ask.
 - Trace: `typed change: Actions/"Acid Breath" is now "Necrotic Breath" dealing Necrotic — the GM typed "breath is necrotic"; print's numbers stand`.
 
-**Only the row the GM named changes.** On s17 the Acid on print's Rend and the Acid immunity
-stay. See decision 2 in section 8.
+**Only the row the GM named changes** (owner's ruling, 29 November). On s17 the Acid on print's
+Rend and the Acid immunity stay.
 
 ### Part C: a typed removal takes print's row off the sheet
 
@@ -245,13 +245,15 @@ lints, per the evidence standing order:
 - How many of the eighty sheets made the new call, and what it added to their prompt size.
 - The commits. Nothing pushed.
 
-## 8. Decisions for the owner
+## 8. The owner's rulings, 29 November
 
-1. **One extra short call.** It runs only when the GM typed a printed monster and something more
-   (10 of 40 on the GM forty), beside a call that already runs, so no added wait. It is about
-   1,100 characters against roughly 19,000 for the naming call alone. Fable recommends it: the
+Both were put to him as recommendations and he agreed with both.
+
+1. **One extra short call is allowed.** It runs only when the GM typed a printed monster and
+   something more (10 of 40 on the GM forty), beside a call that already runs, so no added wait.
+   It is about 1,100 characters against roughly 19,000 for the naming call alone. The reason: the
    existing question answers 0 of 9, and a field on the big call strips attacks off monsters
    nobody asked to change.
 2. **Only the row the GM named changes.** The design of 25 November had the dragon's claws and its
-   Acid immunity follow the breath. Fable recommends against: "breath is necrotic" names the
-   breath, and the same rule would turn the fire-spitting spider's poison bite into fire.
+   Acid immunity follow the breath. That is overruled: "breath is necrotic" names the breath, and
+   the same rule would turn the fire-spitting spider's poison bite into fire.
