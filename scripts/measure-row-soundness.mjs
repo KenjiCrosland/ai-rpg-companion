@@ -14,19 +14,37 @@
 // which is what makes the gaps between writers meaningful.
 import fs from 'fs';
 import { TEMPLATES } from '@/tools/statblock-generator/reskin/templates.mjs';
+import { execFileSync } from 'child_process';
+
+// WHICH RUN TO MEASURE (1 December). The script first read the 29 November blocks files by name.
+// Now: --blocks-gm, --blocks-canary, --check-gm, --check-canary name the files, and --tapes-at
+// names the git ref the recordings are read from (default: the working tree). So a round can be
+// measured before and after:
+//   node --import ./scripts/alias-loader.mjs scripts/measure-row-soundness.mjs --tapes-at HEAD~3 \
+//     --blocks-gm <old gm blocks> --blocks-canary <old canary blocks> --check-gm <old> --check-canary <old>
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const BLOCKS_GM = arg('--blocks-gm', 'scripts/smoke-evidence/BLOCKS-gm40-typed-changes-2026-11-29.md');
+const BLOCKS_CANARY = arg('--blocks-canary', 'scripts/smoke-evidence/BLOCKS-the-forty-typed-changes-2026-11-29.md');
+const CHECK_GM = arg('--check-gm', 'scripts/smoke-evidence/CHECK-gm40-typed-changes-2026-11-29.md');
+const CHECK_CANARY = arg('--check-canary', 'scripts/smoke-evidence/CHECK-the-forty-typed-changes-2026-11-29.md');
+const TAPES_AT = arg('--tapes-at', null);
+const tapeFiles = (dirPath) => (TAPES_AT
+  ? execFileSync('git', ['ls-tree', '--name-only', `${TAPES_AT}:${dirPath.replace(/\/$/, '')}`]).toString().trim().split('\n')
+  : fs.readdirSync(dirPath));
+const tapeText = (filePath) => (TAPES_AT ? execFileSync('git', ['show', `${TAPES_AT}:${filePath}`], { maxBuffer: 1e8 }).toString() : fs.readFileSync(filePath, 'utf8'));
 
 console.log('\n===== 1. ROWS BY WHO WROTE THEM, AND BY FORM');
 {
 const B = 'src/tools/statblock-generator/reskin/__tests__/fixtures/recordings/';
-const sets = [['gm40-2026-11-25', 'scripts/smoke-evidence/BLOCKS-gm40-typed-changes-2026-11-29.md', 'scripts/smoke-evidence/CHECK-gm40-typed-changes-2026-11-29.md'], ['baseline-2026-11-25', 'scripts/smoke-evidence/BLOCKS-the-forty-typed-changes-2026-11-29.md', 'scripts/smoke-evidence/CHECK-the-forty-typed-changes-2026-11-29.md']];
+const sets = [['gm40-2026-11-25', BLOCKS_GM, CHECK_GM], ['baseline-2026-11-25', BLOCKS_CANARY, CHECK_CANARY]];
 const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '').trim();
 const who = (r) => r.print ? 'print' : r.repairWrote ? 'written by the catch-up call' : r.authoredSeat || r.authored ? 'written by the one-row writer' : r.library ? 'stock row from the library' : r.template ? 'template row' : 'chassis / other';
 const T = {}; const add = (k, f) => { T[k] ??= { rows: 0, defect: 0, high: 0, fail: 0, kinds: {} }; f(T[k]); };
 const examples = [];
 for (const [dir, blocks, check] of sets) {
   const md = fs.readFileSync(blocks, 'utf8').split(/\n---\n/); const lintFails = fs.readFileSync(check, 'utf8').split('\n').filter((l) => /· FAIL ·/.test(l));
-  for (const f of fs.readdirSync(B + dir).sort()) {
-    const t = JSON.parse(fs.readFileSync(B + dir + '/' + f)); const s = t.sheet?.sections ? t.sheet : t.sheet?.other_edition; if (!s?.sections) continue;
+  for (const f of tapeFiles(B + dir).sort()) {
+    const t = JSON.parse(tapeText(B + dir + '/' + f)); const s = t.sheet?.sections ? t.sheet : t.sheet?.other_edition; if (!s?.sections) continue;
     const part = md.find((p) => new RegExp(`^## ${f.slice(0, 2)}-`, 'm').test(p)) ?? '';
     const defects = [...part.matchAll(/audit defect: (\w[\w ]*)\/"([^"]+)" \[([^\]]+)\] (\w+) (\w+) — ([^\n]*)/g)].map((m) => ({ sec: m[1], name: bare(m[2]), tag: m[3], sev: m[4], kind: m[5], why: m[6] }));
     for (const [sec, rs] of Object.entries(s.sections)) for (const r of rs) {
@@ -48,14 +66,14 @@ console.log('\n===== 2. CATALOG ROWS, THE TEMPLATE FUNNEL, AND THE OPEN ASKS');
 {
 const cite = new Map(TEMPLATES.map((t) => [t.id, !!t.cite]));
 const B = 'src/tools/statblock-generator/reskin/__tests__/fixtures/recordings/';
-const sets = [['gm40-2026-11-25', 'scripts/smoke-evidence/BLOCKS-gm40-typed-changes-2026-11-29.md'], ['baseline-2026-11-25', 'scripts/smoke-evidence/BLOCKS-the-forty-typed-changes-2026-11-29.md']];
+const sets = [['gm40-2026-11-25', BLOCKS_GM], ['baseline-2026-11-25', BLOCKS_CANARY]];
 const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '').trim();
 const T = {}; const add = (k, d) => { T[k] ??= { rows: 0, flagged: 0, high: 0, rules: 0 }; T[k].rows += 1; if (d.length) T[k].flagged += 1; if (d.some((y) => y.sev === 'high')) T[k].high += 1; if (d.some((y) => !/^(weak|undelivered|misnamed)$/.test(y.kind))) T[k].rules += 1; };
 const fit = { picked: 0, declined: 0, wroteInstead: 0, wroteNothing: 0, seats: 0 }; const open = [];
 for (const [dir, blocks] of sets) {
   const md = fs.readFileSync(blocks, 'utf8').split(/\n---\n/);
-  for (const f of fs.readdirSync(B + dir).sort()) {
-    const t = JSON.parse(fs.readFileSync(B + dir + '/' + f)); const s = t.sheet?.sections ? t.sheet : t.sheet?.other_edition; if (!s?.sections) continue;
+  for (const f of tapeFiles(B + dir).sort()) {
+    const t = JSON.parse(tapeText(B + dir + '/' + f)); const s = t.sheet?.sections ? t.sheet : t.sheet?.other_edition; if (!s?.sections) continue;
     const part = md.find((p) => new RegExp(`^## ${f.slice(0, 2)}-`, 'm').test(p)) ?? '';
     const defects = [...part.matchAll(/audit defect: (\w[\w ]*)\/"([^"]+)" \[([^\]]+)\] (\w+) (\w+) — /g)].map((m) => ({ name: bare(m[2]), sev: m[4], kind: m[5] }));
     for (const r of Object.values(s.sections).flat()) {
@@ -79,8 +97,8 @@ console.log('\n===== 3. REPEATED CATALOG ROWS: TYPED OR FILLER');
 {
 const B = 'src/tools/statblock-generator/reskin/__tests__/fixtures/recordings/'; const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '').trim();
 const by = {}; let typedRows = 0, fillerRows = 0, sheets = 0;
-for (const d of ['gm40-2026-11-25', 'baseline-2026-11-25']) for (const f of fs.readdirSync(B + d).sort()) {
-  const t = JSON.parse(fs.readFileSync(B + d + '/' + f)); const s = t.sheet?.sections ? t.sheet : t.sheet?.other_edition; if (!s?.sections) continue; sheets += 1;
+for (const d of ['gm40-2026-11-25', 'baseline-2026-11-25']) for (const f of tapeFiles(B + d).sort()) {
+  const t = JSON.parse(tapeText(B + d + '/' + f)); const s = t.sheet?.sections ? t.sheet : t.sheet?.other_edition; if (!s?.sections) continue; sheets += 1;
   const ledger = t.sheet.generation?.ledger ?? s.generation?.ledger ?? []; const answering = new Set(ledger.filter((e) => e.row && (e.status === 'answered' || e.status === 'mismatch')).map((e) => e.row));
   for (const r of Object.values(s.sections).flat()) { if (!r.library || !r.template) continue;
     const typed = answering.has(bare(r.name)); (typed ? typedRows += 1 : fillerRows += 1);
