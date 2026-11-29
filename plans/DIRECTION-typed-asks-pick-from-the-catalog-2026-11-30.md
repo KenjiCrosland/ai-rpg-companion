@@ -1,6 +1,6 @@
 # Direction for the next big round: what the GM typed is answered from the catalog first
 
-Fable with the owner, 30 November 2026. **This is a direction, not a work order.** It replaces
+Fable with the owner, 30 November 2026. **This is a direction, not a work order.** The two measurements it waited on are done (section 5). It replaces
 "Part D: one writer for each ask still open" in the design of 25 November. A work order follows
 once the step in section 5 is done. Evidence: `scripts/smoke-evidence/MEASURE-row-soundness-2026-11-30.md`.
 
@@ -68,13 +68,46 @@ filler stay.
 **The owner is not concerned about extra model calls for this** (30 November). Soundness is the
 constraint.
 
-## 5. Before a work order is written
+## 5. The two measurements, done (30 November)
 
-Fable's sort of the 35 open asks is by eye. It has to be done properly: each real request against
-the 114 templates, giving three counts: a template already does this; no template does; not an
-ability at all. Those counts size parts 1 and 4. Also to measure: of the 33 templates drawn on
-the forties, which audit complaints are real holes in the template's text and which are false
-alarms. That sizes part 3.
+Full results and the raw output: `scripts/smoke-evidence/MEASURE-catalog-coverage-2026-11-30.md`.
+The sorting is Fable's own reading; the script is `scripts/measure-catalog-coverage.mjs`.
+
+**What GMs typed.** Of 85 typed asks examined: 40 are plain abilities, 15 are weapons or natural
+attacks, 14 are evocative phrases the engine turned into an ability ("carries stolen voices"), and
+16 are not something a row can do ("has a crew", "not a lich").
+
+**What the catalog can do for the 40 plain abilities.** 6 are already answered by a catalog row and
+6 are on the sheet and miscounted. Of the other 28: **7 could be answered today** (6 by a template
+that was not used, 1 by print's Parry), **8 are near misses** where a template does the main thing
+in the wrong shape, and **13 have nothing**.
+
+**Shown only the GM's words and the catalog,** the model forced a wrong fit once in 85 asks, and
+found the right template for about half of the asks that had one.
+
+**The flagged catalog rows.** 41 complaints: 18 are real holes in 11 templates' fixed text, 12 are
+the wrong template drawn for the job, 2 are a badly filled blank, 9 are false alarms.
+
+### What the work order should contain, sized by those numbers
+
+1. **Typed plain abilities are offered the catalog before anything is invented.** Expect it to
+   catch roughly a quarter of them as the catalog stands. A clause holding two things ("invisible
+   hunter with a shoulder cannon") has to be split first.
+2. **Proof 11 templates:** lure, herd, faultless-tracker, relentless-pursuit, curse-debt, wind-up,
+   swallow, snare, terror-pulse, interpose, bound. Where print has the ability, the fix is print's
+   own wording.
+3. **Add sibling shapes for the 8 near misses.** Most are an existing effect needed as an on-hit
+   rider or tied to a grapple, not a new idea.
+4. **Add templates for the families with nothing:** a companion that acts, a defensive reaction,
+   a reward on a kill, a held creature that suffers each turn, stealing and fleeing, using the
+   scenery. One-offs (random spells, boss phases) are named on the card as not written.
+5. **Tighten the freehand writer's forms, traits first.** The tail is long: 13 one-off asks in 80
+   prompts. The library covers the common asks and the writer still writes the rest.
+6. **Fix the scoreboard before using it to judge this.** 16 of 85 "asks" are not row-able and 6
+   are on the sheet and counted missing.
+
+This is more than one round. The order above is the order of value for the least risk: 1 and 2
+change no template's meaning; 3 and 4 add to the catalog; 5 changes the writer.
 
 ## 6. What the round must report, whatever its shape
 
