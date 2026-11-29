@@ -6,7 +6,7 @@ Evidence: `scripts/smoke-evidence/PROBE-sort-open-requests-2026-12-01.md`
 `scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`.
 Direction this serves: `plans/DIRECTION-typed-asks-pick-from-the-catalog-2026-11-30.md`.
 
-**Do not start until the owner says go.**
+**Built by Opus and held at stop rule 2 (`scripts/smoke-evidence/HANDOFF-sort-open-requests-2026-12-02.md`). Fable has ruled on the open question and checked the change: section 9 is what is left. Do not start section 9 until the owner says go.**
 
 ## 1. The problem
 
@@ -186,3 +186,81 @@ lints:
   size cases; the spider's Web Walker; the dragon's header immunities; the pixie; s07's dwarf; the
   facts call; the armour reader and a victim's armour; the whole-batch recorder bug; the two lint
   rules that misread good sheets; a very short quote refused by the engine's quote rule.
+
+## 9. After the hold: Fable's ruling, and landing it (1 December)
+
+### The ruling
+
+**A handed binding counts as tied, this round.** The two sheets that tripped stop rule 2 (canary
+s26 Mire Huldra, GM s02 Sergeant Dunmore) are accepted as they come out.
+
+Why: the old code already treated a handed row as covering its request almost every time. Of 47
+handed bindings on both forties, the word match hid the request from the catch-up call on 44,
+because the row carried the request's own words. The 3 it let through were an accident of
+wording, and on the 2 sheets in question nothing visible changes. Whether a handed row really
+does what was asked is a fair question, and the sort is the right tool to ask it, but re-judging
+47 bindings is a round of its own, not a line in this one.
+
+### What Fable checked
+
+- The patch applies cleanly. With it in, the full suite passes: 297 suites, 6,187 tests.
+- A red check of Fable's own (a "not a row" verdict handed on anyway) turns the cat test red.
+- **A second full re-record, by Fable, with the patch in**, all 80 sheets one at a time. It agrees
+  with Opus's: 52 sheets make no sort call and 50 reproduce exactly (the other two are s26 and
+  s02); 25 sheets sort; the only answers that leave "answered" are the two the sort judged not a
+  row ("legendary actions: 3", "lich-like"). The scoreboard, off those tapes:
+
+| | GM forty before | after | Canary before | after |
+|---|---|---|---|---|
+| Answered | 28 | 34 (7 by the sort) | 26 | 26 (4 by the sort) |
+| Mismatch | 7 | 9 | 4 | 6 |
+| Open | 26 | 10 (2 not reached) | 9 | 4 |
+| Not a row | — | 8 | — | 3 |
+
+  Opus's run read 33 / 11 / 12 / 5 on the GM forty. The difference is one roll against another.
+- On this run every "already on the sheet" verdict (13) names a row that does the thing. Opus's
+  run had one that did not ("collects trophies" to a Hide action). So that is a roll-to-roll risk
+  of about one in thirty verdicts, and it stays on the watch list.
+
+### The state of the tree, as Fable left it
+
+- **The held patch is applied and uncommitted:** `scripts/check-run.mjs`, `scripts/lib/tape.mjs`,
+  `reskin/generate.mjs` modified; `reskin/sort-asks.mjs` and
+  `reskin/__tests__/a-call-sorts-the-open-requests.spec.js` new.
+- **Fable's 77 tapes are in the recordings directory, untracked,** one folder per sheet, named
+  `…-live-from-2026-11-29T23-…` and later. They are the run the numbers above were read from.
+  **Install these; do not re-roll.** A third roll would only move the numbers again.
+
+### What is left
+
+1. Confirm the tree is in that state. If it is not, stop and say what you found.
+2. Install the 77 tapes over their originals (match each by its `input`, as last round), and
+   remove the 77 folders.
+3. The full suite, the build, both strict replays (expect 39 of 39 and 38 of 38), the closing
+   refresh.
+4. Both blocks files and both lints, compared Block by Block with the 29 November files. Expect
+   changes only among the 25 sorted sheets.
+5. `scripts/measure-row-soundness.mjs` reads the 29 November blocks files by name. Let it take
+   the two blocks files as arguments, run it on the old pair and the new pair, and report both.
+   The number that matters: rows by writer and how often the audit flags them.
+6. The report this order asked for in section 7, written from these tapes: every sort verdict,
+   what the catch-up call was handed before and after and what it wrote, both scoreboards, every
+   changed sheet.
+7. Commits: the change and its tests; the 77 tapes; the evidence; the 29 November blocks files and
+   lints removed in a commit of their own. Remove
+   `scripts/smoke-evidence/PATCH-sort-open-requests-held-2026-12-02.diff` with them: it is landed.
+   `PATCH-catalog-text-held-2026-12-01.diff` stays.
+
+### Stop rules for the landing
+
+Stop and report at the top if a strict replay is not exact after the install, if a sheet outside
+the 25 sorted ones and the 2 accepted ones differs from its old tape, or if a re-read of the
+sorted sheets shows a row lost that the report in section 7 cannot tie to a sort verdict.
+
+### Queued behind this, each its own order
+
+1. The held template fixes (`PATCH-catalog-text-held-2026-12-01.diff`), with the re-key.
+2. The sort also names a catalog template for a request that needs a row.
+3. Handed bindings judged by the sort.
+4. "legendary actions: 3" is a fact for the sheet, not a row: it belongs with the typed facts.
+
