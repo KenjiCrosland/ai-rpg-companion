@@ -1383,7 +1383,16 @@ function gateHeaderBody(m, ctx, F) {
   if (/^Beast\b/.test(type) && lang && !/^(none|—|-)$/i.test(lang)) F('languages-type', 'soft', `a Beast that speaks (${lang})`, lang);
   if (/^Ooze\b/.test(type) && /Common/.test(lang)) F('languages-type', 'soft', `an Ooze that speaks Common`, lang);
 }
-const ARMOR = { padded: [11, 'dex'], leather: [11, 'dex'], 'studded leather': [12, 'dex'], hide: [12, 'dex2'], 'chain shirt': [13, 'dex2'], 'scale mail': [14, 'dex2'], breastplate: [14, 'dex2'], 'half plate': [15, 'dex2'], 'ring mail': [14, 0], 'chain mail': [16, 0], splint: [17, 0], plate: [18, 0] };
+// THE SRD'S ARMOUR TABLE, ONE COPY (B3, 29 Nov). Each entry is the armour's AC and how much
+// Dexterity it allows: 'dex' all of it, 'dex2' up to +2, 0 none. The checker reads it to test a
+// printed gear line, and the engine reads it to set AC from armour the GM named. `armorAc` is the
+// rule both use, so the table and its arithmetic each live in one place.
+export const ARMOR = { padded: [11, 'dex'], leather: [11, 'dex'], 'studded leather': [12, 'dex'], hide: [12, 'dex2'], 'chain shirt': [13, 'dex2'], 'scale mail': [14, 'dex2'], breastplate: [14, 'dex2'], 'half plate': [15, 'dex2'], 'ring mail': [14, 0], 'chain mail': [16, 0], splint: [17, 0], plate: [18, 0] };
+export function armorAc(name, dexMod = 0, { shield = false } = {}) {
+  const base = ARMOR[String(name ?? '').toLowerCase()];
+  if (!base) return null;
+  return base[0] + (base[1] === 'dex' ? dexMod : base[1] === 'dex2' ? Math.min(2, dexMod) : 0) + (shield ? 2 : 0);
+}
 function gateEdition(raw, m, ctx, F) {
   const texts = ctx.edition === '2014'
     ? [...(raw.abilities ?? []), ...(raw.actions ?? []), ...(raw.reactions ?? []), ...(raw.legendary_actions ?? []), ...(raw.bonus_actions ?? [])].map((e) => `${e.name ?? ''}. ${e.description ?? e.text ?? ''}`).join('\n')
@@ -1425,7 +1434,7 @@ function gateEdition(raw, m, ctx, F) {
     const acm = /^(\d+) \(([^)]+)\)/.exec(String(raw.armor_class ?? ''));
     if (acm && !/natural|mage armor|unarmored/i.test(acm[2])) {
       const parts = acm[2].toLowerCase().split(/,\s*/); const base = ARMOR[parts[0]]; const dexMod = modOf(m.stats?.DEX ?? 10);
-      if (base && (m.generation?.declared?.ac == null)) { const want = base[0] + (base[1] === 'dex' ? dexMod : base[1] === 'dex2' ? Math.min(2, dexMod) : 0) + (parts.includes('shield') ? 2 : 0); if (want !== Number(acm[1])) F('armor-parenthetical', 'fail', `AC ${acm[1]} (${acm[2]}) — ${parts[0]} with DEX ${dexMod} gives ${want}`, acm[0]); }
+      if (base && (m.generation?.declared?.ac == null)) { const want = armorAc(parts[0], dexMod, { shield: parts.includes('shield') }); if (want !== Number(acm[1])) F('armor-parenthetical', 'fail', `AC ${acm[1]} (${acm[2]}) — ${parts[0]} with DEX ${dexMod} gives ${want}`, acm[0]); }
     }
   } else {
     for (const w of ['Weapon Attack:', 'to hit', 'must succeed on a DC', 'knocked prone', 'half as much damage']) if (texts.replace(/to hit with spell attacks/g, '').replace(/must succeed on a DC \d+ Constitution saving throw at the end of that turn/g, '') /* print's own 2024 Swallow idiom (the Kraken) */ .includes(w)) F('vocab-2014-in-2024', 'fail', `2014 wording in a 2024 block: "${w}"`, w);

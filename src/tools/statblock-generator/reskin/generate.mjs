@@ -43,7 +43,7 @@ import { buildRepairPrompt, buildSeatPrompt, parseAuthorResponse, validateAuthor
 import { featureRows } from './features.mjs';
 import { speciesFor, speciesRows, speciesFlavorRow, rowCap, SPECIES } from './species.mjs';
 import { WEAPONS, weaponFor, weaponNamed, namesWeapon, weaponsIn, finesseLike } from './weapons.mjs';
-import { effectOnly, danglingRefIn, repairMultiattackAttackList, repairReplaceClause, rowNamesOf, checkBlock } from './checker.mjs';
+import { effectOnly, danglingRefIn, repairMultiattackAttackList, repairReplaceClause, rowNamesOf, checkBlock, armorAc } from './checker.mjs';
 import { lintSheet, SHEET_LINTS, sheetCanCast, undefinedStateIn, contradictsSelfHeal } from './sheet-lints.mjs'; // the sheet lints, reachable from the pipeline since 2026-11-08 (the critic's §2a)
 import { capSingleTargetSave, ceilingFor, isSingleTargetSave } from './card-budgets.mjs';
 import { matcherPath, bodyForClass, bodyForPerson, hagFor, PRINT_ALIAS, printAliasFor } from './path.mjs';
@@ -1765,6 +1765,18 @@ export function typedFactsIn(text) {
       for (const v of values) out.push({ field: cue, value: canon(v) });
     }
   }
+  // A NAMED ARMOUR, WORN (B3, 29 Nov). Read only as the book names it — never the bare "plate",
+  // "hide", "leather" or "padded", which are a carapace, a pelt or a word in an ability — and only
+  // behind a word saying the creature wears it: "wearing full plate", "in chain mail", "clad in
+  // half plate". "collects plate armor from its victims" wears nothing. The value is the key of the
+  // SRD table in checker.mjs, which sets the AC. No shield: "a shield wall", "lance and shield" and
+  // the Shield spell are three things, and the facts probe showed even a call cannot tell them apart.
+  const worn = /\b(?:wearing|wears|wore|in|clad in|clad|armou?red in|dressed in|donning|dons)\s+(?:(?:a|an|the|his|her|its|their)\s+)?(full plate(?: armou?r)?|plate armou?r|plate mail|half[- ]plate(?: armou?r)?|splint(?: armou?r| mail)?|chain mail|chain shirt|scale mail|ring mail|breastplate|studded leather(?: armou?r)?|leather armou?r|hide armou?r|padded armou?r)\b/i.exec(t);
+  if (worn) {
+    const said = worn[1].toLowerCase().replace(/-/g, ' ').replace(/\s+armou?r$/, '').replace(/ mail$/, (x) => (/^(?:chain|scale|ring)/.test(worn[1].toLowerCase()) ? x : ''));
+    const key = /^(?:full )?plate$/.test(said) ? 'plate' : said;
+    out.push({ field: 'armour', value: key });
+  }
   const atk = /\b(\d+)\s*attacks?\b/i.exec(t);
   if (atk && factIsTheWholeClause(atk[0])) out.push({ field: 'attacks', value: Number(atk[1]) });
   return out;
@@ -1830,10 +1842,14 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
     // them. Facts are entries of their own kind and are not asks.
     const facts = sheet ? typedFactsIn(c.text) : [];
     for (const fact of facts) {
-      const got = factOnSheet(sheet, fact.field);
-      const agrees = got !== null && (typeof fact.value === 'number'
-        ? Number(got) === Number(fact.value)
-        : String(got).toLowerCase().includes(String(fact.value).toLowerCase()));
+      // armour is read against the AC it implies with the sheet's own Dexterity (B3)
+      const expected = fact.field === 'armour' ? armorAc(fact.value, Math.floor((Number(sheet.stats?.DEX ?? 10) - 10) / 2)) : null;
+      const got = fact.field === 'armour' ? (sheet.ac ?? sheet.armor_class ?? null) : factOnSheet(sheet, fact.field);
+      const agrees = got !== null && (fact.field === 'armour'
+        ? expected != null && Number(String(got).match(/\d+/)?.[0]) === expected
+        : typeof fact.value === 'number'
+          ? Number(got) === Number(fact.value)
+          : String(got).toLowerCase().includes(String(fact.value).toLowerCase()));
       out.push({ clause: c.text, kind: 'fact', field: fact.field, typed: fact.value, onSheet: got,
         status: agrees ? 'answered' : 'mismatch', ...(agrees ? {} : { detail: `typed ${fact.value}; the sheet reads ${got ?? 'nothing'}` }) });
     }
@@ -12980,6 +12996,17 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     for (const c of rec) {
       if (c.kind !== 'header') continue;
       const facts = typedFactsIn(c.text);
+      // ARMOUR THE GM NAMED SETS AC FROM THE TABLE (B3). A typed AC number, when there is one, is the
+      // more exact of the two and wins. The AC is recorded as declared: the GM typed it, as armour.
+      const wornF = facts.find((f) => f.field === 'armour');
+      if (wornF && !facts.some((f) => f.field === 'ac')) {
+        const fromArmour = armorAc(wornF.value, Math.floor((Number(monster.stats?.DEX ?? 10) - 10) / 2));
+        if (fromArmour != null) {
+          declared.ac = fromArmour; declared.armour = wornF.value;
+          if (monster.ac !== fromArmour) trace('user-set:', `AC ${monster.ac} -> ${fromArmour} — the GM named ${wornF.value} armour, and the SRD table gives ${fromArmour} with this Dexterity`);
+          monster.ac = fromArmour; monster.ac_gear = wornF.value;
+        }
+      }
       const ac = facts.find((f) => f.field === 'ac') ? [null, String(facts.find((f) => f.field === 'ac').value)] : null; if (ac) { declared.ac = Number(ac[1]); if (monster.ac !== declared.ac) { trace('user-set:', `AC ${monster.ac} -> ${declared.ac} — a declared field, not a derivation (Resolution 3)`); monster.ac = declared.ac; } }
       // TYPED HP IS APPLIED WHICHEVER WAY ROUND IT IS WRITTEN (A3, Fable, 2026-11-27). The pattern
       // took "HP 110" and "110 hit points" but not "110 HP", so s23's "around 110 HP" was filed
