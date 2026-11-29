@@ -1,0 +1,420 @@
+diff --git a/scripts/check-run.mjs b/scripts/check-run.mjs
+index 43df2909..d93e3b94 100644
+--- a/scripts/check-run.mjs
++++ b/scripts/check-run.mjs
+@@ -26,17 +26,22 @@ const ledgerScoreboard = () => {
+   if (!withL.length) return '';
+   // ASKS AND FACTS APART (29 Nov). Round two's facts are ledger entries of their own kind; counting
+   // them as asks put 69 "asks" on gm40 where there are 61 asks and 8 facts.
+-  const all = withL.flatMap((x) => x.ledger.filter((e) => e.status !== 'header' && e.kind !== 'fact'));
++  // NOT A ROW IS ITS OWN LINE (1 Dec). The sort judges some typed words nothing a row could do ("a cat",
++  // "Has a crew"); they are not asks, and counting them as open would read the sort's verdict as a miss.
++  const all = withL.flatMap((x) => x.ledger.filter((e) => e.status !== 'header' && e.kind !== 'fact' && e.status !== 'not_a_row'));
++  const notARow = withL.flatMap((x) => x.ledger.filter((e) => e.status === 'not_a_row'));
+   const facts = withL.flatMap((x) => x.ledger.filter((e) => e.kind === 'fact'));
+   const n = (f) => all.filter(f).length;
+   const reasons = {};
+   for (const e of all.filter((x) => x.status === 'open')) reasons[e.reason ?? 'unknown'] = (reasons[e.reason ?? 'unknown'] ?? 0) + 1;
+   const answered = all.filter((e) => e.status === 'answered');
+-  const byReceiptOrAnchor = answered.filter((e) => e.boundBy !== 'handed').length;
++  const bySort = answered.filter((e) => e.boundBy === 'sort').length;
++  const byReceiptOrAnchor = answered.filter((e) => e.boundBy !== 'handed' && e.boundBy !== 'sort').length;
+   return `\n## The ledger — typed asks that reached the sheet\n\n`
+     + `**${all.length} ask(s) across ${withL.length} sheet(s): ${answered.length} answered `
+-    + `(${byReceiptOrAnchor} by receipt or anchor, ${answered.length - byReceiptOrAnchor} handed), `
++    + `(${byReceiptOrAnchor} by receipt or anchor, ${answered.length - byReceiptOrAnchor - bySort} handed, ${bySort} by the sort), `
+     + `${n((e) => e.status === 'mismatch')} mismatch, ${n((e) => e.status === 'open')} open.**\n\n`
++    + (notARow.length ? `${notARow.length} typed phrase(s) the sort judged not a row: ${notARow.map((e) => `"${String(e.clause).slice(0, 50)}"`).join(', ')}.\n\n` : '')
+     + (Object.keys(reasons).length ? `Open by reason: ${Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}.\n` : '')
+     + (facts.length ? `\n**${facts.length} typed fact(s): ${facts.filter((e) => e.status === 'answered').length} the sheet agrees with, ${facts.filter((e) => e.status === 'mismatch').length} it does not.**${facts.filter((e) => e.status === 'mismatch').map((e) => ` ${e.field}: ${e.detail}.`).join('')}\n` : '')
+     + (all.filter((e) => e.conditionUnchecked).length ? `\n${all.filter((e) => e.conditionUnchecked).length} entr(ies) name a condition the engine could not check against the row.\n` : '');
+diff --git a/scripts/lib/tape.mjs b/scripts/lib/tape.mjs
+index 9e3ec0e9..88f7f90f 100644
+--- a/scripts/lib/tape.mjs
++++ b/scripts/lib/tape.mjs
+@@ -32,6 +32,8 @@ export const CALL_FAMILIES = [
+   { name: 'fit', builder: 'buildFitPrompt', file: 'reskin/templates.mjs', head: "A monster's signature ability has been described in plain words" },
+   { name: 'seat', builder: 'buildSeatPrompt', file: 'reskin/author.mjs', head: 'You are writing ONE ability for a D&D monster' },
+   { name: 'audit', builder: 'buildAuditPrompt', file: 'format-2024/audit.mjs', head: 'You are auditing a D&D' },
++  // Asked once per sheet, just before the catch-up call, when a typed request has no row tied to it (1 December).
++  { name: 'sort', builder: 'buildSortPrompt', file: 'reskin/sort-asks.mjs', head: 'A game master typed a monster and the sheet below was built from it' },
+   { name: 'repair', builder: 'buildRepairPrompt', file: 'reskin/author.mjs', head: 'You are repairing the ABILITIES' },
+   // KEPT SO AN OLDER TAPE STILL READS. The builder was deleted on 2026-11-17 with the repair that
+   // called it; three recordings from 2026-11-16 still carry 11 of these calls each, and a family
+diff --git a/src/tools/statblock-generator/reskin/__tests__/a-call-sorts-the-open-requests.spec.js b/src/tools/statblock-generator/reskin/__tests__/a-call-sorts-the-open-requests.spec.js
+new file mode 100644
+index 00000000..e26952e6
+--- /dev/null
++++ b/src/tools/statblock-generator/reskin/__tests__/a-call-sorts-the-open-requests.spec.js
+@@ -0,0 +1,125 @@
++/**
++ * A CALL SORTS THE TYPED REQUESTS THAT HAVE NO ROW (plans/HANDOFF-a-call-sorts-the-open-requests-2026-12-01.md).
++ *
++ * Which typed requests the catch-up ("repair") call is handed used to be a four-letter word match
++ * against the sheet's row names and catalog text, plus the first two in typed order. A request
++ * sharing a word start with any row was treated as answered and never handed on, and the two places
++ * were spent on whatever came first. Now a request is open when no row is tied to it, and a call
++ * sorts the open ones: already on the sheet, not something a row can do, or needs a row.
++ */
++import { generateReskin } from '../generate.mjs';
++import { validateSort, validateSortResponse, buildSortPrompt } from '../sort-asks.mjs';
++
++const keysOf = (p, field) => { const i = p.indexOf(`"${field}": {`); if (i < 0) return []; return [...p.slice(i + field.length + 5, p.indexOf('}', i)).matchAll(/"([^"]+)":\s*"</g)].map((m) => m[1]); };
++const EMPTY = { attacks: [], saves: [], traits: [], strikes: [], riders: [], auras: [], reactions: [], crossRef: null, unplaced: [] };
++const SORT_HEAD = 'A game master typed a monster and the sheet below was built from it';
++const REPAIR_HEAD = 'You are repairing the ABILITIES';
++
++/**
++ * A homebrew sheet whose typed phrases the naming call marks mechanical and no seat answers.
++ * `sort(requests, prompt)` returns the sort call's verdicts by request text, or throws.
++ * `rename` renames the chassis's melee row, so its NAME can share a word with a request.
++ */
++const build = async ({ concept, mechanical, sort, rename = null, name = 'Reed Lady' }) => {
++  let cached = null; const asked = { sort: [], repair: [] };
++  const sheet = await generateReskin({
++    mechanics: [], archetype: 'brute', concept, userConcept: concept, cr: 5, fixedName: name,
++    path: { path: 'homebrew', print_body: null, relation: null, class: null },
++  }, async (p0) => {
++    const p = typeof p0 === 'string' ? p0 : JSON.stringify(p0);
++    if (p.startsWith(SORT_HEAD)) {
++      asked.sort.push(p);
++      const reqs = [...p.matchAll(/^(\d+)\. "(.*)"$/gm)].map((m) => m[2]);
++      return JSON.stringify({ sorted: reqs.map((r, i) => ({ n: i + 1, ...sort(r) })) });
++    }
++    if (p.startsWith(REPAIR_HEAD)) { asked.repair.push(p); return JSON.stringify(EMPTY); }
++    if (/"hold_shape": \{"shape"/.test(p)) return JSON.stringify({ shoots: { yes: false, because: '' }, is_a_swarm: { yes: false, because: '' }, hold_shape: { shape: 'none', because: '' }, casts: { yes: false, because: '', implied_by_kind: false } });
++    if (p.startsWith('You are inventing the SIGNATURE ability')) return JSON.stringify({ action: { idea: 'It fights the way its kind fights.', section: 'action', trigger: 'on_action', effect: 'damage', family: 'brute' } });
++    if (p.startsWith("A monster's signature ability has been described in plain words")) return JSON.stringify({ template: null, declined_because: 'no_fit', closest: null, missing: 'nothing in the catalog' });
++    if (p.startsWith('You are writing ONE ability')) return JSON.stringify(EMPTY);
++    const rk = keysOf(p, 'renames');
++    if (rk.length || !cached) {
++      cached = JSON.stringify({ name, type: 'Fey', size: 'Medium', alignment: 'Neutral', senses: '', languages: '',
++        renames: Object.fromEntries(rk.map((k, i) => [k, /Melee Attack/.test(k) ? (rename ?? 'Claw') : `Named Row${i}`])), damage_types: { [rename ?? 'Claw']: 'Slashing' },
++        conditions: { condition_minor: 'Prone' }, melee_rider: 'none', wildcard: '', lacks: [],
++        clauses: mechanical.map((text) => ({ text, kind: 'mechanical', when: 'unsaid', how_often: 'unsaid', shape: 'unsaid', mechanic: 'unsaid' })) });
++    }
++    return cached;
++  });
++  return { sheet, asked };
++};
++const handed = (asked) => asked.repair.join('\n');
++const rows = (m) => Object.values(m.sections ?? {}).flat().filter((e) => e?.name);
++
++describe('the validator', () => {
++  const rowsS = [{ sec: 'Traits', name: 'Snarling Commands', text: 'While Bloodied…' }];
++  const v = (sorted, requests = ['a', 'b']) => validateSort(JSON.stringify({ sorted }), { rows: rowsS, requests });
++  test('on_sheet stands when the named row is on the sheet, any case, without its bracketed suffix', () => {
++    expect(v([{ n: 1, is: 'on_sheet', row: 'snarling commands (2/Day)' }])[0]).toMatchObject({ is: 'on_sheet', row: 'Snarling Commands', by: 'call' });
++  });
++  test('on_sheet naming a row that is not there is a request that needs a row', () => {
++    expect(v([{ n: 1, is: 'on_sheet', row: 'Howling Fury' }])[0]).toMatchObject({ is: 'needs_row', by: 'default' });
++  });
++  test('not_a_row and needs_row stand as answered', () => {
++    const out = v([{ n: 1, is: 'not_a_row' }, { n: 2, is: 'needs_row' }]);
++    expect(out.map((x) => x.is)).toEqual(['not_a_row', 'needs_row']);
++  });
++  test('a missing number, an unknown verdict, or an unreadable answer needs a row', () => {
++    expect(v([{ n: 2, is: 'maybe' }]).map((x) => [x.is, x.by])).toEqual([['needs_row', 'default'], ['needs_row', 'default']]);
++    expect(validateSort('not json', { rows: rowsS, requests: ['a'] })[0].is).toBe('needs_row');
++    expect(validateSortResponse('{"name":"x"}')).toBe(false);
++    expect(validateSortResponse('{"sorted":[]}')).toBe(true);
++  });
++  test('the prompt lists the requests by number and carries no example', () => {
++    const p = buildSortPrompt({ name: 'X', cr: 3, typed: 'a fox', rows: rowsS, requests: ['steals hats', 'a fox'] });
++    expect(p.startsWith(SORT_HEAD)).toBe(true);
++    expect(p).toMatch(/^1\. "steals hats"$/m); expect(p).toMatch(/^2\. "a fox"$/m);
++  });
++});
++
++describe('through the pipeline', () => {
++  const LADY = 'A reed spirit. It takes the shape of whoever the victim misses most.';
++  test('a request that shares a word with a row is still handed on: the word match decides nothing', async () => {
++    // the chassis's melee row is renamed "Shape Lash": under the word match, "shape" claimed the request
++    const { asked } = await build({ concept: LADY, mechanical: ['It takes the shape of whoever the victim misses most'], rename: 'Shape Lash', sort: () => ({ is: 'needs_row' }) });
++    expect(asked.sort).toHaveLength(1);
++    expect(handed(asked)).toMatch(/takes the shape of whoever the victim misses most/);
++  });
++  test('"already on the sheet" ties that row to the request; the catch-up call is not handed it and the ledger reads it answered', async () => {
++    const { sheet, asked } = await build({ concept: 'A gnoll warlord. He fights harder when bloodied.', mechanical: ['He fights harder when bloodied'], sort: () => ({ is: 'on_sheet', row: 'Claw' }) });
++    expect(asked.sort.join('')).toMatch(/fights harder when bloodied/);
++    expect(handed(asked)).not.toMatch(/fights harder when bloodied/);
++    const tied = rows(sheet).find((e) => (e.sortedAnswers ?? []).includes('He fights harder when bloodied'));
++    expect(tied?.name).toBe('Claw');
++    expect(tied.clause).toBeUndefined(); // the credit adds the request's id, never the row's own clause, which a later pass may still fill
++    expect(sheet.generation.ledger.find((e) => e.clause === 'He fights harder when bloodied')).toMatchObject({ status: 'answered' });
++  });
++  test('one row already on the sheet can answer two requests, and the ledger reads both answered', async () => {
++    const { sheet } = await build({ concept: 'A gnoll warlord. He fights harder when bloodied. He never gives ground.', mechanical: ['He fights harder when bloodied', 'He never gives ground'], sort: () => ({ is: 'on_sheet', row: 'Claw' }) });
++    // "He never gives ground" keys no stock row, so only the sort's credit answers it
++    expect(sheet.generation.ledger.find((e) => e.clause === 'He never gives ground')).toMatchObject({ status: 'answered', row: 'Claw', boundBy: 'sort' });
++    expect(sheet.generation.ledger.find((e) => e.clause === 'He fights harder when bloodied')).toMatchObject({ status: 'answered' });
++  });
++  test('"not a row" takes no place: the real request typed after it is handed on', async () => {
++    const cat = 'A tower familiar. It is a cat. I need the thing in the library. It teleports short distances.';
++    const { sheet, asked } = await build({ concept: cat, mechanical: ['It is a cat', 'I need the thing in the library', 'It teleports short distances'],
++      sort: (r) => ({ is: /teleports/.test(r) ? 'needs_row' : 'not_a_row' }) });
++    expect(handed(asked)).toMatch(/teleports short distances/);
++    expect(handed(asked)).not.toMatch(/is a cat|the thing in the library/);
++    expect(sheet.generation.ledger.filter((e) => e.status === 'not_a_row').map((e) => e.clause)).toEqual(expect.arrayContaining(['It is a cat']));
++  });
++  test('a failed sort hands on every unanswered request, the first two, as before', async () => {
++    const { asked } = await build({ concept: 'A sea thing. It swims fast. It spits ink. It has a crew.', mechanical: ['It swims fast', 'It spits ink', 'It has a crew'], sort: () => { throw new Error('timeout'); } });
++    const h = handed(asked);
++    expect(h).toMatch(/swims fast/); expect(h).toMatch(/spits ink/); expect(h).not.toMatch(/has a crew/);
++  });
++  test('more than two needing a row: two are handed on, the rest read not-reached on the ledger', async () => {
++    const { sheet, asked } = await build({ concept: 'A pirate thing. It parries blows. It spits ink. It swings on ropes.', mechanical: ['It parries blows', 'It spits ink', 'It swings on ropes'], sort: () => ({ is: 'needs_row' }) });
++    expect(handed(asked)).not.toMatch(/swings on ropes/);
++    expect(sheet.generation.ledger.find((e) => e.clause === 'It swings on ropes')).toMatchObject({ status: 'open', reason: 'not-reached' });
++  });
++  test('a sheet with nothing unanswered makes no sort call', async () => {
++    const { asked } = await build({ concept: 'A plain brute.', mechanical: [], sort: () => ({ is: 'needs_row' }) });
++    expect(asked.sort).toHaveLength(0);
++  });
++});
+diff --git a/src/tools/statblock-generator/reskin/generate.mjs b/src/tools/statblock-generator/reskin/generate.mjs
+index bef06935..7bdc7658 100644
+--- a/src/tools/statblock-generator/reskin/generate.mjs
++++ b/src/tools/statblock-generator/reskin/generate.mjs
+@@ -52,6 +52,7 @@ import { classStats } from './classes.mjs';
+ import { capsFix2024, applyCorrections as applyTextFixes, DETERMINISTIC_TEXT_RULES } from '../format-2024/generate.mjs'; // the 2024 caps pass, shared with the lint's fixer (2026-10-17) // one prerequisite stripper, shared with save-fit (stage 1b); one dangling-reference scan, shared with the checker (2026-10-16)
+ import { printSelfReference, tailNamesKind } from './print-names.mjs';
+ import { printRowsFor, asksPrintChanges, buildPrintChangesPrompt, validatePrintChangesResponse, validatePrintChanges } from './print-changes.mjs';
++import { buildSortPrompt, rowsForSort, validateSortResponse, validateSort } from './sort-asks.mjs';
+ import CORPUS_FOR_SELF_REF from '@/data/srd52-monsters.json';
+ import { anatomyIn } from './header.mjs';
+ import { mechanicUnkept, honestNouns, claimWordIn } from './name-claims.mjs';
+@@ -1845,7 +1846,7 @@ export function spellsTheGmNamed(castsQuote, spellNames = KNOWN_SPELLS) {
+   return castsQuote ? spellsNamedIn(castsQuote, spellNames) : [];
+ }
+ 
+-export function buildLedger({ sections = {}, clauses = [], removals = [], spellNames = null, castsQuote = null, sheet = null, trace = () => {} } = {}) {
++export function buildLedger({ sections = {}, clauses = [], removals = [], spellNames = null, castsQuote = null, sorted = null, sheet = null, trace = () => {} } = {}) {
+   const rows = Object.values(sections ?? {}).flat().filter(Boolean);
+   const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
+   const idsOf = (r) => [...(r.clauseId ? [String(r.clauseId)] : []), ...((r.clauseIds ?? []).map(String))];
+@@ -1898,7 +1899,7 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
+     }
+     if (row) {
+       entry.row = bare(row.name);
+-      entry.boundBy = row.clauseBy ?? (row.clause === c.text ? 'anchor' : 'handed');
++      entry.boundBy = (row.sortedAnswers ?? []).includes(c.text) ? 'sort' : (row.clauseBy ?? (row.clause === c.text ? 'anchor' : 'handed'));
+       // a clause that NAMES a condition is answered only by a row that imposes it (Fable, on s26's
+       // "restrained while grappled" credited to a row that only grapples). Where neither the
+       // reader's stamps nor the row's own record carries the condition, say so rather than guess.
+@@ -1916,22 +1917,28 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
+       if (bad.length) entry.detail = bad.join('; ');
+       out.push(entry); continue;
+     }
++    // the sort judged it nothing a row could do: its own status, never an open ask (work order of 1 December)
++    if ((sorted?.not_a_row ?? []).includes(c.text)) { out.push({ ...entry, status: 'not_a_row' }); continue; }
+     const gone = removals.find((r) => r.clause === c.text || (r.clauseIds ?? []).includes(String(c.id)));
+     if (gone) { entry.reason = 'removed'; entry.row = gone.name; entry.pass = gone.pass; entry.boundBy = gone.boundBy ?? null; }
+     else if (rows.some((r) => String(r.claimedClause ?? '') === c.text)) { entry.reason = 'claimed'; }
++    else if ((sorted?.not_reached ?? []).includes(c.text)) { entry.reason = 'not-reached'; } // it needs a row and the catch-up call's two places were taken
+     else entry.reason = 'never-written';
+     out.push(entry);
+   }
+   const facts = out.filter((e) => e.kind === 'fact');
+-  const mech = out.filter((e) => e.status !== 'header' && e.kind !== 'fact');
++  const mech = out.filter((e) => e.status !== 'header' && e.kind !== 'fact' && e.status !== 'not_a_row');
++  const notARow = out.filter((e) => e.status === 'not_a_row').length;
+   const n = (f) => mech.filter(f).length;
+   const byReason = {};
+   for (const e of mech.filter((x) => x.status === 'open')) byReason[e.reason] = (byReason[e.reason] ?? 0) + 1;
+   trace('ledger:', `${mech.length} ask(s) — ${n((e) => e.status === 'answered')} answered (`
+-    + `${n((e) => e.status === 'answered' && e.boundBy !== 'handed')} by receipt or anchor, `
+-    + `${n((e) => e.status === 'answered' && e.boundBy === 'handed')} handed), `
++    + `${n((e) => e.status === 'answered' && e.boundBy !== 'handed' && e.boundBy !== 'sort')} by receipt or anchor, `
++    + `${n((e) => e.status === 'answered' && e.boundBy === 'handed')} handed, `
++    + `${n((e) => e.status === 'answered' && e.boundBy === 'sort')} by the sort), `
+     + `${n((e) => e.status === 'mismatch')} mismatch, ${n((e) => e.status === 'open')} open`
+-    + (Object.keys(byReason).length ? ` (${Object.entries(byReason).map(([k, v]) => `${v} ${k}`).join(', ')})` : ''));
++    + (Object.keys(byReason).length ? ` (${Object.entries(byReason).map(([k, v]) => `${v} ${k}`).join(', ')})` : '')
++    + (notARow ? `; ${notARow} not a row` : ''));
+   if (facts.length) trace('ledger facts:', `${facts.length} typed fact(s) — ${facts.filter((e) => e.status === 'answered').length} the sheet agrees with, ${facts.filter((e) => e.status === 'mismatch').length} it does not${facts.filter((e) => e.status === 'mismatch').map((e) => ` (${e.field}: ${e.detail})`).join('')}`);
+   return out;
+ }
+@@ -6505,7 +6512,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+   // the darkness ("drag under is a clause that NEEDS representation"), not the upstream
+   // decision. Here the credit IS the mechanism: `creditAnsweredClauses` stamps
+   // `row.clause` / `row.answersAlso` on the carrier, and because `unansweredClauses`
+-  // and the repair's `claimedWords` both read `e.clause`, the ask leaves the idea call's
++  // and the catch-up step's sort (which reads the same ties) both see it, the ask leaves the idea call's
+   // list, the seats' anchors, the repair's unclaimed set and the checker's coverage at
+   // once — with a receipt on the Bite saying which row serves the GM's words.
+   //
+@@ -9055,15 +9062,19 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+   labelFeatureRows(sections, trace);
+   const owedUnanswered = []; // 1e: owed clauses the repair could not answer — the checker fails on these
+   const repairProse = []; // 1e: clauses the repair call judged flavour, not rules — they reach the description instead of a row
++  let sortRecord = null; // the sort's verdicts (work order of 1 December), for the ledger and the report
+   const repairCredited = []; // 1e: clauses the repair call credited to a row already on the sheet — recorded so a credit to a generic print row stays auditable
+   if (!printExact) { // AUTHORING IS THE REPAIR CALL (step 7): after the template path, one call for a mechanical clause that no part row, template row or seed claimed; never on an exact print body (a borrow takes it — step 8)
+-    // A ROW'S BOUND KEYS ARE WORDS IT CLAIMS (critic, 2026-10-14: Meshrin's hook
+-    // rider welded onto Hooked Chain and the repair then authored the same clause
+-    // again as a trait, "Drag into the Dark" — a welded rider adds no row, so its
+-    // template's keys never reached this set).
+-    const claimedWords = new Set([...Object.values(sections).flat().flatMap((e) => [...clauseWords(`${e.clause ?? ''} ${e.name ?? ''} ${e.flavor ?? ''} ${e.authored || e.template || e.library ? e.text : ''}`), ...(Array.isArray(e.boundKeys) ? clauseWords(e.boundKeys.join(' ')) : []), ...(e.template ? clauseWords((TEMPLATE_BY_ID.get(e.template)?.keys ?? []).join(' ')) : [])]), ...clauseWords(String(donor.id).replace(/-\d+/, '').split('-').slice(1).join(' '))]); // a template row's keys and the donor's style word (charger, grappler, hurler) claim their clauses too — the bull's "It charges" is the charger chassis
+-    const claimedBy = (w) => [...claimedWords].some((k) => k === w || (k.length >= 4 && w.length >= 4 && (k.startsWith(w.slice(0, 4)) || w.startsWith(k.slice(0, 4))))); // a clause is claimed by a row's own attribution, name or authored text — never by a chassis row's prose
+-    const unplacedWords = new Set((authored?.unplaced ?? []).flatMap((u) => clauseWords(u.clause)));
++    // WHICH TYPED REQUESTS STILL NEED A ROW IS SORTED BY A CALL (work order of 1 December). It
++    // used to be a four-letter word match against every row's name and text and every template's
++    // keys, plus the first two survivors in typed order. Measured on both forties: of 35 requests
++    // still open at the end, 15 were hidden by the word match ("reaction to parry") and 10 cut by
++    // places spent on "a cat". And rewording one template made it "answer" the Lady in the
++    // Reeds' "takes the shape of whoever the victim misses most" through "takes" and "most", so
++    // no catalog wording could change safely. A request is now open when no row is TIED to it —
++    // the ledger's own join: the row's clause text, its clause ids, or a credit it carries — and
++    // the open ones are sorted: already on the sheet (that row is tied to it), not something a
++    // row can do (it reaches the description), or needs a row (the catch-up call is handed it).
+     // 1e, AN OWED CLAUSE IS OWED A ROW (critic's ruling, 2026-10-20). On a print
+     // body, every clause that sets the request apart from print is a promise: the
+     // Vampire "who keeps a garden of thorns" shipped a stock vampire because the
+@@ -9074,7 +9085,40 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+     // The homebrew path keeps the mechanical-only filter: it has both seats, the
+     // catalog and the shelf, so a descriptive clause there is flavour by design.
+     const owedKinds = closedPath ? ['mechanical', 'descriptive'] : ['mechanical']; // closedPath is twist | class_npc
+-    const unclaimed = clauseRecord.filter((c) => owedKinds.includes(c.kind) && !c.head && !c.polarity && !clauseWords(c.text).some((w) => claimedBy(w) || unplacedWords.has(w))).slice(0, 2);
++    const tiedTo = (c) => Object.values(sections).flat().some((e) => e?.clause === c.text || (e?.answersAlso ?? []).includes(c.text)
++      || (c.id && (String(e?.clauseId ?? '') === String(c.id) || (e?.clauseIds ?? []).map(String).includes(String(c.id)))));
++    // the seat calls' own "this is description" answers are verdicts already given; they are not asked twice
++    const seatProse = new Set((authored?.unplaced ?? []).map((u) => u?.clause).filter(Boolean));
++    const toSort = clauseRecord.filter((c) => owedKinds.includes(c.kind) && !c.head && !c.polarity && !tiedTo(c) && !seatProse.has(c.text));
++    let verdicts = toSort.map((c) => ({ request: c.text, is: 'needs_row', row: null, why: 'not sorted', by: 'default' }));
++    if (toSort.length) {
++      const rowsS = rowsForSort(sections);
++      try {
++        const rawS = await callLLM(buildSortPrompt({ name: p.name, cr, typed: String(options.userConcept ?? concept ?? ''), rows: rowsS, requests: toSort.map((c) => c.text) }), validateSortResponse);
++        verdicts = validateSort(rawS, { rows: rowsS, requests: toSort.map((c) => c.text) });
++      } catch (eS) { trace('sort call failed —', `${eS?.message ?? eS}; every unsorted request is handed on, as before the sort existed`); }
++      for (const v of verdicts) trace('sort:', `"${v.request}" — ${v.is === 'on_sheet' ? `already on the sheet as "${v.row}"` : v.is === 'not_a_row' ? 'not something a row can do' : 'needs a row'}${v.by === 'default' ? ` (default: ${v.why})` : v.why ? ` (${v.why})` : ''}`);
++    }
++    const rowsNowS = Object.values(sections).flat();
++    // A SORT CREDIT ADDS THE REQUEST'S ID TO THE ROW AND NOTHING ELSE. It must not write the row's own
++    // `clause`: a later pass ties a row to the request its template keys answer only when that field
++    // is empty, and on the Lady in the Reeds a credit for "Charm" written there cost "Lures people
++    // into the water" its receipt on the same row (the first re-record of this round).
++    for (const v of verdicts.filter((x) => x.is === 'on_sheet')) {
++      const c = toSort.find((x) => x.text === v.request);
++      const row = rowsNowS.find((e) => String(e.name ?? '').replace(/ \(.*\)$/, '').trim().toLowerCase() === String(v.row).toLowerCase());
++      if (!row || !c) { trace('sort:', `"${v.request}" was credited to "${v.row}", which is no longer on the sheet — it needs a row`); continue; }
++      if (c.id) row.clauseIds = [...new Set([...(row.clauseIds ?? []).map(String), String(c.id)])];
++      row.sortedAnswers = [...new Set([...(row.sortedAnswers ?? []), c.text])];
++      row.answersAlso = [...new Set([...(row.answersAlso ?? []), c.text])];
++      repairCredited.push(`${c.text} -> ${String(row.name).replace(/ \(.*\)$/, '')}`);
++    }
++    for (const v of verdicts.filter((x) => x.is === 'not_a_row')) repairProse.push({ clause: v.request, where: 'description', bySort: true });
++    const needsRow = toSort.filter((c) => verdicts.find((v) => v.request === c.text)?.is === 'needs_row' || (verdicts.find((v) => v.request === c.text)?.is === 'on_sheet' && !tiedTo(c)));
++    const unclaimed = needsRow.slice(0, 2);
++    if (needsRow.length > 2) trace('sort:', `${needsRow.length} requests need a row and the catch-up call takes two — not reached: ${needsRow.slice(2).map((c) => `"${c.text}"`).join(', ')}`);
++    if (toSort.length) sortRecord = { on_sheet: verdicts.filter((v) => v.is === 'on_sheet' && toSort.some((c) => c.text === v.request && tiedTo(c))).map((v) => ({ request: v.request, row: v.row })),
++      not_a_row: verdicts.filter((v) => v.is === 'not_a_row').map((v) => v.request), handed: unclaimed.map((c) => c.text), not_reached: needsRow.slice(2).map((c) => c.text) };
+     if (unclaimed.length) {
+       trace('repair:', `${unclaimed.length} clause(s) with no row — ${unclaimed.map((c) => `"${c.text}"`).join(', ')}; one targeted call with the sheet as context`);
+       try {
+@@ -9092,7 +9136,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+         // A CLAUSE THE SHEET ALREADY ANSWERS IS NOT OWED (2026-10-21). Vashka the
+         // Red shipped a FAIL for "never breaks ranks" while carrying "Shield Wall
+         // Stance. ...refusing to yield while unbroken" — the row that answers it.
+-        // `claimedBy` decides coverage by 4-character stem overlap, and
++        // the old word match (since replaced by the sort) decided coverage by 4-character stem overlap, and
+         // "breaks"/"ranks" share no stem with "unbroken"/"yield", so the clause
+         // went to the repair call, which correctly wrote nothing because the sheet
+         // already had it — and "no rows" was read as failure. Widening the stem
+@@ -12786,6 +12830,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+   // own stand-in path runs. Nothing replaces it here on purpose — a row refused upstream
+   // never reaches this pass, and a second copy of the rule is how a shared guard rots.
+   if (repairProse.length && monster.generation) monster.generation.answered_in_prose = repairProse.map((u) => u.clause);
++  if (sortRecord && monster.generation) monster.generation.sorted = sortRecord;
+   if (repairCredited.length && monster.generation) monster.generation.answered_by_existing = repairCredited;
+   if (owedUnanswered.length) {
+     monster.generation.owed_unanswered = [...new Set(owedUnanswered)];
+@@ -13718,6 +13763,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+     removals: removalLog,
+     spellNames: KNOWN_SPELLS,
+     castsQuote: options.castsQuote ?? null,
++    sorted: monster.generation.sorted ?? null,
+     sheet: monster,
+     trace,
+   });
+diff --git a/src/tools/statblock-generator/reskin/sort-asks.mjs b/src/tools/statblock-generator/reskin/sort-asks.mjs
+new file mode 100644
+index 00000000..7ab69317
+--- /dev/null
++++ b/src/tools/statblock-generator/reskin/sort-asks.mjs
+@@ -0,0 +1,74 @@
++/**
++ * WHICH TYPED REQUESTS STILL NEED A ROW (work order of 1 December,
++ * plans/HANDOFF-a-call-sorts-the-open-requests-2026-12-01.md).
++ *
++ * After the two signature slots, the catch-up ("repair") call writes rows for typed requests that
++ * still have none. Which requests it was handed used to be a four-letter word match against the
++ * catalog rows' text plus the first two in typed order. Measured on both forties: of 35 requests
++ * still open at the end, 8 ever reached it; 15 were hidden by the word match ("reaction to parry")
++ * and 10 were cut by places spent on "a cat" and "I need the thing that's been living in the
++ * library". And rewording one template made it "answer" the Lady in the Reeds' "takes the shape of
++ * whoever the victim misses most" through "takes" and "most".
++ *
++ * Whether a row answers a request is a judgement of meaning, so a call answers it and the engine
++ * validates the answer. `buildSortPrompt` is the probe's prompt moved unchanged — the measurements
++ * (39 of 48 unanimous over three rolls; "already on the sheet" 6 of 6 right) are of this text. It
++ * carries no example. An answer that cannot be validated means the request needs a row: that is
++ * what the engine did before the word match decided anything, so the sort can only add.
++ */
++
++export const SORT_VERDICTS = ['on_sheet', 'not_a_row', 'needs_row'];
++const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '').trim();
++
++export function buildSortPrompt({ name, cr, typed, rows, requests }) {
++  return `A game master typed a monster and the sheet below was built from it. Some things they typed have no ability tied to them yet. Sort each one. You are not writing anything.
++
++MONSTER: ${name} (CR ${cr})
++THE GM TYPED — the only text a "quote" may draw on: "${String(typed).replace(/"/g, "'")}"
++
++THE SHEET'S ABILITIES:
++${rows.map((r) => `- ${r.name} [${r.sec}]: ${r.text.slice(0, 420)}`).join('\n')}
++
++THE THINGS TO SORT:
++${requests.map((c, i) => `${i + 1}. "${String(c).replace(/"/g, "'")}"`).join('\n')}
++
++Answer with JSON only:
++{"sorted": [{"n": <the number>, "is": "<on_sheet | not_a_row | needs_row>", "row": "<when on_sheet: the name of the ability above that does it, exactly; otherwise \\"\\">", "why": "<a few plain words>"}]}
++
++- on_sheet: an ability listed above already does this thing at the table. Name it. An ability that merely shares a word or a mood with it does not count.
++- not_a_row: nothing an ability could do — the creature's story, look, name, kind, personality, its place in the adventure, advice to you about the encounter, or a fact that belongs at the top of the sheet.
++- needs_row: something the creature does or has at the table that no ability above does yet.
++Give one entry for every number.`;
++}
++
++/** The sheet's rows as the prompt lists them: name without its bracketed suffix, section, text on one line. */
++export const rowsForSort = (sections) => Object.entries(sections ?? {}).flatMap(([sec, es]) => (es ?? [])
++  .filter((e) => e?.name && !/^Legendary Action Uses/.test(String(e.name)))
++  .map((e) => ({ sec, name: bare(e.name), text: String(e.text ?? '').replace(/\s+/g, ' ') })));
++
++/** The shape check `callLLM` retries on: an object with a `sorted` array. */
++export function validateSortResponse(jsonString) {
++  try { const m = /\{[\s\S]*\}/.exec(String(jsonString ?? '')); const p = JSON.parse(m ? m[0] : String(jsonString)); return !!p && Array.isArray(p.sorted); } catch { return false; }
++}
++
++/**
++ * One verdict per request, in the order given. `on_sheet` stands only when the named row is on the
++ * sheet; anything unanswered, unknown or unreadable is `needs_row`.
++ * @returns {Array<{ request: string, is: 'on_sheet'|'not_a_row'|'needs_row', row: string|null, why: string, by: 'call'|'default' }>}
++ */
++export function validateSort(raw, { rows = [], requests = [] } = {}) {
++  let parsed = raw;
++  if (typeof raw === 'string') { try { const m = /\{[\s\S]*\}/.exec(raw); parsed = JSON.parse(m ? m[0] : raw); } catch { parsed = null; } }
++  const list = Array.isArray(parsed?.sorted) ? parsed.sorted : [];
++  return requests.map((request, i) => {
++    const e = list.find((x) => Number(x?.n) === i + 1);
++    const is = SORT_VERDICTS.includes(e?.is) ? e.is : null;
++    const why = String(e?.why ?? '').trim();
++    if (is === 'on_sheet') {
++      const row = rows.find((r) => r.name.toLowerCase() === bare(e.row).toLowerCase());
++      return row ? { request, is, row: row.name, why, by: 'call' } : { request, is: 'needs_row', row: null, why: `the call named "${bare(e?.row)}", which is not on the sheet`, by: 'default' };
++    }
++    if (is) return { request, is, row: null, why, by: 'call' };
++    return { request, is: 'needs_row', row: null, why: e ? `"${e.is}" is not a verdict` : 'the call gave no verdict', by: 'default' };
++  });
++}
