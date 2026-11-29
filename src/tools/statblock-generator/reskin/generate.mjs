@@ -52,6 +52,7 @@ import { classStats } from './classes.mjs';
 import { capsFix2024, applyCorrections as applyTextFixes, DETERMINISTIC_TEXT_RULES } from '../format-2024/generate.mjs'; // the 2024 caps pass, shared with the lint's fixer (2026-10-17) // one prerequisite stripper, shared with save-fit (stage 1b); one dangling-reference scan, shared with the checker (2026-10-16)
 import { printSelfReference, tailNamesKind } from './print-names.mjs';
 import { printRowsFor, asksPrintChanges, buildPrintChangesPrompt, validatePrintChangesResponse, validatePrintChanges } from './print-changes.mjs';
+import { buildSortPrompt, rowsForSort, validateSortResponse, validateSort } from './sort-asks.mjs';
 import CORPUS_FOR_SELF_REF from '@/data/srd52-monsters.json';
 import { anatomyIn } from './header.mjs';
 import { mechanicUnkept, honestNouns, claimWordIn } from './name-claims.mjs';
@@ -1845,7 +1846,7 @@ export function spellsTheGmNamed(castsQuote, spellNames = KNOWN_SPELLS) {
   return castsQuote ? spellsNamedIn(castsQuote, spellNames) : [];
 }
 
-export function buildLedger({ sections = {}, clauses = [], removals = [], spellNames = null, castsQuote = null, sheet = null, trace = () => {} } = {}) {
+export function buildLedger({ sections = {}, clauses = [], removals = [], spellNames = null, castsQuote = null, sorted = null, sheet = null, trace = () => {} } = {}) {
   const rows = Object.values(sections ?? {}).flat().filter(Boolean);
   const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
   const idsOf = (r) => [...(r.clauseId ? [String(r.clauseId)] : []), ...((r.clauseIds ?? []).map(String))];
@@ -1898,7 +1899,7 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
     }
     if (row) {
       entry.row = bare(row.name);
-      entry.boundBy = row.clauseBy ?? (row.clause === c.text ? 'anchor' : 'handed');
+      entry.boundBy = (row.sortedAnswers ?? []).includes(c.text) ? 'sort' : (row.clauseBy ?? (row.clause === c.text ? 'anchor' : 'handed'));
       // a clause that NAMES a condition is answered only by a row that imposes it (Fable, on s26's
       // "restrained while grappled" credited to a row that only grapples). Where neither the
       // reader's stamps nor the row's own record carries the condition, say so rather than guess.
@@ -1916,22 +1917,28 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
       if (bad.length) entry.detail = bad.join('; ');
       out.push(entry); continue;
     }
+    // the sort judged it nothing a row could do: its own status, never an open ask (work order of 1 December)
+    if ((sorted?.not_a_row ?? []).includes(c.text)) { out.push({ ...entry, status: 'not_a_row' }); continue; }
     const gone = removals.find((r) => r.clause === c.text || (r.clauseIds ?? []).includes(String(c.id)));
     if (gone) { entry.reason = 'removed'; entry.row = gone.name; entry.pass = gone.pass; entry.boundBy = gone.boundBy ?? null; }
     else if (rows.some((r) => String(r.claimedClause ?? '') === c.text)) { entry.reason = 'claimed'; }
+    else if ((sorted?.not_reached ?? []).includes(c.text)) { entry.reason = 'not-reached'; } // it needs a row and the catch-up call's two places were taken
     else entry.reason = 'never-written';
     out.push(entry);
   }
   const facts = out.filter((e) => e.kind === 'fact');
-  const mech = out.filter((e) => e.status !== 'header' && e.kind !== 'fact');
+  const mech = out.filter((e) => e.status !== 'header' && e.kind !== 'fact' && e.status !== 'not_a_row');
+  const notARow = out.filter((e) => e.status === 'not_a_row').length;
   const n = (f) => mech.filter(f).length;
   const byReason = {};
   for (const e of mech.filter((x) => x.status === 'open')) byReason[e.reason] = (byReason[e.reason] ?? 0) + 1;
   trace('ledger:', `${mech.length} ask(s) — ${n((e) => e.status === 'answered')} answered (`
-    + `${n((e) => e.status === 'answered' && e.boundBy !== 'handed')} by receipt or anchor, `
-    + `${n((e) => e.status === 'answered' && e.boundBy === 'handed')} handed), `
+    + `${n((e) => e.status === 'answered' && e.boundBy !== 'handed' && e.boundBy !== 'sort')} by receipt or anchor, `
+    + `${n((e) => e.status === 'answered' && e.boundBy === 'handed')} handed, `
+    + `${n((e) => e.status === 'answered' && e.boundBy === 'sort')} by the sort), `
     + `${n((e) => e.status === 'mismatch')} mismatch, ${n((e) => e.status === 'open')} open`
-    + (Object.keys(byReason).length ? ` (${Object.entries(byReason).map(([k, v]) => `${v} ${k}`).join(', ')})` : ''));
+    + (Object.keys(byReason).length ? ` (${Object.entries(byReason).map(([k, v]) => `${v} ${k}`).join(', ')})` : '')
+    + (notARow ? `; ${notARow} not a row` : ''));
   if (facts.length) trace('ledger facts:', `${facts.length} typed fact(s) — ${facts.filter((e) => e.status === 'answered').length} the sheet agrees with, ${facts.filter((e) => e.status === 'mismatch').length} it does not${facts.filter((e) => e.status === 'mismatch').map((e) => ` (${e.field}: ${e.detail})`).join('')}`);
   return out;
 }
@@ -6505,7 +6512,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   // the darkness ("drag under is a clause that NEEDS representation"), not the upstream
   // decision. Here the credit IS the mechanism: `creditAnsweredClauses` stamps
   // `row.clause` / `row.answersAlso` on the carrier, and because `unansweredClauses`
-  // and the repair's `claimedWords` both read `e.clause`, the ask leaves the idea call's
+  // and the catch-up step's sort (which reads the same ties) both see it, the ask leaves the idea call's
   // list, the seats' anchors, the repair's unclaimed set and the checker's coverage at
   // once — with a receipt on the Bite saying which row serves the GM's words.
   //
@@ -9055,15 +9062,19 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   labelFeatureRows(sections, trace);
   const owedUnanswered = []; // 1e: owed clauses the repair could not answer — the checker fails on these
   const repairProse = []; // 1e: clauses the repair call judged flavour, not rules — they reach the description instead of a row
+  let sortRecord = null; // the sort's verdicts (work order of 1 December), for the ledger and the report
   const repairCredited = []; // 1e: clauses the repair call credited to a row already on the sheet — recorded so a credit to a generic print row stays auditable
   if (!printExact) { // AUTHORING IS THE REPAIR CALL (step 7): after the template path, one call for a mechanical clause that no part row, template row or seed claimed; never on an exact print body (a borrow takes it — step 8)
-    // A ROW'S BOUND KEYS ARE WORDS IT CLAIMS (critic, 2026-10-14: Meshrin's hook
-    // rider welded onto Hooked Chain and the repair then authored the same clause
-    // again as a trait, "Drag into the Dark" — a welded rider adds no row, so its
-    // template's keys never reached this set).
-    const claimedWords = new Set([...Object.values(sections).flat().flatMap((e) => [...clauseWords(`${e.clause ?? ''} ${e.name ?? ''} ${e.flavor ?? ''} ${e.authored || e.template || e.library ? e.text : ''}`), ...(Array.isArray(e.boundKeys) ? clauseWords(e.boundKeys.join(' ')) : []), ...(e.template ? clauseWords((TEMPLATE_BY_ID.get(e.template)?.keys ?? []).join(' ')) : [])]), ...clauseWords(String(donor.id).replace(/-\d+/, '').split('-').slice(1).join(' '))]); // a template row's keys and the donor's style word (charger, grappler, hurler) claim their clauses too — the bull's "It charges" is the charger chassis
-    const claimedBy = (w) => [...claimedWords].some((k) => k === w || (k.length >= 4 && w.length >= 4 && (k.startsWith(w.slice(0, 4)) || w.startsWith(k.slice(0, 4))))); // a clause is claimed by a row's own attribution, name or authored text — never by a chassis row's prose
-    const unplacedWords = new Set((authored?.unplaced ?? []).flatMap((u) => clauseWords(u.clause)));
+    // WHICH TYPED REQUESTS STILL NEED A ROW IS SORTED BY A CALL (work order of 1 December). It
+    // used to be a four-letter word match against every row's name and text and every template's
+    // keys, plus the first two survivors in typed order. Measured on both forties: of 35 requests
+    // still open at the end, 15 were hidden by the word match ("reaction to parry") and 10 cut by
+    // places spent on "a cat". And rewording one template made it "answer" the Lady in the
+    // Reeds' "takes the shape of whoever the victim misses most" through "takes" and "most", so
+    // no catalog wording could change safely. A request is now open when no row is TIED to it —
+    // the ledger's own join: the row's clause text, its clause ids, or a credit it carries — and
+    // the open ones are sorted: already on the sheet (that row is tied to it), not something a
+    // row can do (it reaches the description), or needs a row (the catch-up call is handed it).
     // 1e, AN OWED CLAUSE IS OWED A ROW (critic's ruling, 2026-10-20). On a print
     // body, every clause that sets the request apart from print is a promise: the
     // Vampire "who keeps a garden of thorns" shipped a stock vampire because the
@@ -9074,7 +9085,40 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     // The homebrew path keeps the mechanical-only filter: it has both seats, the
     // catalog and the shelf, so a descriptive clause there is flavour by design.
     const owedKinds = closedPath ? ['mechanical', 'descriptive'] : ['mechanical']; // closedPath is twist | class_npc
-    const unclaimed = clauseRecord.filter((c) => owedKinds.includes(c.kind) && !c.head && !c.polarity && !clauseWords(c.text).some((w) => claimedBy(w) || unplacedWords.has(w))).slice(0, 2);
+    const tiedTo = (c) => Object.values(sections).flat().some((e) => e?.clause === c.text || (e?.answersAlso ?? []).includes(c.text)
+      || (c.id && (String(e?.clauseId ?? '') === String(c.id) || (e?.clauseIds ?? []).map(String).includes(String(c.id)))));
+    // the seat calls' own "this is description" answers are verdicts already given; they are not asked twice
+    const seatProse = new Set((authored?.unplaced ?? []).map((u) => u?.clause).filter(Boolean));
+    const toSort = clauseRecord.filter((c) => owedKinds.includes(c.kind) && !c.head && !c.polarity && !tiedTo(c) && !seatProse.has(c.text));
+    let verdicts = toSort.map((c) => ({ request: c.text, is: 'needs_row', row: null, why: 'not sorted', by: 'default' }));
+    if (toSort.length) {
+      const rowsS = rowsForSort(sections);
+      try {
+        const rawS = await callLLM(buildSortPrompt({ name: p.name, cr, typed: String(options.userConcept ?? concept ?? ''), rows: rowsS, requests: toSort.map((c) => c.text) }), validateSortResponse);
+        verdicts = validateSort(rawS, { rows: rowsS, requests: toSort.map((c) => c.text) });
+      } catch (eS) { trace('sort call failed —', `${eS?.message ?? eS}; every unsorted request is handed on, as before the sort existed`); }
+      for (const v of verdicts) trace('sort:', `"${v.request}" — ${v.is === 'on_sheet' ? `already on the sheet as "${v.row}"` : v.is === 'not_a_row' ? 'not something a row can do' : 'needs a row'}${v.by === 'default' ? ` (default: ${v.why})` : v.why ? ` (${v.why})` : ''}`);
+    }
+    const rowsNowS = Object.values(sections).flat();
+    // A SORT CREDIT ADDS THE REQUEST'S ID TO THE ROW AND NOTHING ELSE. It must not write the row's own
+    // `clause`: a later pass ties a row to the request its template keys answer only when that field
+    // is empty, and on the Lady in the Reeds a credit for "Charm" written there cost "Lures people
+    // into the water" its receipt on the same row (the first re-record of this round).
+    for (const v of verdicts.filter((x) => x.is === 'on_sheet')) {
+      const c = toSort.find((x) => x.text === v.request);
+      const row = rowsNowS.find((e) => String(e.name ?? '').replace(/ \(.*\)$/, '').trim().toLowerCase() === String(v.row).toLowerCase());
+      if (!row || !c) { trace('sort:', `"${v.request}" was credited to "${v.row}", which is no longer on the sheet — it needs a row`); continue; }
+      if (c.id) row.clauseIds = [...new Set([...(row.clauseIds ?? []).map(String), String(c.id)])];
+      row.sortedAnswers = [...new Set([...(row.sortedAnswers ?? []), c.text])];
+      row.answersAlso = [...new Set([...(row.answersAlso ?? []), c.text])];
+      repairCredited.push(`${c.text} -> ${String(row.name).replace(/ \(.*\)$/, '')}`);
+    }
+    for (const v of verdicts.filter((x) => x.is === 'not_a_row')) repairProse.push({ clause: v.request, where: 'description', bySort: true });
+    const needsRow = toSort.filter((c) => verdicts.find((v) => v.request === c.text)?.is === 'needs_row' || (verdicts.find((v) => v.request === c.text)?.is === 'on_sheet' && !tiedTo(c)));
+    const unclaimed = needsRow.slice(0, 2);
+    if (needsRow.length > 2) trace('sort:', `${needsRow.length} requests need a row and the catch-up call takes two — not reached: ${needsRow.slice(2).map((c) => `"${c.text}"`).join(', ')}`);
+    if (toSort.length) sortRecord = { on_sheet: verdicts.filter((v) => v.is === 'on_sheet' && toSort.some((c) => c.text === v.request && tiedTo(c))).map((v) => ({ request: v.request, row: v.row })),
+      not_a_row: verdicts.filter((v) => v.is === 'not_a_row').map((v) => v.request), handed: unclaimed.map((c) => c.text), not_reached: needsRow.slice(2).map((c) => c.text) };
     if (unclaimed.length) {
       trace('repair:', `${unclaimed.length} clause(s) with no row — ${unclaimed.map((c) => `"${c.text}"`).join(', ')}; one targeted call with the sheet as context`);
       try {
@@ -9092,7 +9136,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         // A CLAUSE THE SHEET ALREADY ANSWERS IS NOT OWED (2026-10-21). Vashka the
         // Red shipped a FAIL for "never breaks ranks" while carrying "Shield Wall
         // Stance. ...refusing to yield while unbroken" — the row that answers it.
-        // `claimedBy` decides coverage by 4-character stem overlap, and
+        // the old word match (since replaced by the sort) decided coverage by 4-character stem overlap, and
         // "breaks"/"ranks" share no stem with "unbroken"/"yield", so the clause
         // went to the repair call, which correctly wrote nothing because the sheet
         // already had it — and "no rows" was read as failure. Widening the stem
@@ -12786,6 +12830,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   // own stand-in path runs. Nothing replaces it here on purpose — a row refused upstream
   // never reaches this pass, and a second copy of the rule is how a shared guard rots.
   if (repairProse.length && monster.generation) monster.generation.answered_in_prose = repairProse.map((u) => u.clause);
+  if (sortRecord && monster.generation) monster.generation.sorted = sortRecord;
   if (repairCredited.length && monster.generation) monster.generation.answered_by_existing = repairCredited;
   if (owedUnanswered.length) {
     monster.generation.owed_unanswered = [...new Set(owedUnanswered)];
@@ -13718,6 +13763,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     removals: removalLog,
     spellNames: KNOWN_SPELLS,
     castsQuote: options.castsQuote ?? null,
+    sorted: monster.generation.sorted ?? null,
     sheet: monster,
     trace,
   });

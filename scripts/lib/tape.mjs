@@ -32,6 +32,8 @@ export const CALL_FAMILIES = [
   { name: 'fit', builder: 'buildFitPrompt', file: 'reskin/templates.mjs', head: "A monster's signature ability has been described in plain words" },
   { name: 'seat', builder: 'buildSeatPrompt', file: 'reskin/author.mjs', head: 'You are writing ONE ability for a D&D monster' },
   { name: 'audit', builder: 'buildAuditPrompt', file: 'format-2024/audit.mjs', head: 'You are auditing a D&D' },
+  // Asked once per sheet, just before the catch-up call, when a typed request has no row tied to it (1 December).
+  { name: 'sort', builder: 'buildSortPrompt', file: 'reskin/sort-asks.mjs', head: 'A game master typed a monster and the sheet below was built from it' },
   { name: 'repair', builder: 'buildRepairPrompt', file: 'reskin/author.mjs', head: 'You are repairing the ABILITIES' },
   // KEPT SO AN OLDER TAPE STILL READS. The builder was deleted on 2026-11-17 with the repair that
   // called it; three recordings from 2026-11-16 still carry 11 of these calls each, and a family
