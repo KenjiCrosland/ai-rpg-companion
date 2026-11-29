@@ -287,6 +287,19 @@ const TYPES = ['Aberration', 'Beast', 'Celestial', 'Construct', 'Dragon', 'Eleme
 /** The route call's creature type, validated against the fourteen. One definition: `chooseLine`
  * reads it, and so does the path settlement that needs it before `chooseLine` runs. */
 export const routeCreatureType = (parsed) => (TYPES.includes(parsed?.creature_type) ? parsed.creature_type : null);
+/**
+ * THE GM'S OWN WORDS ABOUT MAGIC, as the route call quoted them (work order of 30 November). The
+ * call answers `casts` — does this creature work magic — with the words that say so. The quote is
+ * returned only when the call answered yes and the quote is the GM's own words; anything else is
+ * null. A spell is named by the GM only inside this quote: "lance and shield" and "he can heal
+ * another troll" name SRD spells and are not about magic, and the call says so.
+ */
+export const routeCastsQuote = (parsed, text) => {
+  const c = parsed?.casts;
+  if (!c || c.yes !== true) return null;
+  const why = String(c.because ?? '').trim();
+  return why && evidenceIn(why, text) ? why : null;
+};
 
 /** The family a user-picked menu role maps to (artillery and controller are the caster family). */
 export function familyFor(menuRole) {
@@ -446,7 +459,7 @@ export function chooseLine(parsed, { text, menuRole = null, rawText = null, path
       const why = String(c.because ?? '').trim();
       if (!c.yes) { castsAnswer = false; notes.push('casts: the call reads no worked magic here'); }
       else if (c.implied_by_kind === true && why) { castsAnswer = true; notes.push(`casts: implied by the kind — "${why.slice(0, 40)}"`); }
-      else if (why && evidenceIn(why, rawText ?? text)) { castsAnswer = true; notes.push(`casts: on the GM's own words "${why.slice(0, 40)}"`); }
+      else if (routeCastsQuote(parsed, rawText ?? text)) { castsAnswer = true; notes.push(`casts: on the GM's own words "${why.slice(0, 40)}"`); }
       else notes.push(`casts refused: the call answered yes but ${why ? `quoted "${why.slice(0, 30)}", which is not in the GM's words` : 'offered no quote'} — the word table decides`);
     }
   }
@@ -780,6 +793,7 @@ export function chooseLine(parsed, { text, menuRole = null, rawText = null, path
     bane,
     holds: holdsA, // derived from hold_shape; kept for one release so saved-sheet readers keep working
     hold_shape: holdShapeA, // grip | reach | contain | medium | none | null(unanswered → every door withholds)
+    castsQuote: routeCastsQuote(parsed, rawText ?? text), // the GM's own words about magic, or null: the only text a named spell is read from
     line: chosen?.id ?? null,
     cr: /^\d{1,2}(?:\/[248])?$/.test(String(parsed?.cr ?? '').trim()) ? String(parsed.cr).trim() : null, // the route's CR read, used only when the user set none (form-ten 2026-10-01: a placeholder Horseman rolled CR 24)
     archetype: chosen?.family ?? null,

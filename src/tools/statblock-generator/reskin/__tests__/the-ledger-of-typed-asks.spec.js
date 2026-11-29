@@ -47,6 +47,7 @@ describe('a typed ask naming a spell the sheet does not list', () => {
       sections: { Actions: [{ name: 'Spellcasting', text: 'The mage casts one of the following spells: At will: Shield' }] },
       clauses: [{ id: 'c1', text: 'casts hold person and mirror image', kind: 'mechanical' }],
       spellNames: SPELLS,
+      castsQuote: 'casts hold person and mirror image', // the route call's validated words about magic
     });
     expect(led[0]).toMatchObject({ status: 'open', reason: 'spell-missing' });
     expect(led[0].detail).toMatch(/Hold Person/);
@@ -146,5 +147,17 @@ describe('the ledger is on a finished sheet', () => {
     const mech = (m.generation.clauses ?? []).filter((c) => c.kind === 'mechanical' && !c.head);
     expect(led.filter((e) => e.status !== 'header')).toHaveLength(mech.length);
     for (const e of led) expect(['answered', 'mismatch', 'open', 'header']).toContain(e.status);
+  });
+});
+
+describe('a spell name the GM did not use about magic is no spell ask (work order of 30 November)', () => {
+  it('"lance and shield" on a sheet with a spell list is not read as asking for Shield', () => {
+    const led = buildLedger({
+      sections: { Actions: [{ name: 'Spellcasting', text: 'The mage casts one of the following spells: At will: Mage Hand' }] },
+      clauses: [{ id: 'c1', text: 'lance and shield', kind: 'mechanical' }],
+      spellNames: SPELLS,
+      castsQuote: null, // the route call read no worked magic in these words
+    });
+    expect(led[0].reason).not.toBe('spell-missing');
   });
 });

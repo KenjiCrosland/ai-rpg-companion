@@ -1833,13 +1833,26 @@ export function spellsNamedIn(text, spellNames = KNOWN_SPELLS) {
   return [...spellNames].filter((sp) => new RegExp(`\\b${String(sp).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(t));
 }
 
-export function buildLedger({ sections = {}, clauses = [], removals = [], spellNames = null, sheet = null, trace = () => {} } = {}) {
+/**
+ * THE SPELLS THE GM NAMED (work order of 30 November). An SRD spell's name counts only inside the
+ * route call's validated `casts` quote — the GM's own words about magic. Read off the whole typed
+ * text, "lance and shield", "a shield wall" and "he can heal another troll" named Shield and Heal
+ * on 3 of the 5 inputs where a spell name appears across both forties; inside the quote all 5 are
+ * right. No quote means no named spell: the exception does not happen.
+ */
+export function spellsTheGmNamed(castsQuote, spellNames = KNOWN_SPELLS) {
+  return castsQuote ? spellsNamedIn(castsQuote, spellNames) : [];
+}
+
+export function buildLedger({ sections = {}, clauses = [], removals = [], spellNames = null, castsQuote = null, sheet = null, trace = () => {} } = {}) {
   const rows = Object.values(sections ?? {}).flat().filter(Boolean);
   const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
   const idsOf = (r) => [...(r.clauseId ? [String(r.clauseId)] : []), ...((r.clauseIds ?? []).map(String))];
   const boundRow = (c) => rows.find((r) => r.clause === c.text) ?? rows.find((r) => idsOf(r).includes(String(c.id)));
   // the SRD names the lint already holds; a named spell is answered by its own name and nothing else
-  const namedSpells = (text) => (spellNames ? spellsNamedIn(text, spellNames) : []);
+  // a clause asks for a spell only when the GM's words about magic name it too: "lance and shield" is no spell ask
+  const gmNamed = new Set((spellNames ? spellsTheGmNamed(castsQuote, spellNames) : []).map((x) => x.toLowerCase()));
+  const namedSpells = (text) => (spellNames ? spellsNamedIn(text, spellNames).filter((sp) => gmNamed.has(sp.toLowerCase())) : []);
   const spellsOnSheet = rows.filter((r) => /Spellcasting|casts? (?:the )?\*?[A-Z]/.test(String(r.text ?? '')) || /spell/i.test(String(r.name ?? ''))).map((r) => String(r.text ?? '')).join(' ');
   const out = [];
   for (const c of clauses) {
@@ -10953,7 +10966,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
             // above adds a daily spell.
             {
               const onList = new Set([...spellNames(sameRules.text, 'aw'), ...spellNames(sameRules.text, 'dl')].map((x) => x.toLowerCase()));
-              const named = spellsNamedIn(options.userConcept ?? concept).filter((sp) => !onList.has(sp.toLowerCase()));
+              const named = spellsTheGmNamed(options.castsQuote ?? null).filter((sp) => !onList.has(sp.toLowerCase()));
               const added = [];
               for (const sp of named) {
                 const line = chassisText.split('\n').find((l) => (/At Will:/i.test(l) || /\d\/Day/i.test(l)) && new RegExp(`\\*${sp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\*`, 'i').test(l));
@@ -13703,6 +13716,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     clauses: (monster.generation.clauses ?? []),
     removals: removalLog,
     spellNames: KNOWN_SPELLS,
+    castsQuote: options.castsQuote ?? null,
     sheet: monster,
     trace,
   });

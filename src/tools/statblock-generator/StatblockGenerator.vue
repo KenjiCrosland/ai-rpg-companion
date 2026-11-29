@@ -1103,6 +1103,7 @@ async function generateStatblockEngine(edition) {
   let conceptBane = null;
   let conceptHolds = null; // the route call's read of a containment engine
   let conceptHoldShape = null; // HOW it holds: grip | reach | contain | medium | none | null (unanswered)
+  let conceptCastsQuote = null; // the GM's own words about magic, as the route call quoted them; the only text a named spell is read from
   let conceptAskedMechanic = null; // the route call's read of WHAT the GM asked a row to do (2026-10-23)
   // Type-by-substance (owner call): the micro-calls decide creature type
   // from the concept's substance; the engine stamps it. Random path falls
@@ -1329,6 +1330,7 @@ async function generateStatblockEngine(edition) {
       conceptBane = route.bane ?? null;
       conceptHolds = route.holds ?? null; // the GM's own undoing, as the route call read it
       conceptHoldShape = route.hold_shape ?? null; // the one answer every hold door reads (2026-11-11)
+      conceptCastsQuote = route.castsQuote ?? null;
       conceptAskedMechanic = route.askedMechanic ?? null;
       if (route.resolvedType) { resolvedType = route.resolvedType; typeStep = 'the route call'; }
       logger.log('[route]', `${route.line}${route.role && route.role !== route.archetype ? ` (${route.role})` : ''} type=${resolvedType ?? '?'} mechanics=${route.mechanics.join(', ') || 'none'} — ${route.notes.join(' | ')}`);
@@ -1710,6 +1712,7 @@ async function generateStatblockEngine(edition) {
           bane: conceptBane ?? null,
           holds: conceptHolds,
           hold_shape: conceptHoldShape,
+          castsQuote: conceptCastsQuote,
           askedMechanic: conceptAskedMechanic, // selects templates by DECLARED mechanic, ahead of any word rule
           themes: conceptThemes ?? null, // the call's own read of the creature's substance, for the alias guard
           rejectedCanon: conceptRejectedCanon,

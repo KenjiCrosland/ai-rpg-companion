@@ -22,6 +22,7 @@ describe('A1 — the bound row is read before the spells', () => {
       sections: { Actions: [{ name: 'Spellcasting', text: 'casts one of the following spells: At will: Mage Hand', clauseId: 'c1' }] },
       clauses: [{ id: 'c1', text: 'casts hold person', kind: 'mechanical' }],
       spellNames: SPELLS,
+      castsQuote: 'casts hold person', // the route call's validated words about magic
     });
     expect(led[0]).toMatchObject({ status: 'open', reason: 'spell-missing' });
   });

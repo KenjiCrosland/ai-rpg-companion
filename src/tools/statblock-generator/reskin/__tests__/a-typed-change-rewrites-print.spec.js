@@ -10,6 +10,7 @@
 import { generateReskin, LACKS_RECEIPT } from '../generate.mjs';
 import { printRowsFor, asksPrintChanges, buildPrintChangesPrompt, validatePrintChanges, validatePrintChangesResponse } from '../print-changes.mjs';
 import { checkBlock } from '../checker.mjs';
+import { routeCastsQuote } from '../route.mjs';
 import corpus from '@/data/srd52-monsters.json';
 
 const entry = (n) => corpus.find((m) => m.name === n);
@@ -18,10 +19,10 @@ const EMPTY_SEAT = { attacks: [], saves: [], traits: [], strikes: [], riders: []
 const PRINT_CHANGES_HEAD = 'A game master asked for a printed D&D monster with a change of their own';
 
 /** a twist on a printed body; `changes` is what the new call answers, or a function of its prompt */
-const build = async ({ concept, body, cr, changes, path = 'twist', energy = null, archetype = 'brute' }) => {
+const build = async ({ concept, body, cr, changes, path = 'twist', energy = null, archetype = 'brute', castsQuote = null }) => {
   let cached = null; const asked = [];
   const sheet = await generateReskin({
-    mechanics: [], archetype, concept, userConcept: concept, cr, energy,
+    mechanics: [], archetype, concept, userConcept: concept, cr, energy, castsQuote,
     path: { path, print_body: body, relation: 'is', class: null },
   }, async (p0) => {
     const p = typeof p0 === 'string' ? p0 : JSON.stringify(p0);
@@ -169,7 +170,7 @@ describe('Part D — spells the GM names go on print\'s spell list', () => {
   const ZOLGA = 'Madame Zolga — fortune teller. casts hold person and mirror image';
   const spellText = (m) => rows(m).find((e) => /^Spellcasting/.test(e.name))?.text ?? '';
   test('s28: both named spells join print\'s Mage list, and every one of print\'s spells stays', async () => {
-    const { sheet } = await build({ concept: ZOLGA, body: 'Mage', cr: 8, path: 'class_npc', archetype: 'caster' });
+    const { sheet } = await build({ concept: ZOLGA, body: 'Mage', cr: 8, path: 'class_npc', archetype: 'caster', castsQuote: 'casts hold person and mirror image' });
     const t = spellText(sheet);
     expect(t).toMatch(/\*Hold Person\*/); expect(t).toMatch(/\*Mirror Image\*/);
     for (const sp of ['Detect Magic', 'Light', 'Mage Armor', 'Mage Hand', 'Prestidigitation', 'Fireball', 'Invisibility', 'Cone of Cold', 'Fly']) expect(t).toContain(`*${sp}*`);
@@ -178,6 +179,28 @@ describe('Part D — spells the GM names go on print\'s spell list', () => {
   test('a spell the GM did not name is not added', async () => {
     const { sheet } = await build({ concept: 'Madame Zolga — fortune teller who reads palms', body: 'Mage', cr: 8, path: 'class_npc', archetype: 'caster' });
     expect(spellText(sheet)).not.toMatch(/Hold Person|Mirror Image/);
+  });
+});
+
+describe('Part D reads only the GM\'s words about magic (work order of 30 November)', () => {
+  const spellText = (m) => rows(m).find((e) => /^Spellcasting/.test(e.name))?.text ?? '';
+  test('the route call\'s quote is kept only when it answered yes in the GM\'s own words', () => {
+    const typed = 'Madame Zolga — fortune teller. casts hold person and mirror image';
+    expect(routeCastsQuote({ casts: { yes: true, because: 'casts hold person and mirror image' } }, typed)).toBe('casts hold person and mirror image');
+    expect(routeCastsQuote({ casts: { yes: false, because: 'casts hold person and mirror image' } }, typed)).toBeNull(); // a no that quotes the GM is still a no
+    expect(routeCastsQuote({ casts: { yes: true, because: 'weaves powerful hexes' } }, typed)).toBeNull();
+    expect(routeCastsQuote({}, typed)).toBeNull();
+  });
+  test('"he can heal another troll" on print\'s Priest adds no Heal when the magic quote is "troll shaman"', async () => {
+    const concept = 'Grumm — troll shaman. 3/day he can heal another troll 2d8. totem that gives allies +2 to hit within 30 ft. spear.';
+    const { sheet } = await build({ concept, body: 'Priest', cr: 5, path: 'class_npc', archetype: 'caster', castsQuote: 'troll shaman' });
+    expect(spellText(sheet)).toMatch(/\*Spirit Guardians\*/); // print's Priest list is on the sheet
+    expect(spellText(sheet)).not.toMatch(/\bHeal\b/);
+  });
+  test('"a lance and shield" on print\'s Mage adds no Shield when the route call read no magic', async () => {
+    const { sheet } = await build({ concept: 'Sir Corwin — a mage with a lance and shield', body: 'Mage', cr: 8, path: 'class_npc', archetype: 'caster', castsQuote: null });
+    expect(spellText(sheet)).toMatch(/\*Cone of Cold\*/);
+    expect(spellText(sheet)).not.toMatch(/\*Shield\*/);
   });
 });
 
