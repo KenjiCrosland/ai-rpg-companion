@@ -51,6 +51,7 @@ export { hagFor, PRINT_ALIAS }; // one definition, in path.mjs (2026-11-09); re-
 import { classStats } from './classes.mjs';
 import { capsFix2024, applyCorrections as applyTextFixes, DETERMINISTIC_TEXT_RULES } from '../format-2024/generate.mjs'; // the 2024 caps pass, shared with the lint's fixer (2026-10-17) // one prerequisite stripper, shared with save-fit (stage 1b); one dangling-reference scan, shared with the checker (2026-10-16)
 import { printSelfReference, tailNamesKind } from './print-names.mjs';
+import { printRowsFor, asksPrintChanges, buildPrintChangesPrompt, validatePrintChangesResponse, validatePrintChanges } from './print-changes.mjs';
 import CORPUS_FOR_SELF_REF from '@/data/srd52-monsters.json';
 import { anatomyIn } from './header.mjs';
 import { mechanicUnkept, honestNouns, claimWordIn } from './name-claims.mjs';
@@ -1822,17 +1823,23 @@ export function isTypedAskRow(row, clauses = []) {
  * itself that this "buys no coverage credit"). The scoreboard counts receipts and anchors as
  * answered and shows handed beside them.
  */
+/**
+ * THE SPELLS A TEXT NAMES: an SRD spell's name as a whole phrase, any case. One reader, shared by
+ * the ledger (which asks whether a named spell is on the sheet) and the print-canon spell list
+ * (which puts it there, Part D of the 29 November work order). The names are a closed list.
+ */
+export function spellsNamedIn(text, spellNames = KNOWN_SPELLS) {
+  const t = String(text ?? '');
+  return [...spellNames].filter((sp) => new RegExp(`\\b${String(sp).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(t));
+}
+
 export function buildLedger({ sections = {}, clauses = [], removals = [], spellNames = null, sheet = null, trace = () => {} } = {}) {
   const rows = Object.values(sections ?? {}).flat().filter(Boolean);
   const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
   const idsOf = (r) => [...(r.clauseId ? [String(r.clauseId)] : []), ...((r.clauseIds ?? []).map(String))];
   const boundRow = (c) => rows.find((r) => r.clause === c.text) ?? rows.find((r) => idsOf(r).includes(String(c.id)));
   // the SRD names the lint already holds; a named spell is answered by its own name and nothing else
-  const namedSpells = (text) => {
-    if (!spellNames) return [];
-    const t = String(text ?? '');
-    return [...spellNames].filter((sp) => new RegExp(`\\b${String(sp).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(t));
-  };
+  const namedSpells = (text) => (spellNames ? spellsNamedIn(text, spellNames) : []);
   const spellsOnSheet = rows.filter((r) => /Spellcasting|casts? (?:the )?\*?[A-Z]/.test(String(r.text ?? '')) || /spell/i.test(String(r.name ?? ''))).map((r) => String(r.text ?? '')).join(' ');
   const out = [];
   for (const c of clauses) {
@@ -2659,7 +2666,7 @@ const clauseWords = (t) => [...new Set(String(t ?? '').toLowerCase().split(/[^a-
 // negation, with a privative adjective (-less, blind, mute, hollow), or with a
 // verb of loss (lost, stripped, severed) — this is a RECEIPT check on the call's
 // answer, never a detector (a detector is what NEG_CUE failed to be)
-const LACKS_RECEIPT = /\b(?:instead of|cannot|can't|can not|never|no longer|without|doesn't|does not|don't|do not|unable|isn't|is not|not|lacks?|has no|have no|no)\b|\b\w{3,}less\b|\b(?:lost|lose|loses|losing|stripped|robbed|torn|severed|missing|gone|devoid|bereft|blind|mute|deaf|dumb|maimed|amputated|hollow|empty|ruined|burnt|burned)\b/i;
+export const LACKS_RECEIPT = /\b(?:instead of|cannot|can't|can not|never|no longer|without|doesn't|does not|don't|do not|unable|isn't|is not|not|lacks?|has no|have no|no)\b|\b\w{3,}less\b|\b(?:lost|lose|loses|losing|stripped|robbed|torn|severed|missing|gone|devoid|bereft|blind|mute|deaf|dumb|maimed|amputated|hollow|empty|ruined|burnt|burned)\b/i;
 // STAGE 3 ITEM 3 (owner's fix order, 2026-10-16). The GM's trigger, frequency
 // and shape ride as CLOSED fields on the main call — no new call, so no new
 // cost — and the engine checks the landed row against them. A field an LLM
@@ -4177,7 +4184,19 @@ export async function generateReskin(options, callLLM) {
     }
   }
   const reskinPrompt = buildReskinPrompt(scaled, { concept, userTyped: options.userConcept ?? concept, removed, takenNames: options.takenNames ?? [], signatureElements: (options.signatureElements ?? []).map((x) => (typeof x === 'string' ? readPhrases(x) : x && typeof x.text === 'string' ? { ...x, text: readPhrases(x.text) } : x)), /* the concept call's elements carry the raw "fire at will" — rewritten before the naming pass sees them (2026-10-01) */ energy: options.energy ?? null, mix: options.mix ?? null, mind: options.mind ?? null, resolvedType: options.resolvedType ?? null, fixedName });
-  const raw = await callLLM(reskinPrompt, validateReskinResponse);
+  const rawP = callLLM(reskinPrompt, validateReskinResponse);
+  // WHICH OF PRINT'S OWN ROWS THE GM'S WORDS CHANGE (ruling 3, Part A of the 29 November work order).
+  // Asked beside the naming call, so it adds no wait, and issued AFTER it so a stand-in that answers
+  // calls in order still reaches the naming prompt first. Applied once the sheet is finished, before
+  // the lint and the audit read it. A failure is no changes: the exception does not happen.
+  const printChangesAsk = (() => {
+    const body = pcPlain?.name ?? null; const typed = String(options.userConcept ?? concept ?? '');
+    const entry = body ? (printBlocks.find((m) => m.name === body) ?? null) : null;
+    const rows = entry ? printRowsFor(entry) : [];
+    if (!asksPrintChanges({ path: pathD?.path ?? null, body, typed, rows })) return null;
+    return { body, typed, rows, answer: callLLM(buildPrintChangesPrompt({ body, rows, typed }), validatePrintChangesResponse).catch((err) => ({ failed: String(err?.message ?? err) })) };
+  })();
+  const raw = await rawP;
   let p = (() => { try { return normalizeTypeFields(JSON.parse(String(raw).replace(/^```json\s*|```\s*$/g, '').trim())); } catch { return null; } })();
   if (!p) throw new Error('reskin call failed — the pilot fails loudly, never silently');
   p.wildcard = ''; p.wildcard_economy = 'action'; delete p.trait_wildcard; // the defect checker and the weld read these; nothing free-text exists
@@ -10909,6 +10928,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
               .filter((l) => (which === 'aw' ? /At Will:/i.test(l) : /\d\/Day/i.test(l)))
               .flatMap((l) => [...l.matchAll(/\*([A-Z][^*]*?)\*/g)].map((x) => x[1].trim()));
             const chassisAw = spellNames(sameRules.text, 'aw'); const chassisDl = spellNames(sameRules.text, 'dl');
+            const chassisText = String(sameRules.text ?? '').replace(/\*\*/g, '');
             const tx0 = asInline(r.text).replace(/\bDC \d+\b/g, `DC ${dc0}`); sameRules.text = tx0.charAt(0).toUpperCase() + tx0.slice(1); sameRules.print = true; sameRules.rules = true;
             const want = [...LINE].reverse().find((t) => Number(cr) >= t.cr);
             const haveAw = spellNames(sameRules.text, 'aw'), haveDl = spellNames(sameRules.text, 'dl');
@@ -10924,6 +10944,26 @@ Return ONLY JSON with EXACTLY these corrected pieces:
                   : `${sameRules.text}\n- **1/Day Each:** ${addDl.map((x) => `*${x}*`).join(', ')}`;
                 trace('print canon: spell list topped up —', `the ${pc.name}'s list is written for CR ${pc.cr} and this sheet is CR ${cr}; print's own spells stand and the chassis's add ${[...addAw, ...addDl].join(', ')} to reach print's dedicated-caster size at this CR (${want.aw} at will, ${want.dl} daily)`);
               }
+            }
+            // SPELLS THE GM NAMES GO ON THE LIST, WHATEVER BODY THE CREATURE SITS ON (owner, 25 November;
+            // Part D of the 29 November work order). Madame Zolga "casts hold person and mirror image",
+            // and print's Mage list replaced the one that carried Hold Person. Print's own spells are
+            // never removed. A spell the engine's list carried keeps the frequency that list gave it,
+            // since it has been through the engine's rules; any other goes on 1/Day Each, as the top-up
+            // above adds a daily spell.
+            {
+              const onList = new Set([...spellNames(sameRules.text, 'aw'), ...spellNames(sameRules.text, 'dl')].map((x) => x.toLowerCase()));
+              const named = spellsNamedIn(options.userConcept ?? concept).filter((sp) => !onList.has(sp.toLowerCase()));
+              const added = [];
+              for (const sp of named) {
+                const line = chassisText.split('\n').find((l) => (/At Will:/i.test(l) || /\d\/Day/i.test(l)) && new RegExp(`\\*${sp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\*`, 'i').test(l));
+                const label = line ? (/At Will:/i.test(line) ? 'At Will' : (/(\d\/Day(?: Each)?)/i.exec(line)?.[1] ?? '1/Day Each')) : '1/Day Each';
+                const labelRe = new RegExp(`(\\*\\*${label.replace('/', '\\/')}:\\*\\*\\s*)([^\\n]*)`, 'i');
+                if (labelRe.test(sameRules.text)) sameRules.text = sameRules.text.replace(labelRe, (m0, lead, list) => `${lead}${list}, *${sp}*`);
+                else sameRules.text = `${sameRules.text}\n- **${label}:** *${sp}*`;
+                added.push(`${sp} (${label})`);
+              }
+              if (added.length) trace('print canon: spell list —', `the GM named ${added.map((x) => x.replace(/ \(.*\)$/, '')).join(' and ')}; added at ${added.map((x) => /\((.*)\)$/.exec(x)[1]).join(', ')} beside the ${pc.name}'s own`);
             }
             trace('print canon row:', `Actions/Spellcasting — print's own list replaces the chassis's`); continue;
           }
@@ -11992,6 +12032,53 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     if (!want.length || want.includes(sv[1])) continue;
     e.text = e.text.replace(sv[0], sv[0].replace(sv[1], want[0]));
     trace('save re-derived after a retype:', `${sec}/${String(e.name).replace(/ \(.*\)$/, '')} — a ${sv[1]} save for a condition the row IMPOSES, which calls for ${want.join(' or ')} (A2: a condition the row merely requires does not pick the stat)`);
+  }
+  // A TYPED CHANGE TO A PRINTED MONSTER CHANGES PRINT'S OWN ROW (owner's ruling 3, 25 November;
+  // Parts B and C of the 29 November work order). The call beside the naming call named the row and
+  // the change; here, on the finished sheet and before the lint and the audit read it, print's own
+  // row takes it. Only the row the GM named changes (owner, 29 November): "breath is necrotic"
+  // names the breath, so the Young Black Dragon's Rend and its Acid immunity stay print's.
+  if (printChangesAsk) {
+    const ans = await printChangesAsk.answer;
+    const recPC = Array.isArray(monster.generation?.clauses) ? monster.generation.clauses : (clauseRecord ?? []);
+    const keptLacks = recPC.filter((c) => c.polarity === 'lacks').map((c) => c.lackQuote ?? c.text);
+    const { kept, refused } = ans?.failed ? { kept: [], refused: [] } : validatePrintChanges(ans, { rows: printChangesAsk.rows, typed: printChangesAsk.typed, keptLacks });
+    monster.generation.print_changes = { kept, refused, ...(ans?.failed ? { failed: ans.failed } : {}) };
+    trace('typed change asked:', ans?.failed ? `the call failed (${ans.failed}) — no changes, print's rows stand` : `${kept.length} kept, ${refused.length} refused`);
+    for (const c of refused) trace('typed change refused:', `${c.change} ${c.row}${c.to ? ` to ${c.to}` : ''} «${c.quote}» — ${c.why}`);
+    const bareN = (n) => String(n ?? '').replace(/ \(.*\)$/, '').trim();
+    const normQ = (t) => String(t ?? '').toLowerCase().replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const printRowOnSheet = (name) => {
+      for (const [sec, es] of Object.entries(monster.sections ?? {})) { const e = (es ?? []).find((x) => x?.print && bareN(x.name).toLowerCase() === String(name).toLowerCase()); if (e) return { sec, es, e }; }
+      return null;
+    };
+    for (const c of kept) {
+      const hit = printRowOnSheet(c.row);
+      if (!hit) { trace('typed change:', `${c.row} is not on this sheet as print's row — nothing to change («${c.quote}»)`); continue; }
+      const { sec, es, e } = hit;
+      if (c.change === 'remove') {
+        es.splice(es.indexOf(e), 1);
+        trace('typed change:', `${sec}/"${e.name}" leaves — the GM typed "${c.quote}"`);
+        sweepDeadName(monster.sections, e.name, null, trace);
+        continue;
+      }
+      // damage_type: the dealt damage of print's energy becomes the typed one; print's save, DC, dice, area and recharge stand
+      const was = e.name; const t0 = e.text;
+      e.text = String(e.text ?? '').replace(new RegExp(`(\\d+ \\([^)]*\\) )${c.from}( damage)`, 'g'), `$1${c.to}$2`);
+      if (e.text === t0) { trace('typed change:', `${sec}/"${e.name}" deals no ${c.from} in the form print writes it — nothing to change («${c.quote}»)`); continue; }
+      if (new RegExp(`\\b${c.from}\\b`).test(e.name ?? '')) {
+        e.name = String(e.name).replace(new RegExp(`\\b${c.from}\\b`, 'g'), c.to);
+        sweepDeadName(monster.sections, was, e, trace, { renamed: true });
+      }
+      // the row now answers the clause the GM's quote is in, so the ledger reads it answered
+      const cl = recPC.find((x) => !x.head && x.kind === 'mechanical' && normQ(x.text).includes(normQ(c.quote)))
+        ?? recPC.find((x) => !x.head && x.kind === 'mechanical' && normQ(c.quote).includes(normQ(x.text)));
+      if (cl) {
+        if (!e.clause) { e.clause = cl.text; e.clauseBy = 'receipt'; }
+        if (cl.id && !e.clauseId) e.clauseId = cl.id; else if (cl.id && String(e.clauseId) !== String(cl.id)) e.clauseIds = [...new Set([...(e.clauseIds ?? []), String(cl.id)])];
+      }
+      trace('typed change:', `${sec}/"${was}" is now "${e.name}" dealing ${c.to} — the GM typed "${c.quote}"; print's numbers stand${cl ? ` (answers "${cl.text}")` : ''}`);
+    }
   }
   {
     // THE LINT'S OWN DETERMINISTIC FIXES RUN HERE TOO (the forty's one FAIL, 2026-10-19). The reskin

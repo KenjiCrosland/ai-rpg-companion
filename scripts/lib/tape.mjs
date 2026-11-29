@@ -26,6 +26,8 @@ export const CALL_FAMILIES = [
   { name: 'seed', builder: 'buildSeedSynthesisPrompt', file: 'reskin/generate.mjs', head: 'Fuse these randomly rolled traits' },
   { name: 'identity', builder: 'buildIdentityPrompt', file: 'format-2024/generate.mjs', head: "Sketch this D&D monster concept's combat identity" },
   { name: 'reskin', builder: 'buildReskinPrompt', file: 'reskin/generate.mjs', head: 'You are reskinning a mechanical monster chassis' },
+  // Asked beside the naming call on a twist on a printed body (ruling 3, the 29 November work order).
+  { name: 'print-changes', builder: 'buildPrintChangesPrompt', file: 'reskin/print-changes.mjs', head: 'A game master asked for a printed D&D monster with a change of their own' },
   { name: 'idea', builder: 'buildIdeaPrompt', file: 'reskin/templates.mjs', head: 'You are inventing the SIGNATURE ability' },
   { name: 'fit', builder: 'buildFitPrompt', file: 'reskin/templates.mjs', head: "A monster's signature ability has been described in plain words" },
   { name: 'seat', builder: 'buildSeatPrompt', file: 'reskin/author.mjs', head: 'You are writing ONE ability for a D&D monster' },
