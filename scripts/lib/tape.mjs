@@ -45,6 +45,34 @@ export const CALL_FAMILIES = [
 
 export const FAMILY_NAMES = CALL_FAMILIES.map((f) => f.name);
 
+/**
+ * A TEMPLATE-PICKING PROMPT SPLIT INTO ITS MENU AND EVERYTHING ELSE (work order of 30 November,
+ * Part A). The menu is the run of "- <id> [" lines after the "TEMPLATES:" line; every one of the
+ * recorded forties' 154 `fit` prompts has one.
+ */
+export const fitMenuOf = (prompt) => {
+  const lines = String(prompt ?? '').split('\n');
+  const i = lines.indexOf('TEMPLATES:');
+  if (i < 0) return null;
+  let j = i + 1;
+  while (j < lines.length && /^- [a-z0-9:-]+ \[/.test(lines[j])) j += 1;
+  const menu = lines.slice(i + 1, j);
+  return { ids: menu.map((l) => /^- ([a-z0-9:-]+) \[/.exec(l)[1]), outside: [...lines.slice(0, i + 1), ...lines.slice(j)].join('\n') };
+};
+
+/**
+ * ONLY THE CATALOG'S WORDING DIFFERS between two `fit` prompts: the same template ids, offered in
+ * the same order, and every line outside the menu the same. Then the recorded pick is a valid
+ * answer to the new prompt — the model was choosing between the same templates in the same
+ * situation, and only how a template is worded moved. Anything else is a real miss. A prompt of
+ * another call never passes: its opening line, which is outside the menu, is another call's.
+ */
+export const onlyCatalogTextDiffers = (oldPrompt, newPrompt) => {
+  const a = fitMenuOf(oldPrompt); const b = fitMenuOf(newPrompt);
+  if (!a || !b || a.outside !== b.outside || a.ids.length !== b.ids.length) return false;
+  return a.ids.every((id, k) => id === b.ids[k]);
+};
+
 /** Which call this is, by the line its builder opens with. 'unknown' is reported, never guessed at. */
 export const familyOf = (prompt) => {
   const p = String(prompt ?? '').trim();

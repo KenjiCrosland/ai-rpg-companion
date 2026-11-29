@@ -27,7 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { buildTape, takeAnswer, unusedAnswers, decide, formatMiss, familyOf, MISS_BODY, FAMILY_NAMES, sheetsDiffer, differingFields, onlyKeyOrderDiffers , notReplayable} from './lib/tape.mjs';
+import { buildTape, takeAnswer, unusedAnswers, decide, formatMiss, familyOf, MISS_BODY, FAMILY_NAMES, sheetsDiffer, differingFields, onlyKeyOrderDiffers , notReplayable, hasAnswer, onlyCatalogTextDiffers } from './lib/tape.mjs';
 import { ARMS, ARM_NAMES } from './lib/arms.mjs';
 // the engine's own reader for a CR typed in the words, so the harness and the page agree (item 0.4)
 import { crFromPrompt } from '../src/tools/statblock-generator/reskin/lexicon.mjs';
@@ -70,6 +70,15 @@ const recording = args.includes('--record');
 // THE RIBBON IS PARKED AND OFF BY DEFAULT (owner, 2026-11-23). `--ribbons` turns it on, which is
 // what a replay of baseline-2026-11-23 needs; every other run reproduces the product's default.
 const ribbons = args.includes('--ribbons');
+// RE-KEY THE TAPES WHEN ONLY THE CATALOG'S WORDING CHANGED (work order of 30 November, Part A).
+// A template's rules text is shown on the template-picking call, so one sentence changed in one
+// template changes that prompt on most sheets of both forties, and re-recording from that call would
+// re-roll which template each sheet picked. With this flag, a `fit` prompt that has no recorded
+// answer is served the recorded pick of a `fit` call in the same generation that offered the same
+// template ids in the same order with every other line the same: only how a template is worded
+// moved, so the recorded choice stands. Any other difference is a real miss. Use it with
+// `--only N --live-from miss --record`, one sheet at a time.
+const rekeyCatalog = args.includes('--rekey-catalog');
 // THREE REPLAY MODES (2026-11-16).
 //   strict        (default) a hit is served, a miss FAILS. What proves a refactor.
 //   pass-through  a miss goes LIVE, so a prompt change can be tried without paying for a forty.
@@ -186,6 +195,7 @@ const run = async () => {
   let callLog = [];          // record mode: what this generation asked and was told
   let served = null;         // replay mode: prompt text -> queue of raw response bodies
   let caseCalls = [];        // …and this generation's recorded calls, for an arm that looks one up by its CALL
+  let rekeyUsed = new Set(); let rekeyed = 0; // --rekey-catalog: recorded `fit` calls already carried over in this generation
   let replayMiss = null;     // replay mode: the first prompt with no recorded answer
   let missCount = 0;         // …and how many there were in all, including any after the sheet was saved
   const shapeOf = (req) => {
@@ -280,6 +290,16 @@ const run = async () => {
           return;
         }
       }
+      if (rekeyCatalog && familyOf(armed) === 'fit' && !hasAnswer(served, armed)) {
+        const k = caseCalls.findIndex((c, idx) => !rekeyUsed.has(idx) && onlyCatalogTextDiffers(c.prompt, armed));
+        if (k >= 0) {
+          rekeyUsed.add(k); rekeyed += 1; fromTape += 1;
+          const body = caseCalls[k].response;
+          callLog.push({ prompt: armed, response: body }); // the new recording holds the recorded pick under the prompt that was actually asked
+          await route.fulfill({ status: 200, contentType: 'application/json', body });
+          return;
+        }
+      }
       const d = decide({ mode, liveFrom, prompt: armed, tape: served, afterNamed });
       if (d.flips) afterNamed = true;
       if (d.use === 'tape') {
@@ -370,6 +390,7 @@ const run = async () => {
       // one queue per distinct prompt, in the order recorded
       served = buildTape(replayCases[i]?.calls ?? []);
       caseCalls = replayCases[i]?.calls ?? [];
+      rekeyUsed = new Set(); rekeyed = 0;
     }
 
     // Google-Fonts <link>s keep `load` pending in headless — domcontentloaded
@@ -612,6 +633,7 @@ const run = async () => {
       }
       if (missCount) lines.push(`[harness] ${missCount} prompt(s) had no recorded answer during this entry: ${Object.entries(missFamilies).map(([k, v]) => `${k} x${v}`).join(', ')}`);
       if (arm) lines.push(`[harness] arm "${armName}": ${arm.why} — ${armedPrompts} prompt(s) rewritten, ${armedAnswers} answer(s) rewritten`);
+      if (rekeyCatalog) lines.push(`[harness] rekey-catalog: ${rekeyed} template-picking call(s) carried over from the tape — only the catalog's wording differed`);
       if (mode !== 'strict' || arm) lines.push(`[harness] ${fromTape} call(s) from the tape, ${wentLive} live${liveFrom ? ` (live from the ${liveFrom} call onward)` : ''}`);
       // WHAT THE TAPE WAS CUT AGAINST. The key is the user turn only, so a changed system turn or
       // model is invisible to it — and every answer on the tape was given under the old ones.
