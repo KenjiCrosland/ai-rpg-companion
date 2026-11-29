@@ -284,6 +284,9 @@ export const ASKED_MECHANICS = ['swallow', 'gaze', 'snare', 'grapple', 'shove', 
 
 export const EXTRA_MECHANICS = ['gaze', 'teleport', 'aura', 'breath', 'snare', 'thrown-weapon', 'grapple']; // 'summon' retired with the group templates (owner 2026-09-28): the tag opened the CR<=2 wildcard slot for a mechanic nothing renders
 const TYPES = ['Aberration', 'Beast', 'Celestial', 'Construct', 'Dragon', 'Elemental', 'Fey', 'Fiend', 'Giant', 'Humanoid', 'Monstrosity', 'Ooze', 'Plant', 'Undead'];
+/** The route call's creature type, validated against the fourteen. One definition: `chooseLine`
+ * reads it, and so does the path settlement that needs it before `chooseLine` runs. */
+export const routeCreatureType = (parsed) => (TYPES.includes(parsed?.creature_type) ? parsed.creature_type : null);
 
 /** The family a user-picked menu role maps to (artillery and controller are the caster family). */
 export function familyFor(menuRole) {
@@ -415,7 +418,7 @@ export function chooseLine(parsed, { text, menuRole = null, rawText = null, path
   const notes = [];
   const family = familyFor(menuRole);
   const allowed = shelfFor(menuRole); // the role's shelf: its family, plus the non-magic lines that do an artillery/controller job
-  const resolvedType = TYPES.includes(parsed?.creature_type) ? parsed.creature_type : null;
+  const resolvedType = routeCreatureType(parsed);
   const resolvedSize = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].find((z) => z.toLowerCase() === String(parsed?.size ?? '').trim().toLowerCase()) ?? null;
   const noPhantom = () => (resolvedType && NOT_PHANTOM_TYPES.includes(resolvedType)) || (resolvedSize && NOT_PHANTOM_SIZES.includes(resolvedSize));
   const noPhantomWhy = () => (resolvedType && NOT_PHANTOM_TYPES.includes(resolvedType) ? `a ${resolvedType} has a body; a phantom has none` : `a ${resolvedSize} body is not incorporeal — print's incorporeals are Medium and smaller`);

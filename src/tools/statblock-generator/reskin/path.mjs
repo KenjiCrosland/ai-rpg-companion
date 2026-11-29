@@ -129,21 +129,31 @@ export function namesInTheWords(text, { edition = '2024', peoples = false } = {}
     .sort((a, b) => b.len - a.len || a.at - b.at);
 }
 
-export function corpusEntry(name, { edition = '2024' } = {}) {
+export function corpusEntry(name, opts = {}) { return corpusEntryHow(name, opts)?.entry ?? null; }
+
+/**
+ * THE SAME LOOKUP, SAYING HOW IT FOUND THE BODY (B1, 2026-11-29). `how` is one of:
+ *   exact — the name IS a corpus name (2024, or 2014 on a 2014 sheet)
+ *   tail  — a corpus name ENDS the name ("Cave Troll" is the Troll): English puts the kind last
+ *   head  — a corpus name sits FIRST or in the MIDDLE ("Assassin Vine", "Stone Giant Exile")
+ *   alias — the name is the head of a 2024 block ("Kobold" for the Kobold Warrior)
+ * Only `head` is ever questioned, by `settleVariantBody` below; the lookup itself is unchanged.
+ */
+export function corpusEntryHow(name, { edition = '2024' } = {}) {
   const n = stripArticle(name); if (!n) return null;
-  const exact = CORPUS.find((b) => norm(b.name) === n); if (exact) return exact;
-  if (edition === '2014') { const in2014 = CORPUS_2014.find((b) => norm(b.name) === n); if (in2014) return in2014; }
+  const exact = CORPUS.find((b) => norm(b.name) === n); if (exact) return { entry: exact, how: 'exact' };
+  if (edition === '2014') { const in2014 = CORPUS_2014.find((b) => norm(b.name) === n); if (in2014) return { entry: in2014, how: 'exact' }; }
   // a VARIANT the call named ("Cave Troll", "Stone Giant Exile") is the printed creature its
   // tail names — a closed-fact lookup (the longest corpus name the answer contains as whole words — tail or head), not a
   // reading of the GM's words; probe 2026-10-19: "Cave Troll" was refused and the troll went homebrew
   const within = CORPUS.filter((b) => new RegExp(`(?:^| )${norm(b.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?: |$)`).test(n)).sort((a, b) => b.name.length - a.name.length);
-  if (within[0]) return within[0];
+  if (within[0]) return { entry: within[0], how: n.endsWith(` ${norm(within[0].name)}`) ? 'tail' : 'head' };
   // THE OTHER DIRECTION, which this function never had: the name may be the HEAD of a print
   // block rather than contain one. 2024 renamed the commons with a role suffix, so a GM (or the
   // call) says "Kobold" where print says "Kobold Warrior". `printAliasFor` is the same closed
   // fact `printCanonFor` reads, so the two lookups now agree instead of disagreeing.
   const aliased = printAliasFor(n, name);
-  if (aliased) { const hit = CORPUS.find((b) => norm(b.name) === norm(aliased)); if (hit) return hit; }
+  if (aliased) { const hit = CORPUS.find((b) => norm(b.name) === norm(aliased)); if (hit) return { entry: hit, how: 'alias' }; }
   return null;
 }
 /** a print body whose block is a person — an NPC stat block or a folk; a class word outranks it (the brief's precedence) */
@@ -244,8 +254,8 @@ export function readPath(raw, { concept = '', edition = '2024' } = {}) {
   if (ASSEMBLIES.includes(a)) out.assembly = a; else refused.push(`assembly "${p.assembly}" is not twist|class_npc|homebrew`);
   if (p.assembly_receipt && isSpan(p.assembly_receipt, concept)) out.receipts.assembly = String(p.assembly_receipt).trim(); else if (p.assembly_receipt) refused.push(`assembly receipt "${p.assembly_receipt}" is not a span of the GM's words`);
   if (p.print_body != null && String(p.print_body).trim() && !/^null$/i.test(String(p.print_body))) {
-    const hit = corpusEntry(p.print_body, { edition });
-    if (hit) out.print_body = hit.name; else refused.push(`print_body "${p.print_body}" is not in the corpus`);
+    const found = corpusEntryHow(p.print_body, { edition }); const hit = found?.entry ?? null;
+    if (hit) { out.print_body = hit.name; out.named = String(p.print_body).trim(); out.found = found.how; } else refused.push(`print_body "${p.print_body}" is not in the corpus`);
     if (hit && p.print_body_receipt && isSpan(p.print_body_receipt, concept)) out.receipts.print_body = String(p.print_body_receipt).trim();
     else if (hit) { refused.push(`print_body receipt "${p.print_body_receipt ?? ''}" is not a span of the GM's words — the body is refused with it`); out.print_body = null; }
   }
@@ -435,6 +445,41 @@ export function dispatch({ name = '', concept = '', role = null, edition = '2024
   const properName = /^(?:[A-Z][\w'-]*\s*){1,3}$/.test(`${nameT} ${conceptT}`.trim()) && !/^(?:a|an|the)\b/i.test(conceptT); // a personal name alone (Grik, Dame Oriel) — a lower-case "pumpkin king" is an invented creature with a title (owner, 2026-10-19)
   if (read.assembly === 'class_npc' && words(conceptT).length <= 3 && properName) return { path: 'class_npc', by: 'call', print_body: null, relation: null, class: null, species: read.species, title: read.title, receipt: read.receipts.assembly ?? conceptT };
   return { path: 'homebrew', by: 'call', print_body: body ?? null, relation: body ? rel : null, class: null, species: read.species, title: read.title, receipt: read.receipts.assembly ?? (body ? `${body} (resembles)` : 'no published body named') };
+}
+
+/**
+ * A BODY FOUND INSIDE A LONGER NAME IS CHECKED AGAINST THE ROUTE CALL'S TYPE (B1, Fable's work
+ * order of 29 Nov). "assassin vine" shipped as a twist on the Assassin — a Plant with a Shortsword,
+ * a Light Crossbow and Cunning Action — because `corpusEntry`'s variant rule found "Assassin" inside
+ * "Assassin Vine", a Monster Manual creature the SRD does not hold.
+ *
+ * Position decides first. A corpus name that ENDS what the call named stands untouched: a cave
+ * troll is a troll, whatever else the GM says of it. A corpus name FIRST or in the middle stands only
+ * when the route call's creature type is the entry's. Exact names and aliases never reach here: the
+ * route types print's Fey goblinoids Humanoid, and the Bugbear Warrior is still the Bugbear.
+ *
+ * Type alone could not decide, as Fable measured: on 24 twists the route's type differs from
+ * print's on four, and three of those bodies are right (the undead dragon, the horse-sized cat, the
+ * wyvern's rider). Measured too: the path call answered an exact printed name for every phrasing of
+ * an undead stone giant or cave troll tried, so this meets a body only when the call names something
+ * the data does not hold.
+ *
+ * It reads the position of a closed-fact name inside the call's own answer and compares an enum
+ * from a call with a field of the corpus. Nothing here reads what the GM's words mean.
+ *
+ * Runs after the route and path calls have both returned, before `chooseLine` reads the path. A
+ * decision made by code, a failed one, or one without a read passes through untouched. No route
+ * type, no question: the body stands as it did.
+ */
+export function settleVariantBody(decision, read, { routeType = null, fields = {} } = {}) {
+  if (!decision || decision.failed || decision.by !== 'call' || !read) return decision;
+  if (read.found !== 'head' || !read.print_body || decision.print_body !== read.print_body || !routeType) return decision;
+  const entry = corpusEntry(read.print_body, { edition: fields.edition ?? '2024' });
+  const printType = String(entry?.type ?? '');
+  if (!printType || printType.toLowerCase() === String(routeType).toLowerCase()) return decision;
+  const why = `print_body "${read.named}" reached the ${read.print_body} only by a word inside the name, and the route call types this creature ${routeType} where the ${read.print_body} is ${printType} — no print body`;
+  const cleared = { ...read, print_body: null, relation: null, found: null, receipts: { ...read.receipts, print_body: undefined }, refused: [...(read.refused ?? []), why] };
+  return { ...dispatch(fields, cleared), refusedBody: why };
 }
 
 /** What the canon matcher decided, in the dispatcher's vocabulary — for the shadow comparison. */

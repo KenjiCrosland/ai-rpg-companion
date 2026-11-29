@@ -344,8 +344,8 @@ import challengeRatingData from '@/data/challengeRatings.json';
 import { createStatblockPrompts } from "@/prompts/monster-prompts.mjs";
 import { canGenerateStatblock } from "@/util/can-generate-statblock.mjs";
 import { filterVerdicts, rejectedCanon } from './reskin/lexicon.mjs';
-import { buildRoutePrompt, validateRouteResponse, chooseLine } from './reskin/route.mjs';
-import { buildPathPrompt, validatePathResponse, readPath, dispatch as dispatchPath, pathLine } from './reskin/path.mjs';
+import { buildRoutePrompt, validateRouteResponse, chooseLine, routeCreatureType } from './reskin/route.mjs';
+import { buildPathPrompt, validatePathResponse, readPath, dispatch as dispatchPath, pathLine, settleVariantBody } from './reskin/path.mjs';
 import { crFromPrompt, crFromWords, readPhrases, piAliasesIn } from './reskin/lexicon.mjs';
 import { ARCHETYPE_HELP, ARCHETYPE_OPTIONS } from "@/util/embedded-statblock.mjs";
 import { QUOTA_FIELDS, RESERVED_HOST_FIELDS } from "@/util/quota-storage.mjs";
@@ -1356,6 +1356,7 @@ async function generateStatblockEngine(edition) {
           // with no call; the call reads only free text. Its answer is traced as the first
           // [path] line and compared with the matcher inside the engine; it changes no sheet yet.
           const pathFields = { name: monsterName.value.trim(), concept: monsterDescription.value.trim(), cr: crFromUser ? cr : null, role: givenArchetype, edition };
+          let pathRead = null; // the path call's own read, held for the settlement after the route returns (B1)
           const pathOn = async () => {
             // (see `injectedElements` below for the sibling evidence-only override)
             // A PINNED PATH, FOR EVIDENCE RUNS ONLY (2026-11-14). Three prompts had never been
@@ -1372,6 +1373,7 @@ async function generateStatblockEngine(edition) {
             try {
               const rawP = await generateGptResponse(buildPathPrompt(pathFields), validatePathResponse, 2);
               const read = readPath(rawP, { concept: `${pathFields.name} ${pathFields.concept}`.trim(), edition });
+              pathRead = read;
               for (const r of read.refused) logger.log('[path] refused:', r);
               for (const n of read.notes ?? []) logger.log('[path] filled:', n); // a fill is not a refusal (trace 4)
               return dispatchPath(pathFields, read);
@@ -1464,7 +1466,12 @@ async function generateStatblockEngine(edition) {
           const routedP = routeOn(routeText, userConcept); // the route call is issued first; the path call rides beside it
           const pathCapped = Promise.race([pathOn(), new Promise((res) => setTimeout(() => res({ path: null, by: 'call', failed: true, print_body: null, relation: null, class: null, species: null, receipt: 'the path call did not answer within 20 s' }), 20_000))]);
           const [routedRaw, pathDecided] = await Promise.all([routedP, pathCapped]); // name — description, once (the route quoted "Flying speed of 60ft Flying speed of 60f" from the doubled text)
-          conceptPath = pathDecided; logger.log(pathLine(conceptPath, userConcept));
+          // A BODY FOUND INSIDE A LONGER NAME MEETS THE ROUTE CALL'S TYPE (B1). Here, because this is
+          // the first point both are known — the two calls race — and before `chooseLine`, which
+          // reads the path.
+          conceptPath = settleVariantBody(pathDecided, pathRead, { routeType: routeCreatureType(routedRaw?.parsed), fields: pathFields });
+          if (conceptPath?.refusedBody) logger.log('[path] refused:', conceptPath.refusedBody);
+          logger.log(pathLine(conceptPath, userConcept));
           const routed = routedRaw ? chooseLine(routedRaw.parsed, { text: routedRaw.text, rawText: routedRaw.rawText, menuRole: givenArchetype, path: conceptPath?.path ?? null }) : null; // the quote check reads the same rewritten text the model saw
           applyRoute(routed);
           // A PERSON WITH NO NAMED BODY IS A HUMANOID (owner's ruling, 2026-11-15; widened by fix E
