@@ -109,6 +109,15 @@ drawn for the job, 2 are a badly filled blank, and the rest are false alarms or 
 6. **Fix the scoreboard before using it to judge this.** 16 of 85 "asks" are not row-able and 6
    are on the sheet and counted missing.
 
+**Changed on 30 November, after the first catalog round stopped.** Rewording a template cost a
+sheet a typed answer, through the word match that decides which requests the catch-up call is
+handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the order is now:
+
+- **First, a call sorts the unanswered requests and the word match goes:**
+  `plans/HANDOFF-a-call-sorts-the-open-requests-2026-12-01.md`. It also fixes most of item 6.
+- Then the held template fixes (item 2), with the re-key already built.
+- Then item 1, by having the same sort call name a template.
+
 This is more than one round. The order above is the order of value for the least risk: 1 and 2
 change no template's meaning; 3 and 4 add to the catalog; 5 changes the writer.
 
