@@ -85,17 +85,20 @@ in the wrong shape, and **13 have nothing**.
 **Shown only the GM's words and the catalog,** the model forced a wrong fit once in 85 asks, and
 found the right template for about half of the asks that had one.
 
-**The flagged catalog rows.** 41 complaints: 18 are real holes in 11 templates' fixed text, 12 are
-the wrong template drawn for the job, 2 are a badly filled blank, 9 are false alarms.
+**The flagged catalog rows.** 41 complaints: 11 are real holes in six templates' fixed text (first
+counted as 18 in 11; print overruled four, see the work order below), 12 are the wrong template
+drawn for the job, 2 are a badly filled blank, and the rest are false alarms or print's own wording.
 
 ### What the work order should contain, sized by those numbers
 
 1. **Typed plain abilities are offered the catalog before anything is invented.** Expect it to
    catch roughly a quarter of them as the catalog stands. A clause holding two things ("invisible
    hunter with a shoulder cannon") has to be split first.
-2. **Proof 11 templates:** lure, herd, faultless-tracker, relentless-pursuit, curse-debt, wind-up,
-   swallow, snare, terror-pulse, interpose, bound. Where print has the ability, the fix is print's
-   own wording.
+2. **Proof six templates:** lure, faultless-tracker, relentless-pursuit, wind-up, snare, interpose,
+   and the shared "immune to this creature's terror" phrase. Where print has the ability, the fix
+   is print's own wording. **This is the first work order:**
+   `plans/HANDOFF-catalog-edits-without-rerolls-2026-11-30.md`, which also builds the way to edit
+   the catalog without re-rolling both forties.
 3. **Add sibling shapes for the 8 near misses.** Most are an existing effect needed as an on-hit
    rider or tied to a grapple, not a new idea.
 4. **Add templates for the families with nothing:** a companion that acts, a defensive reaction,

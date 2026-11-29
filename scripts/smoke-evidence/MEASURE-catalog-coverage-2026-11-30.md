@@ -64,6 +64,12 @@ effect, moving only when unobserved, and boss phases (1 each).
 
 ## 3. The catalog rows the audit flagged: what is actually wrong
 
+> **Corrected the same day, before any work order used it.** Checked against print, four of the
+> eleven templates below are not holes: curse-debt (8 of print's 11 curses state no end, and the
+> owner ruled that wording on 18 November), swallow, bound, and herd (left alone until print's spell
+> text can be checked). The real count is **six templates and 11 complaints**, plus one shared
+> phrase. See `plans/HANDOFF-catalog-edits-without-rerolls-2026-11-30.md`, section 2.
+
 52 catalog rows on the two forties, 34 flagged, 41 complaints, 24 templates.
 
 | What the complaint is | Complaints | |
