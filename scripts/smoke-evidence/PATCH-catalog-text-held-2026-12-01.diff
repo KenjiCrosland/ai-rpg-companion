@@ -1,0 +1,160 @@
+diff --git a/src/tools/statblock-generator/reskin/__tests__/templates.spec.js b/src/tools/statblock-generator/reskin/__tests__/templates.spec.js
+index 84f9241e..8336e949 100644
+--- a/src/tools/statblock-generator/reskin/__tests__/templates.spec.js
++++ b/src/tools/statblock-generator/reskin/__tests__/templates.spec.js
+@@ -525,7 +525,7 @@ describe('the trait shelf pass (2026-09-27): four always-on cards from the miss
+     expect(rankByVerb(templatesFor({ archetype: 'brute', cr: 6, sections: {}, section: 'trait' }), 'a stone exile whose hide crumbles into a wake of rubble and scree that pursuers slow in').slice(0, 2).map((r) => r.t.id)).toContain('aberrant-ground');
+     const ft = TEMPLATES.find((x) => x.id === 'faultless-tracker');
+     expect(ft.cite).toBeFalsy(); // an invention carries no print cite
+-    expect(renderTemplate(ft, ctx(13, 'lurker'), {}).text).toMatch(/knows the direction and distance to any creature it has damaged within the last 24 hours/);
++    expect(renderTemplate(ft, ctx(13, 'lurker'), {}).text).toMatch(/can choose that creature as its quarry, replacing any earlier one\. The creature knows the direction and distance to its quarry/); // one quarry, not a day of history (work order of 30 November)
+     expect(rankByVerb(templatesFor({ archetype: 'controller', cr: 13, sections: {}, section: 'trait' }), 'a hanged judge whose noose still tightens around the guilty from a hundred feet away; it always knows exactly where its quarry stands')[0].t.id).toBe('faultless-tracker');
+     expect(rankByVerb(templatesFor({ archetype: 'artillery', cr: 7, sections: {}, section: 'trait' }), "a lighthouse keeper whose lantern marks the drowning so her bolts find them again, tracking them through the dark")[0].t.id).toBe('faultless-tracker');
+     // Web Walker (print, 2024 text): the widow's "knows every thread of its web"
+diff --git a/src/tools/statblock-generator/reskin/library.mjs b/src/tools/statblock-generator/reskin/library.mjs
+index 5046ace6..2e882c65 100644
+--- a/src/tools/statblock-generator/reskin/library.mjs
++++ b/src/tools/statblock-generator/reskin/library.mjs
+@@ -80,7 +80,7 @@ export const LIBRARY_SEEDS = [
+     keys: ['lure', 'beguile', 'song', 'call'],
+     section: 'Actions', archetypes: ['lurker', 'caster', 'skirmisher'],
+     name: 'Luring Presence', // Dull Compliance + the Bog Lantern's live proof
+-    text: "*Wisdom Saving Throw:* DC {dc}, one creature within 30 feet that can see or hear the creature. *Failure:* The target has the Charmed condition {duration}, and while Charmed this way, it must move toward the creature by the safest available route on its turn.",
++    text: "*Wisdom Saving Throw:* DC {dc}, one creature within 30 feet that can see or hear the creature. *Failure:* The target has the Charmed condition {duration}. While Charmed this way, if the target is more than 5 feet from the creature, the target moves on its turn toward the creature by the most direct route, trying to get within 5 feet of the creature. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the creature, the target repeats the save, ending the effect on itself on a success.",
+   },
+   {
+     key: 'pacify', duration_default: 'target_end', imposes: 'Incapacitated', keys: ['transfix', 'hold', 'stillness', 'trance'],
+@@ -334,7 +334,7 @@ LIBRARY_SEEDS.push(
+     key: 'wind-up', keys: ['gather', 'charge-up', 'telegraph', 'brew'],
+     section: 'Actions', archetypes: ['brute', 'caster', 'defender'], nova: true,
+     name: 'Gathering Ruin (Recharge 5-6)', dpr_frac: 1.2,
+-    text: "The creature begins gathering destructive power, {telegraph}. At the end of its next turn, after it has moved, the power erupts. *Dexterity Saving Throw:* DC {dc}, each creature in a 20-foot Emanation originating from the creature at that moment. *Failure:* {burst} {damage_type} damage. *Success:* Half damage.",
++    text: "The creature begins gathering destructive power, {telegraph}. At the end of its next turn, the power erupts. *Dexterity Saving Throw:* DC {dc}, each creature in a 20-foot Emanation originating from the creature. *Failure:* {burst} {damage_type} damage. *Success:* Half damage.",
+   },
+   {
+     key: 'coating', keys: ['coat', 'venom', 'anoint', 'charge-weapon'],
+diff --git a/src/tools/statblock-generator/reskin/shapes.mjs b/src/tools/statblock-generator/reskin/shapes.mjs
+index 11ed2cf1..0b2cebea 100644
+--- a/src/tools/statblock-generator/reskin/shapes.mjs
++++ b/src/tools/statblock-generator/reskin/shapes.mjs
+@@ -389,7 +389,7 @@ export const SHAPES = [
+   {
+     id: 'faultless-tracker', name: 'Faultless Tracker', invented: true, // Invisible Stalker/Faultless Tracker (2014 SRD: a quarry named by its summoner) with the quarry earned by a wound; Drider's Web Walker "knows the location" is the 2024 kin
+     roles: ['skirmisher', 'brute', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'trait',
+-    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'The creature knows the direction and distance to any creature it has damaged within the last 24 hours, as long as the two of them are on the same plane of existence.'])),
++    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'When the creature damages another creature, it can choose that creature as its quarry, replacing any earlier one. The creature knows the direction and distance to its quarry as long as the two of them are on the same plane of existence.'])),
+   },
+   {
+     id: 'web-walker', augments: ['terrain_boon', 'own_medium_sight'], name: 'Web Walker', cite: 'Drider/Web Walker (CR 6); Ettercap/Web Walker (CR 2) — the 2024 text folds 2014\'s Web Sense into it', // the rafter widow's "knows every thread of its web" (critic, trait-shelf run 2026-09-27)
+@@ -580,7 +580,7 @@ export const SHAPES = [
+   {
+     id: 'relentless-pursuit', name: 'Relentless Pursuit', invented: true, // Ice Walk's clause + Faultless Tracker's quarry; the ox, the gallows, the causeway knight, the ashwalker (4 sightings)
+     roles: ['skirmisher', 'brute', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [1, 30], replaces: 'trait',
+-    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'While the creature is moving toward a creature it has damaged within the last 24 hours, the creature\'s Speed can\'t be reduced and Difficult Terrain doesn\'t cost it extra movement.'])),
++    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'While the creature is moving toward a Bloodied creature, the creature\'s Speed can\'t be reduced and Difficult Terrain doesn\'t cost it extra movement.'])),
+   },
+   {
+     id: 'bound', name: 'Bound', invented: true, // Shield Guardian/Bound (print, to an amulet) with the anchor as a place: the hour's warden "cannot leave the tower"
+@@ -743,12 +743,12 @@ export const SHAPES = [
+     // carries it: Pit Fiend 20 ft, Cloaker 60 ft, Harpy 300 ft — 3 of 3.
+     roles: ['lurker', 'artillery', 'controller', 'skirmisher'], styles: [], cr_range: [0, 30], replaces: 'signature',
+     frames: {
+-      '0-2': "*Wisdom Saving Throw:* DC {dc}, one creature within 30 feet that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}, and while Charmed this way, it must move toward the creature by the safest available route on its turn.",
+-      '3-5': "*Wisdom Saving Throw:* DC {dc}, one creature within 60 feet that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}, and while Charmed this way, it must move toward the creature by the safest available route on its turn.",
+-      '6-9': "*Wisdom Saving Throw:* DC {dc}, one creature within 60 feet that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}, and while Charmed this way, it must move toward the creature by the safest available route on its turn and can't take Reactions.",
+-      '10-12': "*Wisdom Saving Throw:* DC {dc}, each creature of the creature's choice in a 60-foot Emanation originating from the creature that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}, and while Charmed this way, it must move toward the creature by the safest available route on its turn and can't take Reactions. *Success:* The target is immune to this creature's lure for 24 hours.",
+-      '13-20': "*Wisdom Saving Throw:* DC {dc}, each creature of the creature's choice in a 90-foot Emanation originating from the creature that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}, and while Charmed this way, it must move toward the creature by the safest available route on its turn and can't take Reactions. *Success:* The target is immune to this creature's lure for 24 hours.",
+-      '21+': "*Wisdom Saving Throw:* DC {dc}, each creature of the creature's choice in a 120-foot Emanation originating from the creature that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}, and while Charmed this way, it must move toward the creature by the safest available route on its turn and can't take Reactions. *Success:* The target is immune to this creature's lure for 24 hours.",
++      '0-2': "*Wisdom Saving Throw:* DC {dc}, one creature within 30 feet that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}. While Charmed this way, if the target is more than 5 feet from the creature, the target moves on its turn toward the creature by the most direct route, trying to get within 5 feet of the creature. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the creature, the target repeats the save, ending the effect on itself on a success.",
++      '3-5': "*Wisdom Saving Throw:* DC {dc}, one creature within 60 feet that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}. While Charmed this way, if the target is more than 5 feet from the creature, the target moves on its turn toward the creature by the most direct route, trying to get within 5 feet of the creature. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the creature, the target repeats the save, ending the effect on itself on a success.",
++      '6-9': "*Wisdom Saving Throw:* DC {dc}, one creature within 60 feet that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}. While Charmed this way, if the target is more than 5 feet from the creature, the target moves on its turn toward the creature by the most direct route, trying to get within 5 feet of the creature. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the creature, the target repeats the save, ending the effect on itself on a success. While Charmed this way, the target can't take Reactions.",
++      '10-12': "*Wisdom Saving Throw:* DC {dc}, each creature of the creature's choice in a 60-foot Emanation originating from the creature that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}. While Charmed this way, if the target is more than 5 feet from the creature, the target moves on its turn toward the creature by the most direct route, trying to get within 5 feet of the creature. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the creature, the target repeats the save, ending the effect on itself on a success. While Charmed this way, the target can't take Reactions. *Success:* The target is immune to this creature's lure for 24 hours.",
++      '13-20': "*Wisdom Saving Throw:* DC {dc}, each creature of the creature's choice in a 90-foot Emanation originating from the creature that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}. While Charmed this way, if the target is more than 5 feet from the creature, the target moves on its turn toward the creature by the most direct route, trying to get within 5 feet of the creature. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the creature, the target repeats the save, ending the effect on itself on a success. While Charmed this way, the target can't take Reactions. *Success:* The target is immune to this creature's lure for 24 hours.",
++      '21+': "*Wisdom Saving Throw:* DC {dc}, each creature of the creature's choice in a 120-foot Emanation originating from the creature that can see or hear {lure_source}. *Failure:* The target has the Charmed condition {duration}. While Charmed this way, if the target is more than 5 feet from the creature, the target moves on its turn toward the creature by the most direct route, trying to get within 5 feet of the creature. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the creature, the target repeats the save, ending the effect on itself on a success. While Charmed this way, the target can't take Reactions. *Success:* The target is immune to this creature's lure for 24 hours.",
+     },
+   },
+   {
+@@ -945,7 +945,7 @@ export const SHAPES = [
+   {
+     id: 'interpose', name: 'Interpose', cite: 'Shield Guardian/Shield (CR 7)',
+     roles: ['defender', 'controller', 'artillery', 'lurker', 'skirmisher'], styles: [], cr_range: [1, 30], replaces: 'reaction', requires_style: 'warden',
+-    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, '*Trigger:* A creature within 5 feet of the creature that it guards is hit by an attack roll. *Response:* The attack hits the creature instead, and the creature has Resistance to the attack\'s damage.'])),
++    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, '*Trigger:* An ally within 5 feet of the creature is hit by an attack roll. *Response:* The attack hits the creature instead, and the creature has Resistance to the attack\'s damage.'])),
+   },
+   // THE CASTER LINE'S RIDER SECTION (the hermit's mile-bolt missed four runs
+   // with "no template exists for this section on this line"): riders that
+diff --git a/src/tools/statblock-generator/reskin/__tests__/catalog-text-and-rekey.spec.js b/src/tools/statblock-generator/reskin/__tests__/catalog-text-and-rekey.spec.js
+index 3d615261..2a100854 100644
+--- a/src/tools/statblock-generator/reskin/__tests__/catalog-text-and-rekey.spec.js
++++ b/src/tools/statblock-generator/reskin/__tests__/catalog-text-and-rekey.spec.js
+@@ -1,14 +1,64 @@
+ /**
+- * A WAY TO RE-KEY THE TAPES WHEN ONLY A TEMPLATE'S WORDING CHANGES
+- * (plans/HANDOFF-catalog-edits-without-rerolls-2026-11-30.md, Part A). The template fixes of Part B
+- * are held back: see scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md.
++ * SIX TEMPLATES' FIXED TEXT, AND A WAY TO RE-KEY THE TAPES WHEN ONLY THAT TEXT CHANGES
++ * (plans/HANDOFF-catalog-edits-without-rerolls-2026-11-30.md).
+  *
+- * A recorded template pick is carried over to a new template-picking prompt only when the same
+- * template ids are offered in the same order and every other line is the same. Proven on all 77
+- * replayable tapes of both forties: with nothing changed, re-keying leaves every tape identical.
++ * The end-of-sheet audit flagged the same sentence every time these rows were drawn: a lure that
++ * moved its target "by the safest available route" with no way out, a tracker and a pursuer that
++ * remembered every creature hurt "within the last 24 hours", a wind-up that erupted "after it has
++ * moved … at that moment", and an Interpose that protected "a creature that it guards". Print's
++ * own wording is used where print has the ability (the Harpy's Luring Song, the Goblin Boss's ally).
++ * Each test reads the row as the pipeline renders it, at a low band and a high band.
+  */
++import { TEMPLATES, renderTemplate } from '../templates.mjs';
++import { drawLibraryRow, LIBRARY_SEEDS } from '../library.mjs';
++import { pickDonor, scaleDonor } from '../scale.mjs';
+ import { onlyCatalogTextDiffers, fitMenuOf } from '../../../../../scripts/lib/tape.mjs';
+ 
++const sheet = (cr, archetype) => scaleDonor(pickDonor(cr, null, archetype), cr, { mechanics: [] });
++const ctx = (cr, archetype = 'lurker') => ({ scaled: sheet(cr, archetype), archetype, cr, energy: null, mix: 'physical', meleeName: 'Claw', imposed: [], name: 'X' });
++const render = (id, cr, archetype, fills = {}) => renderTemplate(TEMPLATES.find((t) => t.id === id), ctx(cr, archetype), fills).text;
++const libRow = (key, cr) => drawLibraryRow({ cr, dc: 10 + Math.round(cr / 2), pb: 2 + Math.floor(cr / 5), per_hit: Math.max(4, Math.round(cr * 2.2)), sections: {} },
++  { archetype: 'brute', name: 'X', shapeKey: key, imposed: [], cr });
++
++describe('the six fixed texts, as the pipeline renders them', () => {
++  test.each([[2], [7], [15]])('lure at CR %i moves its target by the most direct route and lets it save again', (cr) => {
++    const t = render('lure', cr, 'lurker', { lure_source: 'the lamp' });
++    expect(t).not.toMatch(/safest available route/);
++    expect(t).toMatch(/moves on its turn toward the creature by the most direct route, trying to get within 5 feet of the creature/);
++    expect(t).toMatch(/whenever it takes damage from a source other than the creature, the target repeats the save, ending the effect on itself on a success/);
++  });
++  test('lure keeps its Reactions clause in the bands that had one', () => {
++    expect(render('lure', 15, 'lurker')).toMatch(/While Charmed this way, the target can't take Reactions\./);
++    expect(render('lure', 2, 'lurker')).not.toMatch(/can't take Reactions/);
++  });
++  test('the stock lure row reads the same sentence as the template', () => {
++    const tail = (s) => s.slice(s.indexOf('Charmed condition'));
++    const seed = LIBRARY_SEEDS.find((s) => s.key === 'lure').text;
++    expect(tail(seed)).toBe(tail(TEMPLATES.find((t) => t.id === 'lure').frames['0-2']));
++  });
++  test.each([[3], [13]])('faultless-tracker at CR %i follows one chosen quarry, not a day of history', (cr) => {
++    const t = render('faultless-tracker', cr, 'lurker');
++    expect(t).not.toMatch(/within the last 24 hours/);
++    expect(t).toMatch(/can choose that creature as its quarry, replacing any earlier one/);
++  });
++  test.each([[3], [13]])('relentless-pursuit at CR %i keys on a Bloodied creature', (cr) => {
++    const t = render('relentless-pursuit', cr, 'brute');
++    expect(t).not.toMatch(/within the last 24 hours/);
++    expect(t).toMatch(/moving toward a Bloodied creature/);
++  });
++  test.each([[5], [12]])('the wind-up at CR %i erupts at the end of its next turn, from where the creature is', (cr) => {
++    const r = libRow('wind-up', cr)?.row;
++    expect(r?.text).toBeDefined();
++    expect(r.text).not.toMatch(/after it has moved|at that moment/);
++    expect(r.text).toMatch(/At the end of its next turn, the power erupts/);
++  });
++  test.each([[3], [11]])('interpose at CR %i protects an ally beside it', (cr) => {
++    const t = render('interpose', cr, 'defender');
++    expect(t).not.toMatch(/that it guards/);
++    expect(t).toMatch(/An ally within 5 feet of the creature is hit by an attack roll/);
++  });
++});
++
+ describe('re-keying a tape when only the catalog wording changed', () => {
+   const fit = (menu, outside = 'THE IDEA: it sings.') => `A monster's signature ability has been described in plain words. x\n${outside}\nTEMPLATES:\n${menu.join('\n')}\nTHE CLASSIFICATION DECIDES. y`;
+   const a = fit(['- lure [Actions]: old lure text', '- herd [Actions]: herd text']);
