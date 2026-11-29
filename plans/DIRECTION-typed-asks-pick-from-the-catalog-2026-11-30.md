@@ -113,9 +113,11 @@ drawn for the job, 2 are a badly filled blank, and the rest are false alarms or 
 sheet a typed answer, through the word match that decides which requests the catch-up call is
 handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the order is now:
 
-- **First, a call sorts the unanswered requests and the word match goes:**
-  `plans/HANDOFF-a-call-sorts-the-open-requests-2026-12-01.md`. It also fixes most of item 6.
-- Then the held template fixes (item 2), with the re-key already built.
+- **First, a call sorts the unanswered requests and the word match goes. Done, landed 2 December**
+  (`scripts/smoke-evidence/HANDOFF-sort-open-requests-landed-2026-12-02.md`): open typed asks 26 to 10
+  on the GM forty and 9 to 4 on the canary. It also fixed most of item 6.
+- **Then the held template fixes (item 2): the current work order,**
+  `plans/HANDOFF-land-the-held-template-fixes-2026-12-02.md`.
 - Then item 1, by having the same sort call name a template.
 
 This is more than one round. The order above is the order of value for the least risk: 1 and 2
