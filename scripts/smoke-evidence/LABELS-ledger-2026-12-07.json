@@ -1,0 +1,358 @@
+{
+ "gm01.1": {
+  "truth": "yes",
+  "why": "a Crossbow attack"
+ },
+ "gm02.1": {
+  "truth": "yes",
+  "why": "the sheet has a Halberd; the credited row is a trait that mentions it"
+ },
+ "gm04.1": {
+  "truth": "yes",
+  "why": "Net and Hand Crossbow are both attacks"
+ },
+ "gm05.1": {
+  "truth": "yes",
+  "why": "heals on a kill"
+ },
+ "gm06.1": {
+  "truth": "part",
+  "why": "Nimble Escape (Disengage or Hide) is the running half; nothing is stolen",
+  "first": "no",
+  "revised": "after reading the whole sheet, not only the credited row"
+ },
+ "gm08.1": {
+  "truth": "yes",
+  "why": "Surprise Attack is the assassin's opening strike"
+ },
+ "gm13.1": {
+  "truth": "yes",
+  "why": "a cone of fire spat"
+ },
+ "gm16.1": {
+  "truth": "no",
+  "why": "nothing fights for the cube"
+ },
+ "gm17.1": {
+  "truth": "yes",
+  "why": "Necrotic Breath"
+ },
+ "gm18.1": {
+  "truth": "no",
+  "why": "nothing keeps the rook from killing; the credited row herds"
+ },
+ "gm19.1": {
+  "truth": "yes",
+  "why": "Bound"
+ },
+ "gm19.2": {
+  "truth": "no",
+  "why": "a plain Longsword, no ring of keys"
+ },
+ "gm19.3": {
+  "truth": "no",
+  "why": "the lantern frightens; it shows no truth"
+ },
+ "gm19.4": {
+  "truth": "yes",
+  "why": "weaker while the lantern is out"
+ },
+ "gm20.1": {
+  "truth": "yes",
+  "why": "takes the shape of whoever is missed"
+ },
+ "gm20.2": {
+  "truth": "yes",
+  "why": "the lure draws the target to her"
+ },
+ "gm20.3": {
+  "truth": "no",
+  "why": "nothing binds her to the river"
+ },
+ "gm20.5": {
+  "truth": "no",
+  "why": "no drowning"
+ },
+ "gm20.6": {
+  "truth": "no",
+  "why": "no mist form"
+ },
+ "gm21.1": {
+  "truth": "no",
+  "why": "no hyena; the credited row is extra damage while Bloodied"
+ },
+ "gm21.2": {
+  "truth": "yes",
+  "why": "Flail and Longbow are both attacks"
+ },
+ "gm21.3": {
+  "truth": "no",
+  "why": "Free Bite is a plain attack with no trigger"
+ },
+ "gm21.4": {
+  "truth": "yes",
+  "why": "hits harder while Bloodied"
+ },
+ "gm22.1": {
+  "truth": "part",
+  "why": "backstory more than a request; a stored-magic burst nods at it"
+ },
+ "gm22.2": {
+  "truth": "yes",
+  "why": "casts a random spell on a hit (which spell is left to the GM)"
+ },
+ "gm22.3": {
+  "truth": "no",
+  "why": "no teleport"
+ },
+ "gm23.1": {
+  "truth": "part",
+  "why": "Rapier yes, no pistol"
+ },
+ "gm23.2": {
+  "truth": "yes",
+  "why": "Rope Swing"
+ },
+ "gm23.3": {
+  "truth": "part",
+  "why": "a Kick attack; no barrels"
+ },
+ "gm24.1": {
+  "truth": "yes",
+  "why": "Cone of Cold, Recharge 5-6"
+ },
+ "gm24.2": {
+  "truth": "yes",
+  "why": "leaves difficult terrain"
+ },
+ "gm24.3": {
+  "truth": "no",
+  "why": "no slow on a hit"
+ },
+ "gm25.1": {
+  "truth": "part",
+  "why": "the Spear half is there; no totem and no +2 for allies",
+  "first": "no",
+  "revised": "after reading the whole sheet, not only the credited row"
+ },
+ "gm26.1": {
+  "truth": "yes",
+  "why": "Thorned Tendril grapples on a hit"
+ },
+ "gm26.2": {
+  "truth": "part",
+  "why": "a pull, but a separate save action and 20 feet"
+ },
+ "gm26.3": {
+  "truth": "yes",
+  "why": "Thorned Tendril says a Grappled target is Restrained"
+ },
+ "gm26.4": {
+  "truth": "yes",
+  "why": "7 (2d6) Poison when a held creature starts its turn"
+ },
+ "gm27.1": {
+  "truth": "no",
+  "why": "an extra 4 damage on any Lance hit; nothing on a charge"
+ },
+ "gm27.2": {
+  "truth": "yes",
+  "why": "Parry"
+ },
+ "gm27.3": {
+  "truth": "yes",
+  "why": "a glare that frightens"
+ },
+ "gm28.1": {
+  "truth": "no",
+  "why": "no legendary actions"
+ },
+ "gm28.2": {
+  "truth": "no",
+  "why": "a charm save; no reroll"
+ },
+ "gm28.3": {
+  "truth": "yes",
+  "why": "Spellcasting lists Hold Person and Mirror Image"
+ },
+ "gm30.1": {
+  "truth": "no",
+  "why": "no mount"
+ },
+ "gm30.2": {
+  "truth": "yes",
+  "why": "a Lance attack; the shield is gear"
+ },
+ "gm30.3": {
+  "truth": "yes",
+  "why": "a Stinger attack that poisons"
+ },
+ "gm31.1": {
+  "truth": "part",
+  "why": "the cannon is there; nothing makes it invisible"
+ },
+ "gm32.1": {
+  "truth": "yes",
+  "why": "Jaws"
+ },
+ "gm32.3": {
+  "truth": "part",
+  "why": "a trait about moving unseen underwater; hard to read as a ghost"
+ },
+ "gm33.1": {
+  "truth": "part",
+  "why": "the trait Stone Poses gestures at it (hides and moves while unwatched) but nothing stops it moving when watched",
+  "first": "no",
+  "revised": "after reading the whole sheet, not only the credited row"
+ },
+ "gm35.1": {
+  "truth": "yes",
+  "why": "Knife"
+ },
+ "gm37.1": {
+  "truth": "yes",
+  "why": "takes headwear on a hit"
+ },
+ "gm38.3": {
+  "truth": "no",
+  "why": "no phases"
+ },
+ "cn02.1": {
+  "truth": "part",
+  "why": "bites, grapples and restrains; does not drag under"
+ },
+ "cn03.1": {
+  "truth": "yes",
+  "why": "Spider Climb"
+ },
+ "cn04.1": {
+  "truth": "part",
+  "why": "a toll that hurts and knocks down; nothing about the dying"
+ },
+ "cn05.1": {
+  "truth": "no",
+  "why": "a pull and a hold; no voices"
+ },
+ "cn06.1": {
+  "truth": "yes",
+  "why": "Entomb"
+ },
+ "cn07.1": {
+  "truth": "yes",
+  "why": "Smoking Stumps, and the heads do not regrow; the credited row is another one"
+ },
+ "cn08.1": {
+  "truth": "part",
+  "why": "a line that shoves creatures; no walls"
+ },
+ "cn10.1": {
+  "truth": "part",
+  "why": "a trait named for it that does something else"
+ },
+ "cn12.2": {
+  "truth": "no",
+  "why": "a poison save; no swarms"
+ },
+ "cn13.1": {
+  "truth": "part",
+  "why": "it swallows creatures; the armoury is backstory"
+ },
+ "cn14.2": {
+  "truth": "yes",
+  "why": "the trait Killing Cold Wake: 13 (3d8) Cold to creatures within 5 feet at the end of each of its turns",
+  "first": "part",
+  "revised": "after reading the whole sheet, not only the credited row"
+ },
+ "cn15.1": {
+  "truth": "yes",
+  "why": "Sight Weakness"
+ },
+ "cn17.1": {
+  "truth": "no",
+  "why": "a curse that burns; no oaths"
+ },
+ "cn20.1": {
+  "truth": "yes",
+  "why": "a song that draws creatures in"
+ },
+ "cn23.1": {
+  "truth": "part",
+  "why": "a reaction that shoves; no wall of shields"
+ },
+ "cn24.1": {
+  "truth": "yes",
+  "why": "Scythe"
+ },
+ "cn24.2": {
+  "truth": "part",
+  "why": "a maw that bites and holds; it does not spit"
+ },
+ "cn24.3": {
+  "truth": "yes",
+  "why": "acid to whoever touches or hits it"
+ },
+ "cn24.4": {
+  "truth": "no",
+  "why": "the maw grapples; no pin with two arms"
+ },
+ "cn24.5": {
+  "truth": "yes",
+  "why": "Scythe"
+ },
+ "cn26.1": {
+  "truth": "yes",
+  "why": "a curse"
+ },
+ "cn27.1": {
+  "truth": "yes",
+  "why": "Mace"
+ },
+ "cn27.2": {
+  "truth": "yes",
+  "why": "the sheet has no spells or magic rows"
+ },
+ "cn28.1": {
+  "truth": "yes",
+  "why": "Misty Step"
+ },
+ "cn29.1": {
+  "truth": "part",
+  "why": "a toll that frightens; nothing about the dying"
+ },
+ "cn30.1": {
+  "truth": "part",
+  "why": "flings a reliquary as acid; loosely the same idea"
+ },
+ "cn32.1": {
+  "truth": "yes",
+  "why": "languages: Giant only"
+ },
+ "cn37.1": {
+  "truth": "yes",
+  "why": "a Greataxe, with its heavy-weapon trait"
+ },
+ "cn37.2": {
+  "truth": "yes",
+  "why": "Javelin"
+ },
+ "cn37.3": {
+  "truth": "yes",
+  "why": "Rage: extra damage and resistance"
+ },
+ "cn37.4": {
+  "truth": "yes",
+  "why": "Frightening Roar"
+ },
+ "cn38.1": {
+  "truth": "yes",
+  "why": "Greatsword"
+ },
+ "cn39.1": {
+  "truth": "yes",
+  "why": "a thrown Handaxe"
+ },
+ "cn39.2": {
+  "truth": "yes",
+  "why": "Shortsword"
+ }
+}

@@ -1,0 +1,3495 @@
+[
+ {
+  "sheet": "gm01",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/01-old-marta.json",
+  "name": "Old Marta",
+  "cr": 3,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 60,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 14",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Old Marta | innkeeper, retired adventurer, keeps a crossbow under the bar",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Counter Shift",
+    "text": "Marta ignores Difficult Terrain, and Opportunity Attacks against it are made with Disadvantage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Marta makes two attacks, using Crossbow or Hot Kettle in any combination. It can replace one attack with a use of Duck, You Fool."
+   },
+   {
+    "sec": "Actions",
+    "name": "Hot Kettle",
+    "text": "*Melee Attack Roll:* +5, reach 5 ft. 12 (2d8 + 3) Bludgeoning damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Crossbow",
+    "text": "*Ranged Attack Roll:* +5, range 80/320 ft. 12 (2d8 + 3) Piercing damage, and Marta has Advantage on its next attack roll against the target before the end of its next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Duck, You Fool",
+    "text": "*Dexterity Saving Throw*: DC 12, one creature within 60 feet. *Failure:* 6 (1d12) Bludgeoning damage, and the target has the Prone condition."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Fleet Agility",
+    "text": "Marta takes the Dash or Disengage action."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm01.1",
+    "text": "keeps a crossbow under the bar",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Crossbow",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm02",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/02-sergeant-dunmore.json",
+  "name": "Sergeant Dunmore",
+  "cr": 2,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 17,
+  "ac_gear": "splint",
+  "hp": 65,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 12",
+  "languages": "Common plus one other language",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Sergeant Dunmore | town guard sergeant, halberd, by the book | role: defender",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Great Weapon Master",
+    "text": "When Dunmore hits a creature with its Halberd, the attack deals an extra 2 damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Dunmore makes two Halberd or Longbow attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Halberd",
+    "text": "*Melee Attack Roll:* +5, reach 10 ft. 7 (1d8 + 3) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Longbow",
+    "text": "*Ranged Attack Roll:* +3, range 150/600 ft. 12 (2d10 + 1) Piercing damage."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Gate Bar",
+    "text": "*Trigger:* A creature enters Dunmore's reach or tries to move past him. *Response:* Dunmore makes one Halberd attack against that creature; on a hit, the creature's Speed is reduced to 0 until the end of the current turn."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Riposte",
+    "text": "*Trigger:* A creature within 5 feet of Dunmore misses it with a melee attack roll. *Response:* Dunmore makes one Halberd attack against that creature."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Parry",
+    "text": "*Trigger:* Dunmore is hit by a melee attack roll while holding a weapon. *Response:* Dunmore adds 2 to its AC against that attack, possibly causing it to miss."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm02.1",
+    "text": "halberd",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Great Weapon Master",
+    "detail": "trigger: asked at_will, row reads on_hit"
+   }
+  ]
+ },
+ {
+  "sheet": "gm04",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/04-tobias-crane.json",
+  "name": "Tobias Crane",
+  "cr": 5,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 16,
+  "ac_gear": "",
+  "hp": 91,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 13",
+  "languages": "Common, Thieves' cant",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Tobias Crane | bounty hunter, nets and a hand crossbow, takes people alive",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Bounty Hunter's Restraint",
+    "text": "When Tobias reduces a creature to 0 Hit Points with a Melee weapon attack, Tobias can instead leave the creature at 1 Hit Point and give it the Unconscious condition, and the creature remains stable."
+   },
+   {
+    "sec": "Traits",
+    "name": "Marked Quarry",
+    "text": "When Tobias damages another creature, it can choose that creature as its quarry, replacing any earlier one. Tobias knows the direction and distance to its quarry as long as the two of them are on the same plane of existence."
+   },
+   {
+    "sec": "Traits",
+    "name": "Evasion",
+    "text": "If Tobias is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, Tobias instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Tobias makes two attacks, using Net, Hand Crossbow, or Shortsword in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shortsword",
+    "text": "*Melee Attack Roll:* +6, reach 5 ft. 16 (3d8 + 3) Piercing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Net",
+    "text": "*Ranged Attack Roll:* +6, range 5/15 ft. If the target is Large or smaller, it has the Restrained condition until it escapes (escape DC 13)."
+   },
+   {
+    "sec": "Actions",
+    "name": "Hand Crossbow",
+    "text": "*Ranged Attack Roll:* +6, range 30/120 ft. 17 (4d6 + 3) Piercing damage, and Tobias has Advantage on its next attack roll against the target before the end of its next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Snare Line (Recharge 5-6)",
+    "text": "*Dexterity Saving Throw*: DC 13, one Large or smaller creature Tobias can see within 60 feet. *Failure:* The target is caught in snare line and has the Restrained condition until the snare line is destroyed (AC 10; HP 10; Vulnerability to Slashing damage; Immunity to Poison and Psychic damage)."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Cunning Action",
+    "text": "Tobias takes the Dash, Disengage, or Hide action."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Parry",
+    "text": "*Trigger:* Tobias is hit by a melee attack roll while holding a weapon. *Response:* Tobias adds 2 to its AC against that attack, possibly causing it to miss."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm04.1",
+    "text": "nets and a hand crossbow",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Net",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm05",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/05-butcher-of-karrow.json",
+  "name": "Butcher of Karrow",
+  "cr": 6,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 13,
+  "ac_gear": "",
+  "hp": 112,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 15",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: The Butcher of Karrow | cult enforcer with a meat cleaver, heals when he kills | role: brute",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Bloody Repast",
+    "text": "When the butcher reduces a creature to 0 Hit Points, the butcher regains 7 (2d6) Hit Points."
+   },
+   {
+    "sec": "Traits",
+    "name": "Regeneration",
+    "text": "The butcher regains 10 Hit Points at the start of each of its turns. If the butcher takes Acid or Fire damage, this trait doesn't function on the butcher's next turn. The butcher dies only if it starts its turn with 0 Hit Points and doesn't regenerate."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The butcher makes three Cleaver attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Cleaver",
+    "text": "*Melee Attack Roll:* +6, reach 5 ft. 13 (3d6 + 3) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Cult's Favor (Recharge 5-6)",
+    "text": "*Dexterity Saving Throw*: DC 14, one Bloodied creature the butcher can see within 60 feet. *Failure:* If the target has 13 Hit Points or fewer, it drops to 0 Hit Points. Otherwise, it takes 13 (3d8) Bludgeoning damage. *Success:* Half damage only."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm05.1",
+    "text": "heals when he kills",
+    "engine": "answered",
+    "boundBy": "pick",
+    "engineRow": "Bloody Repast",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm06",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/06-nib.json",
+  "name": "Nib",
+  "cr": 0.5,
+  "size": "Tiny",
+  "type": "Fey",
+  "ac": 13,
+  "ac_gear": "leather",
+  "hp": 16,
+  "speed": "30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 15",
+  "languages": "Common plus one other language",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Nib | pixie thief, steals one thing and runs",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Guttering Mote",
+    "text": "While Nib is in an area of Dim Light or Darkness, Nib sheds Dim Light in a 5-foot radius and has the Invisible condition; this Invisibility ends until the end of her next turn if she takes Radiant damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Nib makes two attacks, using Shortsword or Shortbow in any combination. It can replace one attack with a use of Filch."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shortsword",
+    "text": "*Melee Attack Roll:* +4, reach 5 ft. 5 (1d6 + 2) Piercing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shortbow",
+    "text": "*Ranged Attack Roll:* +4, range 80/320 ft. 6 (1d8 + 2) Piercing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Filch",
+    "text": "Nib makes one Shortsword attack. If it hits a creature, that creature is subjected to the following effect. *Wisdom Saving Throw*: DC 12. *Failure:* The target has the Frightened condition until the end of its next turn."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Nimble Escape",
+    "text": "Nib takes the Disengage or Hide action."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm06.1",
+    "text": "steals one thing and runs",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Filch",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm08",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/08-sharptooth-whisper.json",
+  "name": "Sharptooth Whisper",
+  "cr": 6,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 117,
+  "speed": "30 ft., Climb 30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 13",
+  "languages": "Common, Thieves' cant",
+  "immunities": "",
+  "resistances": "Poison",
+  "input": "tabaxi assassin",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Surprise Attack",
+    "text": "During the first round of each combat, the whisper has Advantage on attack rolls against any creature that hasn't taken a turn. If the whisper hits a creature during that round, the target takes an extra 10 (3d6) Piercing damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Evasion",
+    "text": "If the whisper is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the whisper instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+   },
+   {
+    "sec": "Traits",
+    "name": "Sneak Attack",
+    "text": "Once per turn, when the whisper hits a creature with an attack roll while it has Advantage on the roll or while an ally of the whisper is within 5 feet of the target, the attack deals an extra 10 (3d6) damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The whisper makes two attacks, using Shortsword or Shortbow in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shortsword",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 22 (4d8 + 4) Piercing damage plus 17 (5d6) Poison damage, and the target has the Poisoned condition until the start of the whisper's next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shortbow",
+    "text": "*Ranged Attack Roll:* +7, range 80/320 ft. 18 (4d6 + 4) Piercing damage."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Cunning Action",
+    "text": "The whisper takes the Dash, Disengage, or Hide action."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm08.1",
+    "text": "tabaxi assassin",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Surprise Attack",
+    "detail": "trigger: asked at_will, row reads on_hit"
+   }
+  ]
+ },
+ {
+  "sheet": "gm13",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/13-cinder-perch-spider.json",
+  "name": "Cinder Perch Spider",
+  "cr": 3,
+  "size": "Large",
+  "type": "Beast",
+  "ac": 13,
+  "ac_gear": "",
+  "hp": 58,
+  "speed": "30 ft., Climb 30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 12",
+  "languages": "None",
+  "immunities": "Fire",
+  "resistances": "",
+  "input": "giant spider that spits fire instead of webs",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Cinder Spit",
+    "text": "The first time the perch spider is Bloodied in a fight, it releases a burst. *Constitution Saving Throw*: DC 13, each creature in a 15-foot Emanation originating from the perch spider. *Failure:* 6 (1d12) Fire damage, and the target has the Blinded condition until the end of its next turn."
+   },
+   {
+    "sec": "Traits",
+    "name": "Spider Climb",
+    "text": "The perch spider can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+   },
+   {
+    "sec": "Traits",
+    "name": "Web Walker",
+    "text": "The perch spider ignores movement restrictions caused by webs, and it knows the location of any other creature in contact with the same web."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The perch spider makes two Bite attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Bite",
+    "text": "*Melee Attack Roll:* +5, reach 5 ft. 7 (1d8 + 3) Piercing damage plus 7 (2d6) Poison damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Cinder Spittle (1/Day)",
+    "text": "*Constitution Saving Throw*: DC 13, each creature in a 15-foot Cone. *Failure:* 11 (2d10) Fire damage, and the target has the Poisoned condition until the end of its next turn. *Success:* Half damage only."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm13.1",
+    "text": "spits fire instead of webs",
+    "engine": "answered",
+    "boundBy": "receipt",
+    "engineRow": "Cinder Spittle",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm16",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/16-gelatinous-cube.json",
+  "name": "Gelatinous Cube",
+  "cr": 5,
+  "size": "Large",
+  "type": "Ooze",
+  "ac": 8,
+  "ac_gear": "",
+  "hp": 94,
+  "speed": "15 ft., Climb 15 ft.",
+  "senses": "blindsight 60 ft. (blind beyond this radius); Passive Perception 8",
+  "languages": "None",
+  "immunities": "Acid; Blinded, Charmed, Deafened, Exhaustion, Frightened, Prone",
+  "resistances": "",
+  "input": "name: Gelatinous Cube | full of the skeletons it ate and they fight for it",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Devoured Remains",
+    "text": "When the cube reduces a creature to 0 Hit Points, the creature's bones are drawn into the cube's gel, and the cube regains 9 (2d8) Hit Points as the remains are fitted into its cage of the dead."
+   },
+   {
+    "sec": "Traits",
+    "name": "Amorphous",
+    "text": "The cube can move through a space as narrow as 1 inch wide without squeezing."
+   },
+   {
+    "sec": "Traits",
+    "name": "Corrosive Form",
+    "text": "A creature that touches the cube or hits it with a melee attack while within 5 feet of it takes 5 (1d10) Necrotic damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Spider Climb",
+    "text": "The cube can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+   },
+   {
+    "sec": "Traits",
+    "name": "Ooze Cube",
+    "text": "The cube fills its entire space and is transparent. Other creatures can enter that space, but a creature that does so is subjected to the cube's Engulf and has Disadvantage on the saving throw. Creatures inside the cube have Total Cover, and the cube can hold one Large creature or up to four Medium or Small creatures inside itself at a time. As an action, a creature within 5 feet of the cube can pull a creature or an object out of the cube by succeeding on a DC 12 Strength (Athletics) check, and the puller takes 10 (3d6) Acid damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Transparent",
+    "text": "Even when the cube is in plain sight, a creature must succeed on a DC 15 Wisdom (Perception) check to notice the cube if the creature hasn't witnessed the cube move or otherwise act."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The cube makes two Pseudopod attacks. It can replace one attack with a use of Engulf if available."
+   },
+   {
+    "sec": "Actions",
+    "name": "Pseudopod",
+    "text": "*Melee Attack Roll:* +6, reach 5 ft. 16 (3d8 + 3) Acid damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Engulf (Recharge 5-6)",
+    "text": "The cube moves up to its Speed without provoking Opportunity Attacks. The cube can move through the spaces of Large or smaller creatures if it has room inside itself to contain them (see the Ooze Cube trait). *Dexterity Saving Throw*: DC 16, each creature whose space the cube enters for the first time during this move. *Failure:* 10 (3d6) Acid damage, and the target is engulfed. An engulfed target is suffocating, can't cast spells with a Verbal component, has the Restrained condition, and takes 10 (3d6) Acid damage at the start of each of the cube's turns. When the cube moves, the engulfed target moves with it. An engulfed target can try to escape by taking an action to make a DC 16 Strength (Athletics) check. On a successful check, the target escapes and enters the nearest unoccupied space. *Success:* Half damage, and the target moves to an unoccupied space within 5 feet of the cube. If there is no unoccupied space, the target fails the save instead."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm16.1",
+    "text": "they fight for it",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "claimed"
+   }
+  ]
+ },
+ {
+  "sheet": "gm17",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/17-young-black-dragon.json",
+  "name": "Young Black Dragon",
+  "cr": 9,
+  "size": "Large",
+  "type": "Undead",
+  "ac": 18,
+  "ac_gear": "",
+  "hp": 136,
+  "speed": "40 ft., Fly 80 ft., Swim 40 ft.",
+  "senses": "blindsight 30 ft., darkvision 120 ft.; Passive Perception 14",
+  "languages": "Common, Draconic",
+  "immunities": "Acid",
+  "resistances": "",
+  "input": "name: Young Black Dragon | undead, breath is necrotic",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The dragon makes three Rend attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Rend",
+    "text": "*Melee Attack Roll:* +8, reach 10 ft. 11 (2d6 + 4) Slashing damage plus 3 (1d6) Acid damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Necrotic Breath (Recharge 5-6)",
+    "text": "*Dexterity Saving Throw*: DC 15, each creature in a 30-foot-long, 5-foot-wide Line. *Failure:* 49 (14d6) Necrotic damage. *Success:* Half damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Carrion Wake",
+    "text": "While the dragon moves, the ground it leaves becomes reeking carrion mire, the squares the dragon crosses become mire: difficult terrain, and a creature that starts its turn there must succeed on a DC 15 Constitution save or spend its action retching; the dragon is never slowed by mire."
+   },
+   {
+    "sec": "Traits",
+    "name": "Amphibious",
+    "text": "The dragon can breathe air and water."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm17.1",
+    "text": "breath is necrotic",
+    "engine": "answered",
+    "boundBy": "receipt",
+    "engineRow": "Necrotic Breath",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm18",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/18-scarred-rook.json",
+  "name": "Scarred Rook",
+  "cr": 1,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 27,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 12",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "a bandit captain but for level 1 players, should not kill them",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Longsword",
+    "text": "*Melee Attack Roll:* +3, reach 5 ft. 10 (2d8 + 1) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Driving Bellow",
+    "text": "*Dexterity Saving Throw:* DC 12, each creature of the rook's choice in a 30-foot Emanation originating from the rook. *Failure:* 3 (1d6) Piercing damage, and the target immediately moves up to half its Speed in a direction of the rook's choice, using the safest available route."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Shield Brother's Deflection",
+    "text": "*Trigger:* A creature the rook can see makes a melee attack roll against the rook while another of the rook's allies is within 5 feet of the rook. *Response:* The rook braces his weathered shield and deflects the blow into his ally's guard, imposing Disadvantage on the attack roll."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Riposte",
+    "text": "*Trigger:* A creature within 5 feet of the rook misses it with a melee attack roll. *Response:* The rook makes one Longsword attack against that creature."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm18.1",
+    "text": "should not kill them",
+    "engine": "mismatch",
+    "boundBy": "handed",
+    "engineRow": "Driving Bellow",
+    "detail": "trigger: asked when_bloodied, row reads at_will; limit: asked once_per_fight, row reads at_will"
+   }
+  ]
+ },
+ {
+  "sheet": "gm19",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/19-warden-halvek.json",
+  "name": "Warden Halvek",
+  "cr": 7,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 19,
+  "ac_gear": "",
+  "hp": 105,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 14",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Warden Halvek | Runs the prison under the lighthouse. Used to be a paladin, broke his oath when he let a prisoner drown. Now he's bound to the place and can't leave. Fights with a ring of keys and a lantern that shows the truth. If the lantern goes out he gets weaker. The players need to get past him, not necessarily kill him.",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Guttering Lantern",
+    "text": "While the lantern is out, Halvek has Disadvantage on attack rolls and saving throws, and its Aura of Authority is suppressed."
+   },
+   {
+    "sec": "Traits",
+    "name": "Bound",
+    "text": "Halvek is bound to the prison under the lighthouse. It can't willingly move more than 120 feet from the prison under the lighthouse, and it always knows the direction and distance to the prison under the lighthouse."
+   },
+   {
+    "sec": "Traits",
+    "name": "Aura of Authority",
+    "text": "While in a 10-foot Emanation originating from Halvek, Halvek and its allies have Advantage on attack rolls and saving throws, provided Halvek doesn't have the Incapacitated condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Halvek makes two Longsword attacks. It can replace one attack with a use of Lantern of True Names."
+   },
+   {
+    "sec": "Actions",
+    "name": "Longsword",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 26 (5d8 + 4) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Lantern of True Names",
+    "text": "*Wisdom Saving Throw*: DC 14, each creature in a 15-foot Cone. *Failure:* The target has the Frightened condition until the end of its next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shield Bash",
+    "text": "*Strength Saving Throw*: DC 14, one creature within 5 feet that Halvek can see. *Failure:* 24 (7d6) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition. *Success:* Half damage only."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Parry",
+    "text": "*Trigger:* Halvek is hit by a melee attack roll while holding a weapon. *Response:* Halvek adds 3 to its AC against that attack, possibly causing it to miss."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm19.1",
+    "text": "Now he's bound to the place and can't leave",
+    "engine": "answered",
+    "boundBy": "pick",
+    "engineRow": "Bound",
+    "detail": null
+   },
+   {
+    "id": "gm19.2",
+    "text": "Fights with a ring of keys",
+    "engine": "answered",
+    "boundBy": "sort",
+    "engineRow": "Longsword",
+    "detail": null
+   },
+   {
+    "id": "gm19.3",
+    "text": "a lantern that shows the truth",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Lantern of True Names",
+    "detail": null
+   },
+   {
+    "id": "gm19.4",
+    "text": "If the lantern goes out he gets weaker",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Guttering Lantern",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm20",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/20-lady-in-the-reeds.json",
+  "name": "Lady in the Reeds",
+  "cr": 5,
+  "size": "Medium",
+  "type": "Fey",
+  "ac": 12,
+  "ac_gear": "",
+  "hp": 97,
+  "speed": "5 ft., Fly 60 ft. (hover), Swim 30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 14",
+  "languages": "Common",
+  "immunities": "Poison; Charmed, Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained",
+  "resistances": "Bludgeoning, Piercing, Slashing",
+  "input": "name: The Lady in the Reeds | River spirit that takes the shape of whoever the victim misses most. Lures people into the water. Not evil exactly, just lonely. Can't leave the river. Should be a social encounter first and a fight only if it goes wrong. Charm, drowning, turns to mist when hurt.",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Likeness of the Longed-For",
+    "text": "When the lady starts her turn within 60 feet of a creature that can see her, the lady's form shifts to resemble whoever that creature misses most, granting her Advantage on Charisma (Deception) checks against that creature and on the next saving throw it makes against her Beloved's Face."
+   },
+   {
+    "sec": "Traits",
+    "name": "Incorporeal Movement",
+    "text": "The lady can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object."
+   },
+   {
+    "sec": "Traits",
+    "name": "Sunlight Sensitivity",
+    "text": "While in sunlight, the lady has Disadvantage on ability checks and attack rolls."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The lady makes two Reaching Reed attacks. It can replace one attack with a use of Beloved's Face."
+   },
+   {
+    "sec": "Actions",
+    "name": "Reaching Reed",
+    "text": "*Melee Attack Roll:* +6, reach 5 ft. 16 (3d8 + 3) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Beloved's Face",
+    "text": "*Wisdom Saving Throw:* DC 15, one creature within 60 feet that can see or hear her. *Failure:* The target has the Charmed condition until the end of the lady's next turn. While Charmed this way, if the target is more than 5 feet from the lady, the target moves on its turn toward the lady by the most direct route, trying to get within 5 feet of the lady. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the lady, the target repeats the save, ending the effect on itself on a success."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm20.1",
+    "text": "takes the shape of whoever the victim misses most",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Likeness of the Longed-For",
+    "detail": null
+   },
+   {
+    "id": "gm20.2",
+    "text": "Lures people into the water",
+    "engine": "answered",
+    "boundBy": "receipt",
+    "engineRow": "Beloved's Face",
+    "detail": null
+   },
+   {
+    "id": "gm20.3",
+    "text": "Can't leave the river",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   },
+   {
+    "id": "gm20.5",
+    "text": "drowning",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "not-reached"
+   },
+   {
+    "id": "gm20.6",
+    "text": "turns to mist when hurt",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   }
+  ]
+ },
+ {
+  "sheet": "gm21",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/21-gorrak-splitjaw.json",
+  "name": "Gorrak Splitjaw",
+  "cr": 8,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 20,
+  "ac_gear": "",
+  "hp": 120,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 14",
+  "languages": "Common, Abyssal",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Gorrak Splitjaw | Gnoll warlord for my level 6 party's boss fight. Has a pet hyena that fights next to him. Uses a flail and a longbow. Gets a free bite when he drops someone. I want him to feel scary when he's low on health, like he fights harder.",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Snarling Command",
+    "text": "While Bloodied, Gorrak's attacks deal an extra 14 (4d6) damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Gorrak makes two attacks, using Flail or Longbow or Free Bite in any combination. It can replace one attack with a use of Shield Bash."
+   },
+   {
+    "sec": "Actions",
+    "name": "Flail",
+    "text": "*Melee Attack Roll:* +8, reach 5 ft. 27 (5d8 + 5) Bludgeoning damage, and the target has Disadvantage on its next attack roll before the start of Gorrak's next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Longbow",
+    "text": "*Ranged Attack Roll:* +5, range 150/600 ft. 20 (4d8 + 2) Piercing damage, and the target's Speed is reduced by 10 feet until the start of Gorrak's next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Free Bite",
+    "text": "*Melee Attack Roll:* +8, reach 5 ft. 23 (4d8 + 5) Piercing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Gathering Ruin (Recharge 5-6)",
+    "text": "Gorrak begins gathering destructive power, its whole frame tensing. At the end of its next turn, the power erupts. *Dexterity Saving Throw:* DC 16, each creature in a 20-foot Emanation originating from Gorrak. *Failure:* 32 (5d12) Piercing damage. *Success:* Half damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shield Bash",
+    "text": "*Strength Saving Throw*: DC 16, one creature within 5 feet that Gorrak can see. *Failure:* 27 (6d8) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition. *Success:* Half damage only."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Riposte",
+    "text": "*Trigger:* A creature within 5 feet of Gorrak misses it with a melee attack roll. *Response:* Gorrak makes one Flail attack against that creature."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Parry",
+    "text": "*Trigger:* Gorrak is hit by a melee attack roll while holding a weapon. *Response:* Gorrak adds 3 to its AC against that attack, possibly causing it to miss."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm21.1",
+    "text": "Has a pet hyena that fights next to him",
+    "engine": "answered",
+    "boundBy": "handed",
+    "engineRow": "Snarling Command",
+    "detail": null
+   },
+   {
+    "id": "gm21.2",
+    "text": "Uses a flail and a longbow",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Flail",
+    "detail": null
+   },
+   {
+    "id": "gm21.3",
+    "text": "Gets a free bite when he drops someone",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Free Bite",
+    "detail": "trigger: asked on_hit, row reads at_will"
+   },
+   {
+    "id": "gm21.4",
+    "text": "I want him to feel scary when he's low on health",
+    "engine": "answered",
+    "boundBy": "sort",
+    "engineRow": "Snarling Command",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm22",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/22-scroll-fed-familiar.json",
+  "name": "Scroll-Fed Familiar",
+  "cr": 6,
+  "size": "Small",
+  "type": "Beast",
+  "ac": 16,
+  "ac_gear": "",
+  "hp": 105,
+  "speed": "40 ft., Climb 40 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 14",
+  "languages": "None",
+  "immunities": "",
+  "resistances": "",
+  "input": "My players are going into a wizard's abandoned tower and I need the thing that's been living in the library. It was the wizard's familiar, a cat, but it's been eating spell scrolls for 50 years. Now it's the size of a horse and casts random spells when it attacks. Teleports short distances. Hates being looked at.",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Marginalia Eruption",
+    "text": "When the scroll-fed familiar hits with a Scratch attack, scraps of half-read scroll flare off the strike, and the scroll-fed familiar casts a random spell of the GM's choosing as part of the attack."
+   },
+   {
+    "sec": "Traits",
+    "name": "Jumper",
+    "text": "The scroll-fed familiar's jump distance is determined using its Dexterity rather than its Strength."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The scroll-fed familiar makes two Scratch attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Scratch",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 22 (4d8 + 4) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Fifty-Year Purging (Recharge 5-6)",
+    "text": "The scroll-fed familiar begins gathering destructive power, its whole frame tensing. At the end of its next turn, the power erupts. *Dexterity Saving Throw:* DC 15, each creature in a 20-foot Emanation originating from the scroll-fed familiar. *Failure:* 24 (7d6) Force damage. *Success:* Half damage."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm22.1",
+    "text": "but it's been eating spell scrolls for 50 years",
+    "engine": "answered",
+    "boundBy": "handed",
+    "engineRow": "Fifty-Year Purging",
+    "detail": null
+   },
+   {
+    "id": "gm22.2",
+    "text": "casts random spells when it attacks",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Marginalia Eruption",
+    "detail": null
+   },
+   {
+    "id": "gm22.3",
+    "text": "Teleports short distances",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   }
+  ]
+ },
+ {
+  "sheet": "gm23",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/23-captain-iress-vane.json",
+  "name": "Captain Iress Vane",
+  "cr": 9,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 17,
+  "ac_gear": "",
+  "hp": 110,
+  "speed": "30 ft., Swim 30 ft., Climb 30 ft.",
+  "senses": "Passive Perception 15",
+  "languages": "Common, Elvish",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Captain Iress Vane | Airship captain, half-elf, ex-navy. Rapier and pistol. She's a duelist who uses the terrain, swings on ropes, kicks barrels, that kind of thing. Has a crew but I'll stat them separately. AC 17, around 110 HP, should get 3 attacks.",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Rope Swing",
+    "text": "When Iress moves, if there is a rope, rigging, or similar line within reach, Iress can swing along the line, ignoring Difficult Terrain and moving up to its Speed without provoking Opportunity Attacks."
+   },
+   {
+    "sec": "Traits",
+    "name": "Reads the Guard",
+    "text": "When Iress hits a creature that has the Prone condition, stands below her, or is flanked by one of her allies, once per turn, the hit is a Critical Hit, and Iress can move up to her Speed as part of the attack without provoking Opportunity Attacks."
+   },
+   {
+    "sec": "Traits",
+    "name": "Captain's Presence",
+    "text": "While in a 10-foot Emanation originating from Iress, Iress and its allies have Advantage on attack rolls and saving throws, provided Iress doesn't have the Incapacitated condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Iress makes three attacks, using Rapier or Kick in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Rapier",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 21 (4d8 + 3) Piercing damage, and Iress has Advantage on its next attack roll against the target before the end of its next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Kick",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 16 (3d8 + 3) Bludgeoning damage, and the target has the Prone condition."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm23.1",
+    "text": "Rapier and pistol",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Rapier",
+    "detail": null
+   },
+   {
+    "id": "gm23.2",
+    "text": "swings on ropes",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Rope Swing",
+    "detail": null
+   },
+   {
+    "id": "gm23.3",
+    "text": "kicks barrels",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Kick",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm24",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/24-rimewake-creeper.json",
+  "name": "Rimewake Creeper",
+  "cr": 7,
+  "size": "Large",
+  "type": "Elemental",
+  "ac": 18,
+  "ac_gear": "",
+  "hp": 105,
+  "speed": "30 ft., Fly 60 ft.",
+  "senses": "blindsight 30 ft., darkvision 120 ft.; Passive Perception 15",
+  "languages": "Draconic",
+  "immunities": "Cold, Poison; Exhaustion, Poisoned",
+  "resistances": "",
+  "input": "ice elemental, cone of cold breath recharge 5-6, leaves difficult terrain, slows on hit",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The creeper makes two Slam attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Slam",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 17 (3d8 + 4) Cold damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Cone of Cold (Recharge 5-6)",
+    "text": "*Constitution Saving Throw*: DC 15, each creature in a 15-foot Cone. *Failure:* 42 (12d6) Cold damage. *Success:* Half damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Black Rime Wake",
+    "text": "The ground the creeper moves across on its turn becomes difficult terrain for other creatures until the start of its next turn, and the creeper ignores difficult terrain."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm24.1",
+    "text": "cone of cold breath recharge 5-6",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Cone of Cold",
+    "detail": null
+   },
+   {
+    "id": "gm24.2",
+    "text": "leaves difficult terrain",
+    "engine": "answered",
+    "boundBy": "sort",
+    "engineRow": "Black Rime Wake",
+    "detail": null
+   },
+   {
+    "id": "gm24.3",
+    "text": "slows on hit",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   }
+  ]
+ },
+ {
+  "sheet": "gm25",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/25-grumm.json",
+  "name": "Grumm",
+  "cr": 6,
+  "size": "Large",
+  "type": "Giant",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 94,
+  "speed": "30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 15",
+  "languages": "Giant",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Grumm | troll shaman. 3/day he can heal another troll 2d8. totem that gives allies +2 to hit within 30 ft. spear.",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Grumm makes three attacks, using Rend or Spear in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Spear",
+    "text": "*Melee or Ranged Attack Roll:* +7, reach 5 ft. or range 20/60 ft. 13 (2d8 + 4) Piercing damage, and the target has Disadvantage on its next attack roll before the start of Grumm's next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Rend",
+    "text": "*Melee Attack Roll:* +7, reach 10 ft. 11 (2d6 + 4) Slashing damage."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Totem of Striking (2/Day)",
+    "text": "Grumm regains 19 (3d12) Hit Points."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Charge",
+    "text": "Grumm moves up to half its Speed straight toward an enemy it can see."
+   },
+   {
+    "sec": "Traits",
+    "name": "Pack Tactics",
+    "text": "Grumm has Advantage on an attack roll against a target if at least one of Grumm's allies is within 5 feet of that target and the ally doesn't have the Incapacitated condition."
+   },
+   {
+    "sec": "Traits",
+    "name": "Regeneration",
+    "text": "Grumm regains 15 Hit Points at the start of each of its turns. If Grumm takes Acid or Fire damage, this trait doesn't function on Grumm's next turn. Grumm dies only if it starts its turn with 0 Hit Points and doesn't regenerate."
+   },
+   {
+    "sec": "Traits",
+    "name": "Loathsome Limbs (4/Day)",
+    "text": "If Grumm ends any turn Bloodied and took 15+ Slashing damage during that turn, one of Grumm's limbs is severed, falls into Grumm's space, and becomes a Troll Limb. The limb acts immediately after Grumm's turn. Grumm has 1 Exhaustion level for each missing limb, and it grows replacement limbs the next time it regains Hit Points."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm25.1",
+    "text": "totem that gives allies +2 to hit within 30 ft. spear",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Spear",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm26",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/26-bleeding-cuttings-vine.json",
+  "name": "Bleeding Cuttings Vine",
+  "cr": 4,
+  "size": "Medium",
+  "type": "Plant",
+  "ac": 14,
+  "ac_gear": "",
+  "hp": 82,
+  "speed": "30 ft., Climb 30 ft.",
+  "senses": "blindsight 30 ft. (blind beyond this radius); Passive Perception 14",
+  "languages": "None",
+  "immunities": "",
+  "resistances": "",
+  "input": "assassin vine that grapples on hit and pulls 10 ft, restrained while grappled, 2d6 poison at start of turn",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The vine makes two Thorned Tendril attacks. It can replace one attack with a use of Hooked Tendril."
+   },
+   {
+    "sec": "Actions",
+    "name": "Thorned Tendril",
+    "text": "*Melee Attack Roll:* +6, reach 5 ft. 8 (1d8 + 4) Piercing damage plus 6 (1d12) Poison damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14). While Grappled, the target has the Restrained condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Hooked Tendril",
+    "text": "*Strength Saving Throw:* DC 13, one creature within 30 feet. *Failure:* The target is pulled up to 20 feet straight toward the vine by hooked tendril and has the Grappled condition (escape DC 14)."
+   },
+   {
+    "sec": "Traits",
+    "name": "Seeping Sap",
+    "text": "When a creature Grappled or Restrained by the vine starts its turn, the sap dripping from the vine's coils burns through the creature's skin, dealing 7 (2d6) Poison damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Sap-Soaked Coils",
+    "text": "While a creature Grappled or Restrained by the vine takes Poison damage from the vine's attacks, that Poison damage ignores Resistance to Poison damage."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm26.1",
+    "text": "grapples on hit",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Thorned Tendril",
+    "detail": null
+   },
+   {
+    "id": "gm26.2",
+    "text": "pulls 10 ft",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Hooked Tendril",
+    "detail": "trigger: asked on_hit, row reads at_will"
+   },
+   {
+    "id": "gm26.3",
+    "text": "restrained while grappled",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   },
+   {
+    "id": "gm26.4",
+    "text": "2d6 poison at start of turn",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Seeping Sap",
+    "detail": "trigger: asked start_of_turn, row reads at_will"
+   }
+  ]
+ },
+ {
+  "sheet": "gm27",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/27-oathfallen-reeve.json",
+  "name": "Oathfallen Reeve",
+  "cr": 10,
+  "size": "Medium",
+  "type": "Undead",
+  "ac": 14,
+  "ac_gear": "",
+  "hp": 142,
+  "speed": "5 ft., Fly 60 ft. (hover)",
+  "senses": "darkvision 60 ft.; Passive Perception 12",
+  "languages": "Common plus the languages it knew in life",
+  "immunities": "Poison; Charmed, Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained",
+  "resistances": "Bludgeoning, Piercing, Slashing",
+  "input": "ghost knight, resistant to nonmagical weapons, lance attack does extra 3d8 on a charge, reaction to parry, frightens with a look",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Great Weapon Master",
+    "text": "When the reeve hits a creature with its Lance, the attack deals an extra 4 damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Incorporeal Movement",
+    "text": "The reeve can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object."
+   },
+   {
+    "sec": "Traits",
+    "name": "Sunlight Sensitivity",
+    "text": "While in sunlight, the reeve has Disadvantage on ability checks and attack rolls."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The reeve makes two Lance attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Lance",
+    "text": "*Melee Attack Roll:* +9, reach 10 ft. 16 (2d10 + 5) Piercing damage plus 14 (4d6) Necrotic damage."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Verdict of the Drowned Glare",
+    "text": "*Wisdom Saving Throw*: DC 17, one creature within 60 feet. *Failure:* The target has the Frightened condition until the end of its next turn."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Parry",
+    "text": "*Trigger:* The reeve is hit by a melee attack roll while holding a weapon. *Response:* The reeve adds 4 to its AC against that attack, possibly causing it to miss."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm27.1",
+    "text": "lance attack does extra 3d8 on a charge",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Great Weapon Master",
+    "detail": null
+   },
+   {
+    "id": "gm27.2",
+    "text": "reaction to parry",
+    "engine": "answered",
+    "boundBy": "pick",
+    "engineRow": "Parry",
+    "detail": null
+   },
+   {
+    "id": "gm27.3",
+    "text": "frightens with a look",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Verdict of the Drowned Glare",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm28",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/28-madame-zolga.json",
+  "name": "Madame Zolga",
+  "cr": 8,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 135,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 14",
+  "languages": "Common and any three languages",
+  "immunities": "Charmed",
+  "resistances": "",
+  "input": "name: Madame Zolga | fortune teller. legendary actions: 3. can reroll one attack against her per round. casts hold person and mirror image. immune to charm | role: caster",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Madame Zolga makes three Arcane Burst attacks. It can replace one attack with a use of Face-Down Card."
+   },
+   {
+    "sec": "Actions",
+    "name": "Arcane Burst",
+    "text": "*Melee or Ranged Attack Roll:* +7, reach 5 ft. or range 120 ft. 17 (3d8 + 4) Force damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Spellcasting",
+    "text": "Madame Zolga casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 15): - **At Will:** *Detect Magic*, *Light*, *Mage Armor*, *Mage Hand*, *Prestidigitation* - **2/Day Each:** *Fireball*, *Invisibility* - **1/Day Each:** *Cone of Cold*, *Fly*, *Hold Person*, *Mirror Image*"
+   },
+   {
+    "sec": "Actions",
+    "name": "Face-Down Card",
+    "text": "*Wisdom Saving Throw*: DC 15, one creature within 60 feet. *Failure:* The target has the Charmed condition until the end of its next turn."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Protective Magic (3/Day)",
+    "text": "*Trigger:* Madame Zolga is hit by an attack roll. *Response:* Madame Zolga casts *Shield* in response, gaining a +5 bonus to AC until the start of its next turn, including against the triggering attack."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Misty Step (3/Day)",
+    "text": "Madame Zolga casts *Misty Step*, using the same spellcasting ability as Spellcasting."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm28.1",
+    "text": "legendary actions: 3",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   },
+   {
+    "id": "gm28.2",
+    "text": "can reroll one attack against her per round",
+    "engine": "mismatch",
+    "boundBy": "handed",
+    "engineRow": "Face-Down Card",
+    "detail": "trigger: asked on_being_hit, row reads at_will; limit: asked once_per_turn, row reads at_will"
+   },
+   {
+    "id": "gm28.3",
+    "text": "casts hold person and mirror image",
+    "engine": "answered",
+    "boundBy": "sort",
+    "engineRow": "Spellcasting",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm30",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/30-cliffroad-outrider.json",
+  "name": "Cliffroad Outrider",
+  "cr": 9,
+  "size": "Large",
+  "type": "Dragon",
+  "ac": 17,
+  "ac_gear": "",
+  "hp": 136,
+  "speed": "30 ft., Fly 80 ft. (hover)",
+  "senses": "Passive Perception 15",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "wyvern rider knight, mounted, lance and shield, wyvern has the stinger",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Great Weapon Master",
+    "text": "When the outrider hits a creature with its Lance, the attack deals an extra 4 damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The outrider makes three attacks, using Lance or Stinger in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Lance",
+    "text": "*Melee Attack Roll:* +8, reach 10 ft. 20 (3d10 + 4) Piercing damage. If the outrider moved at least 20 feet in a straight line toward the target immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and, if it is Large or smaller, has the Prone condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Stinger",
+    "text": "*Melee Attack Roll:* +8, reach 5 ft. 22 (4d8 + 4) Piercing damage, and the target has the Poisoned condition until the end of its next turn."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm30.1",
+    "text": "mounted",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   },
+   {
+    "id": "gm30.2",
+    "text": "lance and shield",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Great Weapon Master",
+    "detail": null
+   },
+   {
+    "id": "gm30.3",
+    "text": "wyvern has the stinger",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Stinger",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm31",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/31-skulktaker.json",
+  "name": "Skulktaker",
+  "cr": 9,
+  "size": "Medium",
+  "type": "Monstrosity",
+  "ac": 16,
+  "ac_gear": "",
+  "hp": 127,
+  "speed": "30 ft., Climb 30 ft.",
+  "senses": "darkvision 120 ft.; Passive Perception 19",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "like the predator, invisible hunter with a shoulder cannon, collects trophies",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The skulktaker makes three attacks, using Claw or Force Cannon in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Claw",
+    "text": "*Melee Attack Roll:* +8, reach 5 ft. 22 (4d8 + 4) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Force Cannon",
+    "text": "*Ranged Attack Roll:* +8, range 80/320 ft. 17 (3d8 + 4) Force damage."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Umbral Step",
+    "text": "While in Dim Light or Darkness, the skulktaker takes the Hide action."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm31.1",
+    "text": "invisible hunter with a shoulder cannon",
+    "engine": "answered",
+    "boundBy": "sort",
+    "engineRow": "Force Cannon",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm32",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/32-drowned-shade.json",
+  "name": "Drowned Shade",
+  "cr": 6,
+  "size": "Large",
+  "type": "Undead",
+  "ac": 14,
+  "ac_gear": "",
+  "hp": 112,
+  "speed": "40 ft., Swim 30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 15",
+  "languages": "None",
+  "immunities": "Poison; Exhaustion, Poisoned",
+  "resistances": "",
+  "input": "jaws but its a lake and the shark is a ghost",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The shade makes two Jaws attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Jaws",
+    "text": "*Melee Attack Roll:* +6, reach 5 ft. 12 (2d8 + 3) Piercing damage plus 7 (2d6) Necrotic damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 12)."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Umbral Step",
+    "text": "While in Dim Light or Darkness, the shade takes the Hide action."
+   },
+   {
+    "sec": "Traits",
+    "name": "Ghost in the Current",
+    "text": "While the shade is submerged, the shade moves through the water without ripple or wake, and the Palemaw it leaves behind moves and strikes while submerged exactly as Still Water Lies hides it — but a creature that has watched that stretch of surface without interruption can name the wrongness for what it is."
+   },
+   {
+    "sec": "Traits",
+    "name": "Still Water Lies",
+    "text": "While the shade is submerged, it is indistinguishable from ordinary water until it breaches; a creature can pick out the wrongness beneath only after watching the surface without interruption for a long moment."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm32.1",
+    "text": "jaws",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Jaws",
+    "detail": null
+   },
+   {
+    "id": "gm32.3",
+    "text": "the shark is a ghost",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Ghost in the Current",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm33",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/33-witnessed.json",
+  "name": "Witnessed",
+  "cr": 7,
+  "size": "Medium",
+  "type": "Construct",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 110,
+  "speed": "30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 17",
+  "languages": "Common",
+  "immunities": "Poison; Charmed, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned",
+  "resistances": "",
+  "input": "weeping angel type statue, only moves when nobody is looking at it",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The witnessed makes two Slap attacks. It can replace one attack with a use of Petrifying Stillness."
+   },
+   {
+    "sec": "Actions",
+    "name": "Slap",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 13 (2d8 + 4) Bludgeoning damage plus 10 (3d6) Necrotic damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Petrifying Stillness",
+    "text": "*Constitution Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has the Paralyzed condition until the end of its next turn."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Shadow Sink",
+    "text": "While in Dim Light or Darkness, the witnessed takes the Hide action."
+   },
+   {
+    "sec": "Traits",
+    "name": "Stone Poses",
+    "text": "While unwatched by every creature, the witnessed takes the Hide action against creatures that cannot see it and moves without being witnessed."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm33.1",
+    "text": "only moves when nobody is looking at it",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Petrifying Stillness",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm35",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/35-oathtaker-initiate.json",
+  "name": "Oathtaker Initiate",
+  "cr": 0.25,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 13,
+  "ac_gear": "",
+  "hp": 11,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 13",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "need a quick mook for a cult, 5 of them, knife guys",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Bloodied Fury",
+    "text": "While Bloodied, the initiate has Advantage on attack rolls."
+   },
+   {
+    "sec": "Traits",
+    "name": "Flitting Steps",
+    "text": "The initiate ignores Difficult Terrain, and Opportunity Attacks against it are made with Disadvantage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Knife",
+    "text": "*Melee Attack Roll:* +3, reach 5 ft. 6 (2d4 + 1) Piercing damage, and the initiate has Advantage on its next attack roll against the target before the end of its next turn. If the target is a creature and isn't already Poisoned by this creature, it is subjected to the following effect. *Constitution Saving Throw*: DC 11. *Failure:* The target has the Poisoned condition. While Poisoned this way, the target can't regain Hit Points. The condition lasts until the target finishes a Long Rest or is cured by the *Lesser Restoration* spell or similar magic. *Success:* The target is immune to this creature's contagion for 24 hours."
+   },
+   {
+    "sec": "Actions",
+    "name": "Thrown Knife",
+    "text": "*Ranged Attack Roll:* +3, range 20/60 ft. 6 (2d4 + 1) Piercing damage."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Fleet Agility",
+    "text": "The initiate takes the Dash or Disengage action."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm35.1",
+    "text": "knife guys",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Knife",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm37",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/37-cap-snatch-monkey.json",
+  "name": "Cap-Snatch Monkey",
+  "cr": 1,
+  "size": "Medium",
+  "type": "Monstrosity",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 27,
+  "speed": "30 ft., Fly 60 ft., Climb 30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 14",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "can you make a flying monkey that steals hats lol",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Hat Thief",
+    "text": "When the cap-snatch monkey hits a creature wearing a hat, helm, or similar headwear with its Claw attack, the headwear is torn free and the cap-snatch monkey seizes it, ending any effect that depends on the target wearing that headwear until the target recovers it."
+   },
+   {
+    "sec": "Traits",
+    "name": "Skittering Flight",
+    "text": "The cap-snatch monkey doesn't provoke Opportunity Attacks when it flies out of an enemy's reach."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The cap-snatch monkey makes two Claw attacks. It can replace one attack with a use of Ranged Puff."
+   },
+   {
+    "sec": "Actions",
+    "name": "Claw",
+    "text": "*Melee Attack Roll:* +4, reach 5 ft. 5 (1d6 + 2) Slashing damage. If the cap-snatch monkey flew at least 20 feet in a straight line toward the target immediately before the hit, the target takes an extra 4 (1d8) Slashing damage and, if it is Medium or smaller, has the Prone condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Swooping Snatch (Recharge 5-6)",
+    "text": "The cap-snatch monkey flies up to its Speed without provoking Opportunity Attacks. Each creature it passes within 5 feet during this movement is targeted once by the following effect. *Dexterity Saving Throw*: DC 11. *Failure:* 6 (1d12) Bludgeoning damage, and the target has the Prone condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Ranged Puff",
+    "text": "*Constitution Saving Throw:* DC 11, one creature within 60 feet. *Failure:* 3 (1d6) Slashing damage, and the target has the Blinded condition until the end of its next turn."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Aerial Agility",
+    "text": "The cap-snatch monkey takes the Dash or Disengage action."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm37.1",
+    "text": "steals hats lol",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Hat Thief",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "gm38",
+  "file": "smoke-out/gm40-2026-11-30T20-27-08/38-hollow-king.json",
+  "name": "Hollow King",
+  "cr": 20,
+  "size": "Medium",
+  "type": "Undead",
+  "ac": 20,
+  "ac_gear": "",
+  "hp": 283,
+  "speed": "30 ft., Fly 30 ft. (hover)",
+  "senses": "darkvision 120 ft.; Passive Perception 19",
+  "languages": "Common plus the languages it knew in life",
+  "immunities": "Poison; Exhaustion, Poisoned",
+  "resistances": "",
+  "input": "name: The Hollow King | final boss of a level 15 campaign, lich-like but not a lich, three phases",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Legendary Resistance (3/Day)",
+    "text": "If the hollow king fails a saving throw, it can choose to succeed instead."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The hollow king makes three attacks, using Grave Bolt or Scepter in any combination. It can replace one attack with a use of (A) Shadow Cling or (B) Spellcasting to cast *Bestow Curse*."
+   },
+   {
+    "sec": "Actions",
+    "name": "Grave Bolt",
+    "text": "*Ranged Attack Roll:* +14, range 80/320 ft. 30 (5d8 + 8) Necrotic damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Scepter",
+    "text": "*Melee Attack Roll:* +14, reach 5 ft. 18 (3d6 + 8) Bludgeoning damage plus 13 (3d8) Necrotic damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Hollowing (Recharge 5-6)",
+    "text": "*Constitution Saving Throw*: DC 22, each creature in a 20-foot Emanation originating from the hollow king. *Failure:* 66 (12d10) Necrotic damage. *Success:* Half damage only."
+   },
+   {
+    "sec": "Actions",
+    "name": "Spellcasting",
+    "text": "The hollow king casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 22): - **At Will:** *Detect Magic*, *Mage Hand*, *Bestow Curse*, *Fear*"
+   },
+   {
+    "sec": "Actions",
+    "name": "Merciless Strike",
+    "text": "The hollow king strikes where the target cannot guard. *Dexterity Saving Throw*: DC 22, one creature within 60 feet. *Failure:* 36 (8d8) Necrotic damage. *Success:* Half damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shadow Cling",
+    "text": "The hollow king makes one Scepter attack. If it hits a creature, that creature is subjected to the following effect. *Constitution Saving Throw*: DC 22. *Failure:* The target has the Blinded condition until the end of its next turn."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Protective Magic (3/Day)",
+    "text": "*Trigger:* The hollow king is hit by an attack roll. *Response:* The hollow king casts *Shield* in response, gaining a +5 bonus to AC until the start of its next turn, including against the triggering attack."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Legendary Action Uses: 3",
+    "text": "Immediately after another creature's turn, the hollow king can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Lash",
+    "text": "The hollow king makes one Grave Bolt attack."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Throne Step",
+    "text": "The hollow king teleports up to 30 feet to an unoccupied space it can see. The hollow king can't take this action again until the start of its next turn."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Crown Terror",
+    "text": "*Wisdom Saving Throw*: DC 22, one creature within 30 feet. *Failure:* The target has the Frightened condition until the end of its next turn."
+   }
+  ],
+  "requests": [
+   {
+    "id": "gm38.3",
+    "text": "three phases",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   }
+  ]
+ },
+ {
+  "sheet": "cn02",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/02-bog-hound.json",
+  "name": "Bog Hound",
+  "cr": 1,
+  "size": "Medium",
+  "type": "Beast",
+  "ac": 11,
+  "ac_gear": "",
+  "hp": 22,
+  "speed": "30 ft., Swim 30 ft.",
+  "senses": "darkvision 30 ft.; Passive Perception 14",
+  "languages": "None",
+  "immunities": "",
+  "resistances": "",
+  "input": "a mud-caked bog hound that drags fishermen under",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The bog hound makes two Bite attacks. It can replace one attack with a use of Mire Drag."
+   },
+   {
+    "sec": "Actions",
+    "name": "Bite",
+    "text": "*Melee Attack Roll:* +3, reach 5 ft. 5 (1d8 + 1) Piercing damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 11). While Grappled, the target has the Restrained condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Mire Drag",
+    "text": "*Strength Saving Throw*: DC 13, one creature within 5 feet. *Failure:* 3 (1d6) Piercing damage, and the target has the Prone condition."
+   },
+   {
+    "sec": "Traits",
+    "name": "Living Mud",
+    "text": "While the bog hound is in water, mud, or marsh, the bog hound has the Invisible condition against creatures more than 30 feet away from it, and it leaves no trail."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn02.1",
+    "text": "drags fishermen under",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Bite",
+    "detail": "trigger: asked on_hit, row reads at_will"
+   }
+  ]
+ },
+ {
+  "sheet": "cn03",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/03-owlbear.json",
+  "name": "Owlbear",
+  "cr": 3,
+  "size": "Large",
+  "type": "Monstrosity",
+  "ac": 13,
+  "ac_gear": "",
+  "hp": 59,
+  "speed": "40 ft., Climb 30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 15",
+  "languages": "None",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Owlbear | that has learned to climb",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Spider Climb",
+    "text": "The owlbear can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The owlbear makes two Rend attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Rend",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 14 (2d8 + 5) Slashing damage."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn03.1",
+    "text": "has learned to climb",
+    "engine": "answered",
+    "boundBy": "pick",
+    "engineRow": "Spider Climb",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn04",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/04-passing-bell-ringer.json",
+  "name": "Passing Bell Ringer",
+  "cr": 3,
+  "size": "Medium",
+  "type": "Undead",
+  "ac": 11,
+  "ac_gear": "",
+  "hp": 45,
+  "speed": "5 ft., Fly 40 ft. (hover)",
+  "senses": "darkvision 60 ft.; Passive Perception 13",
+  "languages": "Common plus one other language",
+  "immunities": "Necrotic, Poison; Charmed, Exhaustion, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained",
+  "resistances": "Acid, Bludgeoning, Cold, Fire, Lightning, Piercing, Slashing, Thunder",
+  "input": "a chapel bell-ringer's ghost that tolls for the dying",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The bell ringer makes two Withering Touch attacks. It can replace one attack with a use of Toll of Passage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Withering Touch",
+    "text": "*Melee Attack Roll:* +5, reach 5 ft. 19 (3d10 + 3) Necrotic damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Toll of Passage",
+    "text": "*Dexterity Saving Throw*: DC 13, each creature in a 30-foot Emanation originating from the bell ringer. *Failure:* 10 (3d6) Bludgeoning damage, and the target has the Prone condition. *Success:* Half damage only."
+   },
+   {
+    "sec": "Actions",
+    "name": "Horrific Visage",
+    "text": "*Wisdom Saving Throw*: DC 13, each creature in a 60-foot Cone that can see the bell ringer and isn't an Undead. *Failure:* 10 (2d6 + 3) Psychic damage, and the target has the Frightened condition until the start of the bell ringer's next turn. *Success:* The target is immune to this ghost's Horrific Visage for 24 hours."
+   },
+   {
+    "sec": "Actions",
+    "name": "Possession (Recharge 6)",
+    "text": "*Charisma Saving Throw*: DC 13, one Humanoid the bell ringer can see within 5 feet. *Failure:* The target is possessed by the bell ringer; the bell ringer disappears, and the target has the Incapacitated condition and loses control of its body. The bell ringer now controls the body, but the target retains awareness. The bell ringer can't be targeted by any attack, spell, or other effect, except ones that specifically target Undead. The bell ringer's game statistics are the same, except it uses the possessed target's Speed, as well as the target's Strength, Dexterity, and Constitution modifiers. The possession lasts until the body drops to 0 Hit Points or the bell ringer leaves as a Bonus Action. When the possession ends, the bell ringer appears in an unoccupied space within 5 feet of the target, and the target is immune to this ghost's Possession for 24 hours. *Success:* The target is immune to this ghost's Possession for 24 hours."
+   },
+   {
+    "sec": "Actions",
+    "name": "Etherealness",
+    "text": "The bell ringer casts the *Etherealness* spell, requiring no spell components and using Charisma as the spellcasting ability. The bell ringer is visible on the Material Plane while on the Border Ethereal and vice versa, but it can't affect or be affected by anything on the other plane."
+   },
+   {
+    "sec": "Traits",
+    "name": "Death-Bell Toll",
+    "text": "When the bell ringer damages another creature, it can choose that creature as its quarry, replacing any earlier one. The bell ringer knows the direction and distance to its quarry as long as the two of them are on the same plane of existence."
+   },
+   {
+    "sec": "Traits",
+    "name": "Ethereal Sight",
+    "text": "The bell ringer can see 60 feet into the Ethereal Plane when it is on the Material Plane."
+   },
+   {
+    "sec": "Traits",
+    "name": "Incorporeal Movement",
+    "text": "The bell ringer can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn04.1",
+    "text": "tolls for the dying",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Toll of Passage",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn05",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/05-air-elemental.json",
+  "name": "Air Elemental",
+  "cr": 5,
+  "size": "Large",
+  "type": "Elemental",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 90,
+  "speed": "10 ft., Fly 90 ft. (hover)",
+  "senses": "darkvision 60 ft.; Passive Perception 13",
+  "languages": "Primordial (Auran)",
+  "immunities": "Poison, Thunder; Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Unconscious",
+  "resistances": "Bludgeoning, Lightning, Piercing, Slashing",
+  "input": "name: Air Elemental | that carries stolen voices",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The elemental makes two Thunderous Slam attacks. It can replace one attack with a use of Howling Engulfment."
+   },
+   {
+    "sec": "Actions",
+    "name": "Thunderous Slam",
+    "text": "*Melee Attack Roll:* +8, reach 10 ft. 14 (2d8 + 5) Thunder damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Howling Engulfment",
+    "text": "*Dexterity Saving Throw*: DC 13, one creature within 10 feet. *Failure:* The target is pulled up to 5 feet straight toward the air elemental, and the target has the Restrained condition until the end of its next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Whirlwind (Recharge 4-6)",
+    "text": "*Strength Saving Throw*: DC 13, one Medium or smaller creature in the elemental's space. *Failure:* 24 (4d10 + 2) Thunder damage, and the target is pushed up to 20 feet straight away from the elemental and has the Prone condition. *Success:* Half damage only."
+   },
+   {
+    "sec": "Traits",
+    "name": "Cage of Last Breaths",
+    "text": "When a creature dies within 10 feet of the elemental, the elemental regains 9 (2d8) Hit Points, and its Thunderous Slam deals an extra 9 (2d8) Thunder damage until the end of its next turn."
+   },
+   {
+    "sec": "Traits",
+    "name": "Air Form",
+    "text": "The elemental can enter a creature's space and stop there. It can move through a space as narrow as 1 inch without expending extra movement to do so."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn05.1",
+    "text": "carries stolen voices",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Howling Engulfment",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn06",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/06-spoilheap-lurker.json",
+  "name": "Spoilheap Lurker",
+  "cr": 5,
+  "size": "Medium",
+  "type": "Elemental",
+  "ac": 13,
+  "ac_gear": "",
+  "hp": 97,
+  "speed": "30 ft., Burrow 30 ft.",
+  "senses": "tremorsense 60 ft.; Passive Perception 13",
+  "languages": "None",
+  "immunities": "Poison; Exhaustion, Poisoned",
+  "resistances": "",
+  "input": "a quarry-pit thing of living scree that buries what it catches",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The lurker makes two Rubble Lash attacks. It can replace one attack with a use of Rubble Pin."
+   },
+   {
+    "sec": "Actions",
+    "name": "Rubble Lash",
+    "text": "*Melee Attack Roll:* +6, reach 5 ft. 16 (3d8 + 3) Bludgeoning damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14). While Grappled, the target has the Restrained condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Rubble Pin",
+    "text": "The lurker makes one Rubble Lash attack. If it hits a creature, that creature is subjected to the following effect. *Strength Saving Throw*: DC 14. *Failure:* The target has the Prone condition."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Entomb",
+    "text": "The lurker entombs one Medium or smaller creature it is grappling. While entombed, the target has the Blinded and Restrained conditions, has Total Cover against attacks and other effects outside the lurker, and takes 7 (2d6) Bludgeoning damage at the start of each of the lurker's turns. The lurker can have only one creature entombed at a time. If the lurker takes 15 damage or more in a single turn from the entombed creature, the lurker must release the target at the end of that turn, and the target exits Prone in an unoccupied space within 5 feet of the lurker. If the lurker dies, an entombed creature breaks free Prone by using 5 feet of movement."
+   },
+   {
+    "sec": "Traits",
+    "name": "Loose Scree",
+    "text": "While it moves through a space of rubble, gravel, or broken quarry ground, the lurker can squeeze through any gap wider than a paving stone, move through spaces occupied by other creatures, and ignores Difficult Terrain made of rubble, gravel, or broken quarry ground; that ground is left unsettled, and a creature that starts its turn in it has its Speed halved until the end of that turn."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn06.1",
+    "text": "buries what it catches",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Entomb",
+    "detail": "trigger: asked on_hit, row reads at_will"
+   }
+  ]
+ },
+ {
+  "sheet": "cn07",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/07-hydra.json",
+  "name": "Hydra",
+  "cr": 8,
+  "size": "Huge",
+  "type": "Monstrosity",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 184,
+  "speed": "40 ft., Swim 40 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 16",
+  "languages": "None",
+  "immunities": "Blinded, Charmed, Deafened, Frightened, Stunned, Unconscious",
+  "resistances": "Fire",
+  "input": "name: Hydra | whose stumps smoke instead of regrowing",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The hydra makes as many Bite attacks as it has heads."
+   },
+   {
+    "sec": "Actions",
+    "name": "Bite",
+    "text": "*Melee Attack Roll:* +8, reach 10 ft. 10 (1d10 + 5) Piercing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Scalding Vents (Recharge 5-6)",
+    "text": "*Constitution Saving Throw*: DC 16, each creature in a 30-foot Cone. *Failure:* 35 (10d6) Fire damage, and the target has the Blinded condition until the end of its next turn. *Success:* Half damage only."
+   },
+   {
+    "sec": "Traits",
+    "name": "Smoking Stumps",
+    "text": "When the hydra takes Piercing or Slashing damage from a melee attack, one of its necks is severed; until the end of its next turn its Bite deals an extra 13 (3d8) Fire damage, but it has Disadvantage on attack rolls against creatures other than the one that severed the head."
+   },
+   {
+    "sec": "Traits",
+    "name": "Hold Breath",
+    "text": "The hydra can hold its breath for 1 hour."
+   },
+   {
+    "sec": "Traits",
+    "name": "Multiple Heads",
+    "text": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead."
+   },
+   {
+    "sec": "Traits",
+    "name": "Reactive Heads",
+    "text": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn07.1",
+    "text": "Hydra — whose stumps smoke instead of regrowing",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Scalding Vents",
+    "detail": "limit: asked at_will, row reads recharge"
+   }
+  ]
+ },
+ {
+  "sheet": "cn08",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/08-lashed-siege-golem.json",
+  "name": "Lashed Siege-Golem",
+  "cr": 8,
+  "size": "Huge",
+  "type": "Construct",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 152,
+  "speed": "30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 13",
+  "languages": "Understands the languages of its creator but can't speak",
+  "immunities": "Poison; Charmed, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned",
+  "resistances": "",
+  "input": "a siege-engine golem of lashed timber that shoulders through walls",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Unstoppable Lurch",
+    "text": "The siege-golem ignores Difficult Terrain, and it can move through the space of any creature smaller than Huge without squeezing, paying no extra movement and never provoking Opportunity Attacks."
+   },
+   {
+    "sec": "Traits",
+    "name": "Immutable Form",
+    "text": "The siege-golem can't shape-shift."
+   },
+   {
+    "sec": "Traits",
+    "name": "Magic Resistance",
+    "text": "The siege-golem has Advantage on saving throws against spells and other magical effects."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The siege-golem makes two Ram-Timber attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Ram-Timber",
+    "text": "*Melee Attack Roll:* +8, reach 10 ft. 27 (5d8 + 5) Bludgeoning damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Breaching Lurch (Recharge 5-6)",
+    "text": "*Strength Saving Throw*: DC 16, each creature in a 30-foot-long, 5-foot-wide Line. *Failure:* The target is pushed up to 10 feet straight away from Siege-Golem, and the target has the Prone condition."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn08.1",
+    "text": "shoulders through walls",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Breaching Lurch",
+    "detail": "limit: asked at_will, row reads recharge"
+   }
+  ]
+ },
+ {
+  "sheet": "cn10",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/10-drowned-antiphon.json",
+  "name": "Drowned Antiphon",
+  "cr": 10,
+  "size": "Large",
+  "type": "Undead",
+  "ac": 14,
+  "ac_gear": "",
+  "hp": 178,
+  "speed": "5 ft., Fly 60 ft. (hover), Swim 30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 15",
+  "languages": "Common plus the languages it knew in life",
+  "immunities": "Poison; Charmed, Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained",
+  "resistances": "Bludgeoning, Piercing, Slashing",
+  "input": "a drowned cathedral choir that sings in one voice",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "One Voice",
+    "text": "When the antiphon is targeted by an effect that would make it sing, speak, or vocalize out of turn, or would force it to produce more than one sound at once, the antiphon cannot be forced to harmonize against its will; it continues its song in a single voice, and any such effect fails unless the antiphon chooses to yield to it."
+   },
+   {
+    "sec": "Traits",
+    "name": "Incorporeal Movement",
+    "text": "The antiphon can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object."
+   },
+   {
+    "sec": "Traits",
+    "name": "Sunlight Sensitivity",
+    "text": "While in sunlight, the antiphon has Disadvantage on ability checks and attack rolls."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The antiphon makes two Verse Strike attacks. It can replace one attack with a use of Drowned Hymn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Verse Strike",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 30 (6d8 + 3) Necrotic damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Drowned Hymn",
+    "text": "*Wisdom Saving Throw:* DC 15, each creature of the antiphon's choice in a 60-foot Emanation originating from the antiphon that can see or hear the antiphon's hymn. *Failure:* The target has the Charmed condition until the start of the antiphon's next turn. While Charmed this way, if the target is more than 5 feet from the antiphon, the target moves on its turn toward the antiphon by the most direct route, trying to get within 5 feet of the antiphon. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the antiphon, the target repeats the save, ending the effect on itself on a success. While Charmed this way, the target can't take Reactions. *Success:* The target is immune to this creature's lure for 24 hours."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn10.1",
+    "text": "sings in one voice",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "One Voice",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn12",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/12-plague-archon.json",
+  "name": "Plague Archon",
+  "cr": 13,
+  "size": "Medium",
+  "type": "Celestial",
+  "ac": 18,
+  "ac_gear": "",
+  "hp": 187,
+  "speed": "30 ft., Fly 30 ft. (hover)",
+  "senses": "darkvision 60 ft.; Passive Perception 15",
+  "languages": "Common",
+  "immunities": "Charmed",
+  "resistances": "Radiant",
+  "input": "a plague-bearing archon of flies that commands lesser swarms",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Pack Tactics",
+    "text": "The archon has Advantage on an attack roll against a target if at least one of the archon's allies is within 5 feet of that target and the ally doesn't have the Incapacitated condition."
+   },
+   {
+    "sec": "Traits",
+    "name": "Aura of Authority",
+    "text": "While in a 10-foot Emanation originating from the archon, the archon and its allies have Advantage on attack rolls and saving throws, provided the archon doesn't have the Incapacitated condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The archon makes three attacks, using Lightblade or Flyblown Swarm in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Lightblade",
+    "text": "*Melee Attack Roll:* +10, reach 5 ft. 33 (8d6 + 5) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Flyblown Swarm",
+    "text": "*Melee Attack Roll:* +10, reach 5 ft. 32 (6d8 + 5) Poison damage."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Vermin Vicar's Edict",
+    "text": "*Constitution Saving Throw*: DC 17, one creature within 60 feet. *Failure:* The target has the Poisoned condition until the end of its next turn."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn12.2",
+    "text": "commands lesser swarms",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Vermin Vicar's Edict",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn13",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/13-purple-worm.json",
+  "name": "Purple Worm",
+  "cr": 15,
+  "size": "Gargantuan",
+  "type": "Monstrosity",
+  "ac": 18,
+  "ac_gear": "",
+  "hp": 247,
+  "speed": "50 ft., Burrow 50 ft.",
+  "senses": "blindsight 30 ft., tremorsense 60 ft.; Passive Perception 14",
+  "languages": "None",
+  "immunities": "Acid",
+  "resistances": "",
+  "input": "name: Purple Worm | that swallowed a war-band's armoury",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The worm makes one Bite attack and one Tail Stinger attack. It can replace one attack with a use of Swallow."
+   },
+   {
+    "sec": "Actions",
+    "name": "Bite",
+    "text": "*Melee Attack Roll:* +14, reach 10 ft. 22 (3d8 + 9) Piercing damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 22), and it has the Restrained condition until the grapple ends."
+   },
+   {
+    "sec": "Actions",
+    "name": "Tail Stinger",
+    "text": "*Melee Attack Roll:* +14, reach 10 ft. 16 (2d6 + 9) Piercing damage plus 35 (10d6) Poison damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shrapnel Spray (Recharge 5-6)",
+    "text": "*Constitution Saving Throw*: DC 22, each creature in a 60-foot Cone. *Failure:* 66 (12d10) Acid damage, and the target has the Poisoned condition until the end of its next turn. *Success:* Half damage only."
+   },
+   {
+    "sec": "Actions",
+    "name": "Swallow",
+    "text": "*Dexterity Saving Throw*: DC 21, one Large or smaller creature within 10 feet that the worm hit with a melee attack this turn. *Failure:* The target is swallowed. A swallowed creature has the Blinded and Restrained conditions, has Total Cover against attacks and other effects outside the worm, and takes 21 (6d6) Acid damage at the start of each of the worm's turns. If the worm takes 40 damage or more on a single turn from a creature inside it, it must succeed on a DC 21 Constitution saving throw at the end of that turn or regurgitate all swallowed creatures, each of which falls in a space within 10 feet of the worm and has the Prone condition. If the worm dies, a swallowed creature is no longer Restrained and can escape from the corpse using 15 feet of movement, exiting with the Prone condition."
+   },
+   {
+    "sec": "Traits",
+    "name": "Iron-Belly",
+    "text": "While the worm has swallowed a creature or object containing metal armor or weapons, the worm's gut grinds the metal to splinters; until the swallowed thing is regurgitated, the worm's melee attacks deal an extra 22 (5d8) Piercing damage and it has Advantage on saving throws against being Poisoned."
+   },
+   {
+    "sec": "Traits",
+    "name": "Tunneler",
+    "text": "The worm can burrow through solid rock at half its Burrow Speed and leaves a 10-foot-diameter tunnel in its wake."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn13.1",
+    "text": "swallowed a war-band's armoury",
+    "engine": "answered",
+    "boundBy": "receipt",
+    "engineRow": "Swallow",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn14",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/14-heart-of-the-glacier.json",
+  "name": "Heart of the Glacier",
+  "cr": 15,
+  "size": "Large",
+  "type": "Elemental",
+  "ac": 16,
+  "ac_gear": "",
+  "hp": 209,
+  "speed": "30 ft.",
+  "senses": "darkvision 120 ft.; Passive Perception 15",
+  "languages": "None",
+  "immunities": "Cold, Poison; Exhaustion, Poisoned",
+  "resistances": "",
+  "input": "a glacier's heart given legs, trailing a wake of killing cold",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Killing Cold Wake",
+    "text": "At the end of each of the heart's turns, each creature in a 5-foot Emanation originating from the heart takes 13 (3d8) Cold damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Cold Absorption",
+    "text": "Whenever the heart is subjected to Cold damage, it takes no damage and instead regains a number of Hit Points equal to the Cold damage dealt."
+   },
+   {
+    "sec": "Traits",
+    "name": "Siege Monster",
+    "text": "The heart deals double damage to objects and structures."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The heart makes two Icehaul Limb attacks. It can replace one attack with a use of Grinding Wake."
+   },
+   {
+    "sec": "Actions",
+    "name": "Icehaul Limb",
+    "text": "*Melee Attack Roll:* +8, reach 10 ft. 21 (4d8 + 3) Bludgeoning damage plus 13 (3d8) Cold damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Killing Cold (Recharge 5-6)",
+    "text": "*Constitution Saving Throw*: DC 18, each creature in a 30-foot Cone. *Failure:* 66 (12d10) Cold damage, and the target has the Prone condition. *Success:* Half damage only."
+   },
+   {
+    "sec": "Actions",
+    "name": "Grinding Wake",
+    "text": "*Dexterity Saving Throw*: DC 18, one creature within 30 feet. *Failure:* 31 (9d6) Cold damage, and the target has the Prone condition."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn14.2",
+    "text": "trailing a wake of killing cold",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Grinding Wake",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn15",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/15-adult-red-dragon.json",
+  "name": "Adult Red Dragon",
+  "cr": 17,
+  "size": "Huge",
+  "type": "Dragon",
+  "ac": 19,
+  "ac_gear": "",
+  "hp": 256,
+  "speed": "40 ft., Fly 80 ft., Climb 40 ft.",
+  "senses": "blindsight 60 ft., darkvision 120 ft.; Passive Perception 23",
+  "languages": "Common, Draconic",
+  "immunities": "Fire",
+  "resistances": "",
+  "input": "name: Adult Red Dragon | blind in one eye from an old lance",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Legendary Resistance (3/Day)",
+    "text": "If the dragon fails a saving throw, it can choose to succeed instead."
+   },
+   {
+    "sec": "Traits",
+    "name": "Sight Weakness",
+    "text": "The dragon has Disadvantage on Wisdom (Perception) checks that rely on sight."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting to cast *Scorching Ray*."
+   },
+   {
+    "sec": "Actions",
+    "name": "Rend",
+    "text": "*Melee Attack Roll:* +14, reach 10 ft. 13 (1d10 + 8) Slashing damage plus 5 (2d4) Fire damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Spellcasting",
+    "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 20, +12 to hit with spell attacks): - **At Will:** *Command*, *Detect Magic*, *Scorching Ray* - **1/Day Each:** *Fireball*"
+   },
+   {
+    "sec": "Actions",
+    "name": "Merciless Strike",
+    "text": "The dragon sweeps the tail across the ground. *Dexterity Saving Throw*: DC 21, one creature within 60 feet. *Failure:* 36 (8d8) Fire damage. *Success:* Half damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Fire Breath (Recharge 5-6)",
+    "text": "*Dexterity Saving Throw*: DC 21, each creature in a 60-foot Cone. *Failure:* 59 (17d6) Fire damage. *Success:* Half damage."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Legendary Action Uses: 3",
+    "text": "Immediately after another creature's turn, the dragon can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Commanding Presence",
+    "text": "The dragon uses Spellcasting to cast *Command* (level 2 version). The dragon can't take this action again until the start of its next turn."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Fiery Rays",
+    "text": "The dragon uses Spellcasting to cast *Scorching Ray*. The dragon can't take this action again until the start of its next turn."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Pounce",
+    "text": "The dragon moves up to half its Speed, and it makes one Rend attack."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn15.1",
+    "text": "Adult Red Dragon — blind in one eye from an old lance",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Sight Weakness",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn17",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/17-pit-fiend.json",
+  "name": "Pit Fiend",
+  "cr": 20,
+  "size": "Large",
+  "type": "Fiend",
+  "ac": 21,
+  "ac_gear": "",
+  "hp": 337,
+  "speed": "30 ft., Fly 60 ft. (hover)",
+  "senses": "darkvision 120 ft.; Passive Perception 20",
+  "languages": "Infernal; telepathy 120 ft.",
+  "immunities": "Fire, Poison; Poisoned",
+  "resistances": "Cold",
+  "input": "name: Pit Fiend | who collects the oaths of dying knights",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Legendary Resistance (3/Day)",
+    "text": "If the pit fiend fails a saving throw, it can choose to succeed instead."
+   },
+   {
+    "sec": "Traits",
+    "name": "Diabolical Restoration",
+    "text": "If the pit fiend dies outside the Nine Hells, its body disappears in sulfurous smoke, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Nine Hells."
+   },
+   {
+    "sec": "Traits",
+    "name": "Fear Aura",
+    "text": "The pit fiend emanates an aura in a 20-foot Emanation while it doesn't have the Incapacitated condition. *Wisdom Saving Throw*: DC 21, any enemy that starts its turn in the aura. *Failure:* The target has the Frightened condition until the start of its next turn. *Success:* The target is immune to this pit fiend's aura for 24 hours."
+   },
+   {
+    "sec": "Traits",
+    "name": "Magic Resistance",
+    "text": "The pit fiend has Advantage on saving throws against spells and other magical effects."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The pit fiend makes one Bite attack, two Devilish Claw attacks, and one Fiery Mace attack. It can replace one attack with a use of Abyssal Ash Brand."
+   },
+   {
+    "sec": "Actions",
+    "name": "Bite",
+    "text": "*Melee Attack Roll:* +14, reach 10 ft. 18 (3d6 + 8) Piercing damage. If the target is a creature, it must make the following saving throw. *Constitution Saving Throw*: DC 21. *Failure:* The target has the Poisoned condition. While Poisoned, the target can't regain Hit Points and takes 21 (6d6) Poison damage at the start of each of its turns, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
+   },
+   {
+    "sec": "Actions",
+    "name": "Fiery Mace",
+    "text": "*Melee Attack Roll:* +14, reach 10 ft. 22 (4d6 + 8) Force damage plus 21 (6d6) Fire damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Devilish Claw",
+    "text": "*Melee Attack Roll:* +14, reach 10 ft. 26 (4d8 + 8) Necrotic damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Abyssal Ash Brand",
+    "text": "*Charisma Saving Throw:* DC 21, one creature within 60 feet. *Failure:* 28 (8d6) Fire damage, and the target is cursed. While cursed, the target can't regain Hit Points."
+   },
+   {
+    "sec": "Actions",
+    "name": "Hellfire Spellcasting (Recharge 4-6)",
+    "text": "The pit fiend casts *Fireball* (level 5 version) twice, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21). It can replace one *Fireball* with *Hold Monster* (level 7 version) or *Wall of Fire*."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Sulfurous Reek",
+    "text": "*Trigger:* The pit fiend takes damage from a melee attack. *Response—Constitution Saving Throw:* DC 21, the triggering creature. *Failure:* The target has the Poisoned condition until the end of its next turn. *Success:* The creature is immune to this effect for the next hour."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn17.1",
+    "text": "collects the oaths of dying knights",
+    "engine": "answered",
+    "boundBy": "receipt",
+    "engineRow": "Abyssal Ash Brand",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn20",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/20-trench-siren.json",
+  "name": "Trench Siren",
+  "cr": 24,
+  "size": "Gargantuan",
+  "type": "Monstrosity",
+  "ac": 21,
+  "ac_gear": "",
+  "hp": 542,
+  "speed": "40 ft., Swim 40 ft.",
+  "senses": "darkvision 120 ft., tremorsense 120 ft.; Passive Perception 19",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "a leviathan of the trench whose song drowns fleets",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Amphibious",
+    "text": "The siren can breathe air and water."
+   },
+   {
+    "sec": "Traits",
+    "name": "Legendary Resistance (3/Day)",
+    "text": "If the siren fails a saving throw, it can choose to succeed instead."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The siren makes two Fluke attacks. It can replace one attack with a use of Drowning Lure."
+   },
+   {
+    "sec": "Actions",
+    "name": "Fluke",
+    "text": "*Melee Attack Roll:* +16, reach 15 ft. 22 (3d8 + 9) Bludgeoning damage plus 14 (4d6) Thunder damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Drowning Verse (Recharge 5-6)",
+    "text": "*Constitution Saving Throw*: DC 24, each creature in a 60-foot Cone. *Failure:* 78 (12d12) Thunder damage, and the target has the Deafened condition until the end of its next turn. *Success:* Half damage only."
+   },
+   {
+    "sec": "Actions",
+    "name": "Drowning Lure",
+    "text": "*Wisdom Saving Throw:* DC 24, each creature of the siren's choice in a 120-foot Emanation originating from the siren that can see or hear the siren. *Failure:* The target has the Charmed condition until the end of its next turn. While Charmed this way, if the target is more than 5 feet from the siren, the target moves on its turn toward the siren by the most direct route, trying to get within 5 feet of the siren. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the siren, the target repeats the save, ending the effect on itself on a success. While Charmed this way, the target can't take Reactions. *Success:* The target is immune to this creature's lure for 24 hours."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Legendary Action Uses: 3",
+    "text": "Immediately after another creature's turn, the siren can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Breach Strike",
+    "text": "The siren moves up to half its Speed without provoking Opportunity Attacks, and it makes one Fluke attack."
+   },
+   {
+    "sec": "Legendary Actions",
+    "name": "Wave Slam",
+    "text": "*Strength Saving Throw*: DC 24, each creature within 10 feet of the siren. *Failure:* The target has the Prone condition."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Resonant Shell",
+    "text": "*Trigger:* The siren takes Thunder damage. *Response:* The sound rolls through its plates, and the siren immediately makes one Fluke attack."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn20.1",
+    "text": "a leviathan of the trench whose song drowns fleets",
+    "engine": "answered",
+    "boundBy": "receipt",
+    "engineRow": "Drowning Lure",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn23",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/23-vashka-the-red.json",
+  "name": "Vashka the Red",
+  "cr": 6,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 19,
+  "ac_gear": "",
+  "hp": 93,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 13",
+  "languages": "Common, Goblin",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Vashka the Red | A hobgoblin warlord in lacquered plate who fights from a shield wall and never breaks ranks.",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Pack Tactics",
+    "text": "Vashka has Advantage on an attack roll against a creature if at least one of Vashka's allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Vashka makes two attacks, using Longsword or Longbow in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Longsword",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 22 (4d8 + 4) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Longbow",
+    "text": "*Ranged Attack Roll:* +7, range 150/600 ft. 21 (5d6 + 4) Piercing damage."
+   },
+   {
+    "sec": "Reactions",
+    "name": "The Red Wall",
+    "text": "*Trigger:* A creature moves into Vashka's space or the space of an ally within his reach, or tries to move through Vashka's space. *Response—Strength Saving Throw:* DC 15, the triggering creature. *Failure:* The target is pushed up to 5 feet straight away from Vashka. *Success:* The creature can move through as normal."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Riposte",
+    "text": "*Trigger:* A creature within 5 feet of Vashka misses it with a melee attack roll. *Response:* Vashka makes one Longsword attack against that creature."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn23.1",
+    "text": "fights from a shield wall",
+    "engine": "answered",
+    "boundBy": "handed",
+    "engineRow": "The Red Wall",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn24",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/24-titan-hollow-scythe.json",
+  "name": "Titan-Hollow Scythe",
+  "cr": 9,
+  "size": "Large",
+  "type": "Monstrosity",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 161,
+  "speed": "40 ft.",
+  "senses": "darkvision 60 ft., tremorsense 30 ft.; Passive Perception 16",
+  "languages": "None",
+  "immunities": "Acid",
+  "resistances": "",
+  "input": "A Large insectile horror. It has four scythe-arms, a spitting maw, and a shell that sheds acid. It fights by pinning prey with two arms and carving with the others.",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The scythe makes two attacks, using Scythe or Spitting Maw in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Scythe",
+    "text": "*Melee Attack Roll:* +8, reach 10 ft. 17 (3d8 + 4) Slashing damage plus 13 (3d8) Acid damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Spitting Maw",
+    "text": "*Melee Attack Roll:* +8, reach 5 ft. 17 (3d8 + 4) Piercing damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 16)."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Thrashing Prey",
+    "text": "*Trigger:* A creature the scythe has the Grappled condition on attacks it. *Response:* The scythe makes one Scythe attack against that creature."
+   },
+   {
+    "sec": "Traits",
+    "name": "Caustic Shell",
+    "text": "While a creature has the scythe Grappled or is within 5 feet of it, the shell bleeds acid: a creature that touches the scythe or hits it with a melee attack while within reach takes 16 (3d10) Acid damage."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn24.1",
+    "text": "It has four scythe-arms",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Scythe",
+    "detail": null
+   },
+   {
+    "id": "cn24.2",
+    "text": "a spitting maw",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Spitting Maw",
+    "detail": null
+   },
+   {
+    "id": "cn24.3",
+    "text": "a shell that sheds acid",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Caustic Shell",
+    "detail": "trigger: asked on_being_hit, row reads at_will"
+   },
+   {
+    "id": "cn24.4",
+    "text": "It fights by pinning prey with two arms",
+    "engine": "mismatch",
+    "boundBy": "sort",
+    "engineRow": "Spitting Maw",
+    "detail": "trigger: asked on_hit, row reads at_will"
+   },
+   {
+    "id": "cn24.5",
+    "text": "carving with the others",
+    "engine": "answered",
+    "boundBy": "sort",
+    "engineRow": "Scythe",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn26",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/26-mire-huldra.json",
+  "name": "Mire Huldra",
+  "cr": 7,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 81,
+  "speed": "30 ft., Swim 30 ft.",
+  "senses": "Passive Perception 14",
+  "languages": "Common and any three languages",
+  "immunities": "",
+  "resistances": "",
+  "input": "a marsh witch who curses trespassers, cr 7",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The huldra makes three Arcane Burst attacks. It can replace one attack with a use of Fen Curse."
+   },
+   {
+    "sec": "Actions",
+    "name": "Arcane Burst",
+    "text": "*Melee or Ranged Attack Roll:* +6, reach 5 ft. or range 120 ft. 16 (3d8 + 3) Force damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Spellcasting",
+    "text": "The huldra casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 14): - **At Will:** *Detect Magic*, *Light*, *Mage Armor*, *Mage Hand*, *Prestidigitation* - **2/Day Each:** *Fireball*, *Invisibility* - **1/Day Each:** *Cone of Cold*, *Fly*"
+   },
+   {
+    "sec": "Actions",
+    "name": "Fen Curse",
+    "text": "*Charisma Saving Throw:* DC 14, one creature within 60 feet. *Failure:* 17 (5d6) Necrotic damage, and the target is cursed. While cursed, the target can't regain Hit Points."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Protective Magic (3/Day)",
+    "text": "The huldra casts *Counterspell* or *Shield* in response to the spell's trigger, using the same spellcasting ability as Spellcasting."
+   },
+   {
+    "sec": "Traits",
+    "name": "Cursed Wake",
+    "text": "*Constitution Saving Throw*: DC 14, any creature that starts its turn in a 10-foot Emanation originating from the huldra. *Failure:* The target has the Poisoned condition until the start of its next turn. *Success:* The target is immune to this creature's aura for 24 hours."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Misty Step (3/Day)",
+    "text": "The huldra casts *Misty Step*, using the same spellcasting ability as Spellcasting."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn26.1",
+    "text": "curses trespassers",
+    "engine": "answered",
+    "boundBy": "handed",
+    "engineRow": "Fen Curse",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn27",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/27-displaced-templar.json",
+  "name": "Displaced Templar",
+  "cr": 6,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 16,
+  "ac_gear": "studded leather, shield",
+  "hp": 112,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 11",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "a templar priest with a mace and no magic at all",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Iron Vestments Over a Bare Faith",
+    "text": "While the templar is Bloodied and attacks with its Mace, that attack never has Disadvantage against the target, and the templar can use its Mace's reach against a creature whose Speed is 0."
+   },
+   {
+    "sec": "Traits",
+    "name": "Aura of Authority",
+    "text": "While in a 10-foot Emanation originating from the templar, the templar and its allies have Advantage on attack rolls and saving throws, provided the templar doesn't have the Incapacitated condition."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The templar makes three Mace attacks. It can replace one attack with a use of Shield Bash."
+   },
+   {
+    "sec": "Actions",
+    "name": "Mace",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 17 (3d8 + 4) Bludgeoning damage, and the target has Disadvantage on its next attack roll before the start of the templar's next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shield Bash",
+    "text": "*Strength Saving Throw*: DC 15, one creature within 5 feet that the templar can see. *Failure:* 9 (2d4 + 4) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Parry",
+    "text": "*Trigger:* The templar is hit by a melee attack roll while holding a weapon. *Response:* The templar adds 3 to its AC against that attack, possibly causing it to miss."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn27.1",
+    "text": "a templar priest with a mace",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Mace",
+    "detail": null
+   },
+   {
+    "id": "cn27.2",
+    "text": "no magic at all",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   }
+  ]
+ },
+ {
+  "sheet": "cn28",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/28-ilvareth-dusksong.json",
+  "name": "Ilvareth Dusksong",
+  "cr": 12,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 17,
+  "ac_gear": "",
+  "hp": 170,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 16",
+  "languages": "Common plus five other languages, Elvish, Undercommon",
+  "immunities": "Psychic; Charmed (with Mind Blank)",
+  "resistances": "",
+  "input": "name: Ilvareth Dusksong | An elf archmage who bends shadow and steps between places.",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Ilvareth makes four Arcane Burst attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Arcane Burst",
+    "text": "*Melee or Ranged Attack Roll:* +9, reach 5 ft. or range 150 ft. 27 (4d10 + 5) Force damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Spellcasting",
+    "text": "Ilvareth casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 17): - **At Will:** *Detect Magic*, *Detect Thoughts*, *Disguise Self*, *Invisibility*, *Light*, *Mage Armor*, *Mage Hand*, *Prestidigitation* - **2/Day Each:** *Fly*, *Lightning Bolt* - **1/Day Each:** *Cone of Cold*, *Mind Blank*, *Scrying*, *Teleport*"
+   },
+   {
+    "sec": "Reactions",
+    "name": "Protective Magic (3/Day)",
+    "text": "*Trigger:* Ilvareth is hit by an attack roll. *Response:* Ilvareth casts *Shield* in response, gaining a +5 bonus to AC until the start of its next turn, including against the triggering attack."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Misty Step (3/Day)",
+    "text": "Ilvareth casts *Misty Step*, using the same spellcasting ability as Spellcasting."
+   },
+   {
+    "sec": "Bonus Actions",
+    "name": "Shadow Step (2/Day)",
+    "text": "Ilvareth teleports up to 30 feet to an unoccupied space it can see."
+   },
+   {
+    "sec": "Traits",
+    "name": "Shadowslip",
+    "text": "While Ilvareth is in an area of Dim light or Darkness, Ilvareth can move through the space of any creature in Dim light or Darkness as though it were open air, and while entirely within such an area he has Advantage on Dexterity (Stealth) checks and leaves no tracks."
+   },
+   {
+    "sec": "Traits",
+    "name": "Magic Resistance",
+    "text": "Ilvareth has Advantage on saving throws against spells and other magical effects."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn28.1",
+    "text": "bends shadow and steps between places",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Misty Step",
+    "detail": "limit: asked at_will, row reads per_day"
+   }
+  ]
+ },
+ {
+  "sheet": "cn29",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/29-swarm-of-funeral-bells.json",
+  "name": "Swarm of Funeral Bells",
+  "cr": 13,
+  "size": "Medium",
+  "type": "Swarm of Tiny Constructs",
+  "ac": 15,
+  "ac_gear": "",
+  "hp": 178,
+  "speed": "30 ft., Fly 30 ft. (hover)",
+  "senses": "darkvision 60 ft.; Passive Perception 12",
+  "languages": "Understands the languages of its creator but can't speak",
+  "immunities": "Poison; Charmed, Exhaustion, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned",
+  "resistances": "Bludgeoning, Piercing, Slashing",
+  "input": "a swarm of funeral bells that ring themselves over the dying",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Ragged Peal",
+    "text": "While the swarm is Bloodied, each of the swarm's Bell attacks deals Necrotic damage instead of Bludgeoning damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Swarm",
+    "text": "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny creature. The swarm can't regain Hit Points or gain Temporary Hit Points."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The swarm makes two Bell attacks. It can replace one attack with a use of Gravewatch Toll."
+   },
+   {
+    "sec": "Actions",
+    "name": "Bell",
+    "text": "*Melee Attack Roll:* +10, reach 5 ft. 45 (9d8 + 5) Bludgeoning damage, or 23 (4d8 + 5) Bludgeoning damage if the swarm is Bloodied."
+   },
+   {
+    "sec": "Actions",
+    "name": "Gravewatch Toll",
+    "text": "*Wisdom Saving Throw*: DC 17, one creature within 30 feet. *Failure:* 24 (7d6) Bludgeoning damage, and the target has the Frightened condition until the end of its next turn."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn29.1",
+    "text": "ring themselves over the dying",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Gravewatch Toll",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn30",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/30-reliquary-ooze.json",
+  "name": "Reliquary Ooze",
+  "cr": 9,
+  "size": "Large",
+  "type": "Ooze",
+  "ac": 10,
+  "ac_gear": "",
+  "hp": 153,
+  "speed": "20 ft., Climb 20 ft.",
+  "senses": "blindsight 60 ft. (blind beyond this radius); Passive Perception 9",
+  "languages": "None",
+  "immunities": "Acid; Charmed, Deafened, Exhaustion, Frightened, Grappled, Prone, Restrained",
+  "resistances": "",
+  "input": "a cathedral-vault ooze that digests reliquaries",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Hallowed Frenzy",
+    "text": "The ooze has Advantage on attack rolls against any creature that doesn't have all its Hit Points. The ooze can pinpoint the location of consecrated relics within 60 feet of itself."
+   },
+   {
+    "sec": "Traits",
+    "name": "Amorphous",
+    "text": "The ooze can move through a space as narrow as 1 inch wide without squeezing."
+   },
+   {
+    "sec": "Traits",
+    "name": "Corrosive Form",
+    "text": "A creature that touches the ooze or hits it with a melee attack while within 5 feet of it takes 9 (2d8) Acid damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Spider Climb",
+    "text": "The ooze can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The ooze makes two Engulfing Pseudopod attacks."
+   },
+   {
+    "sec": "Actions",
+    "name": "Engulfing Pseudopod",
+    "text": "*Melee Attack Roll:* +7, reach 10 ft. 16 (3d8 + 3) Bludgeoning damage plus 11 (2d10) Acid damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Flung Reliquary (Recharge 5-6)",
+    "text": "*Dexterity Saving Throw*: DC 15, each creature in a 30-foot-long, 5-foot-wide Line. *Failure:* 38 (11d6) Acid damage, and the target has the Blinded condition until the end of its next turn."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn30.1",
+    "text": "digests reliquaries",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Flung Reliquary",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn32",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/32-grumalk-the-exile.json",
+  "name": "Grumalk the Exile",
+  "cr": 9,
+  "size": "Huge",
+  "type": "Giant",
+  "ac": 14,
+  "ac_gear": "",
+  "hp": 161,
+  "speed": "40 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 15",
+  "languages": "Giant",
+  "immunities": "",
+  "resistances": "",
+  "input": "a stone giant exile who speaks only Giant and understands no Common",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Grumalk makes two attacks, using Stone Club or Boulder in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Stone Club",
+    "text": "*Melee Attack Roll:* +10, reach 15 ft. 28 (5d8 + 6) Bludgeoning damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Boulder",
+    "text": "*Ranged Attack Roll:* +10, range 60/240 ft. 24 (4d8 + 6) Bludgeoning damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Earthshaker Slam (1/Day)",
+    "text": "*Constitution Saving Throw*: DC 18, each creature in a 20-foot Emanation originating from Grumalk. *Failure:* 38 (11d6) Thunder damage, and the target has the Prone condition. *Success:* Half damage only."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Deflect Missile (Recharge 5-6)",
+    "text": "*Trigger:* Grumalk is hit by a ranged attack roll and takes Bludgeoning, Piercing, or Slashing damage from it. *Response:* Grumalk reduces the damage it takes from the attack by 11 (1d10 + 6), and if that damage is reduced to 0, Grumalk can redirect some of the attack's force. *Dexterity Saving Throw*: DC 18, one creature Grumalk can see within 60 feet. *Failure:* 11 (1d10 + 6) Force damage."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn32.1",
+    "text": "understands no Common",
+    "engine": "open",
+    "boundBy": null,
+    "engineRow": null,
+    "detail": "never-written"
+   }
+  ]
+ },
+ {
+  "sheet": "cn37",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/37-meshrin.json",
+  "name": "Meshrin",
+  "cr": 8,
+  "size": "Large",
+  "type": "Humanoid",
+  "ac": 16,
+  "ac_gear": "",
+  "hp": 120,
+  "speed": "30 ft., Swim 30 ft.",
+  "senses": "Passive Perception 14",
+  "languages": "Common, Draconic",
+  "immunities": "",
+  "resistances": "",
+  "input": "name: Meshrin | Large lizard folk, 30 feet of movement, Wields a greataxe two-handed and a javelin for the throw. He is a barbarian who rages. Give him a frightening roar. AC 16, 120 hit points.",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Barbarian's Rage",
+    "text": "While Meshrin is not wearing Heavy armor, Meshrin's melee attacks deal extra 7 (2d6) damage, and it has Resistance to Bludgeoning, Piercing, and Slashing damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Bloodied Frenzy",
+    "text": "While Bloodied, Meshrin has Advantage on attack rolls and saving throws."
+   },
+   {
+    "sec": "Traits",
+    "name": "Hold Breath",
+    "text": "Meshrin can hold its breath for 15 minutes."
+   },
+   {
+    "sec": "Traits",
+    "name": "Great Weapon Master",
+    "text": "When Meshrin hits a creature with its Greataxe, the attack deals an extra 3 damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Marsh Stride",
+    "text": "Difficult Terrain composed of mud doesn't cost Meshrin extra movement, and Meshrin can move across mud without needing to make an ability check."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Meshrin makes three attacks, using Greataxe or Javelin in any combination. It can replace one attack with a use of Frightening Roar."
+   },
+   {
+    "sec": "Actions",
+    "name": "Greataxe",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 17 (2d12 + 4) Slashing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Javelin",
+    "text": "*Ranged Attack Roll:* +7, range 30/120 ft. 18 (4d6 + 4) Piercing damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Frightening Roar",
+    "text": "*Wisdom Saving Throw:* DC 15, each creature of Meshrin's choice in a 30-foot Emanation originating from Meshrin that can see or hear it. *Failure:* The target has the Frightened condition until the end of its next turn. *Success:* The target is immune to this creature's terror for 24 hours."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Triumphant Roar",
+    "text": "*Trigger:* Meshrin reduces a creature to 0 Hit Points. *Response—Wisdom Saving Throw:* DC 15, each enemy within 30 feet that can hear Meshrin. *Failure:* The target has the Frightened condition until the end of its next turn."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Parry",
+    "text": "*Trigger:* Meshrin is hit by a melee attack roll while holding a weapon. *Response:* Meshrin adds 3 to its AC against that attack, possibly causing it to miss."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn37.1",
+    "text": "Wields a greataxe two-handed",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Great Weapon Master",
+    "detail": null
+   },
+   {
+    "id": "cn37.2",
+    "text": "a javelin for the throw",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Javelin",
+    "detail": null
+   },
+   {
+    "id": "cn37.3",
+    "text": "He is a barbarian who rages",
+    "engine": "mismatch",
+    "boundBy": "anchor",
+    "engineRow": "Barbarian's Rage",
+    "detail": "trigger: asked when_bloodied, row reads at_will"
+   },
+   {
+    "id": "cn37.4",
+    "text": "Give him a frightening roar",
+    "engine": "answered",
+    "boundBy": "sort",
+    "engineRow": "Frightening Roar",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn38",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/38-oathsworn-gravebound.json",
+  "name": "Oathsworn Gravebound",
+  "cr": 6,
+  "size": "Medium",
+  "type": "Undead",
+  "ac": 14,
+  "ac_gear": "",
+  "hp": 117,
+  "speed": "30 ft.",
+  "senses": "darkvision 60 ft.; Passive Perception 12",
+  "languages": "Understands Common plus one other language but can't speak",
+  "immunities": "Poison; Exhaustion, Poisoned",
+  "resistances": "",
+  "input": "a skeleton with a greatsword",
+  "rows": [
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "The gravebound makes two attacks, using Greatsword or Shortbow in any combination."
+   },
+   {
+    "sec": "Actions",
+    "name": "Greatsword",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 14 (3d6 + 4) Slashing damage plus 7 (2d6) Necrotic damage."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shortbow",
+    "text": "*Ranged Attack Roll:* +7, range 80/320 ft. 17 (3d8 + 4) Piercing damage."
+   },
+   {
+    "sec": "Traits",
+    "name": "Great Weapon Master",
+    "text": "When the gravebound hits a creature with its Greatsword, the attack deals an extra 3 damage."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn38.1",
+    "text": "a skeleton with a greatsword",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Greatsword",
+    "detail": null
+   }
+  ]
+ },
+ {
+  "sheet": "cn39",
+  "file": "smoke-out/sweep-2026-11-30T20-28-27/39-vellick-the-last-contract.json",
+  "name": "Vellick the Last Contract",
+  "cr": 5,
+  "size": "Medium",
+  "type": "Humanoid",
+  "ac": 16,
+  "ac_gear": "studded leather, shield",
+  "hp": 112,
+  "speed": "30 ft.",
+  "senses": "Passive Perception 11",
+  "languages": "Common",
+  "immunities": "",
+  "resistances": "",
+  "input": "a sellsword who hurls a handaxe and closes with a shortsword",
+  "rows": [
+   {
+    "sec": "Traits",
+    "name": "Worn Iron",
+    "text": "Vellick automatically succeeds on saving throws against the Prone condition and ignores effects that would knock it back or otherwise move it against its will."
+   },
+   {
+    "sec": "Actions",
+    "name": "Multiattack",
+    "text": "Vellick makes three Handaxe attacks. It can replace one attack with a use of Shortsword."
+   },
+   {
+    "sec": "Actions",
+    "name": "Handaxe",
+    "text": "*Melee or Ranged Attack Roll:* +7, reach 5 ft. or range 20/60 ft. 11 (2d6 + 4) Slashing damage, and Vellick has Advantage on its next attack roll against the target before the end of its next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shortsword",
+    "text": "*Melee Attack Roll:* +7, reach 5 ft. 7 (1d6 + 4) Piercing damage. *Hit or Miss:* Immediately after the attack, its handaxe returns to Vellick's grasp, and Vellick has Advantage on its next attack roll against the target before the end of its next turn."
+   },
+   {
+    "sec": "Actions",
+    "name": "Shield Bash",
+    "text": "*Strength Saving Throw*: DC 15, one creature within 5 feet that Vellick can see. *Failure:* 9 (2d4 + 4) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Riposte",
+    "text": "*Trigger:* A creature within 5 feet of Vellick misses it with a melee attack roll. *Response:* Vellick makes one Handaxe attack against that creature."
+   },
+   {
+    "sec": "Reactions",
+    "name": "Parry",
+    "text": "*Trigger:* Vellick is hit by a melee attack roll while holding a weapon. *Response:* Vellick adds 3 to its AC against that attack, possibly causing it to miss."
+   }
+  ],
+  "requests": [
+   {
+    "id": "cn39.1",
+    "text": "hurls a handaxe",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Handaxe",
+    "detail": null
+   },
+   {
+    "id": "cn39.2",
+    "text": "closes with a shortsword",
+    "engine": "answered",
+    "boundBy": "anchor",
+    "engineRow": "Shortsword",
+    "detail": null
+   }
+  ]
+ }
+]

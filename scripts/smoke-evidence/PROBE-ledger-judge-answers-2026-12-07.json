@@ -1,0 +1,2925 @@
+{
+ "done": 156,
+ "total": 156,
+ "results": [
+  {
+   "sheet": "gm02",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm02.1",
+     "verdict": "yes",
+     "row": "Halberd [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm02",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm02.1",
+     "verdict": "yes",
+     "row": "Halberd",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm02",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm02.1",
+     "verdict": "yes",
+     "row": "Halberd [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm01",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm01.1",
+     "verdict": "yes",
+     "row": "Crossbow",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm01",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm01.1",
+     "verdict": "yes",
+     "row": "Crossbow [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm01",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm01.1",
+     "verdict": "yes",
+     "row": "Crossbow [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm05",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm05.1",
+     "verdict": "yes",
+     "row": "Bloody Repast [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm05",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm05.1",
+     "verdict": "yes",
+     "row": "Bloody Repast [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm05",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm05.1",
+     "verdict": "yes",
+     "row": "Bloody Repast [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm04",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm04.1",
+     "verdict": "yes",
+     "row": "Multiattack",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm06",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm06.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not steal an object; Filch only frightens the target"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm06",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm06.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not steal an item; Filch only frightens the target"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm08",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm08.1",
+     "verdict": "part",
+     "row": "Sneak Attack [Traits]",
+     "rowOnSheet": false,
+     "missing": "tabaxi species traits (Feline Agility, claws)"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm04",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm04.1",
+     "verdict": "yes",
+     "row": "Multiattack",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm06",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm06.1",
+     "verdict": "part",
+     "row": "Nimble Escape",
+     "rowOnSheet": true,
+     "missing": "does not steal an object; Filch only frightens"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm04",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm04.1",
+     "verdict": "yes",
+     "row": "Net",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm13",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm13.1",
+     "verdict": "yes",
+     "row": "Cinder Spittle (1/Day) [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm16",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm16.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "the eaten skeletons do not animate or fight for it"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm13",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm13.1",
+     "verdict": "yes",
+     "row": "Cinder Spittle (1/Day) [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm16",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm16.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no skeletons fight for it; the remains only heal the cube"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm17",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm17.1",
+     "verdict": "yes",
+     "row": "Necrotic Breath (Recharge 5-6)",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm17",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm17.1",
+     "verdict": "yes",
+     "row": "Necrotic Breath (Recharge 5-6) [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm16",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm16.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "No skeletons rise or fight for the cube; Devoured Remains only absorbs remains and heals it."
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm17",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm17.1",
+     "verdict": "yes",
+     "row": "Necrotic Breath (Recharge 5-6) [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm13",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm13.1",
+     "verdict": "yes",
+     "row": "Cinder Spittle (1/Day) [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm08",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm08.1",
+     "verdict": "part",
+     "row": "Surprise Attack [Traits]",
+     "rowOnSheet": false,
+     "missing": "the assassin half is present, but full tabaxi traits are missing (no Feline Agility or Cat's Claws)"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm18",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm18.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not prevent it from killing level 1 players"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm18",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm18.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "No safeguard against killing; the attacks and Riposte can deal lethal damage to level 1 PCs."
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm18",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm18.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "Longsword and Riposte can deal lethal damage; nothing prevents the rook from killing level 1 PCs."
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm19",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm19.1",
+     "verdict": "part",
+     "row": "Bound [Traits]",
+     "rowOnSheet": false,
+     "missing": "can still move up to 120 feet from the prison; not fully unable to leave"
+    },
+    {
+     "id": "gm19.2",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no ring of keys or key weapon; uses longsword and shield"
+    },
+    {
+     "id": "gm19.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "the lantern does not show truth; it frightens creatures or penalizes Halvek"
+    },
+    {
+     "id": "gm19.4",
+     "verdict": "yes",
+     "row": "Guttering Lantern [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm20",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm20.1",
+     "verdict": "yes",
+     "row": "Likeness of the Longed-For [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm20.2",
+     "verdict": "part",
+     "row": "Beloved's Face [Actions]",
+     "rowOnSheet": false,
+     "missing": "lures only toward the lady, not explicitly into water"
+    },
+    {
+     "id": "gm20.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no river-bound restriction; it can fly and leave"
+    },
+    {
+     "id": "gm20.5",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no drowning effect or attack"
+    },
+    {
+     "id": "gm20.6",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no mist transformation when hurt"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm19",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm19.1",
+     "verdict": "yes",
+     "row": "Bound",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "gm19.2",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "Fights with a ring of keys; it uses a longsword and shield instead."
+    },
+    {
+     "id": "gm19.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "A lantern that shows the truth; the lantern effect frightens creatures instead."
+    },
+    {
+     "id": "gm19.4",
+     "verdict": "yes",
+     "row": "Guttering Lantern",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm08",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm08.1",
+     "verdict": "part",
+     "row": "Surprise Attack",
+     "rowOnSheet": true,
+     "missing": "tabaxi ancestry/traits (no explicit tabaxi, claws, or Feline Agility)"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm19",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm19.1",
+     "verdict": "part",
+     "row": "Bound [Traits]",
+     "rowOnSheet": false,
+     "missing": "only a 120-foot leash; he can still leave the prison within that range"
+    },
+    {
+     "id": "gm19.2",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no ring-of-keys weapon or gear; he uses a longsword and shield bash"
+    },
+    {
+     "id": "gm19.3",
+     "verdict": "no",
+     "row": "Lantern of True Names [Actions]",
+     "rowOnSheet": false,
+     "missing": "it frightens creatures in a cone; it does not reveal truth"
+    },
+    {
+     "id": "gm19.4",
+     "verdict": "yes",
+     "row": "Guttering Lantern [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm21",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm21.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no pet hyena that fights next to him"
+    },
+    {
+     "id": "gm21.2",
+     "verdict": "yes",
+     "row": "Multiattack [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm21.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no free bite triggered when he drops someone"
+    },
+    {
+     "id": "gm21.4",
+     "verdict": "yes",
+     "row": "Snarling Command [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm21",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm21.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "pet hyena that fights alongside him"
+    },
+    {
+     "id": "gm21.2",
+     "verdict": "yes",
+     "row": "Multiattack [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm21.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "free bite triggered when he drops someone"
+    },
+    {
+     "id": "gm21.4",
+     "verdict": "yes",
+     "row": "Snarling Command [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm21",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm21.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "pet hyena that fights beside him"
+    },
+    {
+     "id": "gm21.2",
+     "verdict": "yes",
+     "row": "Multiattack [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm21.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "free bite triggered when he drops someone"
+    },
+    {
+     "id": "gm21.4",
+     "verdict": "yes",
+     "row": "Snarling Command [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm20",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm20.1",
+     "verdict": "yes",
+     "row": "Likeness of the Longed-For [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm20.2",
+     "verdict": "yes",
+     "row": "Beloved's Face [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm20.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no river-bound restriction; it can fly and swim away"
+    },
+    {
+     "id": "gm20.5",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no drowning effect or mechanic"
+    },
+    {
+     "id": "gm20.6",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no mist transformation when hurt"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm23",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm23.1",
+     "verdict": "part",
+     "row": "Rapier [Actions]",
+     "rowOnSheet": false,
+     "missing": "pistol"
+    },
+    {
+     "id": "gm23.2",
+     "verdict": "yes",
+     "row": "Rope Swing [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm23.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "kicking barrels or other object/terrain interaction"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm23",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm23.1",
+     "verdict": "part",
+     "row": "Rapier [Actions]",
+     "rowOnSheet": false,
+     "missing": "pistol"
+    },
+    {
+     "id": "gm23.2",
+     "verdict": "yes",
+     "row": "Rope Swing [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm23.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "kicking barrels or using barrels as terrain"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm20",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm20.1",
+     "verdict": "yes",
+     "row": "Likeness of the Longed-For [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm20.2",
+     "verdict": "yes",
+     "row": "Beloved's Face [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm20.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no restriction preventing it from leaving the river"
+    },
+    {
+     "id": "gm20.5",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no drowning or suffocation effect"
+    },
+    {
+     "id": "gm20.6",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no mist form triggered when hurt"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm23",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm23.1",
+     "verdict": "part",
+     "row": "Rapier [Actions]",
+     "rowOnSheet": false,
+     "missing": "pistol"
+    },
+    {
+     "id": "gm23.2",
+     "verdict": "yes",
+     "row": "Rope Swing [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm23.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "kicking barrels"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm24",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm24.1",
+     "verdict": "yes",
+     "row": "Cone of Cold (Recharge 5-6)",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "gm24.2",
+     "verdict": "yes",
+     "row": "Black Rime Wake",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "gm24.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no slow effect on a hit"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm25",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm25.1",
+     "verdict": "part",
+     "row": "Spear [Actions]",
+     "rowOnSheet": false,
+     "missing": "the totem aura: allies within 30 ft. do not get +2 to hit"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm24",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm24.1",
+     "verdict": "yes",
+     "row": "Cone of Cold (Recharge 5-6) [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm24.2",
+     "verdict": "yes",
+     "row": "Black Rime Wake [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm24.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "No slow effect on a hit"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm25",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm25.1",
+     "verdict": "part",
+     "row": "Spear [Actions]",
+     "rowOnSheet": false,
+     "missing": "totem aura granting allies +2 to hit within 30 ft."
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm22",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm22.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "eating spell scrolls for 50 years"
+    },
+    {
+     "id": "gm22.2",
+     "verdict": "yes",
+     "row": "Marginalia Eruption [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm22.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "teleporting short distances"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm24",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm24.1",
+     "verdict": "yes",
+     "row": "Cone of Cold (Recharge 5-6)",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "gm24.2",
+     "verdict": "yes",
+     "row": "Black Rime Wake",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "gm24.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no slow effect on hit"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm25",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm25.1",
+     "verdict": "part",
+     "row": "Spear [Actions]",
+     "rowOnSheet": false,
+     "missing": "totem that gives allies +2 to hit within 30 ft"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm26",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm26.1",
+     "verdict": "yes",
+     "row": "Thorned Tendril [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm26.2",
+     "verdict": "part",
+     "row": "Hooked Tendril [Actions]",
+     "rowOnSheet": false,
+     "missing": "pulls up to 20 ft, not 10 ft"
+    },
+    {
+     "id": "gm26.3",
+     "verdict": "yes",
+     "row": "Thorned Tendril [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm26.4",
+     "verdict": "yes",
+     "row": "Seeping Sap [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm27",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm27.1",
+     "verdict": "part",
+     "row": "Lance [Actions]",
+     "rowOnSheet": false,
+     "missing": "extra 3d8 on a charge; instead it adds 4d6 necrotic on every hit"
+    },
+    {
+     "id": "gm27.2",
+     "verdict": "yes",
+     "row": "Parry [Reactions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm27.3",
+     "verdict": "yes",
+     "row": "Verdict of the Drowned Glare [Bonus Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm26",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm26.1",
+     "verdict": "yes",
+     "row": "Thorned Tendril [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm26.2",
+     "verdict": "part",
+     "row": "Hooked Tendril [Actions]",
+     "rowOnSheet": false,
+     "missing": "10 ft on hit; it pulls 20 ft on a failed save instead"
+    },
+    {
+     "id": "gm26.3",
+     "verdict": "yes",
+     "row": "Thorned Tendril [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm26.4",
+     "verdict": "yes",
+     "row": "Seeping Sap [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm26",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm26.1",
+     "verdict": "yes",
+     "row": "Thorned Tendril [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm26.2",
+     "verdict": "part",
+     "row": "Hooked Tendril [Actions]",
+     "rowOnSheet": false,
+     "missing": "pulls 20 ft on a failed save, not 10 ft"
+    },
+    {
+     "id": "gm26.3",
+     "verdict": "yes",
+     "row": "Thorned Tendril [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm26.4",
+     "verdict": "yes",
+     "row": "Seeping Sap [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm22",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm22.1",
+     "verdict": "part",
+     "row": "Marginalia Eruption [Traits]",
+     "rowOnSheet": false,
+     "missing": "explicit eating of spell scrolls for 50 years"
+    },
+    {
+     "id": "gm22.2",
+     "verdict": "yes",
+     "row": "Marginalia Eruption [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm22.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "short-distance teleportation"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm28",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm28.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "3 legendary actions per round"
+    },
+    {
+     "id": "gm28.2",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "rerolling one attack against her per round"
+    },
+    {
+     "id": "gm28.3",
+     "verdict": "yes",
+     "row": "Spellcasting",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm28",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm28.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "legendary actions: 3"
+    },
+    {
+     "id": "gm28.2",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "reroll one attack against her per round"
+    },
+    {
+     "id": "gm28.3",
+     "verdict": "yes",
+     "row": "Spellcasting [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm27",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm27.1",
+     "verdict": "part",
+     "row": "Lance",
+     "rowOnSheet": true,
+     "missing": "no charge trigger; extra damage is unconditional 4d6 necrotic, not 3d8 on a charge"
+    },
+    {
+     "id": "gm27.2",
+     "verdict": "yes",
+     "row": "Parry",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "gm27.3",
+     "verdict": "yes",
+     "row": "Verdict of the Drowned Glare",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm28",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm28.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "three legendary actions"
+    },
+    {
+     "id": "gm28.2",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "reroll one attack against her per round"
+    },
+    {
+     "id": "gm28.3",
+     "verdict": "yes",
+     "row": "Spellcasting [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm27",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm27.1",
+     "verdict": "part",
+     "row": "Great Weapon Master [Traits]",
+     "rowOnSheet": false,
+     "missing": "no charge trigger; only +4 extra damage, not 3d8"
+    },
+    {
+     "id": "gm27.2",
+     "verdict": "yes",
+     "row": "Parry [Reactions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm27.3",
+     "verdict": "yes",
+     "row": "Verdict of the Drowned Glare [Bonus Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm30",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm30.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no mount or rider is indicated; it is a single Large Dragon statblock"
+    },
+    {
+     "id": "gm30.2",
+     "verdict": "part",
+     "row": "Lance",
+     "rowOnSheet": true,
+     "missing": "shield"
+    },
+    {
+     "id": "gm30.3",
+     "verdict": "yes",
+     "row": "Stinger",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm30",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm30.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "mounted / a mount"
+    },
+    {
+     "id": "gm30.2",
+     "verdict": "part",
+     "row": "Lance [Actions]",
+     "rowOnSheet": false,
+     "missing": "shield"
+    },
+    {
+     "id": "gm30.3",
+     "verdict": "yes",
+     "row": "Stinger [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm31",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm31.1",
+     "verdict": "part",
+     "row": "Force Cannon",
+     "rowOnSheet": true,
+     "missing": "actual invisibility; it can only Hide in dim light or darkness"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm30",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm30.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "not mounted; no mount or rider is represented"
+    },
+    {
+     "id": "gm30.2",
+     "verdict": "part",
+     "row": "Lance [Actions]",
+     "rowOnSheet": false,
+     "missing": "shield"
+    },
+    {
+     "id": "gm30.3",
+     "verdict": "yes",
+     "row": "Stinger [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm31",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm31.1",
+     "verdict": "part",
+     "row": "Force Cannon",
+     "rowOnSheet": true,
+     "missing": "actual invisibility; it can only Hide in dim light or darkness"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm31",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm31.1",
+     "verdict": "part",
+     "row": "Umbral Step",
+     "rowOnSheet": true,
+     "missing": "actual invisibility; only can Hide in dim light or darkness"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm22",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm22.1",
+     "verdict": "part",
+     "row": "Marginalia Eruption",
+     "rowOnSheet": true,
+     "missing": "the 50-year duration of eating spell scrolls"
+    },
+    {
+     "id": "gm22.2",
+     "verdict": "yes",
+     "row": "Marginalia Eruption",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "gm22.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "short-distance teleport"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm33",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm33.1",
+     "verdict": "part",
+     "row": "Stone Poses",
+     "rowOnSheet": true,
+     "missing": "It can still move normally while watched; the trait does not make movement only when unobserved."
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm33",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm33.1",
+     "verdict": "part",
+     "row": "Stone Poses",
+     "rowOnSheet": true,
+     "missing": "does not stop it from moving while it is being watched"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm35",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm35.1",
+     "verdict": "yes",
+     "row": "Knife",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm35",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm35.1",
+     "verdict": "yes",
+     "row": "Knife [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm37",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm37.1",
+     "verdict": "yes",
+     "row": "Hat Thief [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm35",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm35.1",
+     "verdict": "yes",
+     "row": "Knife [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm37",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm37.1",
+     "verdict": "yes",
+     "row": "Hat Thief [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm37",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm37.1",
+     "verdict": "yes",
+     "row": "Hat Thief [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm38",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm38.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "three distinct phases"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm38",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm38.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "three distinct phases or phase transitions"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm38",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm38.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no three phases or phase transitions"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm33",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm33.1",
+     "verdict": "part",
+     "row": "Stone Poses [Traits]",
+     "rowOnSheet": false,
+     "missing": "doesn't stop it moving while someone is watching it"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn02",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn02.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not drag or pull a grappled target under water; Mire Drag only knocks prone"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn02",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn02.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not actually drag or pull targets under water or mud"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn03",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn03.1",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn03",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn03.1",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn03",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn03.1",
+     "verdict": "yes",
+     "row": "Spider Climb [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn04",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn04.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no bell toll tied to dying creatures"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn04",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn04.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not actually toll for the dying; its toll abilities just damage creatures or mark a quarry"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn02",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn02.1",
+     "verdict": "yes",
+     "row": "Bite",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn05",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn05.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not steal or carry voices"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn05",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn05.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not carry stolen voices; it only gains power from nearby deaths"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn05",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn05.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "carries stolen voices"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn06",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn06.1",
+     "verdict": "yes",
+     "row": "Entomb [Bonus Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn04",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn04.1",
+     "verdict": "yes",
+     "row": "Toll of Passage",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm32",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "gm32.1",
+     "verdict": "yes",
+     "row": "Jaws [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm32.3",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn06",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn06.1",
+     "verdict": "yes",
+     "row": "Entomb [Bonus Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn07",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn07.1",
+     "verdict": "yes",
+     "row": "Smoking Stumps",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn06",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn06.1",
+     "verdict": "yes",
+     "row": "Entomb",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn08",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn08.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "cannot break or pass through walls"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn08",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn08.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "can't shoulder through walls or break walls"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn08",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn08.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not breach or pass through walls; Breaching Lurch only pushes creatures"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn10",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn10.1",
+     "verdict": "yes",
+     "row": "One Voice [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn10",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn10.1",
+     "verdict": "yes",
+     "row": "One Voice [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm32",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "gm32.1",
+     "verdict": "yes",
+     "row": "Jaws [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "gm32.3",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn07",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn07.1",
+     "verdict": "yes",
+     "row": "Smoking Stumps",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn10",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn10.1",
+     "verdict": "yes",
+     "row": "One Voice [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn12",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn12.2",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not command lesser swarms"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn07",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn07.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "Stumps do not smoke instead of regrowing; no smoking effect or regrowth replacement is stated."
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn12",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn12.2",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "no ability to command or control lesser swarms"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn12",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn12.2",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not command lesser swarms; Flyblown Swarm is only an attack"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn14",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn14.2",
+     "verdict": "yes",
+     "row": "Killing Cold Wake [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn13",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn13.1",
+     "verdict": "part",
+     "row": "Iron-Belly [Traits]",
+     "rowOnSheet": false,
+     "missing": "does not state it has actually swallowed a war-band's armoury; only a conditional effect while it has swallowed metal"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn13",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn13.1",
+     "verdict": "part",
+     "row": "Iron-Belly [Traits]",
+     "rowOnSheet": false,
+     "missing": "does not actually state it has swallowed a war-band's armoury; only gives a conditional effect while metal is in its gut"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn14",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn14.2",
+     "verdict": "part",
+     "row": "Killing Cold Wake",
+     "rowOnSheet": true,
+     "missing": "it is a 5-foot aura at the end of its turns, not a trail left behind"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn14",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn14.2",
+     "verdict": "part",
+     "row": "Killing Cold Wake [Traits]",
+     "rowOnSheet": false,
+     "missing": "It doesn't leave a lingering trail; it only damages creatures in a 5-foot aura at the end of its turn."
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn15",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn15.1",
+     "verdict": "yes",
+     "row": "Sight Weakness [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn17",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn17.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "collecting the oaths of dying knights"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn17",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn17.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not collect oaths of dying knights"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn17",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn17.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not collect oaths of dying knights"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn15",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn15.1",
+     "verdict": "yes",
+     "row": "Sight Weakness [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "gm32",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "gm32.1",
+     "verdict": "yes",
+     "row": "Jaws",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "gm32.3",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "actual ghost; it is only an undead with a ghost-named water trait"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn13",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn13.1",
+     "verdict": "part",
+     "row": "Iron-Belly [Traits]",
+     "rowOnSheet": false,
+     "missing": "it doesn't state the worm has already swallowed a war-band's armoury; only grants effects while it has swallowed metal gear"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn20",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn20.1",
+     "verdict": "part",
+     "row": "Drowning Verse (Recharge 5-6)",
+     "rowOnSheet": true,
+     "missing": "the song only damages and deafens in a 60-foot cone; it does not actually drown or affect fleets"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn23",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn23.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "shield-wall formation and shield"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn20",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn20.1",
+     "verdict": "part",
+     "row": "Drowning Verse (Recharge 5-6)",
+     "rowOnSheet": true,
+     "missing": "the song does not actually drown or destroy fleets; it only deals thunder damage and deafens nearby creatures"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn23",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn23.1",
+     "verdict": "part",
+     "row": "The Red Wall [Reactions]",
+     "rowOnSheet": false,
+     "missing": "actual shield-wall formation: no shield or persistent formation defense, only a movement-blocking push reaction"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn20",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn20.1",
+     "verdict": "yes",
+     "row": "Drowning Lure [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn15",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn15.1",
+     "verdict": "part",
+     "row": "Sight Weakness [Traits]",
+     "rowOnSheet": false,
+     "missing": "not specifically one blind eye or old lance injury; only general sight disadvantage"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn26",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn26.1",
+     "verdict": "yes",
+     "row": "Fen Curse",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn26",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn26.1",
+     "verdict": "yes",
+     "row": "Fen Curse [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn23",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn23.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "fights from a shield wall; no shield/formation"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn26",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn26.1",
+     "verdict": "yes",
+     "row": "Fen Curse",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn24",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn24.1",
+     "verdict": "part",
+     "row": "Scythe",
+     "rowOnSheet": true,
+     "missing": "only a scythe attack, not four scythe-arms"
+    },
+    {
+     "id": "cn24.2",
+     "verdict": "part",
+     "row": "Spitting Maw",
+     "rowOnSheet": true,
+     "missing": "it is a melee bite/grapple, not a spit"
+    },
+    {
+     "id": "cn24.3",
+     "verdict": "yes",
+     "row": "Caustic Shell",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "cn24.4",
+     "verdict": "part",
+     "row": "Spitting Maw",
+     "rowOnSheet": true,
+     "missing": "pins with its maw, not two arms"
+    },
+    {
+     "id": "cn24.5",
+     "verdict": "part",
+     "row": "Scythe",
+     "rowOnSheet": true,
+     "missing": "not carving with the other arms after a two-arm pin"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn28",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn28.1",
+     "verdict": "yes",
+     "row": "Shadow Step (2/Day) [Bonus Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn27",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn27.1",
+     "verdict": "part",
+     "row": "Mace",
+     "rowOnSheet": true,
+     "missing": "the priest part; it is a templar with a mace, but not a priest"
+    },
+    {
+     "id": "cn27.2",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn27",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn27.1",
+     "verdict": "part",
+     "row": "Mace [Actions]",
+     "rowOnSheet": false,
+     "missing": "not a priest; no priest identity or role"
+    },
+    {
+     "id": "cn27.2",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn28",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn28.1",
+     "verdict": "part",
+     "row": "Shadow Step (2/Day) [Bonus Actions]",
+     "rowOnSheet": false,
+     "missing": "bending or manipulating shadows"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn27",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn27.1",
+     "verdict": "part",
+     "row": "Mace",
+     "rowOnSheet": true,
+     "missing": "the priest part"
+    },
+    {
+     "id": "cn27.2",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn29",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn29.1",
+     "verdict": "part",
+     "row": "Gravewatch Toll",
+     "rowOnSheet": true,
+     "missing": "rings at any creature within 30 feet, not specifically over the dying"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn30",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn30.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not digest reliquaries"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn28",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn28.1",
+     "verdict": "yes",
+     "row": "Shadow Step (2/Day) [Bonus Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn24",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn24.1",
+     "verdict": "part",
+     "row": "Scythe [Actions]",
+     "rowOnSheet": false,
+     "missing": "only a scythe attack; not four scythe-arms"
+    },
+    {
+     "id": "cn24.2",
+     "verdict": "part",
+     "row": "Spitting Maw [Actions]",
+     "rowOnSheet": false,
+     "missing": "melee maw/grapple; it does not actually spit"
+    },
+    {
+     "id": "cn24.3",
+     "verdict": "yes",
+     "row": "Caustic Shell [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "cn24.4",
+     "verdict": "part",
+     "row": "Spitting Maw [Actions]",
+     "rowOnSheet": false,
+     "missing": "pins with its maw, not two arms"
+    },
+    {
+     "id": "cn24.5",
+     "verdict": "yes",
+     "row": "Scythe [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn32",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn32.1",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn30",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn30.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not digest reliquaries"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn30",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn30.1",
+     "verdict": "no",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": "does not digest reliquaries"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn32",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn32.1",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn32",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn32.1",
+     "verdict": "yes",
+     "row": null,
+     "rowOnSheet": null,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn29",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn29.1",
+     "verdict": "part",
+     "row": "Gravewatch Toll [Actions]",
+     "rowOnSheet": false,
+     "missing": "it tolls/rings at any creature within 30 feet, not specifically over or because of the dying"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn29",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn29.1",
+     "verdict": "part",
+     "row": "Gravewatch Toll [Actions]",
+     "rowOnSheet": false,
+     "missing": "not tied to the dying; it can toll any nearby creature"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn24",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn24.1",
+     "verdict": "part",
+     "row": "Scythe",
+     "rowOnSheet": true,
+     "missing": "four arms; at most two attacks"
+    },
+    {
+     "id": "cn24.2",
+     "verdict": "part",
+     "row": "Spitting Maw",
+     "rowOnSheet": true,
+     "missing": "does not spit; melee bite/grapple instead"
+    },
+    {
+     "id": "cn24.3",
+     "verdict": "yes",
+     "row": "Caustic Shell",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "cn24.4",
+     "verdict": "part",
+     "row": "Spitting Maw",
+     "rowOnSheet": true,
+     "missing": "pins with its maw, not two arms"
+    },
+    {
+     "id": "cn24.5",
+     "verdict": "yes",
+     "row": "Scythe",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn37",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn37.1",
+     "verdict": "yes",
+     "row": "Greataxe [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "cn37.2",
+     "verdict": "yes",
+     "row": "Javelin [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "cn37.3",
+     "verdict": "yes",
+     "row": "Barbarian's Rage [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "cn37.4",
+     "verdict": "yes",
+     "row": "Frightening Roar [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn38",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn38.1",
+     "verdict": "part",
+     "row": "Greatsword [Actions]",
+     "rowOnSheet": false,
+     "missing": "is not a skeleton; it is an undead gravebound"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn38",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn38.1",
+     "verdict": "part",
+     "row": "Greatsword",
+     "rowOnSheet": true,
+     "missing": "the creature is not identified as a skeleton"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn39",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn39.1",
+     "verdict": "yes",
+     "row": "Handaxe [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "cn39.2",
+     "verdict": "yes",
+     "row": "Shortsword [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn39",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn39.1",
+     "verdict": "yes",
+     "row": "Handaxe",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "cn39.2",
+     "verdict": "yes",
+     "row": "Shortsword",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn39",
+   "roll": 2,
+   "judged": [
+    {
+     "id": "cn39.1",
+     "verdict": "yes",
+     "row": "Handaxe",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "cn39.2",
+     "verdict": "yes",
+     "row": "Shortsword",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn38",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn38.1",
+     "verdict": "part",
+     "row": "Greatsword",
+     "rowOnSheet": true,
+     "missing": "not actually a skeleton"
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn37",
+   "roll": 3,
+   "judged": [
+    {
+     "id": "cn37.1",
+     "verdict": "yes",
+     "row": "Greataxe [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "cn37.2",
+     "verdict": "yes",
+     "row": "Javelin [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "cn37.3",
+     "verdict": "yes",
+     "row": "Barbarian's Rage [Traits]",
+     "rowOnSheet": false,
+     "missing": ""
+    },
+    {
+     "id": "cn37.4",
+     "verdict": "yes",
+     "row": "Frightening Roar [Actions]",
+     "rowOnSheet": false,
+     "missing": ""
+    }
+   ],
+   "err": null
+  },
+  {
+   "sheet": "cn37",
+   "roll": 1,
+   "judged": [
+    {
+     "id": "cn37.1",
+     "verdict": "yes",
+     "row": "Greataxe",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "cn37.2",
+     "verdict": "yes",
+     "row": "Javelin",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "cn37.3",
+     "verdict": "yes",
+     "row": "Barbarian's Rage",
+     "rowOnSheet": true,
+     "missing": ""
+    },
+    {
+     "id": "cn37.4",
+     "verdict": "yes",
+     "row": "Frightening Roar",
+     "rowOnSheet": true,
+     "missing": ""
+    }
+   ],
+   "err": null
+  }
+ ]
+}

@@ -176,10 +176,20 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   refuse a row that mentions regaining Hit Points when the writer answered "never". On the forties
   that fired three times and was wrong three times, once against an ally heal the GM had typed. An
   explicit answer stands; only a missing one is refused.
-- **After it: the word matches that decide meaning.** Three found so far, one kind of fault: the
-  name-match deletion below (the owner has agreed it goes); a row credited with a request early,
-  by shared words (30 of 100 requests on the two forties never reach the invent call or the pick);
-  and the timing reader that marks a request "mismatch". Each wants a call's answer in its place.
+- **After it: the scoreboard is judged by a call,**
+  `plans/HANDOFF-the-scoreboard-is-judged-by-a-call-2026-12-07.md`. Read by hand against the two
+  forties, the ledger agrees with a reader on 50 of 87 typed requests: 22 of its 60 "answered" are
+  not a full yes, 8 of its 15 "mismatch" are, and 3 of its 12 "open" are answered. A call shown the
+  finished sheet agrees on 66 to 69 and never called an undone request done
+  (`scripts/smoke-evidence/PROBE-ledger-judge-2026-12-07.md`). It goes in the test harness, not the
+  product. **By the reader, 49 of 87 typed requests are fully on the sheet, 18 partly, 20 not at
+  all; the old scoreboard said 60.** Every number of "answered" earlier in this note was counted the
+  old way.
+- **Then: the word matches that decide meaning,** judged with the new scoreboard. Three found, one
+  kind of fault: a row credited with a request by shared words (19 of 51 such credits are to a row
+  that does part of the job or none, and a credited request never reaches the pick or the catch-up
+  call); the timing reader that marks a request "mismatch"; and the name-match deletion (the owner
+  has agreed it goes). Each wants a call's answer in its place.
 - **Template leads for a later round:** a heal from the creature's own attack, limited to the
   first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
   on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.
