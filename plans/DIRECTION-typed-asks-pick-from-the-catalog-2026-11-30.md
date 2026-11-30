@@ -116,9 +116,39 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
 - **First, a call sorts the unanswered requests and the word match goes. Done, landed 2 December**
   (`scripts/smoke-evidence/HANDOFF-sort-open-requests-landed-2026-12-02.md`): open typed asks 26 to 10
   on the GM forty and 9 to 4 on the canary. It also fixed most of item 6.
-- **Then the held template fixes (item 2): the current work order,**
-  `plans/HANDOFF-land-the-held-template-fixes-2026-12-02.md`.
-- Then item 1, by having the same sort call name a template.
+- **Then the held template fixes (item 2). Done, landed 3 December**
+  (`scripts/smoke-evidence/HANDOFF-template-fixes-landed-2026-12-03.md`): all nine audit
+  complaints the fixes aimed at are gone; serious complaints on the 11 rows 8 to 2; catalog rows
+  flagged 63% to 55%, serious 29% to 20%; both scoreboards unchanged.
+- **Next: item 1, by having the same sort call name a template.** No work order written yet.
+
+**What the live twelve of 3 December showed about item 1** (Fable's read of the trace lines in
+`BLOCKS-template-twelve-2026-12-03.md`; twelve lines, one roll, so leads and not rates). Seven of
+twelve drew the template the line was written toward. The five that did not split two ways, and
+the work order for item 1 has to handle both:
+
+- **The right template was never offered (sheets 08, 11).** The menu is chosen from the labels on
+  the INVENTED idea (action or trait, and a family), not from the GM's words. The golem "charges up
+  for a turn and then bursts": its idea was labelled a trait, so `wind-up` (an action) was on
+  neither the menu nor the shelf. The bodyguard "takes blows meant for the one beside him": its
+  idea was `interpose`'s mechanic almost word for word, was labelled family "sentinel", and the
+  menu held one template, `snap-shot`; `interpose` was not on the shelf either.
+- **The right template was offered and declined, because the invented idea had grown extras
+  (sheet 12).** "Steps in front of its master" became "imposes Disadvantage and deals Force
+  damage"; `interpose` was named nearest and refused as no fit.
+- Sheet 07 and sheet 10 are fair declines (07's ask is a charge through creatures; 10 drew `spew`,
+  which fits "vents").
+
+So naming a template from the GM's own words has to happen **before** the idea is invented and
+against the **whole** catalog, or it inherits both faults.
+
+**Two smaller leads from the same round, parked:**
+- The lure's new repeat saves come from print's Harpy, whose charm lasts as long as the song. The
+  template's default charm is one turn, where "repeats the save when it takes damage" seldom
+  matters. Not a defect; a duration choice to look at when lure is next touched.
+- "Immune to this creature's lure / gaze" is now the only serious complaint left on the fixed
+  rows (canary s10, s16), and the twelve's siren drew the same kind of complaint for "the siren's
+  song". Still the parked Part C.
 
 This is more than one round. The order above is the order of value for the least risk: 1 and 2
 change no template's meaning; 3 and 4 add to the catalog; 5 changes the writer.
