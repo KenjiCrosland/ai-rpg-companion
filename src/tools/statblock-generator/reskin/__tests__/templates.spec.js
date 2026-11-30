@@ -525,7 +525,7 @@ describe('the trait shelf pass (2026-09-27): four always-on cards from the miss 
     expect(rankByVerb(templatesFor({ archetype: 'brute', cr: 6, sections: {}, section: 'trait' }), 'a stone exile whose hide crumbles into a wake of rubble and scree that pursuers slow in').slice(0, 2).map((r) => r.t.id)).toContain('aberrant-ground');
     const ft = TEMPLATES.find((x) => x.id === 'faultless-tracker');
     expect(ft.cite).toBeFalsy(); // an invention carries no print cite
-    expect(renderTemplate(ft, ctx(13, 'lurker'), {}).text).toMatch(/knows the direction and distance to any creature it has damaged within the last 24 hours/);
+    expect(renderTemplate(ft, ctx(13, 'lurker'), {}).text).toMatch(/can choose that creature as its quarry, replacing any earlier one\. The creature knows the direction and distance to its quarry/); // one quarry, not a day of history (work order of 30 November)
     expect(rankByVerb(templatesFor({ archetype: 'controller', cr: 13, sections: {}, section: 'trait' }), 'a hanged judge whose noose still tightens around the guilty from a hundred feet away; it always knows exactly where its quarry stands')[0].t.id).toBe('faultless-tracker');
     expect(rankByVerb(templatesFor({ archetype: 'artillery', cr: 7, sections: {}, section: 'trait' }), "a lighthouse keeper whose lantern marks the drowning so her bolts find them again, tracking them through the dark")[0].t.id).toBe('faultless-tracker');
     // Web Walker (print, 2024 text): the widow's "knows every thread of its web"

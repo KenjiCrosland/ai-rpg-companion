@@ -80,7 +80,7 @@ export const LIBRARY_SEEDS = [
     keys: ['lure', 'beguile', 'song', 'call'],
     section: 'Actions', archetypes: ['lurker', 'caster', 'skirmisher'],
     name: 'Luring Presence', // Dull Compliance + the Bog Lantern's live proof
-    text: "*Wisdom Saving Throw:* DC {dc}, one creature within 30 feet that can see or hear the creature. *Failure:* The target has the Charmed condition {duration}, and while Charmed this way, it must move toward the creature by the safest available route on its turn.",
+    text: "*Wisdom Saving Throw:* DC {dc}, one creature within 30 feet that can see or hear the creature. *Failure:* The target has the Charmed condition {duration}. While Charmed this way, if the target is more than 5 feet from the creature, the target moves on its turn toward the creature by the most direct route, trying to get within 5 feet of the creature. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the creature, the target repeats the save, ending the effect on itself on a success.",
   },
   {
     key: 'pacify', duration_default: 'target_end', imposes: 'Incapacitated', keys: ['transfix', 'hold', 'stillness', 'trance'],
@@ -334,7 +334,7 @@ LIBRARY_SEEDS.push(
     key: 'wind-up', keys: ['gather', 'charge-up', 'telegraph', 'brew'],
     section: 'Actions', archetypes: ['brute', 'caster', 'defender'], nova: true,
     name: 'Gathering Ruin (Recharge 5-6)', dpr_frac: 1.2,
-    text: "The creature begins gathering destructive power, {telegraph}. At the end of its next turn, after it has moved, the power erupts. *Dexterity Saving Throw:* DC {dc}, each creature in a 20-foot Emanation originating from the creature at that moment. *Failure:* {burst} {damage_type} damage. *Success:* Half damage.",
+    text: "The creature begins gathering destructive power, {telegraph}. At the end of its next turn, the power erupts. *Dexterity Saving Throw:* DC {dc}, each creature in a 20-foot Emanation originating from the creature. *Failure:* {burst} {damage_type} damage. *Success:* Half damage.",
   },
   {
     key: 'coating', keys: ['coat', 'venom', 'anoint', 'charge-weapon'],
