@@ -140,3 +140,52 @@ Ten arm runs in all, twelve sheets each, no misses. The run folders are under `s
   so it needs "the first time on each of its turns".
 - One row on the canary reads "A creature hits the scythe with a melee attack, acid seeps from the
   shell…" (Caustic Carapace, s24): the opening "When" is missing.
+
+## 6. After it landed: Fable's check of the round (6 December)
+
+Opus's report is `HANDOFF-freehand-heals-2026-12-06.md`. Checked independently:
+
+- **Tapes.** 67 changed, as reported. On every changed tape, no call before the first writer call
+  changed except the pick, on 41 sheets, and there by one line only (`- kill-mend [Traits]: …`);
+  every one of those pick answers is the recorded one. Every writer prompt on a replayable tape
+  carries the question. Both forties replay exactly (39 of 39, 38 of 38). Suite 6,253 passed.
+- **The fault is gone on the rolls.** Read row by row in `BLOCKS-heal-twelve-2026-12-06.md`: on the
+  36 sheets of the three "after" rolls, every row that heals the monster does it at the start of its
+  own turn, from a damage type it takes, on a kill or a death, or by an action it spends. None heals
+  on another creature's event or on each hit. Before: 9 such rows on 36 sheets.
+- **On the forties the check fired on three sheets.** One was right: the canary's plague archon
+  ("whenever a creature within 10 feet fails a saving throw … the archon regains", answered `other`,
+  refused; the previous recording shipped that kind of row). Two were wrong, below.
+- **The worry about more double refusals does not hold on the forties.** On the heal twelve they
+  rose from 13 to 27; on the two forties (77 sheets) they went 26 to 22 and second asks 38 to 37.
+- **Four mutations of Fable's choosing.** Two went red (the ledger skip widened to anchored rows;
+  the denial no longer read). **Two stayed green: nothing tests the REACTION side** of two things
+  the trait side tests — an answer outside the five values, and `healWhen` on the shipped row. The
+  code is right in both places; the tests are missing.
+
+**The half of D1 that Fable recommended is wrong, and should be narrowed.** D1 refuses a row whose
+text mentions regaining Hit Points when the writer answered `none`. On the forties that fired three
+times, and all three were honest answers:
+
+| Sheet | Row | The writer said | Why `none` was right |
+|---|---|---|---|
+| GM s20 Lady in the Reeds | River-Mist Unbinding: "… until she regains Hit Points or finishes a Long Rest" | none | nothing is healed; the words end a duration |
+| GM s25 Grumm | Totem of Mending: "That ally regains {dmg} hit points" | none | it heals an ally, not Grumm |
+| GM s25 Grumm | Troll Mending: "3/Day, as an action Grumm restores {dmg} Hit Points to another troll" | none | the same, and **the GM typed it**: "3/day he can heal another troll 2d8" |
+
+After the first refusal the writer changed its answer on Totem of Mending from `none` to `other`,
+which is wrong, and was refused again. So the text reader overruled the call three times, was wrong
+three times, and once pushed the call into a wrong answer. Across every run with the question in
+the row form, a wrong `none` on a real self-heal has been seen 0 times in about 60 healing rows.
+The rule the house already has applies: a text reader is a fallback for a call that did not
+answer, never a tiebreaker against one that did. The follow-up order narrows D1 to the missing
+answer.
+
+**Leads, not ordered.** (1) The existing amount check (`healOk`) has the same false alarm on the
+Lady's row ("heal names no amount"), from before this round. (2) The denial reader excuses a heal
+when "can't" appears in the same sentence: "regains Hit Points equal to the damage dealt, and its
+Regeneration can't be suppressed" skips the amount check. (3) The invented bonus-action heal
+(`second-wind`) gives a CR 3 ghoul 24 (7d6) twice a day beside its new 13 on a kill; print has no
+bonus-action self-heal to size it against. (4) Where the pick places the heal on a kill, the other
+seat is sometimes handed the same request and adds a second heal for it (the ghoul).
+

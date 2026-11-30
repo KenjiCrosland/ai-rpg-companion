@@ -162,11 +162,20 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   template wording, so part of that gap is the check. The audit's flag rates of 30 November (68%
   against 2%) were measured another way and stand. Measured in
   `scripts/smoke-evidence/MEASURE-freehand-heals-2026-12-06.md`, section 5.
-- **Next: a freehand row heals its monster only the ways print does. The current work order,**
-  `plans/HANDOFF-freehand-heals-follow-print-2026-12-06.md`, after the owner found two broken heal
-  traits in his own use (a heal whenever anything nearby takes Fire damage; a heal on every hit).
-  This is item 5, a sounder freehand writer, taken one fault at a time: the writer says when its
-  row heals, as a field on the row, and the engine refuses what print never does.
+- **Then: a freehand row heals its monster only the ways print does. Done, landed 6 December**
+  (`scripts/smoke-evidence/HANDOFF-freehand-heals-2026-12-06.md`; Fable's check is section 6 of
+  `MEASURE-freehand-heals-2026-12-06.md`). The owner had found two freehand traits that heal on
+  every nearby fire or on every hit. The writer now says when its row heals (`heal_when`, a field on
+  the trait and reaction forms both writers share) and the engine refuses what print never does. On
+  three fresh rolls of twelve heal-prone concepts such rows went from 9 to 0, heals in print's ways
+  6 to 7, requests answered 18 to 18. This is item 5, a sounder freehand writer, taken one fault at
+  a time, and it is the pattern for the next fault: one question on the row, validated by the
+  engine, measured by arms.
+- **A correction to it, the current work order:**
+  `plans/HANDOFF-heal-answer-none-stands-2026-12-07.md`. Fable recommended that the engine also
+  refuse a row that mentions regaining Hit Points when the writer answered "never". On the forties
+  that fired three times and was wrong three times, once against an ally heal the GM had typed. An
+  explicit answer stands; only a missing one is refused.
 - **After it: the word matches that decide meaning.** Three found so far, one kind of fault: the
   name-match deletion below (the owner has agreed it goes); a row credited with a request early,
   by shared words (30 of 100 requests on the two forties never reach the invent call or the pick);
