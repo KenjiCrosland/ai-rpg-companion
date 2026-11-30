@@ -634,7 +634,7 @@ const run = async () => {
       }
       if (missCount) lines.push(`[harness] ${missCount} prompt(s) had no recorded answer during this entry: ${Object.entries(missFamilies).map(([k, v]) => `${k} x${v}`).join(', ')}`);
       if (arm) lines.push(`[harness] arm "${armName}": ${arm.why} — ${armedPrompts} prompt(s) rewritten, ${armedAnswers} answer(s) rewritten`);
-      if (rekeyCatalog) lines.push(`[harness] rekey-catalog: ${rekeyed} call(s) carried over from the tape (template pick, sort, catch-up) — only a row's wording differed`);
+      if (rekeyCatalog) lines.push(`[harness] rekey-catalog: ${rekeyed} call(s) carried over from the tape (template step, sort, catch-up, pick) — only a row's wording differed`);
       if (mode !== 'strict' || arm) lines.push(`[harness] ${fromTape} call(s) from the tape, ${wentLive} live${liveFrom ? ` (live from the ${liveFrom} call onward)` : ''}`);
       // WHAT THE TAPE WAS CUT AGAINST. The key is the user turn only, so a changed system turn or
       // model is invisible to it — and every answer on the tape was given under the old ones.

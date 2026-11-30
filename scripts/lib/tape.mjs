@@ -29,6 +29,8 @@ export const CALL_FAMILIES = [
   // Asked beside the naming call on a twist on a printed body (ruling 3, the 29 November work order).
   { name: 'print-changes', builder: 'buildPrintChangesPrompt', file: 'reskin/print-changes.mjs', head: 'A game master asked for a printed D&D monster with a change of their own' },
   { name: 'idea', builder: 'buildIdeaPrompt', file: 'reskin/templates.mjs', head: 'You are inventing the SIGNATURE ability' },
+  // Asked once per sheet, after the idea call and before either seat, when the GM typed a request (3 December).
+  { name: 'pick', builder: 'buildPickPrompt', file: 'reskin/pick-from-catalog.mjs', head: 'A game master typed a monster. The numbered requests below are things they typed' },
   { name: 'fit', builder: 'buildFitPrompt', file: 'reskin/templates.mjs', head: "A monster's signature ability has been described in plain words" },
   { name: 'seat', builder: 'buildSeatPrompt', file: 'reskin/author.mjs', head: 'You are writing ONE ability for a D&D monster' },
   { name: 'audit', builder: 'buildAuditPrompt', file: 'format-2024/audit.mjs', head: 'You are auditing a D&D' },
@@ -68,7 +70,8 @@ export const fitMenuOf = (prompt) => {
  * already on the sheet is printed in the sort's list and the catch-up call's sheet. Each family's
  * row line starts with a LABEL — the template id, or the row's name and section — and the label
  * does not change when only the wording does. Measured on both forties: these three families are
- * the only ones that print a template's sentence as a labelled line; the audit, the 2014
+ * the only ones that print a template's sentence as a labelled line (the pick, added 3 December,
+ * prints both kinds and is the fourth); the audit, the 2014
  * conversion and enrichment print it too, and are deliberately never carried — the audit reading
  * the new wording is the measurement, and the conversion must convert it.
  */
@@ -76,6 +79,9 @@ const ROW_LINE = {
   fit: (l) => /^- ([a-z0-9:-]+) \[/.exec(l)?.[1] ?? null,                       // - <template id> [<section>…]: <text>
   sort: (l) => { const m = /^- (.+?) \[([A-Za-z ]+)\]: /.exec(l); return m ? `${m[1]}|${m[2]}` : null; }, // - <Row Name> [<Section>]: <text>
   repair: (l) => { const m = /^([A-Z][A-Za-z ]+) \/ (.+?): /.exec(l); return m ? `${m[1]}|${m[2]}` : null; }, // <Section> / <Row Name>: <text>
+  // The pick prints both: a template line as the template step does, a row on the sheet as the sort does.
+  // A template id is lower-case and a row name is not, so one line can only ever take one label.
+  pick: (l) => ROW_LINE.fit(l) ?? ROW_LINE.sort(l),
 };
 
 /**

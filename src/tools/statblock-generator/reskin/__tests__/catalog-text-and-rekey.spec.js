@@ -14,6 +14,7 @@ import { drawLibraryRow, LIBRARY_SEEDS } from '../library.mjs';
 import { pickDonor, scaleDonor } from '../scale.mjs';
 import { onlyCatalogTextDiffers, fitMenuOf, familyOf } from '../../../../../scripts/lib/tape.mjs';
 import { buildSortPrompt } from '../sort-asks.mjs';
+import { buildPickPrompt } from '../pick-from-catalog.mjs';
 import { buildRepairPrompt } from '../author.mjs';
 
 const sheet = (cr, archetype) => scaleDonor(pickDonor(cr, null, archetype), cr, { mechanics: [] });
@@ -113,5 +114,22 @@ describe('re-keying also carries the sort and the catch-up call (work order of 2
     const audit = (t) => `You are auditing a D&D 2024-format monster statblock for MECHANICAL defects.\n- Beloved's Face [Actions]: ${t}`;
     expect(familyOf(audit(OLD))).toBe('audit');
     expect(onlyCatalogTextDiffers(audit(OLD), audit(NEW))).toBe(false);
+  });
+});
+
+describe('re-keying also carries the pick (work order of 3 December)', () => {
+  const LURE_OLD = '- lure [Actions]: *Wisdom Saving Throw:* DC {dc}, one creature … by the safest available route on its turn.';
+  const LURE_NEW = '- lure [Actions]: *Wisdom Saving Throw:* DC {dc}, one creature … by the most direct route, trying to get within 5 feet.';
+  const pickP = ({ lure = LURE_OLD, more = [] } = {}) => buildPickPrompt({ name: 'Lady in the Reeds', cr: 5, type: 'Fey', typed: 'lures people into the water',
+    rows: [{ sec: 'Actions', name: 'Reaching Reed', text: '*Melee Attack Roll:* +6, reach 10 ft.' }], requests: ['lures people into the water'],
+    menuLines: ['- blink [Bonus Actions, Recharge 4-6]: The creature teleports up to 60 feet.', lure, ...more] });
+  test("a pick prompt whose only difference is a template's wording is carried", () => {
+    expect(familyOf(pickP())).toBe('pick');
+    expect(onlyCatalogTextDiffers(pickP(), pickP({ lure: LURE_NEW }))).toBe(true);
+  });
+  test('a template added to or swapped in the pick list is a real miss', () => {
+    expect(onlyCatalogTextDiffers(pickP({ more: ['- disarm [Actions]: x'] }), pickP({ lure: LURE_NEW, more: ['- disarm [Actions]: x'] }))).toBe(true); // control: same list
+    expect(onlyCatalogTextDiffers(pickP(), pickP({ lure: LURE_NEW, more: ['- disarm [Actions]: x'] }))).toBe(false); // added
+    expect(onlyCatalogTextDiffers(pickP(), pickP({ lure: '- herd [Actions]: x' }))).toBe(false); // swapped
   });
 });

@@ -53,6 +53,7 @@ import { capsFix2024, applyCorrections as applyTextFixes, DETERMINISTIC_TEXT_RUL
 import { printSelfReference, tailNamesKind } from './print-names.mjs';
 import { printRowsFor, asksPrintChanges, buildPrintChangesPrompt, validatePrintChangesResponse, validatePrintChanges } from './print-changes.mjs';
 import { buildSortPrompt, rowsForSort, validateSortResponse, validateSort } from './sort-asks.mjs';
+import { buildPickPrompt, pickMenuLines, validatePickResponse, validatePick, seatPicks } from './pick-from-catalog.mjs';
 import CORPUS_FOR_SELF_REF from '@/data/srd52-monsters.json';
 import { anatomyIn } from './header.mjs';
 import { mechanicUnkept, honestNouns, claimWordIn } from './name-claims.mjs';
@@ -7047,9 +7048,14 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       if (out.ward && wardIsCarried(out.ward)) { trace('ward refused:', `"${out.ward}" is a row or a weapon on this sheet — a ward the creature carries can never be absent, so it is no off-switch`); delete out.ward; }
       return out;
     }; // the call's fill first, the engine's own regex behind it
-    const fitSeat = async (seat, idea) => {
+    // `pick` (work order of 3 December): a template the pick call named EXACT for one of the GM's
+    // requests, `{ template, request: { id, text, mechanic, shape, when, often } }`. The seat is then
+    // fitted with the request in place of its invented idea and a list of exactly that one template,
+    // and a refusal returns at once — before the refusal path below writes a gap record, takes the
+    // closest, or calls the freehand writer — so the caller can fit the invented idea as before.
+    const fitSeat = async (seat, idea, pick = null) => {
       const rawIdeaText = String(idea?.idea ?? ''); const rawConceptText = readPhrases(`${options.userConcept ?? concept}`);
-      if (seat === 'trait' && consumedKeysT.length) idea = { ...idea, idea: maskConsumed(idea.idea) }; // the idea's own repeat of a spent verb is spent too
+      if (seat === 'trait' && consumedKeysT.length && !pick) idea = { ...idea, idea: maskConsumed(idea.idea) }; // the idea's own repeat of a spent verb is spent too
       if (!idea) return null;
       // a template already on this sheet (by id, whatever it was named) is not offered again
       const shippedIds = new Set(Object.values(sections).flat().flatMap((e2) => [e2.template, e2.seed]).filter(Boolean)); // a drawn library row counts: its seed shares the template id space (hold 5)
@@ -7084,8 +7090,8 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // shove must not hide the disarm a GM explicitly asked for. Unanchored, the engine
       // is inventing and both filters still apply. See `templatesFor` for the #30 chain.
       const gmAsked = !!idea?.clause;
-      const menu = templatesFor({ ...ctxT, diagnose: menuDiag, section: idea.section, trigger: idea.trigger, text: `${options.userConcept ?? concept} ${idea.idea}`, imposed: imposedT, shapes: shapesT, gmAsked }).filter(legalT);
-      if (gmAsked) trace('menu: taste stands down —', `${seat} answers the GM's "${String(idea.clause).slice(0, 60)}", so role and style do not filter the menu (legality still does); ${menu.length} template(s) offered`);
+      const menu = pick ? [pick.template].filter(legalT) : templatesFor({ ...ctxT, diagnose: menuDiag, section: idea.section, trigger: idea.trigger, text: `${options.userConcept ?? concept} ${idea.idea}`, imposed: imposedT, shapes: shapesT, gmAsked }).filter(legalT);
+      if (gmAsked && !pick) trace('menu: taste stands down —', `${seat} answers the GM's "${String(idea.clause).slice(0, 60)}", so role and style do not filter the menu (legality still does); ${menu.length} template(s) offered`);
       // a CONCEPT verb must string-match the user's own words; the seat element is
       // the model's prose and counts as idea-level (the binder "rationalized"
       // wither/bloodied as concept verbs, critic run six)
@@ -7098,9 +7104,9 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // tag only orders the menu it is shown. Before this the section menu was
       // the whole race: the troll's Weapon Lodge and the keeper's Marking Bolt
       // (seven of her words) missed on a tag the model chose
-      const wide = (seat === 'trait' ? ['trait'] : ['action', 'bonus_action', 'reaction', 'rider']).flatMap((sec) => templatesFor({ ...ctxT, section: sec, trigger: null, text: verbText, imposed: imposedT, shapes: shapesT, gmAsked })).filter(legalT);
+      const wide = pick ? [] : (seat === 'trait' ? ['trait'] : ['action', 'bonus_action', 'reaction', 'rider']).flatMap((sec) => templatesFor({ ...ctxT, section: sec, trigger: null, text: verbText, imposed: imposedT, shapes: shapesT, gmAsked })).filter(legalT);
       let pool = [...menu, ...wide.filter((t) => !menu.some((m) => m.id === t.id))];
-      if (seat === 'trait' && consumedKeysT.length) { // a card whose only match was the action's spent verb is off the trait race
+      if (seat === 'trait' && consumedKeysT.length && !pick) { // a card whose only match was the action's spent verb is off the trait race
         const spent = pool.filter((t) => rankByVerb([t], rawConceptText, rawIdeaText)[0].matched.length && !rankByVerb([t], verbText, idea.idea)[0].matched.length);
         if (spent.length) { trace('trait cards excluded — verb spent by the action:', spent.map((t) => t.id).join(', ')); pool = pool.filter((t) => !spent.includes(t)); }
       }
@@ -7127,6 +7133,10 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     // and nothing would explain why (owner's ruling, 2026-11-13).
     if (idea.reseated) trace('condition rider rides the attack:', `${seat} — the ${idea.family} family composes a rider, so the idea is re-seated ${idea.reseated}; a condition imposed on a hit belongs on the attack row, with print's escape DC`);
     trace(`signature idea (${seat}):`, `"${idea.idea}" ${tagOf(idea)}${idea.family ? ` [family: ${idea.family}]` : ''} — menu: ${menu.map((t) => t.id).join(', ') || 'EMPTY'}${pool.length > menu.length ? ` (+ shelf: ${pool.filter((t) => !menu.includes(t)).map((t) => t.id).join(', ')})` : ''}`);
+      if (pick && !pool.length) {
+        trace('pick declined:', `${seat} — "${pick.request.text}": "${pick.template.id}" cannot be placed on this sheet (it is already here, or it will not render)`);
+        return null;
+      }
       if (!pool.length && idea.section === 'reaction') {
         // print's answer for "when something hits me, this happens" on a line
         // with no reaction seat is a TRAIT (Heated Body, Death Burst): re-seat
@@ -7164,7 +7174,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // no call that was not already going to be spent: the fit call is made a
       // few lines below and this gate was returning before it.
       const declaredWarrant = gateStandsDown(pool, idea, askedT);
-      if (!verbRanked.some((r) => r.matched.length) && !declaredWarrant.down) {
+      if (!pick && !verbRanked.some((r) => r.matched.length) && !declaredWarrant.down) {
         if (idea.section === 'rider') {
           // the rider shelf is small: a rider idea with no verb there is re-seated
           // as a save action before it can miss (eight seeds for four fits, fresh ten)
@@ -7179,7 +7189,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         const ownClause = closedPath ? unansweredClause() : null;
         if (!ownClause) { trace('signature miss:', `${seat} — "${idea.idea}" ${tagOf(idea)} — no template on the shelf shares a verb with the concept or the idea (offered: ${pool.map((t) => t.id).join(', ')})`); return null; }
         trace('verb gate stands down:', `${seat} — no template shares a verb, but "${ownClause}" is a clause the sheet has not answered; the GM's own words are the warrant`);
-      } else if (!verbRanked.some((r) => r.matched.length) && declaredWarrant.down) {
+      } else if (!pick && !verbRanked.some((r) => r.matched.length) && declaredWarrant.down) {
         trace('verb gate stands down:', `${seat} — no template shares a verb, but ${declaredWarrant.because}${declaredWarrant.ids.length ? `: ${declaredWarrant.ids.join(', ')}` : ''}; the declared data is the warrant and the call is worth making`);
       }
       // THE CONCEPT'S WORDS NO LONGER BIND THE FIT (owner's audit, 2026-10-26;
@@ -7254,7 +7264,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // that used to sit in the prompt or in a post-answer check is a filter in
       // the factory now, so a banned combination cannot arrive.
       const canT = [...(Object.values(sections).flat().some((e) => LINE_MOVE.includes(String(e?.template ?? '')) || (e?.riderTemplates ?? []).some((x) => LINE_MOVE.includes(String(x))) || /straight line/i.test(String(e?.text ?? ''))) ? ['line-move'] : [])];
-      const composedT = composedCandidates(idea, { can: canT });
+      const composedT = pick ? [] : composedCandidates(idea, { can: canT });
       // WHY NONE, WHEN THE FAMILY WAS ELIGIBLE (owner, 2026-10-27: "if we need more
       // logging so we know how things are working under the hood that could also
       // be helpful"). Measured over today's 294 sheets the funnel is 99 eligible
@@ -7274,7 +7284,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       trace('menu ordered by the idea\'s stamps:', `${seat} — idea fires ${idea.trigger}/does ${idea.effect}; leading: ${offered.slice(0, 3).map((t) => `${t.id} (${t.trigger}/${t.effect})`).join(', ')}`);
       if (conceptBound.length) trace('keys would have bound:', `${seat} — ${conceptBound.map((t) => t.id).join(', ')} (${[...new Set(rankByVerb(conceptBound, verbText).flatMap((r) => r.concept))].join(', ')})`);
       try {
-        const ownClauseForCall = closedPath ? unansweredClause() : null; // the engine names the clause; the call picks a template FOR it (the critic's prescription, 2026-10-19)
+        const ownClauseForCall = pick ? pick.request.text : closedPath ? unansweredClause() : null; // the engine names the clause; the call picks a template FOR it (the critic's prescription, 2026-10-19)
         // `element`, not `text` — assignSeats normalises these to { element, kind }.
         // Reading the wrong key stringified every entry to "[object Object]", so the
         // call was shown a list of those and could name none: the Hydra's "Smoking
@@ -7287,7 +7297,11 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         // and none of it reached this prompt, so the fit call was re-reading raw
         // text the engine had already classified. The clause whose stamps we send
         // is the one this row is FOR, when there is one.
-        const askedFor = (() => {
+        const askedFor = pick ? (() => { // the PICKED REQUEST's own classification, not the seat's invented idea's
+          const q = pick.request;
+          const out = { ...(q.mechanic ? { mechanic: q.mechanic } : {}), ...(q.shape ? { shape: q.shape } : {}), ...(q.when ? { when: q.when } : {}), ...(q.often ? { often: q.often } : {}) };
+          return Object.keys(out).length ? out : null;
+        })() : (() => {
           const c = (clauseRecord ?? []).find((x) => ownClauseForCall && String(x?.text ?? '').includes(String(ownClauseForCall).slice(0, 24)))
             ?? (clauseRecord ?? []).find((x) => x?.askShape);
           const mech = (options.mechanics ?? []).filter(Boolean);
@@ -7302,7 +7316,12 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         const freeAllowance = printExact ? 0 : 1; // the path's allowance for a signature row with no GM quote and no keyed verb (owner's ruling 2026-10-21); read by the R4 authoring attempt and by the receipt block below
         if (askedFor) trace('classification handed to the fit call:', Object.entries(askedFor).map(([k, v]) => `${k}=${v}`).join(' '));
         const rawFit = await callLLM(buildFitPrompt({ name: p.name, sheet: sheetSoFarT, idea, menu: offered, cr, concept: verbText, clause: ownClauseForCall, elements: sigElements, asked: askedFor }), validateFitResponse);
-        let fit = readFit(parseFit(rawFit, offered, p.name, sigElements), offered, `${verbText} ${idea.idea}`);
+        const parsedFit = parseFit(rawFit, offered, p.name, sigElements);
+        if (pick && !parsedFit.template) {
+          trace('pick declined:', `${seat} — the template step refused "${pick.template.id}" for "${pick.request.text}" (${parsedFit.declined_because || 'no reason given'}${parsedFit.missing ? `: ${String(parsedFit.missing).slice(0, 110)}` : ''}); the seat is fitted with its invented idea as before`);
+          return null;
+        }
+        let fit = readFit(parsedFit, offered, `${verbText} ${idea.idea}`);
         // THE REFUSAL IS RECORDED BEFORE IT IS ANSWERED (2026-10-21). Accepting
         // the closest sets `fit.template`, and every decline trace below is
         // guarded on `!fit.template` — so the first run after acceptance landed
@@ -8133,7 +8152,9 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         // call's pick when the call can quote the GM asking for the one it
         // chose. The table's preference still wins when the call has no
         // receipt — it keeps template fit honest where nothing better is known.
-        const askedOk = vetAsked(fit.asked, rawConceptText);
+        // A PICKED ROW'S RECEIPT IS ITS REQUEST: the pick call named the template for a clause the
+        // GM typed, so when the template step quotes nothing the request's own text is the quote.
+        const askedOk = vetAsked(fit.asked, rawConceptText) || (pick ? vetAsked(pick.request.text, rawConceptText) : null);
         // A RECEIPT DECIDES CREDIT, NOT EXISTENCE (critic's ruling + owner's ruling,
         // 2026-10-21). 1d was written for a row that CLAIMS a GM clause: that row
         // needs the quote to earn coverage. It was being applied to whether a
@@ -8271,7 +8292,16 @@ Return ONLY JSON with EXACTLY these corrected pieces:
             bare = rendered.name;
           }
         }
-        return { row: carryDeclared({ name: `${bare}${rendered.gate ? ` (${rendered.gate})` : ''}`, ...(rendered.gate ? { gate: rendered.gate } : {}), text: stampT(rendered.text), library: true, template: fit.template.id, ...(rendered?.consumes ? { consumes: rendered.consumes } : {}), ...(rendered?.saveOverride ? { saveOverride: rendered.saveOverride } : {}), ...(rendered?.imposes ? { imposes: rendered.imposes } : fit.template?.imposes ? { imposes: fit.template.imposes } : {}), ...(fit.fills?.condition_minor && CONDITIONS_CLOSED.includes(fit.fills.condition_minor) ? { imposes: fit.fills.condition_minor } : {}), ...(fit.template?.rewardsCondition ? { rewardsCondition: true } : {}) /* the ROW carries the mark, so the Multiattack's replacement clause can offer a gated payoff as a one-attack swap without that door opening for every gated row */, ...(fit.fills?.consumed_condition && !fit.template?.rewardsCondition ? { requiresCondition: fit.fills.consumed_condition } : {}) /* a template that REWARDS a condition does not require it: the payoff hits anyone and hits harder on the afflicted, so there is nothing for the ship-time enabler to weld a rider for (owner's redesign, 2026-11-05) */, boundKeys: [...String(fit.because ?? '').matchAll(/([a-z][a-z' -]*?):concept\b/g)].map((mm) => mm[1].trim()) /* provenance: the user's words this row binds to (step 8) */, ...(freeRowHere ? { freeRow: true } : {}), ...(decorationHere ? { decoration: true } : {}), ...(fit.accepted_closest ? { accepted_closest: true } : {}) /* the credit rule: a template the call REFUSED never buys a key bind (critic, 2026-10-22) */, ...(askedOk ? { gmQuote: String(askedOk) } : {}) /* credit rule (b): the GM quote this row was kept on, so the checker can test it lies inside ONE non-head clause */ /* the ship-time budget reads the mark off the row */ }, rendered), templateName: rendered.name, section: rendered.section, template: fit.template.id, host: fit.template.host ?? 'melee', supersedes: fit.template.supersedes ?? null, asked: askedOk, askedRaw: String(fit.asked ?? '').trim(), expresses: decorationHere ? null : (fit.expresses ?? null), /* a template the call refused claims nothing */ accepted_closest: !!fit.accepted_closest, /* the trait gate must see this, or it declines the row for want of a receipt */ elementsOffered: sigElements, because: `${fit.because}${verbs.length ? ` [verb: ${verbs.join(', ')}]` : ' [shape fit, no verb match]'}` };
+        const seatOut = { row: carryDeclared({ name: `${bare}${rendered.gate ? ` (${rendered.gate})` : ''}`, ...(rendered.gate ? { gate: rendered.gate } : {}), text: stampT(rendered.text), library: true, template: fit.template.id, ...(rendered?.consumes ? { consumes: rendered.consumes } : {}), ...(rendered?.saveOverride ? { saveOverride: rendered.saveOverride } : {}), ...(rendered?.imposes ? { imposes: rendered.imposes } : fit.template?.imposes ? { imposes: fit.template.imposes } : {}), ...(fit.fills?.condition_minor && CONDITIONS_CLOSED.includes(fit.fills.condition_minor) ? { imposes: fit.fills.condition_minor } : {}), ...(fit.template?.rewardsCondition ? { rewardsCondition: true } : {}) /* the ROW carries the mark, so the Multiattack's replacement clause can offer a gated payoff as a one-attack swap without that door opening for every gated row */, ...(fit.fills?.consumed_condition && !fit.template?.rewardsCondition ? { requiresCondition: fit.fills.consumed_condition } : {}) /* a template that REWARDS a condition does not require it: the payoff hits anyone and hits harder on the afflicted, so there is nothing for the ship-time enabler to weld a rider for (owner's redesign, 2026-11-05) */, boundKeys: [...String(fit.because ?? '').matchAll(/([a-z][a-z' -]*?):concept\b/g)].map((mm) => mm[1].trim()) /* provenance: the user's words this row binds to (step 8) */, ...(freeRowHere ? { freeRow: true } : {}), ...(decorationHere ? { decoration: true } : {}), ...(fit.accepted_closest ? { accepted_closest: true } : {}) /* the credit rule: a template the call REFUSED never buys a key bind (critic, 2026-10-22) */, ...(askedOk ? { gmQuote: String(askedOk) } : {}) /* credit rule (b): the GM quote this row was kept on, so the checker can test it lies inside ONE non-head clause */ /* the ship-time budget reads the mark off the row */ }, rendered), templateName: rendered.name, section: rendered.section, template: fit.template.id, host: fit.template.host ?? 'melee', supersedes: fit.template.supersedes ?? null, asked: askedOk, askedRaw: String(fit.asked ?? '').trim(), expresses: decorationHere ? null : (fit.expresses ?? null), /* a template the call refused claims nothing */ accepted_closest: !!fit.accepted_closest, /* the trait gate must see this, or it declines the row for want of a receipt */ elementsOffered: sigElements, because: `${fit.because}${verbs.length ? ` [verb: ${verbs.join(', ')}]` : ' [shape fit, no verb match]'}` };
+        // A PICKED ROW IS BOUND TO ITS REQUEST BY ID, and says how: `clauseBy: 'pick'` is what the
+        // ledger reports as the binding, and `picked` marks the row for the scoreboard and the report.
+        if (pick) {
+          Object.assign(seatOut.row, { clause: pick.request.text, clauseBy: 'pick', picked: true, ...(pick.template.effect ? { ideaEffect: pick.template.effect } : {}), ...(pick.request.id ? { clauseId: pick.request.id } : {}) });
+          if (pick.request.id) seatOut.clauseId = pick.request.id;
+          seatOut.picked = true;
+          trace('pick accepted by the template step:', `${seat} — "${pick.request.text}" -> ${pick.template.id} as "${seatOut.row.name}" (${seatOut.section})`);
+        }
+        return seatOut;
       } catch (e8) {
         trace('signature fit call failed —', `${seat}: ${e8?.message ?? e8}`);
         return null;
@@ -8315,12 +8345,88 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       if (!raw) return 'the call offered no quote, and the key table finds no verb either';
       return `the call quoted "${raw}", which is not in the GM's own words (every significant word must be), and the key table finds no verb either`;
     };
+    // THE PICK (work order of 3 December). Before either seat is fitted, one call is shown the GM's
+    // own requests — the list the idea call was handed — and the whole legal catalog, with no
+    // invented idea, and names a template for each request or none. A template it calls EXACT is
+    // tried in a seat (`seatPicks`) and put to the template step as the second judge; if that step
+    // refuses, the seat is fitted with its invented idea exactly as before. A failed call is no pick.
+    const pickSeats = [
+      ...(pendingWildcard && !floatingOrb && wildcardAllowed && !printPlain && ideasT?.action ? [{ seat: 'action', anchor: ideasT.action.clause ?? null, carries: ['action', 'bonus_action', 'reaction', 'rider'] }] : []),
+      ...(traitWildcardAllowed && !printPlain && ideasT?.trait ? [{ seat: 'trait', anchor: ideasT.trait.clause ?? null, carries: ['trait', 'reaction'] }] : []),
+    ];
+    let picksBySeat = {};
+    if (openAsksT.length && pickSeats.length) {
+      const shippedNow = new Set(Object.values(sections).flat().flatMap((e2) => [e2.template, e2.seed]).filter(Boolean));
+      const pickLegal = (t) => !shippedNow.has(t.id) && renderTemplate(t, ctxT, {}, { blind: true }) !== null
+        && !(t.id === 'guarded-stance' && guardedStanceIsIllegal(monster.ac ?? scaled.ac));
+      const pickCtx = { ...ctxT, section: null, trigger: null, text: String(options.userConcept ?? concept ?? ''), imposed: imposedT, gmAsked: true };
+      const pickList = templatesFor(pickCtx).filter(pickLegal);
+      // THE OWNER'S D1 (3 December): `interpose` is offered to the pick on any body. Its text no longer
+      // names "a creature that it guards", so the warden gate protects nothing in it, and taste stands
+      // down when the GM asks. Only this list changes; an ordinary seat's list still needs the warden.
+      if (!pickList.some((t) => t.id === 'interpose')) {
+        const iv = templatesFor({ ...pickCtx, style: 'warden' }).find((t) => t.id === 'interpose');
+        if (iv && pickLegal(iv)) pickList.push(iv);
+      }
+      const menuLinesP = pickMenuLines(pickList, cr);
+      const offeredIds = pickList.filter((t) => menuLinesP.some((l) => l.startsWith(`- ${t.id} [`))).map((t) => t.id);
+      const requestsP = openAsksT.map((c) => c.handed);
+      try {
+        const rawP = await callLLM(buildPickPrompt({ name: p.name, cr, type: p.type ?? options.resolvedType ?? '', typed: String(options.userConcept ?? concept ?? ''),
+          rows: rowsForSort(Object.fromEntries(Object.entries(sections).map(([k, es]) => [k, (es ?? []).filter((e2) => e2 !== pendingWildcard)]))), requests: requestsP, menuLines: menuLinesP }), validatePickResponse);
+        const { kept, seen } = validatePick(rawP, { requests: requestsP, templateIds: offeredIds });
+        for (const v of seen) trace('pick:', `"${v.request}" — ${v.template ?? 'none'}${v.fit ? ` (${v.fit})` : ''}${v.why ? `; not acted on: ${v.why}` : '; kept'}${v.missing ? ` — missing: ${v.missing.slice(0, 100)}` : ''}`);
+        const seated = seatPicks(kept, pickSeats, (id) => TEMPLATE_BY_ID.get(id)?.section ?? null);
+        for (const u of seated.unseated) trace('pick not tried:', `"${u.pick.request}" -> ${u.pick.template}: ${u.why}`);
+        for (const [seatP, pk] of Object.entries(seated.bySeat)) {
+          const c = openAsksT.find((x) => x.handed === pk.request);
+          const rec = (clauseRecord ?? []).find((x) => c?.id && x.id === c.id);
+          picksBySeat[seatP] = { template: TEMPLATE_BY_ID.get(pk.template), request: { id: c?.id ?? null, text: pk.request, mechanic: c?.mechanic ?? null, shape: c?.shape ?? null, when: rec?.askWhen ?? null, often: rec?.askOften ?? null } };
+          trace('pick tried in a seat:', `${seatP} — "${pk.request}" -> ${pk.template}`);
+        }
+      } catch (eP) { trace('pick call failed —', `${eP?.message ?? eP}; the seats are fitted from their invented ideas, as before the pick existed`); picksBySeat = {}; }
+    }
+    // WHERE A RIDER WOULD LAND, AND THE THREE STRUCTURAL CHECKS THAT CAN REFUSE IT (no row to ride,
+    // the same trigger already on the host, a pull or push on a row that holds or repeats). One
+    // definition, read by the rider weld below and by the pick before a picked rider is kept
+    // (3 December): the vine's picked `hook-rider` passed the template step and was then refused at
+    // the weld as a duplicate trigger, and the seat ended empty where it had a row before. The
+    // reasons each check exists are with the weld.
+    const riderLanding = (seatT) => {
+      const RIDES_THE_BOW = new Set(['isolation', 'affliction']);
+      const wantRanged = seatT.host === 'ranged' || (scaled.style === 'archer' && RIDES_THE_BOW.has(seatT.template) && Object.values(sections).flat().some((e2) => /Ranged Attack Roll/.test(e2.text ?? '') && !/Melee or Ranged/.test(e2.text ?? '')));
+      const host = Object.values(sections).flat().find((e2) => (wantRanged ? /Ranged Attack Roll/ : /Melee Attack Roll/).test(e2.text ?? '')); // a hybrid "Melee or Ranged Attack Roll" row hosts either
+      const riderTrig = String(seatT.row?.text ?? '').replace(/\*/g, '').split('The creature').join(inline.charAt(0).toUpperCase() + inline.slice(1)).split('the creature').join(inline).split(',')[0].trim();
+      const dupTrig = !!host && riderTrig.length >= 24 && String(host.text ?? '').replace(/\*/g, '').includes(riderTrig);
+      const riderMoves = TEMPLATE_BY_ID.get(seatT.template ?? seatT.row?.template ?? '')?.effect === 'movement';
+      const hostHolds = ['Grappled', 'Restrained'].includes(String(host?.imposes ?? ''));
+      const hostRepeats = Number(host?.attacksPerRound ?? 1) >= 2;
+      const pushOnHold = !!host && !dupTrig && riderMoves && (hostHolds || hostRepeats);
+      return { wantRanged, host, riderTrig, dupTrig, riderMoves, hostHolds, hostRepeats, pushOnHold };
+    };
+    const fitSeatOrPick = async (seat, idea) => {
+      const pk = picksBySeat[seat];
+      if (pk?.template) {
+        const got = await fitSeat(seat, { idea: pk.request.text, clause: pk.request.text, section: pk.template.section, trigger: pk.template.trigger ?? null, effect: pk.template.effect ?? null }, pk);
+        const landing = got?.section === 'Rider' ? riderLanding(got) : null;
+        const refusedAt = !landing ? null : !landing.host ? 'the sheet has no attack row for it to ride'
+          : landing.dupTrig ? `"${landing.host.name}" already carries a rider with the same trigger` : landing.pushOnHold ? `it moves the target, and "${landing.host.name}" holds the target or is repeated by the Multiattack` : null;
+        if (got && refusedAt) trace('pick declined at the landing:', `${seat} — "${pk.request.text}" -> ${pk.template.id}: ${refusedAt}, so the weld would refuse it; the seat is fitted with its invented idea as before`);
+        else if (got) { pickPlaced[seat] = got.row; trace('picked from the catalog:', `${seat} — "${pk.request.text}" -> ${pk.template.id} as "${got.row.name}" (${got.section})`); return got; }
+      }
+      return fitSeat(seat, idea);
+    };
+    // A PICKED ROW A LATER GATE DROPS IS SAID SO (3 December). The rider weld is checked before a pick
+    // is kept; the seat's other gates (the trait ceiling, a taken name, pull-through's verb) are not,
+    // and a pick they drop leaves the seat empty. Traced here so a run can count it.
+    const pickPlaced = {};
+    const tracePickLost = () => { for (const [seatP, row] of Object.entries(pickPlaced)) if (row && !Object.values(sections).flat().includes(row) && !Object.values(sections).flat().some((e2) => (e2.riderTemplates ?? []).includes(row.template))) trace('pick lost after it was placed:', `${seatP} — "${row.name}" (${row.template}) was dropped by a later gate, and the seat did not go back to its invented idea`); };
     if (pendingWildcard) {
     if (floatingOrb) {
       const rt = TEMPLATE_BY_ID.get('random-ray'); const rr = rt ? renderTemplate(rt, ctxT, {}, { blind: true }) : null;
       if (rr) { imposedActionT = { row: carryDeclared({ name: rr.name /* at will: print's Beholder shoots three rays every turn; a recharge left the orb at 45 a round at CR 13 (rerun 2026-10-03) */, text: stampT(rr.text), library: true, ...(rr.imposes ? { imposes: rr.imposes } : {}), template: 'random-ray', name_locked: true }, rr), templateName: rr.name, section: rr.section, template: 'random-ray', because: 'the floating-orb overlay imposes its rays [verb: eyestalks:concept]' }; trace('imposed nova:', 'Eye Rays — the orb\'s rays are its nova, not a fit'); }
     }
-    let actionT = imposedActionT ?? (wildcardAllowed && !printPlain ? await fitSeat('action', ideasT?.action) : null);
+    let actionT = imposedActionT ?? (wildcardAllowed && !printPlain ? await fitSeatOrPick('action', ideasT?.action) : null);
     // a NOVA is a whole-round ability: taken on shape alone, with no verb in the
     // concept or the idea, it is churn (the cauldron drew a Shockwave vent by
     // shape and lost its seat's own read, goldens 2026-09-29) — the fallback stands in
@@ -8388,9 +8494,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // A RIDER rides the melee row: the clause is appended, no new row ships
       // an ARCHER's damage rider rides the bow: "picks off torch-bearers from the
       // ridge" is the crossbow's clause, not the pommel's (critic, new lines 2026-09-28)
-      const RIDES_THE_BOW = new Set(['isolation', 'affliction']);
-      const wantRanged = actionT.host === 'ranged' || (scaled.style === 'archer' && RIDES_THE_BOW.has(actionT.template) && Object.values(sections).flat().some((e2) => /Ranged Attack Roll/.test(e2.text ?? '') && !/Melee or Ranged/.test(e2.text ?? '')));
-      const host = Object.values(sections).flat().find((e2) => (wantRanged ? /Ranged Attack Roll/ : /Melee Attack Roll/).test(e2.text ?? '')); // a hybrid "Melee or Ranged Attack Roll" row hosts either
+      const { wantRanged, host, riderTrig, dupTrig, riderMoves, hostHolds, hostRepeats, pushOnHold } = riderLanding(actionT);
       // ONE RIDER PER TRIGGER (critic's table read, 2026-10-25). The Horseman's Saber
       // carried its donor's own charge rider AND a welded `charge-push` on the identical
       // trigger — "If the horseman moved at least 20 feet in a straight line toward the
@@ -8408,8 +8512,6 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // this guard compared pre-rewrite rider to post-rewrite host and could not
       // fire; a deterministic replay against the known-bad Saber caught it, the
       // ten did not — the duplicate is 1 run in 4).
-      const riderTrig = String(actionT.row?.text ?? '').replace(/\*/g, '').split('The creature').join(inline.charAt(0).toUpperCase() + inline.slice(1)).split('the creature').join(inline).split(',')[0].trim();
-      const dupTrig = !!host && riderTrig.length >= 24 && String(host.text ?? '').replace(/\*/g, '').includes(riderTrig);
       // A PUSH NEVER SHARES A ROW WITH A GRAPPLE (critic's second read, 2026-10-25:
       // the Well Devourer's Bite grappled AND restrained the target, then its welded
       // charge-push shoved the same target 10 feet away — "pick one", and the Bog
@@ -8419,14 +8521,10 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // needed — the count is not declared anywhere, which is why the prompt-only
       // half of this failed twice in forty. The fit prompt still asks (the call can
       // see reach and Multiattack); this is the backstop its answer needs.
-      const riderMoves = TEMPLATE_BY_ID.get(actionT.template ?? actionT.row?.template ?? '')?.effect === 'movement';
-      const hostHolds = ['Grappled', 'Restrained'].includes(String(host?.imposes ?? ''));
       // AND A PUSH STRANDS A ROW THE MULTIATTACK REPEATS (the Wrackwork Ram: two
       // Rams a round, the first shoving the target 10 feet out of reach of the
       // second). `attacksPerRound` is stamped on the row by scale.mjs from the
       // Multiattack's own count — read ONCE there, so this needs no sentence.
-      const hostRepeats = Number(host?.attacksPerRound ?? 1) >= 2;
-      const pushOnHold = !!host && !dupTrig && riderMoves && (hostHolds || hostRepeats);
       // AND NO UNASKED RIDER REWRITES PRINT'S OWN ROW (critic's section 2,
       // 2026-10-30). A rider already needs the GM's own ask OR a free-row slot,
       // and the free-row half is the hole: the Dire Wolf's concept was "with a
@@ -8741,7 +8839,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     }
     }
     if (traitWildcardAllowed) { // an OWED trait seats whether or not the idea call produced one (the claimed gaze owed Vile Appearance and the idea call returned nothing, 2026-09-28)
-      let traitT = printPlain || !ideasT?.trait ? null : await fitSeat('trait', ideasT.trait);
+      let traitT = printPlain || !ideasT?.trait ? null : await fitSeatOrPick('trait', ideasT.trait);
       // a trait that SUPERSEDES a chassis row removes it, as an action does (one
       // body, one mending: Warded Mending replaces the warden's Regeneration) —
       // on BOTH ship paths, the plain one and the beside-the-owed-row one
@@ -9058,6 +9156,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         trace('trait declined:', `"${traitT.row.name}" — a print body takes only what the user's words ask; ${askWhy(traitT)}`);
       } else if (traitT) shipTrait(traitT);
     }
+    tracePickLost();
   }
   labelFeatureRows(sections, trace);
   const owedUnanswered = []; // 1e: owed clauses the repair could not answer — the checker fails on these

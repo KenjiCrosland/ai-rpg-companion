@@ -36,10 +36,11 @@ const ledgerScoreboard = () => {
   for (const e of all.filter((x) => x.status === 'open')) reasons[e.reason ?? 'unknown'] = (reasons[e.reason ?? 'unknown'] ?? 0) + 1;
   const answered = all.filter((e) => e.status === 'answered');
   const bySort = answered.filter((e) => e.boundBy === 'sort').length;
-  const byReceiptOrAnchor = answered.filter((e) => e.boundBy !== 'handed' && e.boundBy !== 'sort').length;
+  const byPick = answered.filter((e) => e.boundBy === 'pick').length; // a catalog row the pick named before anything was invented (3 December)
+  const byReceiptOrAnchor = answered.filter((e) => e.boundBy !== 'handed' && e.boundBy !== 'sort' && e.boundBy !== 'pick').length;
   return `\n## The ledger — typed asks that reached the sheet\n\n`
     + `**${all.length} ask(s) across ${withL.length} sheet(s): ${answered.length} answered `
-    + `(${byReceiptOrAnchor} by receipt or anchor, ${answered.length - byReceiptOrAnchor - bySort} handed, ${bySort} by the sort), `
+    + `(${byReceiptOrAnchor} by receipt or anchor, ${answered.length - byReceiptOrAnchor - bySort - byPick} handed, ${bySort} by the sort${byPick ? `, ${byPick} by a picked catalog row` : ''}), `
     + `${n((e) => e.status === 'mismatch')} mismatch, ${n((e) => e.status === 'open')} open.**\n\n`
     + (notARow.length ? `${notARow.length} typed phrase(s) the sort judged not a row: ${notARow.map((e) => `"${String(e.clause).slice(0, 50)}"`).join(', ')}.\n\n` : '')
     + (Object.keys(reasons).length ? `Open by reason: ${Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}.\n` : '')
