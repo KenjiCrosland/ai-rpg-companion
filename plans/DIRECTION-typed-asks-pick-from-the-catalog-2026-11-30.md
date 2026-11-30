@@ -128,6 +128,15 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   request:** two picks landed and both were the template the sheet already had. On the twelve it
   placed Interpose on both lines written for it, which the invent-first order had missed.
 
+- **Next: the pick moves in front of the invention and claims its slot. The current work order,**
+  `plans/HANDOFF-the-pick-comes-before-the-invention-2026-12-04.md`. Measured in
+  `scripts/smoke-evidence/PROBE-idea-forms-2026-12-04.md`.
+- **Found while measuring it, and its own round after:** the invent call's reply format never asks
+  the trait idea which request it answers (0 of 41 recorded trait ideas carry the field), so the
+  trait slot is never tied to a typed request. With the one field added, the trait is tied to a
+  request 32 times in 32, to a different one than the action 29 times. Sixteen sheets on the two
+  forties have two or more requests. It re-rolls 41 sheets.
+
 **What the pick round showed, for whoever plans next** (Fable's read of the recordings and traces,
 4 December; counts are of one recorded roll):
 

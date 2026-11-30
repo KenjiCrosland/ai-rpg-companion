@@ -6,7 +6,7 @@
 // Does the existing step accept it, and does it still return a name and fills?
 import fs from 'fs';
 import { TEMPLATES, templateMenuLines } from '@/tools/statblock-generator/reskin/templates.mjs';
-import { familyOf } from '/Users/kenjicrosland/Projects/ai-rpg-companion/scripts/lib/tape.mjs';
+import { familyOf } from './lib/tape.mjs';
 const R = 'src/tools/statblock-generator/reskin/__tests__/fixtures/recordings/gm40-2026-11-25';
 const CASES = [['21', 'I want him to feel scary when he\'s low on health', 'bloodied-fury'], ['22', 'Teleports short distances', 'blink'], ['26', 'pulls 10 ft', 'hook-rider'], ['27', 'frightens with a look', 'gaze-aura'], ['27', 'reaction to parry', 'riposte'], ['22', 'casts random spells when it attacks', 'random-ray']];
 const ask = async (prompt) => { const res = await fetch('http://localhost:5173/api/ai/deepseek', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'deepseek-flash', messages: [{ role: 'system', content: 'You are an assistant Game Master.' }, { role: 'user', content: prompt }], thinking: { type: 'disabled' } }) });
