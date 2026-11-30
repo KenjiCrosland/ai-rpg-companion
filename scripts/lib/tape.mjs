@@ -45,6 +45,10 @@ export const CALL_FAMILIES = [
   { name: 'ribbon', builder: 'buildRibbonPrompt', file: 'reskin/ribbon.mjs', head: 'You are writing one RIBBON for a D&D monster' },
   { name: 'legacy', builder: 'fromLegacyModel', file: 'reskin/generate.mjs', head: 'You are converting D&D statblock entries' },
   { name: 'enrichment', builder: 'buildEnrichmentPrompt', file: 'util/statblock-enrichment.mjs', head: 'You are generating creature intelligence data' },
+  // NOT A PAGE CALL. The harness asks it itself, after the sheet is finished, to judge the scoreboard
+  // (work order of 7 December). It is recorded and served like every other call. Its opening shares
+  // "A game master typed a monster" with the pick and the sort; the next words tell them apart.
+  { name: 'judge', builder: 'buildJudgePrompt', file: 'scripts/lib/judge.mjs', head: 'A game master typed a monster and a generator built the statblock below' },
 ];
 
 export const FAMILY_NAMES = CALL_FAMILIES.map((f) => f.name);

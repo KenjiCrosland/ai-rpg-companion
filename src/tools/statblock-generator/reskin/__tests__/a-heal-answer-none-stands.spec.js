@@ -74,8 +74,12 @@ describe('the three honest "none" answers on the forties', () => {
     expect(why).toMatch(/heal names no amount or no limit/);
   });
 
-  test('"other" is still refused: the writer\'s second answer on Totem of Mending, as recorded', () => {
-    expect(refusal(first('25-grumm.json', 'Totem of Mending', 'other'))).toMatch(OTHER_WHY);
+  // THE WRITER'S WRONG SECOND ANSWER, QUOTED. It was asked again only because its honest "none" was
+  // refused; with that refusal gone the re-recorded tape no longer holds it. Copied exactly from
+  // fixtures/recordings/gm40-2026-11-25/25-grumm.json as committed at 2fa46637.
+  const TOTEM_ANSWERED_OTHER = { clause: 'Grumm plants his totem and calls a prayer over the wounded of his kin: one ally he can see that is missing hit points regains hit points, and the wounds knit closed with a green flare that ripples out from the totem to every troll standing within its shadow. The shaman\'s chant does not stop the fight — it restarts it.', name: 'Totem of Mending', trigger: 'An ally Grumm can see within 30 feet of him is missing hit points and he plants his totem.', response: 'That ally regains {dmg} hit points as green light flares from the totem across every troll in its shadow.', imposes: null, condition_relation: 'none', acts: null, heals: false, heal_when: 'other', mechanics: 1, quantities: 1 };
+  test('"other" is still refused: the writer\'s second answer on Totem of Mending, as it was recorded', () => {
+    expect(refusal({ kind: 'reactions', x: TOTEM_ANSWERED_OTHER })).toMatch(OTHER_WHY);
   });
 });
 

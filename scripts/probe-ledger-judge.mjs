@@ -20,34 +20,12 @@
  * on the sheet does it). Evidence: scripts/smoke-evidence/PROBE-ledger-judge-2026-12-07.md.
  */
 import fs from 'fs'; import path from 'path';
+import { buildJudgePrompt } from './lib/judge.mjs'; // ONE COPY of the prompt: the harness's judge is this probe's, moved (7 December)
+export { buildJudgePrompt };
 
 const [mode, ASKS, ...rest] = process.argv.slice(2);
 const bare = (n) => String(n ?? '').replace(/ \[[A-Za-z ]+\]$/, '').replace(/ \(.*\)$/, '').trim(); // the call copies the " [Section]" tag it was shown
 
-export function buildJudgePrompt(a) {
-  return `A game master typed a monster and a generator built the statblock below. For each numbered request, decide whether the FINISHED statblock does what the game master typed. You are not improving anything and you must not be generous: the only question is whether a game master running this block at the table would find the thing they asked for.
-
-THE GM TYPED: "${String(a.input).replace(/"/g, "'")}"
-
-THE STATBLOCK
-${a.name} — CR ${a.cr}, ${a.size} ${a.type}
-AC ${a.ac}${a.ac_gear ? ` (${a.ac_gear})` : ''} · HP ${a.hp} · Speed ${a.speed}
-Senses ${a.senses || '—'} · Languages ${a.languages || '—'}${a.immunities ? ` · Immunities ${a.immunities}` : ''}${a.resistances ? ` · Resistances ${a.resistances}` : ''}
-${a.rows.map((r) => `- ${r.name} [${r.sec}]: ${r.text}`).join('\n')}
-
-THE REQUESTS:
-${a.requests.map((q, k) => `${k + 1}. "${String(q.text).replace(/"/g, "'")}"`).join('\n')}
-
-Answer with JSON only, one entry for every request, in order:
-{"judged": [{"request": <its number>, "verdict": "<yes | part | no>", "row": "<the exact name of the one row that does it best, or none>", "missing": "<when the verdict is part or no: what the GM typed that the statblock does not do, in a few plain words; otherwise \\"\\">"}]}
-
-- "yes" means a row on the statblock does what the request says, when and how often the request says, or close enough that the GM would not notice the difference at the table.
-- "part" means the statblock does the main thing but in a different way than typed (a separate action where the request is an effect on a hit; a different trigger; a different amount or distance), or it does one half of a request that names two things.
-- "no" means nothing on the statblock does it. A row that only shares a word or a name with the request, and does something else, is "no".
-- A request for equipment or a weapon ("a trident", "bow and buckler") is "yes" when the statblock has that attack or wears that gear.
-- A request that the monster LACKS something ("has no eyes", "cannot speak", "can't cross running water") is "yes" when the statblock honours it: for a lack that is a plain absence, the thing is absent; for a restriction, a row states the restriction.
-- Name the row exactly as it is written above. If the statblock's header line answers it (languages, senses, speed, armour), answer "none" for the row and still give the verdict.`;
-}
 
 if (mode === 'gather') {
   const OUT = ASKS; const out = [];
@@ -119,4 +97,38 @@ if (mode === 'score') {
   console.log('\nWHERE THE CALL AND THE READER PART (any roll):');
   for (const q of reqs) { const vs = results.flatMap((r) => r.judged.filter((j) => j.id === q.id)); if (vs.every((j) => j.verdict === truth(q.id))) continue;
     console.log(`  ${q.id} "${q.text.slice(0, 60)}" reader ${truth(q.id)} | engine ${q.engine} | call ${vs.map((j) => `${j.verdict}${j.row ? `→${j.row.slice(0, 22)}` : ''}`).join(', ')}${vs.find((j) => j.missing)?.missing ? ` — "${vs.find((j) => j.missing).missing.slice(0, 90)}"` : ''}`); }
+}
+
+// SCORE THE JUDGE AS RECORDED ON THE TAPES (7 December, the scoreboard order's §5.2).
+//   node scripts/probe-ledger-judge.mjs score-tapes <asks.json> <labels.json> <recording dir> [<recording dir> …]
+// The hand labels are keyed by the probe's ids; a request is matched to its label by sheet and exact
+// text, so a sheet whose requests changed since the labels were written is scored only where the text
+// still matches, and the rest are reported as unlabelled rather than guessed.
+if (mode === 'score-tapes') {
+  const { validateJudge, judgeInput } = await import('./lib/judge.mjs');
+  const { familyOf } = await import('./lib/tape.mjs');
+  const asks = JSON.parse(fs.readFileSync(ASKS, 'utf8')); const labels = JSON.parse(fs.readFileSync(rest[0], 'utf8'));
+  const labelOf = new Map(asks.flatMap((a) => a.requests.map((q) => [`${a.sheet}|${q.text}`, labels[q.id]?.truth ?? null])));
+  const rows = []; let tapes = 0; let withJudge = 0; let unlabelled = 0;
+  for (const dir of rest.slice(1)) for (const f of fs.readdirSync(dir).filter((x) => /^\d+-.*\.json$/.test(x)).sort()) {
+    const r = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); tapes += 1;
+    const call = (r.calls ?? []).find((c) => familyOf(c.prompt) === 'judge'); if (!call) continue; withJudge += 1;
+    const e = r.input ?? {}; const inp = judgeInput(r.sheet, `${e.name ? `name: ${e.name} | ` : ''}${e.concept ?? e.description ?? ''}${e.role ? ` | role: ${e.role}` : ''}`);
+    if (!inp) continue;
+    const sheetTag = `${/gm40/.test(dir) ? 'gm' : 'cn'}${f.slice(0, 2)}`;
+    const v = validateJudge(call.response, { requests: inp.requests, rowNames: inp.rows.map((x) => x.name) });
+    v.forEach((j, k) => { const truth = labelOf.get(`${sheetTag}|${j.request}`) ?? null; if (!truth) unlabelled += 1;
+      rows.push({ sheetTag, request: j.request, verdict: j.verdict, truth, engine: inp.requests[k].engine, missing: j.missing, row: j.row }); });
+  }
+  const L = rows.filter((x) => x.truth);
+  console.log(`tapes ${tapes} | with a judge answer ${withJudge} | requests judged ${rows.length} | with a hand label ${L.length} | unlabelled ${unlabelled}`);
+  const tab = (key, title) => { console.log(`\n${title}`); console.log(''.padEnd(14) + ['yes', 'part', 'no'].map((c) => c.padStart(7)).join(''));
+    for (const r of [...new Set(L.map(key))]) console.log(String(r).padEnd(14) + ['yes', 'part', 'no'].map((c) => String(L.filter((x) => key(x) === r && x.truth === c).length).padStart(7)).join('')); };
+  tab((x) => x.verdict ?? 'none', 'THE RECORDED JUDGE (rows) against the reader (columns)');
+  tab((x) => x.engine, "THE ENGINE'S LEDGER (rows) against the reader (columns)");
+  const AG = { answered: 'yes', mismatch: 'part', open: 'no' };
+  console.log(`\njudge agrees with the reader: ${L.filter((x) => x.verdict === x.truth).length} of ${L.length} | says yes where the reader says no: ${L.filter((x) => x.verdict === 'yes' && x.truth === 'no').length} | no verdict: ${rows.filter((x) => !x.verdict).length}`);
+  console.log(`engine agrees with the reader: ${L.filter((x) => AG[x.engine] === x.truth).length} of ${L.length}`);
+  console.log(`\nby the judge, all ${rows.length} requests: yes ${rows.filter((x) => x.verdict === 'yes').length}, part ${rows.filter((x) => x.verdict === 'part').length}, no ${rows.filter((x) => x.verdict === 'no').length}, none ${rows.filter((x) => !x.verdict).length}`);
+  if (rows.filter((x) => !x.truth).length) console.log('unlabelled requests: ' + rows.filter((x) => !x.truth).map((x) => `${x.sheetTag} "${x.request.slice(0, 40)}" (${x.verdict})`).join('; '));
 }

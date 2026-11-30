@@ -27,6 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { judgeInput, buildJudgePrompt, validateJudge, judgedCounts } from './lib/judge.mjs';
 import { buildTape, takeAnswer, unusedAnswers, decide, formatMiss, familyOf, MISS_BODY, FAMILY_NAMES, sheetsDiffer, differingFields, onlyKeyOrderDiffers , notReplayable, hasAnswer, onlyCatalogTextDiffers, CARRIED_FAMILIES } from './lib/tape.mjs';
 import { ARMS, ARM_NAMES } from './lib/arms.mjs';
 // the engine's own reader for a CR typed in the words, so the harness and the page agree (item 0.4)
@@ -80,6 +81,8 @@ const ribbons = args.includes('--ribbons');
 // The audit, the 2014 conversion and enrichment are never carried. Use it with
 // `--only N --live-from miss --record`, one sheet at a time.
 const rekeyCatalog = args.includes('--rekey-catalog');
+// --no-judge: skip the scoreboard judge (one extra call per sheet that has typed requests; 7 December)
+const noJudge = args.includes('--no-judge');
 // THREE REPLAY MODES (2026-11-16).
 //   strict        (default) a hit is served, a miss FAILS. What proves a refactor.
 //   pass-through  a miss goes LIVE, so a prompt change can be tried without paying for a forty.
@@ -574,6 +577,43 @@ const run = async () => {
       const fresh = all.filter((x) => !seen.has(JSON.stringify(x)));
       return fresh.length ? fresh[fresh.length - 1] : null;   // no new block => null, never the previous one
     }, namesBefore);
+    // THE SCOREBOARD JUDGE (work order of 7 December, plans/HANDOFF-the-scoreboard-is-judged-by-a-call-2026-12-07.md).
+    // A measuring instrument, not part of the product: after the sheet is finished, one call says
+    // whether each typed request is done. It goes through the tape like every page call — served on
+    // a replay, recorded when recording, live in a live mode — and its verdicts are written beside
+    // the sheet (`judged` in the run folder's file), never into it, so the strict replay compares
+    // exactly what it compared before. A tape recorded before the judge existed carries no answer
+    // for it: that sheet is simply not judged, and it is not a replay failure.
+    let judged = null;
+    const judgeIn = !noJudge && status === 'ok' && monster
+      ? judgeInput(monster, `${entry.name ? `name: ${entry.name} | ` : ''}${entry.concept ?? entry.description ?? ''}${entry.role ? ` | role: ${entry.role}` : ''}`) : null;
+    if (judgeIn) {
+      const prompt = buildJudgePrompt(judgeIn);
+      const judgeLive = async () => {
+        try {
+          const res = await fetch(`${BASE}/api/ai/deepseek`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            // THE PROBE'S REQUEST, as measured: the app's model, temperature 1, thinking left at the default
+            body: JSON.stringify({ model: 'deepseek-flash', messages: [{ role: 'user', content: prompt }], temperature: 1 }) });
+          const text = await res.text();
+          callLog.push({ prompt, response: text }); wentLive += 1;
+          return text;
+        } catch (e) { lines.push(`[harness] judge: the call failed (${String(e?.message ?? e).slice(0, 80)}) — this sheet is not judged`); return null; }
+      };
+      let body = null;
+      if (replayDir) {
+        const d = decide({ mode, liveFrom, prompt, tape: served, afterNamed });
+        if (d.use === 'tape') { body = takeAnswer(served, prompt); fromTape += 1; callLog.push({ prompt, response: body }); }
+        else if (d.use === 'live') body = await judgeLive();
+        else if ((replayCases[i]?.calls ?? []).some((c) => familyOf(c.prompt) === 'judge')) lines.push('[harness] judge: MISS — the tape has a judge answer for a different prompt; this sheet is not judged');
+        else lines.push('[harness] judge: this tape was recorded before the judge — not judged');
+      } else body = await judgeLive();
+      if (body != null) {
+        judged = validateJudge(body, { requests: judgeIn.requests, rowNames: judgeIn.rows.map((r) => r.name) });
+        const c = judgedCounts(judged);
+        lines.push(`[judge] ${judged.length} request(s): ${c.yes} yes, ${c.part} part, ${c.no} no${c.none ? `, ${c.none} with no verdict` : ''}`);
+        for (const [k, j] of judged.entries()) lines.push(`[judge] "${j.request}" — ${j.verdict ?? 'no verdict'}${j.row ? ` (${j.row})` : ''}${j.missing ? ` — missing: ${j.missing}` : ''} [engine: ${judgeIn.requests[k].engine}${judgeIn.requests[k].engineRow ? ` (${judgeIn.requests[k].engineRow})` : ''}]`);
+      }
+    }
     if (recording) {
       fs.mkdirSync(recDir, { recursive: true });
       fs.writeFileSync(path.join(recDir, `${n}-${slug(monster?.name ?? label)}.json`),
@@ -740,7 +780,8 @@ const run = async () => {
     ].join('\n');
 
     fs.writeFileSync(path.join(outDir, `${n}-${slug(monster?.name ?? label)}.md`), md);
-    if (monster) fs.writeFileSync(path.join(outDir, `${n}-${slug(monster.name)}.json`), JSON.stringify(monster, null, 2));
+    // the judge's verdicts ride BESIDE the sheet in the run folder's file, never inside it (7 December)
+    if (monster) fs.writeFileSync(path.join(outDir, `${n}-${slug(monster.name)}.json`), JSON.stringify(judged ? { ...monster, judged } : monster, null, 2));
     results.push({ n, md, status, secs, name: monster?.name ?? label, signature: (monster?.generation ?? monster?.other_edition?.generation)?.signature });
   }
 
