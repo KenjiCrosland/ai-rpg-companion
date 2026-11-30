@@ -171,25 +171,30 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   6 to 7, requests answered 18 to 18. This is item 5, a sounder freehand writer, taken one fault at
   a time, and it is the pattern for the next fault: one question on the row, validated by the
   engine, measured by arms.
-- **A correction to it, the current work order:**
-  `plans/HANDOFF-heal-answer-none-stands-2026-12-07.md`. Fable recommended that the engine also
-  refuse a row that mentions regaining Hit Points when the writer answered "never". On the forties
-  that fired three times and was wrong three times, once against an ally heal the GM had typed. An
-  explicit answer stands; only a missing one is refused.
-- **After it: the scoreboard is judged by a call,**
-  `plans/HANDOFF-the-scoreboard-is-judged-by-a-call-2026-12-07.md`. Read by hand against the two
-  forties, the ledger agrees with a reader on 50 of 87 typed requests: 22 of its 60 "answered" are
-  not a full yes, 8 of its 15 "mismatch" are, and 3 of its 12 "open" are answered. A call shown the
-  finished sheet agrees on 66 to 69 and never called an undone request done
-  (`scripts/smoke-evidence/PROBE-ledger-judge-2026-12-07.md`). It goes in the test harness, not the
-  product. **By the reader, 49 of 87 typed requests are fully on the sheet, 18 partly, 20 not at
-  all; the old scoreboard said 60.** Every number of "answered" earlier in this note was counted the
-  old way.
-- **Then: the word matches that decide meaning,** judged with the new scoreboard. Three found, one
-  kind of fault: a row credited with a request by shared words (19 of 51 such credits are to a row
-  that does part of the job or none, and a credited request never reaches the pick or the catch-up
-  call); the timing reader that marks a request "mismatch"; and the name-match deletion (the owner
-  has agreed it goes). Each wants a call's answer in its place.
+- **A correction to it. Done, landed 7 December**
+  (`scripts/smoke-evidence/HANDOFF-heal-answer-none-stands-2026-12-07.md`). Fable had recommended
+  that the engine also refuse a row that mentions regaining Hit Points when the writer answered
+  "never"; on the forties that was wrong three times in three. An explicit answer stands now.
+  **An ally heal the GM typed still cannot ship:** an older rule keeps a row's amount only after a
+  verb on its list ("regains" yes, "restores" no). Owed.
+- **The scoreboard is judged by a call. Done, landed 7 December**
+  (`scripts/smoke-evidence/HANDOFF-the-scoreboard-is-judged-2026-12-07.md`). In the test harness
+  only, recorded on the tapes. It agrees with a hand read on 68 of 87 typed requests (the engine's
+  ledger: 49) and has not called an undone request done. **The numbers we now read: GM forty 28
+  yes, 8 part, 18 no of 54; canary 19 yes, 9 part, 6 no of 34.** Every "answered" count earlier in
+  this note was the engine's ledger and flatters.
+- **Next: a request is not marked done until a call says the sheet does it. The current work
+  order,** `plans/HANDOFF-a-credit-is-checked-by-a-call-2026-12-08.md`
+  (`scripts/smoke-evidence/PROBE-credited-requests-2026-12-07.md`). The false credits are not the
+  timing regex. They are made when a row is written: a weapon the GM named takes the whole request
+  (12 yes, 9 part, 2 no), and a one-row writer's row written "for" a request its fielded forms
+  cannot express (4 yes, 4 part, 9 no; the catch-up call's free-text rows: 9 yes of 10). 16 of 88
+  requests are marked done and are not, and a credited request never reaches the catch-up call.
+  The judge's question, asked before the catch-up call, reopens them; the sort call's own prompt
+  was tried for this and reopens a third of requests that are done.
+- **Then, owed:** the amount rule above (what a row's `{dmg}` is should be the writer's answer, not
+  a verb list); the name-match deletion (the owner has agreed it goes); and why the one-row
+  writer's fielded forms cannot express what GMs type, which is the question under most of this.
 - **Template leads for a later round:** a heal from the creature's own attack, limited to the
   first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
   on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.

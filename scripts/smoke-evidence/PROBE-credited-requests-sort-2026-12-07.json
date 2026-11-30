@@ -1,0 +1,4373 @@
+{
+ "cases": 52,
+ "results": [
+  {
+   "sheet": "gm02",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "halberd",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Halberd",
+     "is": "on_sheet",
+     "row": "Halberd",
+     "why": "weapon attack already statted",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm01",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "keeps a crossbow under the bar",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Crossbow",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Crossbow",
+     "is": "not_a_row",
+     "row": null,
+     "why": "story detail, no table mechanic",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm01",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "keeps a crossbow under the bar",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Crossbow",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Crossbow",
+     "is": "on_sheet",
+     "row": "Crossbow",
+     "why": "the crossbow attack is already listed",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm01",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "keeps a crossbow under the bar",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Crossbow",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Crossbow",
+     "is": "needs_row",
+     "row": null,
+     "why": "a crossbow weapon the creature has and uses; Crossbow ability covers attacks but not the fiction of carrying it",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm02",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "halberd",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Halberd",
+     "is": "needs_row",
+     "row": null,
+     "why": "weapon mounts attacks; no ability named 'Halberd' is a stat block row? Actually Halberd is an action row",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm02",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "halberd",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Halberd",
+     "is": "on_sheet",
+     "row": "Halberd",
+     "why": "Halberd is the weapon attack ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm05",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "heals when he kills",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Bloody Repast",
+     "kind": "pick",
+     "judge": "yes",
+     "judgeRow": "Bloody Repast",
+     "is": "on_sheet",
+     "row": "Bloody Repast",
+     "why": "regains HP when it kills",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm04",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "nets and a hand crossbow",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Net",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Multiattack",
+     "is": "on_sheet",
+     "row": "Multiattack",
+     "why": "Net and Hand Crossbow are listed attack options in Multiattack",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm04",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "nets and a hand crossbow",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Net",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Multiattack",
+     "is": "needs_row",
+     "row": null,
+     "why": "the call named \"\", which is not on the sheet",
+     "by": "default"
+    }
+   ]
+  },
+  {
+   "sheet": "gm04",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "nets and a hand crossbow",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Net",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Multiattack",
+     "is": "not_a_row",
+     "row": null,
+     "why": "equipment flavor, covered by existing weapon actions",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm05",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "heals when he kills",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Bloody Repast",
+     "kind": "pick",
+     "judge": "yes",
+     "judgeRow": "Bloody Repast",
+     "is": "on_sheet",
+     "row": "Bloody Repast",
+     "why": "regains HP when it kills",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm05",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "heals when he kills",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Bloody Repast",
+     "kind": "pick",
+     "judge": "yes",
+     "judgeRow": "Bloody Repast",
+     "is": "on_sheet",
+     "row": "Bloody Repast",
+     "why": "Regaining HP when reducing a creature to 0",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm06",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "steals one thing and runs",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Filch",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "theft-and-flee behavior no ability performs yet",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm06",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "steals one thing and runs",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Filch",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "steal-and-flee behavior not covered by any ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm06",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "steals one thing and runs",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Filch",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no ability steals or runs",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm08",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "tabaxi assassin",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Surprise Attack",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Surprise Attack",
+     "is": "needs_row",
+     "row": null,
+     "why": "species/class combo with combat abilities not yet represented",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm08",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "tabaxi assassin",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Surprise Attack",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Surprise Attack",
+     "is": "not_a_row",
+     "row": null,
+     "why": "creature kind and role, identity not ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm08",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "tabaxi assassin",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Surprise Attack",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Surprise Attack",
+     "is": "needs_row",
+     "row": null,
+     "why": "species plus role, table abilities not covered",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm13",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "spits fire instead of webs",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Cinder Spittle",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Cinder Spittle",
+     "is": "needs_row",
+     "row": null,
+     "why": "fire-spitting ranged attack not yet covered by an ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm16",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "they fight for it",
+     "engine": "open",
+     "boundBy": "claimed",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "skeletons fighting for it is a behavior no ability covers",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm17",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "breath is necrotic",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Necrotic Breath",
+     "kind": "print",
+     "judge": "yes",
+     "judgeRow": "Necrotic Breath",
+     "is": "on_sheet",
+     "row": "Necrotic Breath",
+     "why": "breath deals necrotic damage",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm16",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "they fight for it",
+     "engine": "open",
+     "boundBy": "claimed",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "Animated skeletons fighting on its behalf is an actual combat effect no ability covers",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm16",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "they fight for it",
+     "engine": "open",
+     "boundBy": "claimed",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "Skeletons fighting for it is a combat behavior no ability covers",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm13",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "spits fire instead of webs",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Cinder Spittle",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Cinder Spittle",
+     "is": "needs_row",
+     "row": null,
+     "why": "ranged fire attack not yet covered; Cinder Spittle is a cone, not a spit-fire replacement for web",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm13",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "spits fire instead of webs",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Cinder Spittle",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Cinder Spittle",
+     "is": "needs_row",
+     "row": null,
+     "why": "fire-spitting attack not covered; Cinder Spittle is a cone but no web-replacement ranged spit",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm18",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "should not kill them",
+     "engine": "mismatch",
+     "boundBy": "handed",
+     "engineRow": "Driving Bellow",
+     "kind": "catalog",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "GM advice about encounter lethality, not a creature ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm17",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "breath is necrotic",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Necrotic Breath",
+     "kind": "print",
+     "judge": "yes",
+     "judgeRow": "Necrotic Breath",
+     "is": "on_sheet",
+     "row": "Necrotic Breath",
+     "why": "Breath deals necrotic damage",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm17",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "breath is necrotic",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Necrotic Breath",
+     "kind": "print",
+     "judge": "yes",
+     "judgeRow": "Necrotic Breath",
+     "is": "on_sheet",
+     "row": "Necrotic Breath",
+     "why": "ability deals necrotic damage",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm18",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "should not kill them",
+     "engine": "mismatch",
+     "boundBy": "handed",
+     "engineRow": "Driving Bellow",
+     "kind": "catalog",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "advice about encounter difficulty, not an ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm18",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "should not kill them",
+     "engine": "mismatch",
+     "boundBy": "handed",
+     "engineRow": "Driving Bellow",
+     "kind": "catalog",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "advice about encounter difficulty, not an ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm19",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "Now he's bound to the place and can't leave",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Bound",
+     "kind": "pick",
+     "judge": "part",
+     "judgeRow": "Bound",
+     "is": "on_sheet",
+     "row": "Bound",
+     "why": "Bound ability matches the immobility restriction",
+     "by": "call"
+    },
+    {
+     "text": "Fights with a ring of keys",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Longsword",
+     "kind": "print",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "No key-based attack ability exists; only Longsword is listed",
+     "by": "call"
+    },
+    {
+     "text": "a lantern that shows the truth",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Lantern of True Names",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": "Lantern of True Names",
+     "is": "on_sheet",
+     "row": "Lantern of True Names",
+     "why": "Lantern ability exists with truth-revealing flavor",
+     "by": "call"
+    },
+    {
+     "text": "If the lantern goes out he gets weaker",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Guttering Lantern",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Guttering Lantern",
+     "is": "needs_row",
+     "row": null,
+     "why": "No weakness condition tied to lantern being extinguished",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm19",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "Now he's bound to the place and can't leave",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Bound",
+     "kind": "pick",
+     "judge": "part",
+     "judgeRow": "Bound",
+     "is": "on_sheet",
+     "row": "Bound",
+     "why": "Bound trait matches being bound and unable to leave",
+     "by": "call"
+    },
+    {
+     "text": "Fights with a ring of keys",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Longsword",
+     "kind": "print",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "No ring-of-keys weapon ability exists",
+     "by": "call"
+    },
+    {
+     "text": "a lantern that shows the truth",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Lantern of True Names",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": "Lantern of True Names",
+     "is": "on_sheet",
+     "row": "Lantern of True Names",
+     "why": "Lantern ability represents truth-revealing lantern",
+     "by": "call"
+    },
+    {
+     "text": "If the lantern goes out he gets weaker",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Guttering Lantern",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Guttering Lantern",
+     "is": "needs_row",
+     "row": null,
+     "why": "No weakness-when-lantern-out ability exists",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm19",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "Now he's bound to the place and can't leave",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Bound",
+     "kind": "pick",
+     "judge": "part",
+     "judgeRow": "Bound",
+     "is": "on_sheet",
+     "row": "Bound",
+     "why": "Bound ability restricts movement from prison",
+     "by": "call"
+    },
+    {
+     "text": "Fights with a ring of keys",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Longsword",
+     "kind": "print",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor detail, not a table mechanic",
+     "by": "call"
+    },
+    {
+     "text": "a lantern that shows the truth",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Lantern of True Names",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": "Lantern of True Names",
+     "is": "on_sheet",
+     "row": "Lantern of True Names",
+     "why": "lantern ability already exists",
+     "by": "call"
+    },
+    {
+     "text": "If the lantern goes out he gets weaker",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Guttering Lantern",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Guttering Lantern",
+     "is": "needs_row",
+     "row": null,
+     "why": "weakening when lantern is out has no ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm20",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "takes the shape of whoever the victim misses most",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Dearest Memory",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Dearest Memory",
+     "is": "needs_row",
+     "row": null,
+     "why": "shapeshifting into victim's loved one not covered",
+     "by": "call"
+    },
+    {
+     "text": "Lures people into the water",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Beloved's Face",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Beloved's Face",
+     "is": "needs_row",
+     "row": null,
+     "why": "luring/drawing people to water not covered",
+     "by": "call"
+    },
+    {
+     "text": "Can't leave the river",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "story limitation/place in world",
+     "by": "call"
+    },
+    {
+     "text": "Charm",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Beloved's Face",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Beloved's Face",
+     "is": "on_sheet",
+     "row": "Beloved's Face",
+     "why": "applies Charmed condition",
+     "by": "call"
+    },
+    {
+     "text": "drowning",
+     "engine": "open",
+     "boundBy": "not-reached",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "drowning effect not covered",
+     "by": "call"
+    },
+    {
+     "text": "turns to mist when hurt",
+     "engine": "mismatch",
+     "boundBy": "sort",
+     "engineRow": "Incorporeal Movement",
+     "kind": "body",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "mist transformation when hurt not covered",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm20",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "takes the shape of whoever the victim misses most",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Dearest Memory",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Dearest Memory",
+     "is": "needs_row",
+     "row": null,
+     "why": "Shapeshifting into victim's loved one has no ability",
+     "by": "call"
+    },
+    {
+     "text": "Lures people into the water",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Beloved's Face",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Beloved's Face",
+     "is": "needs_row",
+     "row": null,
+     "why": "Luring/drawing people into water not covered",
+     "by": "call"
+    },
+    {
+     "text": "Can't leave the river",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "Story fact; belongs at top of sheet",
+     "by": "call"
+    },
+    {
+     "text": "Charm",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Beloved's Face",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Beloved's Face",
+     "is": "on_sheet",
+     "row": "Beloved's Face",
+     "why": "Ability inflicts Charmed condition",
+     "by": "call"
+    },
+    {
+     "text": "drowning",
+     "engine": "open",
+     "boundBy": "not-reached",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "Drowning effect not covered by any ability",
+     "by": "call"
+    },
+    {
+     "text": "turns to mist when hurt",
+     "engine": "mismatch",
+     "boundBy": "sort",
+     "engineRow": "Incorporeal Movement",
+     "kind": "body",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "on_sheet",
+     "row": "Incorporeal Movement",
+     "why": "Mist form = moving through creatures/objects",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm20",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "takes the shape of whoever the victim misses most",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Dearest Memory",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Dearest Memory",
+     "is": "needs_row",
+     "row": null,
+     "why": "shapechanging into victim's loved one not covered",
+     "by": "call"
+    },
+    {
+     "text": "Lures people into the water",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Beloved's Face",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Beloved's Face",
+     "is": "not_a_row",
+     "row": null,
+     "why": "story behavior/advice, no mechanic",
+     "by": "call"
+    },
+    {
+     "text": "Can't leave the river",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "story restriction, top-of-sheet fact",
+     "by": "call"
+    },
+    {
+     "text": "Charm",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Beloved's Face",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Beloved's Face",
+     "is": "on_sheet",
+     "row": "Beloved's Face",
+     "why": "applies Charmed condition",
+     "by": "call"
+    },
+    {
+     "text": "drowning",
+     "engine": "open",
+     "boundBy": "not-reached",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "drowning mechanic absent",
+     "by": "call"
+    },
+    {
+     "text": "turns to mist when hurt",
+     "engine": "mismatch",
+     "boundBy": "sort",
+     "engineRow": "Incorporeal Movement",
+     "kind": "body",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "mist transformation on harm absent",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm21",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "Has a pet hyena that fights next to him",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "Snarling Command",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "pet hyena ally not represented by any ability",
+     "by": "call"
+    },
+    {
+     "text": "Uses a flail and a longbow",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Flail",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Multiattack",
+     "is": "on_sheet",
+     "row": "Multiattack",
+     "why": "flail and longbow attacks both listed",
+     "by": "call"
+    },
+    {
+     "text": "Gets a free bite when he drops someone",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Free Bite",
+     "kind": "named weapon",
+     "judge": "no",
+     "judgeRow": "Free Bite",
+     "is": "needs_row",
+     "row": null,
+     "why": "no ability triggers bite on dropping foe",
+     "by": "call"
+    },
+    {
+     "text": "I want him to feel scary when he's low on health",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Snarling Command",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Snarling Command",
+     "is": "not_a_row",
+     "row": null,
+     "why": "design intent/mood, not a table action",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm21",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "Has a pet hyena that fights next to him",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "Snarling Command",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "a pet ally is a creature on the field, no ability covers it",
+     "by": "call"
+    },
+    {
+     "text": "Uses a flail and a longbow",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Flail",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Multiattack",
+     "is": "on_sheet",
+     "row": "Multiattack",
+     "why": "Multiattack lets it attack with Flail or Longbow",
+     "by": "call"
+    },
+    {
+     "text": "Gets a free bite when he drops someone",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Free Bite",
+     "kind": "named weapon",
+     "judge": "no",
+     "judgeRow": "Free Bite",
+     "is": "needs_row",
+     "row": null,
+     "why": "no ability grants a bite on dropping a foe",
+     "by": "call"
+    },
+    {
+     "text": "I want him to feel scary when he's low on health",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Snarling Command",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Snarling Command",
+     "is": "on_sheet",
+     "row": "Snarling Command",
+     "why": "extra damage while Bloodied",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm22",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "but it's been eating spell scrolls for 50 years",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "Fifty-Year Purging",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Fifty-Year Purging",
+     "is": "not_a_row",
+     "row": null,
+     "why": "backstory flavor, not a table effect",
+     "by": "call"
+    },
+    {
+     "text": "casts random spells when it attacks",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Marginalia Eruption",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Marginalia Eruption",
+     "is": "needs_row",
+     "row": null,
+     "why": "random spellcasting on attack is a mechanic",
+     "by": "call"
+    },
+    {
+     "text": "Teleports short distances",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "short teleport is a mechanic",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm22",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "but it's been eating spell scrolls for 50 years",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "Fifty-Year Purging",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Fifty-Year Purging",
+     "is": "not_a_row",
+     "row": null,
+     "why": "backstory, why it grew",
+     "by": "call"
+    },
+    {
+     "text": "casts random spells when it attacks",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Marginalia Eruption",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Marginalia Eruption",
+     "is": "needs_row",
+     "row": null,
+     "why": "no random spell attack exists",
+     "by": "call"
+    },
+    {
+     "text": "Teleports short distances",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no teleport ability listed",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm21",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "Has a pet hyena that fights next to him",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "Snarling Command",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "a pet hyena ally is a creature, not an ability",
+     "by": "call"
+    },
+    {
+     "text": "Uses a flail and a longbow",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Flail",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Multiattack",
+     "is": "on_sheet",
+     "row": "Multiattack",
+     "why": "Multiattack uses Flail or Longbow",
+     "by": "call"
+    },
+    {
+     "text": "Gets a free bite when he drops someone",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Free Bite",
+     "kind": "named weapon",
+     "judge": "no",
+     "judgeRow": "Free Bite",
+     "is": "not_a_row",
+     "row": null,
+     "why": "just repeats Free Bite's trigger/condition info; no separate free-bite trigger is missing because Free Bite exists and Multiattack may use it",
+     "by": "call"
+    },
+    {
+     "text": "I want him to feel scary when he's low on health",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Snarling Command",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Snarling Command",
+     "is": "on_sheet",
+     "row": "Snarling Command",
+     "why": "Bloodied extra damage makes it scarier at low health",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm22",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "but it's been eating spell scrolls for 50 years",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "Fifty-Year Purging",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Fifty-Year Purging",
+     "is": "not_a_row",
+     "row": null,
+     "why": "backstory about its diet",
+     "by": "call"
+    },
+    {
+     "text": "casts random spells when it attacks",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Marginalia Eruption",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Marginalia Eruption",
+     "is": "needs_row",
+     "row": null,
+     "why": "random spellcasting on attacks not implemented",
+     "by": "call"
+    },
+    {
+     "text": "Teleports short distances",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "short teleport not implemented",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm23",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "Rapier and pistol",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Rapier",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Rapier",
+     "is": "not_a_row",
+     "row": null,
+     "why": "equipment flavor, already covered by the attacks",
+     "by": "call"
+    },
+    {
+     "text": "swings on ropes",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Rope Swing",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Rope Swing",
+     "is": "needs_row",
+     "row": null,
+     "why": "rope-swinging movement/terrain trick not yet an ability",
+     "by": "call"
+    },
+    {
+     "text": "kicks barrels",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Kick",
+     "kind": "named weapon",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "kicking barrels is a tactic, no ability covers it",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm23",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "Rapier and pistol",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Rapier",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Rapier",
+     "is": "not_a_row",
+     "row": null,
+     "why": "equipment note, flavor for the sheet top",
+     "by": "call"
+    },
+    {
+     "text": "swings on ropes",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Rope Swing",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Rope Swing",
+     "is": "needs_row",
+     "row": null,
+     "why": "rope-swinging mobility not covered by any ability",
+     "by": "call"
+    },
+    {
+     "text": "kicks barrels",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Kick",
+     "kind": "named weapon",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "barrel-kicking terrain trick has no ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm23",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "Rapier and pistol",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Rapier",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Rapier",
+     "is": "needs_row",
+     "row": null,
+     "why": "pistol attack missing; only rapier and kick statted",
+     "by": "call"
+    },
+    {
+     "text": "swings on ropes",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Rope Swing",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Rope Swing",
+     "is": "needs_row",
+     "row": null,
+     "why": "rope-swinging movement not represented",
+     "by": "call"
+    },
+    {
+     "text": "kicks barrels",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Kick",
+     "kind": "named weapon",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "barrel-kicking maneuver not represented",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm24",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "cone of cold breath recharge 5-6",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Cone of Cold",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Cone of Cold",
+     "is": "on_sheet",
+     "row": "Cone of Cold",
+     "why": "the cone breath, recharge already covered",
+     "by": "call"
+    },
+    {
+     "text": "leaves difficult terrain",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Black Rime Wake",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Black Rime Wake",
+     "is": "on_sheet",
+     "row": "Black Rime Wake",
+     "why": "its wake makes difficult terrain",
+     "by": "call"
+    },
+    {
+     "text": "slows on hit",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "slowing on hit not implemented",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm24",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "cone of cold breath recharge 5-6",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Cone of Cold",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Cone of Cold",
+     "is": "needs_row",
+     "row": null,
+     "why": "recharge clause missing from Cone of Cold",
+     "by": "call"
+    },
+    {
+     "text": "leaves difficult terrain",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Black Rime Wake",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Black Rime Wake",
+     "is": "on_sheet",
+     "row": "Black Rime Wake",
+     "why": "same difficult terrain effect",
+     "by": "call"
+    },
+    {
+     "text": "slows on hit",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no slowing effect exists",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm25",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "totem that gives allies +2 to hit within 30 ft. spear",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Spear",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Spear",
+     "is": "needs_row",
+     "row": null,
+     "why": "totem aura +2 to hit for allies is a table effect not yet represented",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm24",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "cone of cold breath recharge 5-6",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Cone of Cold",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Cone of Cold",
+     "is": "on_sheet",
+     "row": "Cone of Cold",
+     "why": "Cone of Cold ability covers this breath",
+     "by": "call"
+    },
+    {
+     "text": "leaves difficult terrain",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Black Rime Wake",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Black Rime Wake",
+     "is": "on_sheet",
+     "row": "Black Rime Wake",
+     "why": "Black Rime Wake leaves difficult terrain",
+     "by": "call"
+    },
+    {
+     "text": "slows on hit",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no slow effect on any ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm25",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "totem that gives allies +2 to hit within 30 ft. spear",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Spear",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Spear",
+     "is": "needs_row",
+     "row": null,
+     "why": "The spear itself is covered by the Spear ability, but the totem's ally attack bonus is an unbuilt effect; merge the +2-to-hit totem into a new or existing ability.",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm25",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "totem that gives allies +2 to hit within 30 ft. spear",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Spear",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Spear",
+     "is": "not_a_row",
+     "row": null,
+     "why": "splits into totem aura, name, and spear",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm27",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "lance attack does extra 3d8 on a charge",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Lance",
+     "is": "needs_row",
+     "row": null,
+     "why": "No charge mechanic on sheet",
+     "by": "call"
+    },
+    {
+     "text": "reaction to parry",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Parry",
+     "kind": "pick",
+     "judge": "yes",
+     "judgeRow": "Parry",
+     "is": "on_sheet",
+     "row": "Parry",
+     "why": "Reaction parry exists",
+     "by": "call"
+    },
+    {
+     "text": "frightens with a look",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Verdict of the Drowned Glare",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Verdict of the Drowned Glare",
+     "is": "on_sheet",
+     "row": "Verdict of the Drowned Glare",
+     "why": "Look frightens target",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm26",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "grapples on hit",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Thorned Tendril",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Thorned Tendril",
+     "is": "on_sheet",
+     "row": "Thorned Tendril",
+     "why": "grapple on hit already there",
+     "by": "call"
+    },
+    {
+     "text": "pulls 10 ft",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Hooked Tendril",
+     "kind": "catalog",
+     "judge": "part",
+     "judgeRow": "Hooked Tendril",
+     "is": "needs_row",
+     "row": null,
+     "why": "10 ft pull not covered",
+     "by": "call"
+    },
+    {
+     "text": "restrained while grappled",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "yes",
+     "judgeRow": "Thorned Tendril",
+     "is": "on_sheet",
+     "row": "Thorned Tendril",
+     "why": "restrained while grappled already there",
+     "by": "call"
+    },
+    {
+     "text": "2d6 poison at start of turn",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Seeping Sap",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Seeping Sap",
+     "is": "needs_row",
+     "row": null,
+     "why": "start-of-turn poison not covered",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm26",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "grapples on hit",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Thorned Tendril",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Thorned Tendril",
+     "is": "on_sheet",
+     "row": "Thorned Tendril",
+     "why": "on-hit grapple is built into the attack",
+     "by": "call"
+    },
+    {
+     "text": "pulls 10 ft",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Hooked Tendril",
+     "kind": "catalog",
+     "judge": "part",
+     "judgeRow": "Hooked Tendril",
+     "is": "needs_row",
+     "row": null,
+     "why": "sheet pulls 20 ft, not 10 ft",
+     "by": "call"
+    },
+    {
+     "text": "restrained while grappled",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "yes",
+     "judgeRow": "Thorned Tendril",
+     "is": "on_sheet",
+     "row": "Thorned Tendril",
+     "why": "restrained while grappled is stated",
+     "by": "call"
+    },
+    {
+     "text": "2d6 poison at start of turn",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Seeping Sap",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Seeping Sap",
+     "is": "needs_row",
+     "row": null,
+     "why": "no start-of-turn poison ability exists",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm26",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "grapples on hit",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Thorned Tendril",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Thorned Tendril",
+     "is": "on_sheet",
+     "row": "Thorned Tendril",
+     "why": "hit applies Grappled condition",
+     "by": "call"
+    },
+    {
+     "text": "pulls 10 ft",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Hooked Tendril",
+     "kind": "catalog",
+     "judge": "part",
+     "judgeRow": "Hooked Tendril",
+     "is": "needs_row",
+     "row": null,
+     "why": "Hooked Tendril pulls 20 ft, not 10; no 10-ft pull exists",
+     "by": "call"
+    },
+    {
+     "text": "restrained while grappled",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "yes",
+     "judgeRow": "Thorned Tendril",
+     "is": "on_sheet",
+     "row": "Thorned Tendril",
+     "why": "Restrained while Grappled explicitly stated",
+     "by": "call"
+    },
+    {
+     "text": "2d6 poison at start of turn",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Seeping Sap",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Seeping Sap",
+     "is": "needs_row",
+     "row": null,
+     "why": "no start-of-turn poison damage ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm27",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "lance attack does extra 3d8 on a charge",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Lance",
+     "is": "needs_row",
+     "row": null,
+     "why": "no ability adds charge damage; Lance only has flat damage",
+     "by": "call"
+    },
+    {
+     "text": "reaction to parry",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Parry",
+     "kind": "pick",
+     "judge": "yes",
+     "judgeRow": "Parry",
+     "is": "on_sheet",
+     "row": "Parry",
+     "why": "reaction parry ability exists",
+     "by": "call"
+    },
+    {
+     "text": "frightens with a look",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Verdict of the Drowned Glare",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Verdict of the Drowned Glare",
+     "is": "on_sheet",
+     "row": "Verdict of the Drowned Glare",
+     "why": "look that frightens, matches bonus action",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm27",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "lance attack does extra 3d8 on a charge",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Lance",
+     "is": "needs_row",
+     "row": null,
+     "why": "No charge-triggered extra damage ability exists; Lance lacks it",
+     "by": "call"
+    },
+    {
+     "text": "reaction to parry",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Parry",
+     "kind": "pick",
+     "judge": "yes",
+     "judgeRow": "Parry",
+     "is": "on_sheet",
+     "row": "Parry",
+     "why": "Parry is a reaction that parries an attack",
+     "by": "call"
+    },
+    {
+     "text": "frightens with a look",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Verdict of the Drowned Glare",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Verdict of the Drowned Glare",
+     "is": "on_sheet",
+     "row": "Verdict of the Drowned Glare",
+     "why": "Gaze-based effect that frightens a creature",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm28",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "legendary actions: 3",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "the sheet has no legendary actions entry",
+     "by": "call"
+    },
+    {
+     "text": "can reroll one attack against her per round",
+     "engine": "mismatch",
+     "boundBy": "handed",
+     "engineRow": "Face-Down Card",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no ability rerolls attacks against her",
+     "by": "call"
+    },
+    {
+     "text": "casts hold person and mirror image",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Spellcasting",
+     "kind": "print",
+     "judge": "yes",
+     "judgeRow": "Spellcasting",
+     "is": "on_sheet",
+     "row": "Spellcasting",
+     "why": "both spells appear in Spellcasting",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm28",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "legendary actions: 3",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "legendary actions are a table mechanic no ability provides",
+     "by": "call"
+    },
+    {
+     "text": "can reroll one attack against her per round",
+     "engine": "mismatch",
+     "boundBy": "handed",
+     "engineRow": "Face-Down Card",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "rerolling an attack against her is a defensive mechanic not listed",
+     "by": "call"
+    },
+    {
+     "text": "casts hold person and mirror image",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Spellcasting",
+     "kind": "print",
+     "judge": "yes",
+     "judgeRow": "Spellcasting",
+     "is": "on_sheet",
+     "row": "Spellcasting",
+     "why": "Spellcasting lists Hold Person and Mirror Image",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm28",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "legendary actions: 3",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "legendary action count belongs in stat block header, not an ability",
+     "by": "call"
+    },
+    {
+     "text": "can reroll one attack against her per round",
+     "engine": "mismatch",
+     "boundBy": "handed",
+     "engineRow": "Face-Down Card",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "reroll an attack against her per round has no ability",
+     "by": "call"
+    },
+    {
+     "text": "casts hold person and mirror image",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Spellcasting",
+     "kind": "print",
+     "judge": "yes",
+     "judgeRow": "Spellcasting",
+     "is": "on_sheet",
+     "row": "Spellcasting",
+     "why": "Hold Person and Mirror Image are listed in Spellcasting",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm30",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "mounted",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "being mounted changes stats and should be an ability/trait",
+     "by": "call"
+    },
+    {
+     "text": "lance and shield",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Lance",
+     "is": "needs_row",
+     "row": null,
+     "why": "shield defense not reflected; lance is covered but shield is not",
+     "by": "call"
+    },
+    {
+     "text": "wyvern has the stinger",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Stinger",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Stinger",
+     "is": "on_sheet",
+     "row": "Stinger",
+     "why": "Stinger action already implements it",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm30",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "mounted",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "a state of being, not an action; nothing on the sheet handles riding",
+     "by": "call"
+    },
+    {
+     "text": "lance and shield",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Lance",
+     "is": "on_sheet",
+     "row": "Lance",
+     "why": "the Lance attack is the weapon; the shield is just flavor",
+     "by": "call"
+    },
+    {
+     "text": "wyvern has the stinger",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Stinger",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Stinger",
+     "is": "on_sheet",
+     "row": "Stinger",
+     "why": "Stinger attack already does the wyvern's sting",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm31",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "invisible hunter with a shoulder cannon",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Force Cannon",
+     "kind": "body",
+     "judge": "part",
+     "judgeRow": "Umbral Step",
+     "is": "needs_row",
+     "row": null,
+     "why": "invisibly hiding and shoulder cannon partly on sheet, but invisibility itself has no ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm30",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "mounted",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "story/status, no table effect",
+     "by": "call"
+    },
+    {
+     "text": "lance and shield",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Lance",
+     "is": "on_sheet",
+     "row": "Lance",
+     "why": "lance attack already stated",
+     "by": "call"
+    },
+    {
+     "text": "wyvern has the stinger",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Stinger",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Stinger",
+     "is": "on_sheet",
+     "row": "Stinger",
+     "why": "stinger attack already stated",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm31",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "invisible hunter with a shoulder cannon",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Force Cannon",
+     "kind": "body",
+     "judge": "part",
+     "judgeRow": "Umbral Step",
+     "is": "needs_row",
+     "row": null,
+     "why": "needs invisibility and a force cannon attack; cannon exists but no invisibility ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm31",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "invisible hunter with a shoulder cannon",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Force Cannon",
+     "kind": "body",
+     "judge": "part",
+     "judgeRow": "Umbral Step",
+     "is": "needs_row",
+     "row": null,
+     "why": "invisible hunter and shoulder cannon not covered by any ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm32",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "jaws",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Jaws",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Jaws",
+     "is": "on_sheet",
+     "row": "Jaws",
+     "why": "Jaws attack already exists",
+     "by": "call"
+    },
+    {
+     "text": "the shark is a ghost",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Ghost in the Current",
+     "kind": "catch-up",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "creature concept/kind, flavor only",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm32",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "jaws",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Jaws",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Jaws",
+     "is": "on_sheet",
+     "row": "Jaws",
+     "why": "the bite attack is already a row",
+     "by": "call"
+    },
+    {
+     "text": "the shark is a ghost",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Ghost in the Current",
+     "kind": "catch-up",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor about the creature's nature",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm33",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "only moves when nobody is looking at it",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Petrifying Stillness",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "Stone Poses",
+     "is": "on_sheet",
+     "row": "Stone Poses",
+     "why": "moves without being witnessed while unwatched",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm33",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "only moves when nobody is looking at it",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Petrifying Stillness",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "Stone Poses",
+     "is": "on_sheet",
+     "row": "Stone Poses",
+     "why": "moves while unwatched, exactly this",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm32",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "jaws",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Jaws",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Jaws",
+     "is": "on_sheet",
+     "row": "Jaws",
+     "why": "the bite attack is already written",
+     "by": "call"
+    },
+    {
+     "text": "the shark is a ghost",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Ghost in the Current",
+     "kind": "catch-up",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "concept of a ghost shark in a lake",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm33",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "only moves when nobody is looking at it",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Petrifying Stillness",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "Stone Poses",
+     "is": "on_sheet",
+     "row": "Stone Poses",
+     "why": "moves unwatched",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm35",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "knife guys",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Knife",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Knife",
+     "is": "not_a_row",
+     "row": null,
+     "why": "story/flavor: what kind of mook, appearance",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm35",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "knife guys",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Knife",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Knife",
+     "is": "on_sheet",
+     "row": "Knife",
+     "why": "matches the knife attacks described",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm35",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "knife guys",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Knife",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Knife",
+     "is": "not_a_row",
+     "row": null,
+     "why": "just describes the creature as a knife-wielding mook; flavor/identity, no mechanic",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm37",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "steals hats lol",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Hat Thief",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Hat Thief",
+     "is": "not_a_row",
+     "row": null,
+     "why": "personality/mood flavor, not a table mechanic",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm37",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "steals hats lol",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Hat Thief",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Hat Thief",
+     "is": "needs_row",
+     "row": null,
+     "why": "No ability steals or takes hats; stealing is an action yet unlisted",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm37",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "steals hats lol",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Hat Thief",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Hat Thief",
+     "is": "needs_row",
+     "row": null,
+     "why": "hat stealing is an action, no ability does it",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm38",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "three phases",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "adventure role and pacing, top-of-sheet lore",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm38",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "three phases",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "phase mechanic not represented",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn02",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "drags fishermen under",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Bite",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Bite",
+     "is": "needs_row",
+     "row": null,
+     "why": "dragging prey under is a distinct combat effect no ability performs",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "gm38",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "three phases",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "phased fight behavior not yet implemented",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn02",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "drags fishermen under",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Bite",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Bite",
+     "is": "on_sheet",
+     "row": "Mire Drag",
+     "why": "pulling victims down into the mire",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn02",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "drags fishermen under",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Bite",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Bite",
+     "is": "needs_row",
+     "row": null,
+     "why": "dragging creatures under is a distinct behavior no listed ability performs",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn03",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "has learned to climb",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Spider Climb",
+     "kind": "pick",
+     "judge": "yes",
+     "judgeRow": "Spider Climb",
+     "is": "on_sheet",
+     "row": "Spider Climb",
+     "why": "climbing ability matches",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn03",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "has learned to climb",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Spider Climb",
+     "kind": "pick",
+     "judge": "yes",
+     "judgeRow": "Spider Climb",
+     "is": "on_sheet",
+     "row": "Spider Climb",
+     "why": "climbing surfaces is what Spider Climb does",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn03",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "has learned to climb",
+     "engine": "answered",
+     "boundBy": "pick",
+     "engineRow": "Spider Climb",
+     "kind": "pick",
+     "judge": "yes",
+     "judgeRow": "Spider Climb",
+     "is": "on_sheet",
+     "row": "Spider Climb",
+     "why": "climbing ability already listed",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn04",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "tolls for the dying",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Toll of Passage",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "tolling for the dying is a behavior not yet covered",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn04",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "tolls for the dying",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Toll of Passage",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "tolling for the dying is a behavior not yet covered",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn04",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "tolls for the dying",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Toll of Passage",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "story flavor at top of sheet",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn05",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "carries stolen voices",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Howling Engulfment",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "stealing voices is an actual effect no ability covers",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn05",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "carries stolen voices",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Howling Engulfment",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "stealing/controlling voices is not a mechanical effect any listed ability provides",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn05",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "carries stolen voices",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Howling Engulfment",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "thematic voices trait not represented in any ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn06",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "buries what it catches",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Entomb",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Entomb",
+     "is": "on_sheet",
+     "row": "Entomb",
+     "why": "Grabs a creature and buries it inside itself",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn06",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "buries what it catches",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Entomb",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Entomb",
+     "is": "needs_row",
+     "row": null,
+     "why": "No ability entombs or buries a caught/grappled creature; Entomb is the closest but this trait describes burying, which is unimplemented",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn06",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "buries what it catches",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Entomb",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Entomb",
+     "is": "on_sheet",
+     "row": "Entomb",
+     "why": "grapples and entombs creatures it catches",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn07",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "Hydra — whose stumps smoke instead of regrowing",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Scalding Vents",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Smoking Stumps",
+     "is": "on_sheet",
+     "row": "Smoking Stumps",
+     "why": "severed necks smoke and deal fire damage",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn07",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "Hydra — whose stumps smoke instead of regrowing",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Scalding Vents",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Smoking Stumps",
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor/lore describing the creature's look, not a table ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn07",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "Hydra — whose stumps smoke instead of regrowing",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Scalding Vents",
+     "kind": "one-row writer",
+     "judge": "yes",
+     "judgeRow": "Smoking Stumps",
+     "is": "needs_row",
+     "row": null,
+     "why": "smoking stumps a severed-head effect no ability covers; Smoking Stumps is a different trigger/effect",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn08",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "shoulders through walls",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Breaching Lurch",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "breaking through walls is a concrete tabletop capability no listed ability covers",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn08",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "shoulders through walls",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Breaching Lurch",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no ability covers breaking through walls; Unstoppable Lurch only ignores terrain and moves through creatures",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn10",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "sings in one voice",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "One Voice",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "One Voice",
+     "is": "needs_row",
+     "row": null,
+     "why": "singing in one voice is a performed effect no listed ability grants",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn10",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "sings in one voice",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "One Voice",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "One Voice",
+     "is": "not_a_row",
+     "row": null,
+     "why": "how it sounds, story flavor not a table mechanic",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn08",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "shoulders through walls",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Breaching Lurch",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no ability lets it breach or pass through walls",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn12",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "commands lesser swarms",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Vermin Vicar's Edict",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "story flavor about commanding swarms, no table effect",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn10",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "sings in one voice",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "One Voice",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "One Voice",
+     "is": "needs_row",
+     "row": null,
+     "why": "a singing/hymn effect—no ability yet has it sing",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn13",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "swallowed a war-band's armoury",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Swallow",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Iron-Belly",
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor/story detail, not an ability effect",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn12",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "commands lesser swarms",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Vermin Vicar's Edict",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "commanding swarms is an action, nothing does it",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn12",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "commands lesser swarms",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Vermin Vicar's Edict",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "commanding swarms is a table action no listed ability covers",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn13",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "swallowed a war-band's armoury",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Swallow",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Iron-Belly",
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor/story detail, not a table action",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn13",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "swallowed a war-band's armoury",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Swallow",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Iron-Belly",
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor/story detail, not a table action",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn15",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "Adult Red Dragon — blind in one eye from an old lance",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Sight Weakness",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Sight Weakness",
+     "is": "not_a_row",
+     "row": null,
+     "why": "Name and backstory detail, not an ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn15",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "Adult Red Dragon — blind in one eye from an old lance",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Sight Weakness",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Sight Weakness",
+     "is": "not_a_row",
+     "row": null,
+     "why": "name and backstory detail, not an ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn14",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "trailing a wake of killing cold",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Grinding Wake",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "Killing Cold Wake",
+     "is": "on_sheet",
+     "row": "Killing Cold Wake",
+     "why": "same trailing deadly cold effect",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn14",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "trailing a wake of killing cold",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Grinding Wake",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "Killing Cold Wake",
+     "is": "on_sheet",
+     "row": "Killing Cold Wake",
+     "why": "trailing wake of cold damage each turn",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn14",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "trailing a wake of killing cold",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Grinding Wake",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "Killing Cold Wake",
+     "is": "on_sheet",
+     "row": "Killing Cold Wake",
+     "why": "leaves a damaging cold wake each turn",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn15",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "Adult Red Dragon — blind in one eye from an old lance",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Sight Weakness",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Sight Weakness",
+     "is": "needs_row",
+     "row": null,
+     "why": "one blind eye is a sensory trait not yet covered",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn17",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "collects the oaths of dying knights",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Abyssal Ash Brand",
+     "kind": "catalog",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "story/personality detail, not a table ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn20",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "a leviathan of the trench whose song drowns fleets",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Drowning Lure",
+     "kind": "catalog",
+     "judge": "part",
+     "judgeRow": "Drowning Verse",
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor description of the creature, belongs at the top",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn17",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "collects the oaths of dying knights",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Abyssal Ash Brand",
+     "kind": "catalog",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor/personality, not a table ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn20",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "a leviathan of the trench whose song drowns fleets",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Drowning Lure",
+     "kind": "catalog",
+     "judge": "part",
+     "judgeRow": "Drowning Verse",
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor text describing the creature's story and nature",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn17",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "collects the oaths of dying knights",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Abyssal Ash Brand",
+     "kind": "catalog",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor/lore about the monster's personality",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn20",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "a leviathan of the trench whose song drowns fleets",
+     "engine": "answered",
+     "boundBy": "receipt",
+     "engineRow": "Drowning Lure",
+     "kind": "catalog",
+     "judge": "part",
+     "judgeRow": "Drowning Verse",
+     "is": "not_a_row",
+     "row": null,
+     "why": "Descriptive flavor text; belongs in the monster's description, not a stat-block row.",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn23",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "fights from a shield wall",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "The Red Wall",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "The Red Wall",
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor/tactics description, not a table action",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn23",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "fights from a shield wall",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "The Red Wall",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "The Red Wall",
+     "is": "needs_row",
+     "row": null,
+     "why": "Shield wall tactic not covered by any ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn23",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "fights from a shield wall",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "The Red Wall",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "The Red Wall",
+     "is": "needs_row",
+     "row": null,
+     "why": "Fighting from a shield wall implies a defensive formation benefit not covered by any listed ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn26",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "curses trespassers",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "Fen Curse",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Fen Curse",
+     "is": "needs_row",
+     "row": null,
+     "why": "curse effect tied to trespassing not present",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn24",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "It has four scythe-arms",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Scythe",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Scythe",
+     "is": "not_a_row",
+     "row": null,
+     "why": "physical description of limbs",
+     "by": "call"
+    },
+    {
+     "text": "a spitting maw",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Spitting Maw",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Spitting Maw",
+     "is": "not_a_row",
+     "row": null,
+     "why": "body part appearance",
+     "by": "call"
+    },
+    {
+     "text": "a shell that sheds acid",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Caustic Shell",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Caustic Shell",
+     "is": "needs_row",
+     "row": null,
+     "why": "acid-shedding shell not represented",
+     "by": "call"
+    },
+    {
+     "text": "It fights by pinning prey with two arms",
+     "engine": "mismatch",
+     "boundBy": "sort",
+     "engineRow": "Spitting Maw",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Spitting Maw",
+     "is": "needs_row",
+     "row": null,
+     "why": "pinning with arms not represented",
+     "by": "call"
+    },
+    {
+     "text": "carving with the others",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Scythe",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Scythe",
+     "is": "needs_row",
+     "row": null,
+     "why": "carving with arms not represented",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn24",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "It has four scythe-arms",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Scythe",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Scythe",
+     "is": "not_a_row",
+     "row": null,
+     "why": "body description, not an action",
+     "by": "call"
+    },
+    {
+     "text": "a spitting maw",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Spitting Maw",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Spitting Maw",
+     "is": "on_sheet",
+     "row": "Spitting Maw",
+     "why": "the maw attack is listed",
+     "by": "call"
+    },
+    {
+     "text": "a shell that sheds acid",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Caustic Shell",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Caustic Shell",
+     "is": "needs_row",
+     "row": null,
+     "why": "acid-shedding shell has no ability",
+     "by": "call"
+    },
+    {
+     "text": "It fights by pinning prey with two arms",
+     "engine": "mismatch",
+     "boundBy": "sort",
+     "engineRow": "Spitting Maw",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Spitting Maw",
+     "is": "on_sheet",
+     "row": "Spitting Maw",
+     "why": "grapple pins prey",
+     "by": "call"
+    },
+    {
+     "text": "carving with the others",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Scythe",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Scythe",
+     "is": "on_sheet",
+     "row": "Scythe",
+     "why": "scythe attacks carve",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn24",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "It has four scythe-arms",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Scythe",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Scythe",
+     "is": "not_a_row",
+     "row": null,
+     "why": "physical description, belongs at top",
+     "by": "call"
+    },
+    {
+     "text": "a spitting maw",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Spitting Maw",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Spitting Maw",
+     "is": "on_sheet",
+     "row": "Spitting Maw",
+     "why": "the ranged spit attack",
+     "by": "call"
+    },
+    {
+     "text": "a shell that sheds acid",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Caustic Shell",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Caustic Shell",
+     "is": "needs_row",
+     "row": null,
+     "why": "acid-shedding shell has no ability",
+     "by": "call"
+    },
+    {
+     "text": "It fights by pinning prey with two arms",
+     "engine": "mismatch",
+     "boundBy": "sort",
+     "engineRow": "Spitting Maw",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Spitting Maw",
+     "is": "on_sheet",
+     "row": "Spitting Maw",
+     "why": "grapples/pins prey",
+     "by": "call"
+    },
+    {
+     "text": "carving with the others",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Scythe",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Scythe",
+     "is": "on_sheet",
+     "row": "Scythe",
+     "why": "scythe attacks carve",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn26",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "curses trespassers",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "Fen Curse",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Fen Curse",
+     "is": "needs_row",
+     "row": null,
+     "why": "a curse on trespassers is a gameplay behavior not yet covered",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn27",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "a templar priest with a mace",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Mace",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Mace",
+     "is": "on_sheet",
+     "row": "Mace",
+     "why": "the Mace action is the weapon attack",
+     "by": "call"
+    },
+    {
+     "text": "no magic at all",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "yes",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no ability yet shows it lacks magic",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn26",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "curses trespassers",
+     "engine": "answered",
+     "boundBy": "handed",
+     "engineRow": "Fen Curse",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Fen Curse",
+     "is": "needs_row",
+     "row": null,
+     "why": "cursing trespassers is an action the creature does; no ability curses intruders yet",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn28",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "bends shadow and steps between places",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Misty Step",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Shadow Step",
+     "is": "on_sheet",
+     "row": "Shadow Step",
+     "why": "teleports between places; shadow bend fits",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn27",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "a templar priest with a mace",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Mace",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Mace",
+     "is": "not_a_row",
+     "row": null,
+     "why": "creature kind and description, belongs in the stat block header",
+     "by": "call"
+    },
+    {
+     "text": "no magic at all",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "yes",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no listed ability expresses magic-nullity or spell resistance",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn28",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "bends shadow and steps between places",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Misty Step",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Shadow Step",
+     "is": "on_sheet",
+     "row": "Shadow Step",
+     "why": "teleports between places via shadow",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn27",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "a templar priest with a mace",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Mace",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Mace",
+     "is": "not_a_row",
+     "row": null,
+     "why": "story, kind, appearance, and loadout; absent from the typed text are mace attacks and a priest role, but the mace/priest framing is narrative, not itself an executable ability; the Mace action already covers damage though the quoted 'templar priest with a mace' is not a distinct table effect",
+     "by": "call"
+    },
+    {
+     "text": "no magic at all",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "yes",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "no magic at all is a table-facing immunity/absence trait not covered by any listed ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn28",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "bends shadow and steps between places",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Misty Step",
+     "kind": "body",
+     "judge": "yes",
+     "judgeRow": "Shadow Step",
+     "is": "on_sheet",
+     "row": "Shadow Step",
+     "why": "steps between places by teleporting",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn29",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "ring themselves over the dying",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Gravewatch Toll",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "Gravewatch Toll",
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor describing what the swarm is, not a table action",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn29",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "ring themselves over the dying",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Gravewatch Toll",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "Gravewatch Toll",
+     "is": "needs_row",
+     "row": null,
+     "why": "self-ringing bells while creatures die—active effect not covered",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn30",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "digests reliquaries",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Flung Reliquary",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "digesting reliquaries is a behavior no listed ability performs",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn29",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "ring themselves over the dying",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Gravewatch Toll",
+     "kind": "one-row writer",
+     "judge": "part",
+     "judgeRow": "Gravewatch Toll",
+     "is": "needs_row",
+     "row": null,
+     "why": "a behavior at the table (self-ringing bells) not covered by any listed ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn30",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "digests reliquaries",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Flung Reliquary",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "flavor/story text, not a tabletop ability",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn32",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "understands no Common",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "yes",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "language fact, story detail",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn32",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "understands no Common",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "yes",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "language fact, sits in stat block header",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn32",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "understands no Common",
+     "engine": "open",
+     "boundBy": "never-written",
+     "engineRow": null,
+     "kind": "none",
+     "judge": "yes",
+     "judgeRow": null,
+     "is": "not_a_row",
+     "row": null,
+     "why": "language fact for the stat block header, not an action",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn30",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "digests reliquaries",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Flung Reliquary",
+     "kind": "one-row writer",
+     "judge": "no",
+     "judgeRow": null,
+     "is": "needs_row",
+     "row": null,
+     "why": "digesting reliquaries is an actual behavior, nothing above covers it",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn37",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "Wields a greataxe two-handed",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Greataxe",
+     "is": "on_sheet",
+     "row": "Greataxe",
+     "why": "weapon attack already listed",
+     "by": "call"
+    },
+    {
+     "text": "a javelin for the throw",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Javelin",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Javelin",
+     "is": "on_sheet",
+     "row": "Javelin",
+     "why": "ranged attack already listed",
+     "by": "call"
+    },
+    {
+     "text": "He is a barbarian who rages",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Barbarian's Rage",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Barbarian's Rage",
+     "is": "not_a_row",
+     "row": null,
+     "why": "story/class description, at most put at top",
+     "by": "call"
+    },
+    {
+     "text": "Give him a frightening roar",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Frightening Roar",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Frightening Roar",
+     "is": "on_sheet",
+     "row": "Frightening Roar",
+     "why": "roar action already listed",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn37",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "Wields a greataxe two-handed",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Greataxe",
+     "is": "on_sheet",
+     "row": "Greataxe",
+     "why": "weapon stat block covers it",
+     "by": "call"
+    },
+    {
+     "text": "a javelin for the throw",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Javelin",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Javelin",
+     "is": "on_sheet",
+     "row": "Javelin",
+     "why": "thrown weapon already listed",
+     "by": "call"
+    },
+    {
+     "text": "He is a barbarian who rages",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Barbarian's Rage",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Barbarian's Rage",
+     "is": "not_a_row",
+     "row": null,
+     "why": "kind and personality, not an ability",
+     "by": "call"
+    },
+    {
+     "text": "Give him a frightening roar",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Frightening Roar",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Frightening Roar",
+     "is": "on_sheet",
+     "row": "Frightening Roar",
+     "why": "roar ability already present",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn37",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "Wields a greataxe two-handed",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Great Weapon Master",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Greataxe",
+     "is": "on_sheet",
+     "row": "Greataxe",
+     "why": "greataxe attack already exists",
+     "by": "call"
+    },
+    {
+     "text": "a javelin for the throw",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Javelin",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Javelin",
+     "is": "on_sheet",
+     "row": "Javelin",
+     "why": "thrown javelin attack already exists",
+     "by": "call"
+    },
+    {
+     "text": "He is a barbarian who rages",
+     "engine": "mismatch",
+     "boundBy": "anchor",
+     "engineRow": "Barbarian's Rage",
+     "kind": "catch-up",
+     "judge": "yes",
+     "judgeRow": "Barbarian's Rage",
+     "is": "not_a_row",
+     "row": null,
+     "why": "story/personality, no table effect",
+     "by": "call"
+    },
+    {
+     "text": "Give him a frightening roar",
+     "engine": "answered",
+     "boundBy": "sort",
+     "engineRow": "Frightening Roar",
+     "kind": "catalog",
+     "judge": "yes",
+     "judgeRow": "Frightening Roar",
+     "is": "on_sheet",
+     "row": "Frightening Roar",
+     "why": "roar ability already exists",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn38",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "a skeleton with a greatsword",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Greatsword",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Greatsword",
+     "is": "not_a_row",
+     "row": null,
+     "why": "description of appearance/kind, belongs at top of sheet",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn38",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "a skeleton with a greatsword",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Greatsword",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Greatsword",
+     "is": "not_a_row",
+     "row": null,
+     "why": "description of appearance/kind, belongs at top of sheet",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn38",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "a skeleton with a greatsword",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Greatsword",
+     "kind": "named weapon",
+     "judge": "part",
+     "judgeRow": "Greatsword",
+     "is": "not_a_row",
+     "row": null,
+     "why": "appearance and creature description, belongs at top of sheet",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn39",
+   "roll": 1,
+   "sorted": [
+    {
+     "text": "hurls a handaxe",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Handaxe",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Handaxe",
+     "is": "on_sheet",
+     "row": "Handaxe",
+     "why": "Handaxe has a ranged attack option",
+     "by": "call"
+    },
+    {
+     "text": "closes with a shortsword",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Shortsword",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Shortsword",
+     "is": "on_sheet",
+     "row": "Shortsword",
+     "why": "Shortsword is a melee attack",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn39",
+   "roll": 2,
+   "sorted": [
+    {
+     "text": "hurls a handaxe",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Handaxe",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Handaxe",
+     "is": "on_sheet",
+     "row": "Handaxe",
+     "why": "Handaxe attack has ranged option 20/60 ft.",
+     "by": "call"
+    },
+    {
+     "text": "closes with a shortsword",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Shortsword",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Shortsword",
+     "is": "on_sheet",
+     "row": "Shortsword",
+     "why": "Shortsword is the melee attack used to close",
+     "by": "call"
+    }
+   ]
+  },
+  {
+   "sheet": "cn39",
+   "roll": 3,
+   "sorted": [
+    {
+     "text": "hurls a handaxe",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Handaxe",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Handaxe",
+     "is": "on_sheet",
+     "row": "Handaxe",
+     "why": "Ranged handaxe attack exists",
+     "by": "call"
+    },
+    {
+     "text": "closes with a shortsword",
+     "engine": "answered",
+     "boundBy": "anchor",
+     "engineRow": "Shortsword",
+     "kind": "named weapon",
+     "judge": "yes",
+     "judgeRow": "Shortsword",
+     "is": "on_sheet",
+     "row": "Shortsword",
+     "why": "Melee shortsword attack exists",
+     "by": "call"
+    }
+   ]
+  }
+ ]
+}
