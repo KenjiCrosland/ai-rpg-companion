@@ -2776,6 +2776,32 @@ const ASK_SHAPE = /^(?:attack|save_area|save_single|condition|heal|buff_self|buf
 // creature already has as an action, and a terrain walk. Named by what the row
 // DOES, so an aura, Pack Tactics or Magic Resistance is never caught.
 const FILLER_ROW = /\btakes the (?:Dash|Disengage|Hide)\b|\bDifficult Terrain doesn't cost\b|\bignores Difficult Terrain\b|\bmoves? (?:across|through) [^.]{0,40}without (?:being slowed|spending)\b/i;
+/**
+ * ASK AGAINST ROW, IN THE TRACE (lifted out of generateReskin on 7 December so it can be tested).
+ * For each clause that asked for a trigger or a limit, the row stamped with that clause is read by
+ * the timing regex and the trace says whether the two agree. It reports and changes nothing. A row
+ * the pick placed is not read by its wording (work order of 7 December, item 3), as the ledger
+ * already does not read it.
+ */
+export function traceAskVsRow({ clauseRecord = [], sections = {}, trace = () => {} } = {}) {
+  for (const c of clauseRecord) {
+    if (!c.askWhen && !c.askOften) continue;
+    const row = Object.values(sections).flat().find((e) => e.clause === c.text);
+    if (!row) { trace('asked but unanswered:', `"${c.text}" asked for ${[c.askWhen, c.askOften].filter(Boolean).join('/')} and no row binds the clause`); continue; }
+    const nm = String(row.name).replace(/ \(.*\)$/, '');
+    // A PICKED ROW IS NOT READ BY ITS WORDING HERE EITHER (work order of 7 December, item 3), so the
+    // trace agrees with the ledger, which stopped reading it on 6 December. Two calls judged the
+    // template exact for this request; the regex below would overrule them.
+    if (row.clauseBy === 'pick' || (row.pickedAnswers ?? []).includes(c.text)) { trace('ask vs row ok:', `"${c.text}" -> "${nm}" — placed by the pick`); continue; }
+    const got = { when: rowWhen(row), often: rowOften(row) };
+    const bad = [];
+    if (c.askWhen && c.askWhen !== got.when) bad.push(`trigger: asked ${c.askWhen}, row reads ${got.when}`);
+    if (c.askOften && c.askOften !== got.often) bad.push(`limit: asked ${c.askOften}, row reads ${got.often}`);
+    if (bad.length) trace('ask vs row MISMATCH:', `"${c.text}" -> "${nm}" — ${bad.join('; ')}`);
+    else trace('ask vs row ok:', `"${c.text}" -> "${nm}" — ${[c.askWhen && `trigger ${got.when}`, c.askOften && `limit ${got.often}`].filter(Boolean).join(', ')}`);
+  }
+}
+
 export const rowOften = (e) => (/\(Recharge [\d–-]+\)/.test(e.name ?? '') ? 'recharge'
   : /\(\d+\/Day\)/.test(e.name ?? '') ? 'per_day' // a daily budget is NOT a per-fight gate; conflating them read Lay on Hands (2/Day) as once_per_fight
   : /\bthe first time\b[^.]*\bin a fight\b/i.test(e.text ?? '') ? 'once_per_fight'
@@ -12037,18 +12063,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   // the call misread the GM, or the template that fits carries a different gate
   // — and rewriting a gate on a guess is how a nova cap gets re-derived wrong.
   // The trace is the measurement; a rate comes out of a run before any repair.
-  for (const c of clauseRecord) {
-    if (!c.askWhen && !c.askOften) continue;
-    const row = Object.values(sections).flat().find((e) => e.clause === c.text);
-    if (!row) { trace('asked but unanswered:', `"${c.text}" asked for ${[c.askWhen, c.askOften].filter(Boolean).join('/')} and no row binds the clause`); continue; }
-    const got = { when: rowWhen(row), often: rowOften(row) };
-    const bad = [];
-    if (c.askWhen && c.askWhen !== got.when) bad.push(`trigger: asked ${c.askWhen}, row reads ${got.when}`);
-    if (c.askOften && c.askOften !== got.often) bad.push(`limit: asked ${c.askOften}, row reads ${got.often}`);
-    const nm = String(row.name).replace(/ \(.*\)$/, '');
-    if (bad.length) trace('ask vs row MISMATCH:', `"${c.text}" -> "${nm}" — ${bad.join('; ')}`);
-    else trace('ask vs row ok:', `"${c.text}" -> "${nm}" — ${[c.askWhen && `trigger ${got.when}`, c.askOften && `limit ${got.often}`].filter(Boolean).join(', ')}`);
-  }
+  traceAskVsRow({ clauseRecord, sections, trace });
   // QUESTION 4, THE DETERMINISTIC HALF (owner's stage 3 item 2, 2026-10-16). A
   // name that promises what its row does not do is renamed rather than shipped:
   // the call's own MODIFIER is kept and the claim word takes a noun the row

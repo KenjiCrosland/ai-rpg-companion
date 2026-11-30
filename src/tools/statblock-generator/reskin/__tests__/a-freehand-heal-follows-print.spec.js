@@ -83,10 +83,16 @@ describe("the fire spirit's recorded row is refused", () => {
     expect(why(p, 'Kindled Hunger')).toMatch(UNSAID_WHY);
   });
 
-  test('answered "none" on a row whose own text heals, it is refused the same way', () => {
+  // REVERSED ON 7 DECEMBER. This test said an explicit "none" on a row whose text heals is refused
+  // like a missing answer. On the forties that refusal was wrong three times in three (an ally heal
+  // the GM typed among them; a-heal-answer-none-stands.spec.js), and a wrong "none" on a real
+  // self-heal had been seen 0 times in about 60 rows. An explicit answer now stands; the text reader
+  // checks only a missing one. So the fire spirit's row, if its writer lied with "none", ships —
+  // the bet this order makes, and the heal twelve is where it is watched.
+  test('answered "none", it is not refused for the heal question: an explicit answer stands', () => {
     const a = recordedFireSpirit();
     a.traits = a.traits.map((t) => (t.name === 'Kindled Hunger' ? { ...t, heal_when: 'none' } : t));
-    expect(why(parseAuthorResponse(JSON.stringify(a), {}), 'Kindled Hunger')).toMatch(UNSAID_WHY);
+    expect(why(parseAuthorResponse(JSON.stringify(a), {}), 'Kindled Hunger') ?? '').not.toMatch(UNSAID_WHY);
   });
 });
 
@@ -103,6 +109,16 @@ describe("the owner's two rows, written as a writer's answer", () => {
     expect(why(parse({ reactions: [{ ...r, heal_when: 'other' }] }), 'Ember Glut')).toMatch(OTHER_WHY);
     expect(why(parse({ reactions: [r] }), 'Ember Glut')).toMatch(UNSAID_WHY);
     expect(parse({ reactions: [{ ...r, heal_when: 'damage_it_takes', trigger: 'The pumpkin king takes Fire damage.' }] }).reactions).toHaveLength(1);
+  });
+});
+
+describe('the reaction side reads and carries the answer as the trait side does (Fable\'s mutations, 6 December)', () => {
+  const r = { clause: 'feeds on flame', name: 'Ember Glut', trigger: 'The pumpkin king takes Fire damage.', response: 'The pumpkin king swallows the flame and regains {dmg} Hit Points.', imposes: null, condition_relation: 'none', acts: null, heals: false, mechanics: 1, quantities: 1 };
+  test('a reaction answer outside the five values is treated as not answered', () => {
+    expect(why(parse({ reactions: [{ ...r, heal_when: 'whenever' }] }), 'Ember Glut')).toMatch(UNSAID_WHY);
+  });
+  test('a reaction keeps a valid answer', () => {
+    expect(parse({ reactions: [{ ...r, heal_when: 'damage_it_takes' }] }).reactions[0].heal_when).toBe('damage_it_takes');
   });
 });
 
@@ -151,11 +167,11 @@ const stub = (cr, style, archetype, over = {}) => {
 const twist = (body, receipt) => ({ path: 'twist', by: 'call', print_body: body, relation: 'is', class: null, species: null, receipt });
 const CONCEPT = 'a hobgoblin warlord in lacquered plate who fights from a shield wall and steps into the gap where a soldier beside her falls';
 const CLAUSES = { clauses: [{ text: 'fights from a shield wall', kind: 'mechanical' }, { text: 'steps into the gap where a soldier beside her falls', kind: 'mechanical' }] };
-const repairRun = async (repairAnswer) => {
+const repairRun = async (repairAnswer, path = twist('Hobgoblin Warrior', 'hobgoblin')) => {
   const lines = []; const prompts = []; const orig = console.log; console.log = (...a) => { lines.push(a.join(' ')); };
   let m;
   try {
-    m = await generateReskin({ archetype: 'defender', concept: CONCEPT, userConcept: CONCEPT, cr: 6, path: twist('Hobgoblin Warrior', 'hobgoblin') }, async (prompt) => {
+    m = await generateReskin({ archetype: 'defender', concept: CONCEPT, userConcept: CONCEPT, cr: 6, path }, async (prompt) => {
       prompts.push(prompt);
       if (prompt.startsWith('You are repairing')) return JSON.stringify(repairAnswer);
       if (prompt.startsWith('You are inventing the SIGNATURE ability')) return JSON.stringify({});
@@ -175,6 +191,18 @@ describe('in the pipeline, at the catch-up landing', () => {
     const r = rows.find((x) => x.name === 'Gap Vigor');
     expect(r).toBeDefined();
     expect(r.healWhen).toBe('a_death');
+  }, 30000);
+
+  // ON A HOMEBREW FRAME: on the twist frame above, print canon removes any reaction that is not the
+  // printed monster's ("the seat's, not the Hobgoblin Warrior's"), so the row never reaches the sheet.
+  test('a reaction that heals from a damage type it takes ships, and carries its answer as healWhen', async () => {
+    const { rows, ranRepair } = await repairRun({ attacks: [], saves: [], traits: [], crossRef: null, unplaced: [],
+      reactions: [{ clause: 'steps into the gap where a soldier beside her falls', name: 'Gap Glut', trigger: 'The warlord takes Fire damage.', response: 'The warlord regains {dmg} Hit Points.', imposes: null, condition_relation: 'none', acts: null, heals: false, mechanics: 1, quantities: 1, heal_when: 'damage_it_takes' }] },
+    { path: 'homebrew', by: 'call' });
+    expect(ranRepair).toBe(true);
+    const r = rows.find((x) => x.name === 'Gap Glut');
+    expect(r).toBeDefined();
+    expect(r.healWhen).toBe('damage_it_takes');
   }, 30000);
 
   test("the fire spirit's kind of heal does not ship, and the trace says why", async () => {

@@ -654,15 +654,21 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
     return /\{dmg\}/.test(tx) && (!!t.trigger || /\b(?:\d\/Day|Recharge|once)\b/i.test(tx));
   };
   // A ROW HEALS ITS CREATURE ONLY THE WAYS PRINT DOES (work order of 6 December, Part B). The call
-  // says when (`heal_when`, from the form); the engine refuses "other", and refuses a row whose own
-  // text gives Hit Points back while the answer is missing or "none" (the owner's D1: the call
-  // contradicting its own row, read with the reader above). Its own turn, a damage type it takes
-  // and a death pass here and go on to every check that already exists. The reaction's save is
-  // read too, since a Reaction can carry its whole effect there.
+  // says when (`heal_when`, from the form); the engine refuses "other". Its own turn, a damage type
+  // it takes and a death pass here and go on to every check that already exists.
+  //
+  // AN EXPLICIT "none" STANDS; ONLY A MISSING ANSWER IS CHECKED AGAINST THE TEXT (work order of
+  // 7 December, plans/HANDOFF-heal-answer-none-stands-2026-12-07.md). The first cut also refused
+  // "none" on a row whose text mentions regaining Hit Points. On the two forties that fired three
+  // times and was wrong three times: the Lady in the Reeds' "until she regains Hit Points" ends a
+  // duration, and Grumm's two rows heal ANOTHER troll — one of them what the GM typed, "3/day he can
+  // heal another troll 2d8". The text reader cannot tell whose Hit Points come back, so it may stand
+  // in for a call that did not answer and never overrule one that did. The reaction's save is read
+  // too, since a Reaction can carry its whole effect there.
   const healWhenWhy = (x) => {
     if (x.heal_when === 'other') return 'it gives the creature Hit Points back on something no printed monster heals on (0 of 329) — print heals a monster at the start of its own turn, when it takes one named damage type, or when a creature dies; write one of those or leave the heal out';
     const tx = `${x.trigger ?? ''} ${x.effect ?? ''} ${x.response ?? ''} ${x.save?.success ?? ''}`;
-    if ((x.heal_when == null || x.heal_when === 'none') && textHeals(tx)) return 'the row gives the creature Hit Points back and the answer does not say when — answer "heal_when"';
+    if (x.heal_when == null && textHeals(tx)) return 'the row gives the creature Hit Points back and the answer does not say when — answer "heal_when"';
     return null;
   };
   // AN ESCALATION NAMES ITS AMOUNT (critic's table read, 2026-10-25: Glacier's
