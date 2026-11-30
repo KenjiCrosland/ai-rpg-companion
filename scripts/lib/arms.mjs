@@ -154,6 +154,13 @@ export const ARMS = {
    * answer then EMPTIED before the page sees it. The findings are measured; none is applied, so
    * these sheets equal the None arm's and nothing about the engine is being tested here.
    */
+  /**
+   * the pick answered from the tape by its CALL (5 December). A catalog addition offered to the pick alone
+   * changes only the pick's prompt; with the recorded pick answer served, every other prompt must
+   * still match the tape and every sheet must come out the same. That is the proof.
+   */
+  'pick-as-taped': { call: 'pick', fromTapeByCall: true, live: false,
+    why: 'the pick is answered from the tape by its CALL, so a change to the pick prompt alone cannot cost the comparison' },
   'audit-as-taped': { call: 'audit', fromTapeByCall: true, live: false,
     why: "the audit is answered from the tape by its CALL, not by its prompt text — so a prompt change does not cost the comparison" },
   'fix-kinds': { call: 'audit', prompt: askForFix, answer: emptyFindings, live: true,

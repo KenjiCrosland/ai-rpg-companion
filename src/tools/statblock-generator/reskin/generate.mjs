@@ -999,6 +999,31 @@ export const syncMultiattackCitations = (sectionsMap, traceFn = () => {}) => {
  * settles: the ranged loop spared neither `part` nor `userSet` while the melee loop spared `part`;
  * none of the four spared a strike.
  */
+/**
+ * WHERE A RIDER WOULD LAND, AND THE THREE STRUCTURAL CHECKS THAT CAN REFUSE IT: no row to ride, the same
+ * trigger already on the host, a pull or push on a row that holds or repeats. Read by the rider weld and
+ * by the pick before a picked rider is confirmed (one definition, 3 December); at module scope with its
+ * inputs named so a test can hand it a sheet (5 December). A template that declares `host_imposes` rides
+ * the attack row imposing that condition, not the first melee row; one that declares
+ * `moves_target: false` is a movement rider that leaves its target in reach (a slow).
+ */
+export function riderLandingOn(seatT, { sections = {}, style = null, inline = 'the creature' } = {}) {
+  const RIDES_THE_BOW = new Set(['isolation', 'affliction']);
+  const rowsL = Object.values(sections).flat().filter(Boolean);
+  const wantRanged = seatT.host === 'ranged' || (style === 'archer' && RIDES_THE_BOW.has(seatT.template) && rowsL.some((e2) => /Ranged Attack Roll/.test(e2.text ?? '') && !/Melee or Ranged/.test(e2.text ?? '')));
+  const tplL = TEMPLATE_BY_ID.get(seatT.template ?? seatT.row?.template ?? '');
+  const host = tplL?.host_imposes
+    ? rowsL.find((e2) => /Attack Roll/.test(e2.text ?? '') && imposedConditions(e2).includes(tplL.host_imposes))
+    : rowsL.find((e2) => (wantRanged ? /Ranged Attack Roll/ : /Melee Attack Roll/).test(e2.text ?? '')); // a hybrid "Melee or Ranged Attack Roll" row hosts either
+  const riderTrig = String(seatT.row?.text ?? '').replace(/\*/g, '').split('The creature').join(inline.charAt(0).toUpperCase() + inline.slice(1)).split('the creature').join(inline).split(',')[0].trim();
+  const dupTrig = !!host && riderTrig.length >= 24 && String(host.text ?? '').replace(/\*/g, '').includes(riderTrig);
+  const riderMoves = tplL?.effect === 'movement' && tplL?.moves_target !== false;
+  const hostHolds = ['Grappled', 'Restrained'].includes(String(host?.imposes ?? ''));
+  const hostRepeats = Number(host?.attacksPerRound ?? 1) >= 2;
+  const pushOnHold = !!host && !dupTrig && riderMoves && (hostHolds || hostRepeats);
+  return { wantRanged, host, riderTrig, dupTrig, riderMoves, hostHolds, hostRepeats, pushOnHold };
+}
+
 export const outsidePrintsAttackList = (e) => !!(e?.strike || e?.part || e?.gmArmed || e?.userSet || e?.print);
 
 /**
@@ -1900,7 +1925,7 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
     }
     if (row) {
       entry.row = bare(row.name);
-      entry.boundBy = (row.sortedAnswers ?? []).includes(c.text) ? 'sort' : (row.clauseBy ?? (row.clause === c.text ? 'anchor' : 'handed'));
+      entry.boundBy = (row.sortedAnswers ?? []).includes(c.text) ? 'sort' : (row.pickedAnswers ?? []).includes(c.text) ? 'pick' : (row.clauseBy ?? (row.clause === c.text ? 'anchor' : 'handed'));
       // a clause that NAMES a condition is answered only by a row that imposes it (Fable, on s26's
       // "restrained while grappled" credited to a row that only grapples). Where neither the
       // reader's stamps nor the row's own record carries the condition, say so rather than guess.
@@ -2444,7 +2469,7 @@ function normalizeTypeFields(p) {
  * repair-as-retry flow (owner go, 2026-08-23) fixes them all in one
  * informed round instead of burning blind retries one field at a time.
  */
-const SHELF_NAMES = new Set(TEMPLATES.map((t) => String(t.name).toLowerCase()));
+const SHELF_NAMES = new Set(TEMPLATES.filter((t) => !t.pick_only).map((t) => String(t.name).toLowerCase())); // a pick-only template reaches no ordinary seat, so its name holds no place on the shelf (5 December)
 export function reskinDefects(scaled, p, { energy = null, mix = null, resolvedType = null, concept = '', removed = [] } = {}) {
   if (!p || typeof p.name !== 'string' || !p.renames) {
     return ['unparseable, or name/renames missing'];
@@ -8360,7 +8385,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       const pickLegal = (t) => !shippedNow.has(t.id) && renderTemplate(t, ctxT, {}, { blind: true }) !== null
         && !(t.id === 'guarded-stance' && guardedStanceIsIllegal(monster.ac ?? scaled.ac));
       const pickCtx = { ...ctxT, section: null, trigger: null, text: String(options.userConcept ?? concept ?? ''), imposed: imposedT, gmAsked: true };
-      const pickList = templatesFor(pickCtx).filter(pickLegal);
+      const pickList = templatesFor({ ...pickCtx, includePickOnly: true }).filter(pickLegal);
       // THE OWNER'S D1 (3 December): `interpose` is offered to the pick on any body. Its text no longer
       // names "a creature that it guards", so the warden gate protects nothing in it, and taste stands
       // down when the GM asks. Only this list changes; an ordinary seat's list still needs the warden.
@@ -8392,18 +8417,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     // (3 December): the vine's picked `hook-rider` passed the template step and was then refused at
     // the weld as a duplicate trigger, and the seat ended empty where it had a row before. The
     // reasons each check exists are with the weld.
-    const riderLanding = (seatT) => {
-      const RIDES_THE_BOW = new Set(['isolation', 'affliction']);
-      const wantRanged = seatT.host === 'ranged' || (scaled.style === 'archer' && RIDES_THE_BOW.has(seatT.template) && Object.values(sections).flat().some((e2) => /Ranged Attack Roll/.test(e2.text ?? '') && !/Melee or Ranged/.test(e2.text ?? '')));
-      const host = Object.values(sections).flat().find((e2) => (wantRanged ? /Ranged Attack Roll/ : /Melee Attack Roll/).test(e2.text ?? '')); // a hybrid "Melee or Ranged Attack Roll" row hosts either
-      const riderTrig = String(seatT.row?.text ?? '').replace(/\*/g, '').split('The creature').join(inline.charAt(0).toUpperCase() + inline.slice(1)).split('the creature').join(inline).split(',')[0].trim();
-      const dupTrig = !!host && riderTrig.length >= 24 && String(host.text ?? '').replace(/\*/g, '').includes(riderTrig);
-      const riderMoves = TEMPLATE_BY_ID.get(seatT.template ?? seatT.row?.template ?? '')?.effect === 'movement';
-      const hostHolds = ['Grappled', 'Restrained'].includes(String(host?.imposes ?? ''));
-      const hostRepeats = Number(host?.attacksPerRound ?? 1) >= 2;
-      const pushOnHold = !!host && !dupTrig && riderMoves && (hostHolds || hostRepeats);
-      return { wantRanged, host, riderTrig, dupTrig, riderMoves, hostHolds, hostRepeats, pushOnHold };
-    };
+    const riderLanding = (seatT) => riderLandingOn(seatT, { sections, style: scaled.style ?? null, inline });
     const fitSeatOrPick = async (seat, idea) => {
       const pk = picksBySeat[seat];
       if (pk?.template) {
@@ -8640,6 +8654,9 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         // rode its Bite and Krennik's rode his Saber, and both were counted as
         // never reaching the sheet.
         { const rt = actionT.template ?? actionT.row?.template; if (rt) host.riderTemplates = [...new Set([...(host.riderTemplates ?? []), rt])]; }
+        // A PICKED RIDER'S REQUEST RIDES ONTO ITS HOST (5 December). A rider adds no row, so the request the
+        // pick confirmed it for would bind to nothing. Picked riders only: no other rider's binding moves.
+        if (actionT.row?.picked && actionT.row?.clauseId) { host.clauseIds = [...new Set([...(host.clauseIds ?? []).map(String), String(actionT.row.clauseId)])]; host.pickedAnswers = [...new Set([...(host.pickedAnswers ?? []), actionT.row.clause])]; }
         // AND ITS DECORATION MARK (2026-10-22). A rider owns no row, so a
         // decoration seat welded onto a host vanished from `decoration_rows` and
         // my own check reported the row LOST — the Dire Wolf's `contagion` rode

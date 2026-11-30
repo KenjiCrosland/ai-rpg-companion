@@ -1038,6 +1038,42 @@ export const SHAPES = [
       '13-20': 'If the creature is burrowing, it erupts from the ground at a point within 5 feet of one creature. *Dexterity Saving Throw*: DC {dc}, that creature. *Failure:* {avg} ({dice}) {damage_type} damage, and the target has the Prone condition. The creature then makes one {melee_name} attack against the target.',
     },
   },
+  // FOUR TEMPLATES FOR WHAT GMS ASKED (work order of 5 December). Requests on the two forties the
+  // catalog could not answer: "reaction to parry", "slows on hit", "2d6 poison at start of turn",
+  // "heals when he kills". They are PICK-ONLY: offered when the GM asked and the pick is choosing,
+  // never as an unasked row on an ordinary seat's list, where stock rows made monsters alike.
+  // Shown to the pick on every recorded pick prompt (PROBE-new-templates-2026-12-05.md), each was
+  // named for its own request and for no other. They carry no key words: the pick judges meaning.
+  {
+    id: 'parry', name: 'Parry', pick_only: true, host: 'melee', // print: Bandit Captain, Knight, Gladiator, Warrior Veteran, Noble, Erinyes, Marilith — the bonus is the proficiency bonus in 7 of 7
+    cite: 'Bandit Captain/Parry (CR 2); Knight (CR 3); Gladiator (CR 5); Warrior Veteran (CR 3); Noble (CR 1/8); Erinyes (CR 12); Marilith (CR 16)',
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'reaction',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, '*Trigger:* The creature is hit by a melee attack roll while holding a weapon. *Response:* The creature adds {pb} to its AC against that attack, possibly causing it to miss.'])),
+  },
+  {
+    // A SLOW DOES NOT MOVE THE TARGET. Its effect is movement, honestly; `moves_target: false` tells
+    // the rider weld its target stays in reach, so the weld's push-or-pull check (a rider that takes
+    // the target out of reach of the Multiattack's next swing) does not refuse it.
+    id: 'slowing-strike', name: 'Slowing Strike', pick_only: true, moves_target: false,
+    cite: 'Frost Giant/Great Bow (CR 8); Merfolk Skirmisher/Ocean Spear (CR 1/8)',
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'melee-rider',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'If the target is a creature, its Speed decreases by 10 feet until the end of its next turn.'])),
+  },
+  {
+    // HALF A HIT EACH TURN: print's tick is 10 at CR 2 and at CR 5, against hits of 10 and 13; a full hit
+    // (18 at CR 5) every turn of a grapple was nearly twice print's.
+    // RIDES THE ROW THAT GRAPPLES, not the first melee row: `host_imposes` is read by the menu (offered
+    // only where an attack row declares it imposes Grappled) and by the weld (which picks that row).
+    id: 'crushing-hold', name: 'Crushing Hold', pick_only: true, host_imposes: 'Grappled',
+    cite: 'Shambling Mound/Engulf (CR 5); Animated Rug of Smothering/Smother (CR 2) — "Until the grapple ends, the target … takes N damage at the start of each of its turns"',
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'melee-rider',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'Until the grapple ends, the target takes {avg_half} ({dice_half}) {damage_type} damage at the start of each of its turns.'])),
+  },
+  {
+    id: 'kill-mend', name: "Slayer's Vigor", pick_only: true, invented: true, // print has no such row: 1 of 1,228 mentions reducing a creature to 0 Hit Points (the Phase Spider's poison)
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'trait',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'When the creature reduces a creature to 0 Hit Points, the creature regains {avg} ({dice}) Hit Points.'])),
+  },
 ];
 
 export const STYLES = {

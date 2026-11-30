@@ -447,6 +447,7 @@ const ENGINE_SLOTS = ['dc', 'atk', 'avg', 'dice', 'avg_half', 'dice_half', 'dama
 // the shapes' tags (section comes from `replaces`); melee-rider / ranged
 // replacements weld INTO an existing row and are not a standalone template
 const SHAPE_TAGS = {
+  parry: ['on_being_hit', 'defense'], 'slowing-strike': ['on_hit', 'movement'], 'crushing-hold': ['on_hit', 'damage'], 'kill-mend': ['always', 'resource'], // kill-mend is a trait: a trait that keys on a hit would be refused (a trait seat may take no on_hit template) // the four pick-only templates (5 December)
   'relic-object': ['always', 'defense'], // the object IS the defense; destroying it takes the regeneration with it
   'kill-denial': ['always', 'condition'], // fires on a kill, said in the frame — the same way death-burst says "when it dies" on the `always` cell
   trample: ['save', 'damage'], leap: ['save', 'damage'], 'thrown-burst': ['save', 'damage'],
@@ -1430,8 +1431,8 @@ export const MECHANIC = {
   harvest: ['kill-denial'], // what the creature does to what it kills
   swallow: ['swallow'],
   gaze: ['gaze-single', 'gaze-aura', 'random-ray'],
-  snare: ['snare', 'snare-bolt'],
-  grapple: ['snatch', 'hook-drag', 'hook-rider', 'reel', 'pull-through', 'adhesive'],
+  snare: ['snare', 'snare-bolt', 'slowing-strike'],
+  grapple: ['snatch', 'hook-drag', 'hook-rider', 'reel', 'pull-through', 'adhesive', 'crushing-hold'],
   shove: ['shield-bash', 'push-prone', 'charge-push', 'obstacle-pull', 'disarm'],
   charm: ['lure', 'aggro-curse', 'pacify'],
   fear: ['fear-aura', 'escalating-dread', 'terror-pulse', 'phobia', 'wail'],
@@ -1447,10 +1448,10 @@ export const MECHANIC = {
   zone: ['zone', 'zone-seed', 'blighted-ground', 'aberrant-ground', 'energy-aura'],
   disguise: ['false-appearance', 'mimicry', 'blurred-form'],
   // split from one bucket of 8, which was the worst in the measurement
-  harden: ['shell-withdraw', 'sealed-body', 'guarded-stance', 'patient-defense'],
+  harden: ['shell-withdraw', 'sealed-body', 'guarded-stance', 'patient-defense', 'parry'],
   resist: ['absorption', 'evasion', 'shielded-mind', 'undead-fortitude'],
   escalate: ['bloodied-fury', 'blood-frenzy', 'rampage', 'berserk', 'execute', 'condition-payoff', 'exploiter', 'assassinate', 'isolation', 'wind-up'],
-  mend: ['lay-on-hands', 'second-wind', 'warded-mending', 'death-restoration'],
+  mend: ['lay-on-hands', 'second-wind', 'warded-mending', 'death-restoration', 'kill-mend'],
   command: ['rally', 'volley-order', 'herd', 'pack-tactics'],
   track: ['uncanny-sense', 'faultless-tracker', 'bound', 'focus', 'feint-slip', 'slow-bolt', 'stunning-strike', 'bolt-restrain', 'bolt-drag', 'truth-aura'],
 };
@@ -1586,6 +1587,7 @@ export const TEMPLATES = [
     section: SECTION_BY_REPLACES[s.replaces], replaces: s.replaces, roles: s.roles, styles: s.styles, cr_range: s.cr_range, /* `replaces` names the SLOT the template claims — the slot-yield rule reads it (fidelity pipeline step 2) */
     gate: s.gate ?? null, nova: s.replaces === 'nova', owns_weapon: s.owns_weapon ?? false, augments: s.augments ?? null, hold_shape: s.hold_shape ?? null, requires_movement: s.requires_movement ?? null, requires_style: s.requires_style ?? null, supersedes: s.supersedes ?? null, deny_types: s.deny_types ?? null, requires_row: s.requires_row ?? null, requires_claim: s.requires_claim ?? null, requires_size: s.requires_size ?? null, needs_body: NEEDS_BODY[s.id] ?? null, frame_save: Object.fromEntries(Object.entries(s.frames ?? {}).map(([b, t]) => [b, /Saving Throw/.test(String(t))])), frame_area: Object.fromEntries(Object.entries(s.frames ?? {}).map(([b, t]) => [b, areaOfFrame(t)]).filter(([, g]) => g)), family: FAMILY[s.id] ?? null, mechanic: MECHANIC_OF[s.id] ?? null, targets: s.targets ?? null, target_sizes: s.target_sizes ?? null, duration_default: s.duration_default ?? null,
     host: s.host ?? HOST_BY_REPLACES[s.replaces] ?? null, // a reaction that fires a ranged row needs one on the sheet (snap-shot)
+    pick_only: !!s.pick_only, host_imposes: s.host_imposes ?? null, moves_target: s.moves_target ?? null, // 5 December: offered to the pick alone; a rider that rides the row imposing this; a movement rider that leaves its target in reach
     trigger: SHAPE_TAGS[s.id][0], effect: SHAPE_TAGS[s.id][1],
     keys: [...new Set([...(VERB_KEYS[s.id] ?? []), ...(SHAPE_KEYS[s.id] ?? [])])],
     frames: s.frames, flavor: [...new Set(Object.values(s.frames).flatMap(slotsOf))].filter((x) => FLAVOR_SLOTS.includes(x)), // one entry per slot, not one per band (the fit prompt printed "you fill: {lure_source}" six times)
@@ -1772,7 +1774,9 @@ export function conditionsImposedTwice(rows) {
 export const mayCurseUnasked = (text, type) => /\b(?:curse|cursed|curses|cursing|hex|hexed|hexes|accursed|jinx|jinxed)\b/i.test(String(text ?? ''))
   || ['fiend', 'fey', 'undead', 'aberration'].some((k) => String(type ?? '').toLowerCase().includes(k));
 
-export function templatesFor({ archetype, style = null, cr, movement = '', sections = {}, section = null, trigger = null, text = null, imposed = null, type = '', concept = '', size = '', holds = null, bodyVerdicts = null, shapes = null, shapeCap = SHAPE_MENU_CAP, diagnose = null, gmAsked = false, holdShape = undefined } = {}) {
+export function templatesFor({ archetype, style = null, cr, movement = '', sections = {}, section = null, trigger = null, text = null, imposed = null, type = '', concept = '', size = '', holds = null, bodyVerdicts = null, shapes = null, shapeCap = SHAPE_MENU_CAP, diagnose = null, gmAsked = false, holdShape = undefined, includePickOnly = false } = {}) {
+  // A PICK-ONLY TEMPLATE (5 December) is offered to the pick call alone, which passes `includePickOnly`.
+  const OFFERABLE = includePickOnly ? TEMPLATES : TEMPLATES.filter((t) => !t.pick_only);
   const band = bandFor(cr);
   const rows = Object.values(sections).flat();
   // A FEATURE ALREADY ON A ROW IS OWNED (critic, 2026-10-14: Rruzhk's Open Hand
@@ -1976,6 +1980,10 @@ export function templatesFor({ archetype, style = null, cr, movement = '', secti
     ],
     ['nova-taken', (t) => !(t.nova && hasNova)
     ],
+    // A RIDER THAT RIDES THE ROW IMPOSING A CONDITION needs such a row (crushing-hold: a grapple). Declared
+    // data on both sides: the template's `host_imposes` and the row's own record of what it imposes.
+    ['host-imposes', (t) => !(t.host_imposes && rows.length && !rows.some((e) => /Attack Roll/.test(e.text ?? '') && imposedConditions(e).includes(t.host_imposes)))
+    ],
     ['owned', (t) => !owned.has(t.name.toLowerCase())
     ],
   ];
@@ -1995,7 +2003,7 @@ export function templatesFor({ archetype, style = null, cr, movement = '', secti
   // offline reconstruction cannot: three separate attempts to rebuild a live menu
   // from the saved sheet disagreed with the run. So it reports, when asked.
   if (diagnose && section && trigger) {
-    diagnose.sameSeatRejected = TEMPLATES
+    diagnose.sameSeatRejected = OFFERABLE
       .filter((t) => t.section === section && t.trigger === trigger)
       .filter((t) => !(onShelf(t) && onStyle(t) && rest(t)))
       // `legality` was a catch-all for nineteen separate predicates; it now names the
@@ -2027,11 +2035,11 @@ export function templatesFor({ archetype, style = null, cr, movement = '', secti
   // Legality (`rest`) is never lifted: CR range, engine family, movement and denials are
   // renderability, not taste. And the lift APPENDS, so a pick the shelf already had
   // keeps its order — the re-roll's reel pin holds.
-  const onShelfList = TEMPLATES.filter((t) => onShelf(t) && onStyle(t) && rest(t));
-  const askedList = TEMPLATES.filter((t) => !(onShelf(t) && onStyle(t)) && (gmAsked || askedFor(t)) && rest(t));
+  const onShelfList = OFFERABLE.filter((t) => onShelf(t) && onStyle(t) && rest(t));
+  const askedList = OFFERABLE.filter((t) => !(onShelf(t) && onStyle(t)) && (gmAsked || askedFor(t)) && rest(t));
   if (!wantShape) return [...onShelfList, ...askedList];
   const already = new Set([...onShelfList, ...askedList].map((t) => t.id));
-  const byShape = TEMPLATES.filter((t) => !already.has(t.id) && wantShape.has(`${t.trigger}/${t.effect}`) && rest(t)).slice(0, shapeCap);
+  const byShape = OFFERABLE.filter((t) => !already.has(t.id) && wantShape.has(`${t.trigger}/${t.effect}`) && rest(t)).slice(0, shapeCap);
   return [...onShelfList, ...askedList, ...byShape];
 }
 
@@ -2594,7 +2602,7 @@ export function renderTemplate(t, ctx, fills = {}, { blind = false } = {}) {
     : drains && PHYSICAL.includes(dtype0) ? (ctx.energy && !PHYSICAL.includes(ctx.energy) ? ctx.energy : 'Necrotic')
     : onHitRider && PHYSICAL.includes(dtype0) ? (ctx.energy && !PHYSICAL.includes(ctx.energy) ? ctx.energy : (ctx.meleeType && PHYSICAL.includes(ctx.meleeType) ? ctx.meleeType : dtype0))
     : dtype0; // a spewed cloud is never a weapon type: it takes the concept's energy or Poison (Noxious Spew dealt Piercing from a cloud of ash — the critic's species read)
-  const engine = { ray_table: t.id === 'random-ray' ? composeRayTable(bandFor(ctx.cr)) : '', /* first: the composed table carries {dc} and damage slots the keys below fill */ dc: String(scaled.dc), atk: `+${scaled.atk}`, avg: String(full.avg), dice: full.dice, avg_half: String(half.avg), dice_half: half.dice, avg_x2: String(dbl.avg), dice_x2: dbl.dice, avg_base: String(stepBase.avg), dice_base: stepBase.dice, avg_up: String(stepUp.avg), dice_up: stepUp.dice, damage_type: dtype, melee_name: ctx.meleeName ?? 'Slam', ranged_name: ctx.rangedName ?? '' };
+  const engine = { ray_table: t.id === 'random-ray' ? composeRayTable(bandFor(ctx.cr)) : '', /* first: the composed table carries {dc} and damage slots the keys below fill */ dc: String(scaled.dc), atk: `+${scaled.atk}`, pb: String(scaled.pb ?? 2), avg: String(full.avg), dice: full.dice, avg_half: String(half.avg), dice_half: half.dice, avg_x2: String(dbl.avg), dice_x2: dbl.dice, avg_base: String(stepBase.avg), dice_base: stepBase.dice, avg_up: String(stepUp.avg), dice_up: stepUp.dice, damage_type: dtype, melee_name: ctx.meleeName ?? 'Slam', ranged_name: ctx.rangedName ?? '' };
   // NOTHING INVENTED (2026-10-16). This default used to read `?? 'Longbow'`, so
   // a ranged-host template on a sheet with NO ranged attack rendered a weapon
   // the creature does not have: the Court Step-Wizard shipped "Missed Step
