@@ -140,8 +140,14 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   64% of answered requests are answered freehand and 19% by the catalog, and a freehand row is a
   mismatch 26% of the time against 3% for a catalog, print or body row. **The next lever is items
   3 and 4 (templates for what was asked) or item 5 (a sounder freehand writer), not the order of
-  calls.** No work order is written. Whatever is next is measured as two arms over several fresh
-  rolls of the same sheets before it is ordered; a recorded forty is one roll.
+  calls.** Whatever is next is measured as two arms over several fresh rolls of the same sheets
+  before it is ordered; a recorded forty is one roll.
+- **Next: four templates for what GMs asked, offered through the pick only. The current work
+  order,** `plans/HANDOFF-four-templates-for-what-gms-asked-2026-12-05.md`: parry, slowing-strike and
+  crushing-hold in print's words, and kill-mend. Probe:
+  `scripts/smoke-evidence/PROBE-new-templates-2026-12-05.md` (the pick named each for its request
+  and for no other, 82 calls). **After it: the name-match deletion below**, which the owner has
+  agreed goes.
 - **An existing fault found on the way, not fixed:** the pass that removes rows against a "can't"
   clause deletes a row whose NAME shares a word with the clause (`nameHit`, the lacks sweep in
   `generate.mjs`). "Can't leave the river" removed a lure named "River's Lure". A word match
