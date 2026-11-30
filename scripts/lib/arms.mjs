@@ -119,12 +119,30 @@ export const askForFix = (prompt) => `${dropLookAgain(prompt)}${FIX_FIELD}`;
  * Its limit is the mirror of its purpose: it says nothing about how the audit answers the new
  * prompt. That is what the live Typed run is for.
  */
+/**
+ * ARM "trait-request": the invent call's reply format asks the ACTION idea which request it answers
+ * and never asks the TRAIT idea (0 of 41 recorded trait ideas carry the field), so the trait seat is
+ * never tied to a typed request. This adds the same field to the trait's reply object in the OUTGOING
+ * PROMPT and nothing else; the engine already reads it (`parseIdeas`). (Fable, 5 December 2026.)
+ */
+export const traitNamesItsRequest = (prompt) => {
+  const p = String(prompt); const n = (p.match(/^\d+\. "/gm) ?? []).length; if (!n) return p; // no request, nothing to name
+  const close = '"trigger": "<...>", "effect": "<...>", "family": "<...>"}';
+  const ret = p.lastIndexOf('Return ONLY JSON: '); const start = p.indexOf(', "trait": {', ret); const end = start < 0 ? -1 : p.indexOf(close, start);
+  if (ret < 0 || end < 0) return p;
+  const at = end + close.length - 1;
+  return `${p.slice(0, at)}, "clause": <required: the NUMBER 1-${n} of the ask this answers, or 0 for none>${p.slice(at)}`;
+};
+
 export const ARMS = {
   /** the sheet as the engine built it — the baseline every other arm is measured against */
   none: { call: 'audit', answer: emptyFindings, live: false,
     why: "the audit's answer with its findings emptied; everything else kept" },
   /** what ships now. The taped sheets already are this, so it generates nothing new */
   today: { live: false, why: 'the taped answer, untouched' },
+  /** the trait idea is asked which typed request it answers; live from the invent call */
+  'trait-request': { call: 'idea', prompt: traitNamesItsRequest, live: true,
+    why: 'a live invent call whose reply format asks the trait idea for its request number too' },
   /** the engine rule, with the audit's roll held still */
   high: { call: 'audit', answer: highOnly, live: false,
     why: 'the taped answer with every finding not marked high removed' },

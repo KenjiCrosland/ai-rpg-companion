@@ -128,14 +128,24 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   request:** two picks landed and both were the template the sheet already had. On the twelve it
   placed Interpose on both lines written for it, which the invent-first order had missed.
 
-- **Next: the pick moves in front of the invention and claims its slot. The current work order,**
-  `plans/HANDOFF-the-pick-comes-before-the-invention-2026-12-04.md`. Measured in
-  `scripts/smoke-evidence/PROBE-idea-forms-2026-12-04.md`.
-- **Found while measuring it, and its own round after:** the invent call's reply format never asks
-  the trait idea which request it answers (0 of 41 recorded trait ideas carry the field), so the
-  trait slot is never tied to a typed request. With the one field added, the trait is tied to a
-  request 32 times in 32, to a different one than the action 29 times. Sixteen sheets on the two
-  forties have two or more requests. It re-rolls 41 sheets.
+- **The pick before the invention: built, held, and NOT landed** (5 December). It tripped its stop
+  rule on one re-record, and measured over three fresh rolls of six sheets it was not better than
+  today's order (answered 15.7 against 13.3 per set, open 5.0 against 6.3). Held as
+  `scripts/smoke-evidence/PATCH-pick-before-the-invention-held-2026-12-05.diff` with its report.
+- **The request number on the trait's reply: measured, and not ordered.** The invent call ties the
+  trait to a request 32 times in 32 with the field, and on the finished sheet it changes nothing
+  (answered 29.0 against 27.9 per set of sixteen sheets, three rolls each).
+- **What both say** (`scripts/smoke-evidence/MEASURE-arms-2026-12-05.md`): re-arranging which slot
+  answers which request does not raise the number answered. On sheets with two or more requests
+  64% of answered requests are answered freehand and 19% by the catalog, and a freehand row is a
+  mismatch 26% of the time against 3% for a catalog, print or body row. **The next lever is items
+  3 and 4 (templates for what was asked) or item 5 (a sounder freehand writer), not the order of
+  calls.** No work order is written. Whatever is next is measured as two arms over several fresh
+  rolls of the same sheets before it is ordered; a recorded forty is one roll.
+- **An existing fault found on the way, not fixed:** the pass that removes rows against a "can't"
+  clause deletes a row whose NAME shares a word with the clause (`nameHit`, the lacks sweep in
+  `generate.mjs`). "Can't leave the river" removed a lure named "River's Lure". A word match
+  deciding meaning; the owner's to rule on.
 
 **What the pick round showed, for whoever plans next** (Fable's read of the recordings and traces,
 4 December; counts are of one recorded roll):
