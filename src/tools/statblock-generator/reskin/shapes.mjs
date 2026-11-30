@@ -1070,9 +1070,15 @@ export const SHAPES = [
     frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'Until the grapple ends, the target takes {avg_half} ({dice_half}) {damage_type} damage at the start of each of its turns.'])),
   },
   {
-    id: 'kill-mend', name: "Slayer's Vigor", pick_only: true, invented: true, // print has no such row: 1 of 1,228 mentions reducing a creature to 0 Hit Points (the Phase Spider's poison)
+    // INVENTED, BUT PRINT HAS A COUSIN (corrected 6 December; the note here said print has no heal on a
+    // kill, and that was wrong). Print's one heal on a death is the Will-o'-Wisp's Consume Life: a bonus
+    // action against a creature at 0 Hit Points that fails its save dies, and the wisp regains 10 (3d6)
+    // at CR 2. This trait is not print's words (print spends a bonus action and a save on it), so it stays
+    // in the invention ledger; it is SIZED to print, at half a hit, as `crushing-hold` is. At a full hit it
+    // healed 24 (7d6) at CR 3 on the ghoul (plans/HANDOFF-freehand-heals-follow-print-2026-12-06.md, C1).
+    id: 'kill-mend', name: "Slayer's Vigor", pick_only: true, invented: true,
     roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'trait',
-    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'When the creature reduces a creature to 0 Hit Points, the creature regains {avg} ({dice}) Hit Points.'])),
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'When the creature reduces a creature to 0 Hit Points, the creature regains {avg_half} ({dice_half}) Hit Points.'])),
   },
 ];
 

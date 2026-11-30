@@ -56,7 +56,7 @@ describe('the reason IS the test — one definition', () => {
     expect(r.refused[0].why).toMatch(/\{dc\} is written where a distance belongs/);
   });
   test('a heal with no amount still names its own rule', () => {
-    const r = parseAuthorResponse(trait('The creature regains hit points at the start of each of its turns.', 'bonus'));
+    const r = parseAuthorResponse(trait('The creature regains hit points at the start of each of its turns.', 'bonus', { heal_when: 'its_turn' }));
     expect(r.traits).toHaveLength(0);
     expect(r.refused[0].why).toMatch(/heal names no amount or no limit/);
   });

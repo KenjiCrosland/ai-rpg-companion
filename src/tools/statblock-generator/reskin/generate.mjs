@@ -1937,8 +1937,14 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
       }
       if (askedCond && !rowConds) entry.conditionUnchecked = String(askedCond);
       const bad = [];
-      if (c.askWhen && rowWhen(row) !== c.askWhen) bad.push(`trigger: asked ${c.askWhen}, row reads ${rowWhen(row)}`);
-      if (c.askOften && rowOften(row) !== c.askOften) bad.push(`limit: asked ${c.askOften}, row reads ${rowOften(row)}`);
+      // A PICKED ROW IS NOT OVERRULED BY ITS WORDING (work order of 6 December, C2). Two calls have
+      // already judged the template exact for this request — the pick and the template step — and
+      // `rowWhen` / `rowOften` read timing off the row's words with a regex. They overruled those two
+      // calls on all seven placements of the heal on a kill ("asked on_hit, row reads at_will").
+      // Only the pick's rows skip it; the reader itself is the next order's business.
+      const byPick = entry.boundBy === 'pick';
+      if (!byPick && c.askWhen && rowWhen(row) !== c.askWhen) bad.push(`trigger: asked ${c.askWhen}, row reads ${rowWhen(row)}`);
+      if (!byPick && c.askOften && rowOften(row) !== c.askOften) bad.push(`limit: asked ${c.askOften}, row reads ${rowOften(row)}`);
       entry.status = bad.length ? 'mismatch' : 'answered';
       if (bad.length) entry.detail = bad.join('; ');
       out.push(entry); continue;
@@ -4989,7 +4995,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // for was ever reached — the parse had already stripped the token.
       const dmgTok = stripUnplacedDmg;
       const text = renderForm({ kind: 'trait', trigger: t.trigger, effect: token(dmgTok(t.effect)) }, '2024', { properNouns: ownNouns() });
-      return { name: t.name, text, authored: true, clause: t.clause, ...(t.heals ? { heals: true } : {}), ...(t.imposes ? { imposes: t.imposes } : {}), ...(t.requiresConditionNamed ? { requiresCondition: t.requiresConditionNamed } : {}), ...(t.condition_relation ? { conditionRelation: t.condition_relation } : {}), ...(t.flavor ? { flavor: t.flavor } : {}) };
+      return { name: t.name, text, authored: true, clause: t.clause, ...(t.heals ? { heals: true } : {}), ...(t.heal_when && t.heal_when !== 'none' ? { healWhen: t.heal_when } : {}), ...(t.imposes ? { imposes: t.imposes } : {}), ...(t.requiresConditionNamed ? { requiresCondition: t.requiresConditionNamed } : {}), ...(t.condition_relation ? { conditionRelation: t.condition_relation } : {}), ...(t.flavor ? { flavor: t.flavor } : {}) };
     }
     if (kind === 'reaction') {
       const r = f;
@@ -5053,7 +5059,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       return { stat: r.save.stat, dc: scaled.dc, target, failure: parts.join(', '), success: r.save.success ?? null, heldDamage: damageHeld };
       })() : null;
       const text = renderForm({ kind: 'reaction', trigger: r.trigger, response: token(r.response), ...(svF ? { save: svF } : {}) }, '2024', { properNouns: ownNouns() });
-      return { name: r.name, text, authored: true, clause: r.clause, ...(r.save?.condition ? { imposes: r.save.condition } : {}), ...(r.heals ? { heals: true } : {}), ...(r.imposes ? { imposes: r.imposes } : {}), ...(r.requiresConditionNamed ? { requiresCondition: r.requiresConditionNamed } : {}), ...(r.condition_relation ? { conditionRelation: r.condition_relation } : {}) };
+      return { name: r.name, text, authored: true, clause: r.clause, ...(r.save?.condition ? { imposes: r.save.condition } : {}), ...(r.heals ? { heals: true } : {}), ...(r.heal_when && r.heal_when !== 'none' ? { healWhen: r.heal_when } : {}), ...(r.imposes ? { imposes: r.imposes } : {}), ...(r.requiresConditionNamed ? { requiresCondition: r.requiresConditionNamed } : {}), ...(r.condition_relation ? { conditionRelation: r.condition_relation } : {}) };
     }
     return null;
   };

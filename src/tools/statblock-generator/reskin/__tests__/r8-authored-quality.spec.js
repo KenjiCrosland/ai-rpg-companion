@@ -290,7 +290,8 @@ describe('a row may not make something act that the sheet never defines', () => 
   });
 
   test('null when the creature itself does all the work', () => {
-    expect(parseAuthorResponse(JSON.stringify({ traits: [trait(null, 'the dowager regains {dmg} Hit Points')] })).traits[0].acts).toBeNull();
+    // heals on a death nearby, so the call answers `heal_when: a_death` (the field arrived 6 December)
+    expect(parseAuthorResponse(JSON.stringify({ traits: [{ ...trait(null, 'the dowager regains {dmg} Hit Points'), heal_when: 'a_death' }] })).traits[0].acts).toBeNull();
   });
 
   test('the repair landing refuses a row whose acting noun is on no row — the Spore-Mother, sheet 14', async () => {

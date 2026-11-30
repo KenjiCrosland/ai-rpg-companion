@@ -22,9 +22,14 @@
 import { parseAuthorResponse } from '../author.mjs';
 import srd from '@/data/srd52-monsters.json';
 
-const trait = (effect, trigger = 'when the tollkeeper hits a creature with Necrotic Clapper') => parseAuthorResponse(
-  JSON.stringify({ traits: [{ clause: 'the toll marks the dying', name: 'Toll of the Dying', trigger, effect, passive_effect: 'threat' }] }), {},
+const trait = (effect, trigger = 'when the tollkeeper hits a creature with Necrotic Clapper', heal_when) => parseAuthorResponse(
+  JSON.stringify({ traits: [{ clause: 'the toll marks the dying', name: 'Toll of the Dying', trigger, effect, passive_effect: 'threat', ...(heal_when ? { heal_when } : {}) }] }), {},
 );
+// THE THREE TESTS OF THE AMOUNT RULE HEAL AT THE START OF THE CREATURE'S TURN (6 December). They
+// healed on each hit of Necrotic Clapper, which is now refused before the amount is read — a heal on
+// each hit is not one of print's ways (plans/HANDOFF-freehand-heals-follow-print-2026-12-06.md). The
+// subject here is the amount and the denial, so the heal is moved to print's own trigger.
+const ownTurn = 'at the start of each of its turns';
 const healWhy = (p) => p.refused.find((r) => /heal names no amount/.test(String(r.why)))?.why ?? null;
 
 describe('a row that denies healing is not a heal', () => {
@@ -51,19 +56,19 @@ describe('a row that denies healing is not a heal', () => {
   });
 
   test('A HEAL THAT NAMES NO AMOUNT IS STILL REFUSED, with the reason returned', () => {
-    const p = trait('the tollkeeper regains hit points equal to half the damage dealt');
+    const p = trait('the tollkeeper regains hit points equal to half the damage dealt', ownTurn, 'its_turn');
     expect(p.traits).toHaveLength(0);
     expect(healWhy(p)).toMatch(/heal names no amount or no limit/);
   });
 
   test('a heal that names its amount still lands', () => {
-    expect(trait('the tollkeeper regains {dmg} hit points').traits).toHaveLength(1);
+    expect(trait('the tollkeeper regains {dmg} hit points', ownTurn, 'its_turn').traits).toHaveLength(1);
   });
 
   // THE DENIAL MUST BE IN THE VERB'S OWN SENTENCE, or a long trait could smuggle a free heal past
   // the gate by denying something unrelated earlier.
   test('a denial in another sentence does not excuse a heal with no amount', () => {
-    const p = trait('the target cannot move away from the tollkeeper. The tollkeeper regains hit points equal to the damage dealt');
+    const p = trait('the target cannot move away from the tollkeeper. The tollkeeper regains hit points equal to the damage dealt', ownTurn, 'its_turn');
     expect(p.traits).toHaveLength(0);
     expect(healWhy(p)).toMatch(/heal names no amount/);
   });

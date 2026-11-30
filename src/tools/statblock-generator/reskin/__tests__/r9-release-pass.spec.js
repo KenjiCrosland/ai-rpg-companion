@@ -233,7 +233,7 @@ describe('H3 — one per-turn heal a sheet', () => {
 
   test('which rows heal is DECLARED: the call answers `heals`, and print is known by its own row name', () => {
     const { parseAuthorResponse } = require('@/tools/statblock-generator/reskin/author.mjs');
-    const t = (h) => JSON.stringify({ traits: [{ clause: 'c', name: 'Tithe', trigger: 'At the start of each of its turns', effect: 'it regains {dmg} Hit Points', imposes: null, condition_relation: 'none', acts: null, heals: h, mechanics: 1, passive_effect: 'ability' }] });
+    const t = (h) => JSON.stringify({ traits: [{ clause: 'c', name: 'Tithe', trigger: 'At the start of each of its turns', effect: 'it regains {dmg} Hit Points', imposes: null, condition_relation: 'none', acts: null, heals: h, heal_when: 'its_turn', mechanics: 1, passive_effect: 'ability' }] });
     expect(parseAuthorResponse(t(true)).traits[0].heals).toBe(true);
     expect(parseAuthorResponse(t(undefined)).traits[0].heals).toBe(false);
   });
@@ -440,7 +440,7 @@ describe("R11 — an authored row declares an economy print would recognise", ()
     const got = parseAuthorResponse(JSON.stringify({
       traits: [{
         clause: 'mends', name: 'Grave-Wax Mending', heals: true, mechanics: 1, passive_effect: 'other',
-        trigger: 'At the start of each of its turns', effect: 'it regains {dmg} Hit Points',
+        trigger: 'At the start of each of its turns', effect: 'it regains {dmg} Hit Points', heal_when: 'its_turn',
       }],
     }));
     expect(got.refused).toHaveLength(0);

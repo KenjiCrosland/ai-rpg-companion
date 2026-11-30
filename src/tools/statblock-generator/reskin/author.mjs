@@ -105,11 +105,31 @@ const RULES_TEXT_CAP = 720;
  * reads it. `attackCap` of 0 omits the attack form entirely: the engine prices an attack row off one of the
  * creature's own weapon rows, so a caller with no such row to clone must not invite one.
  */
+/**
+ * WHEN A ROW HEALS ITS OWN CREATURE (work order of 6 December,
+ * plans/HANDOFF-freehand-heals-follow-print-2026-12-06.md). Print heals a monster three ways in 329
+ * blocks: at the start of its own turn (Regeneration), when it takes one named damage type (the
+ * golems' Absorption), or by something it spends on one target (the Vampire's Bite, the
+ * Will-o'-Wisp's Consume Life). The freehand writers also wrote heals on things that happen to other
+ * creatures — "whenever a creature within 30 feet takes Fire damage" (the owner's Crown of Embers,
+ * the catch-up call's fire spirit on 11 of 11 sheets) — which fire many times a round for nothing.
+ * Which of those a sentence is, is a judgement of meaning, so the call answers it here and
+ * `parseAuthorResponse` only validates the answer.
+ *
+ * THE WORDING IS THE MEASURED WORDING, MOVED UNCHANGED from the arm `heal-when-form`
+ * (scripts/smoke-evidence/MEASURE-freehand-heals-2026-12-06.md, section 4). Listed as a slot in the
+ * row form as well as a bullet below it, it was answered on 52 of 52 rows and right on all 32
+ * healing rows; as a bullet alone it was skipped four times in ten.
+ */
+export const HEAL_WHEN = ['none', 'its_turn', 'damage_it_takes', 'a_death', 'other'];
+export const HEAL_WHEN_SLOT = '"heal_when": one of none/its_turn/damage_it_takes/a_death/other — when the row gives this creature Hit Points back, ';
+export const HEAL_WHEN_LINE = '- "heal_when" ON A TRAIT OR REACTION: when the row gives THIS creature Hit Points back. Answer exactly one of: "none" (the row never does); "its_turn" (once on each of its own turns, at the start or the end); "damage_it_takes" (when this creature itself takes damage of a type the row names); "a_death" (when a creature dies, or this creature reduces one to 0 Hit Points); "other" (anything else: something that happens to another creature, each time it hits, a condition someone has, a spell being cast).';
+
 export function formsSpec({ name, inline, attackCap = 2 }) {
   return [`THE FORMS`,
     ...(attackCap > 0 ? [`- attack (a weapon or body part): { "key": null, "clause", "name", "mode": "melee"|"ranged"|"both", "type": one of ${DAMAGE_TYPES.join('/')}, "rider": one of ${CONDITIONS.join('/')} or null, "flavor": optional } — up to ${attackCap} new rows.`] : []),
     `- save (a curse, a breath, a shove, a gaze): { "clause", "name", "stat": one of ${STATS.join('/')}, "target": "one creature within N feet" | "each creature in a N-foot Cone|Sphere|Line|Emanation", "damage": true|false, "type": one of the damage types or null, "condition": one of the conditions or null, "movement": "pushed up to N feet"|"pulled up to N feet"|null, "success": "half"|"none", "recharge": true|false }.`,
-    `- trait (a passive, a style, a resource — it costs the creature NOTHING; never write "uses its Reaction" here, that is the reaction form below): { "clause", "name", "trigger": a when/while/if clause or null, "effect": one sentence; write {dc} where a save DC belongs and {dmg} where damage belongs — never a number, "imposes": one of ${CONDITIONS.join('/')} or null, "condition_relation": one of inflicts/requires/immune/self/none, "acts": the name of another creature or object this row makes act, or null, "heals": true if it restores this creature Hit Points every round for free, "mechanics": how many separate things a table must do, "quantities": how many numbers the row promises, "passive_effect": one of ${PASSIVE_EFFECTS.join('/')} }.`,
+    `- trait (a passive, a style, a resource — it costs the creature NOTHING; never write "uses its Reaction" here, that is the reaction form below): { "clause", "name", "trigger": a when/while/if clause or null, "effect": one sentence; write {dc} where a save DC belongs and {dmg} where damage belongs — never a number, "imposes": one of ${CONDITIONS.join('/')} or null, "condition_relation": one of inflicts/requires/immune/self/none, "acts": the name of another creature or object this row makes act, or null, "heals": true if it restores this creature Hit Points every round for free, ${HEAL_WHEN_SLOT}"mechanics": how many separate things a table must do, "quantities": how many numbers the row promises, "passive_effect": one of ${PASSIVE_EFFECTS.join('/')} }.`,
     `- A row that HEALS states the Hit Points as {dmg}, the action it costs, and a limit (a trigger, "1/Day", or "Recharge 5-6"): "restores hit points to the faithful" and "after minutes" are not rows a table can run.`,
     // {dmg} IS DAMAGE, NEVER A COUNT (the critic's fifth GM forty, 2026-11-09, their only
     // double-dagger): a trait came back reading "can take {dmg} Legendary Actions after another
@@ -120,9 +140,10 @@ export function formsSpec({ name, inline, attackCap = 2 }) {
     // is not heeded, not the rule itself.
     `- {dmg} IS DAMAGE AND {dc} IS A SAVE DC. Never write {dmg} where a COUNT belongs — a number of uses, attacks or legendary actions is a plain small integer you write yourself ("can take 3 legendary actions"), because a GM cannot take 4d6 of anything. If a row should be limited, say so with its limit ("1/Day", "Recharge 5-6") and not with a number in the sentence.`,
     `- NEVER PROMISE A LIST YOU DO NOT WRITE. "choosing from the options below", "one of the following" and "as listed below" each require the options to follow IN THIS SAME row's text; a row that promises them and stops is a dead row a GM cannot run.`,
-    `- reaction: { "clause", "name", "trigger": one sentence, "response": one sentence, same tokens, "imposes": one of ${CONDITIONS.join('/')} or null, "condition_relation": one of inflicts/requires/immune/self/none, "acts": the name of another creature or object this row makes act, or null, "heals": true if it restores this creature Hit Points every round for free, "mechanics": how many separate things a table must do, "quantities": how many numbers the row promises }. If the reaction forces a SAVING THROW, leave "response" out and answer "save": ${reactionSaveObject()} instead — a saving throw written as a sentence inside "response" is refused. A REACTION'S SAVE DEALS NO DAMAGE: it hands out a condition or a forced movement, and has no "damage" and no "type". The engine writes the DC and renders it after "Response", the way a published monster does.`,
+    `- reaction: { "clause", "name", "trigger": one sentence, "response": one sentence, same tokens, "imposes": one of ${CONDITIONS.join('/')} or null, "condition_relation": one of inflicts/requires/immune/self/none, "acts": the name of another creature or object this row makes act, or null, "heals": true if it restores this creature Hit Points every round for free, ${HEAL_WHEN_SLOT}"mechanics": how many separate things a table must do, "quantities": how many numbers the row promises }. If the reaction forces a SAVING THROW, leave "response" out and answer "save": ${reactionSaveObject()} instead — a saving throw written as a sentence inside "response" is refused. A REACTION'S SAVE DEALS NO DAMAGE: it hands out a condition or a forced movement, and has no "damage" and no "type". The engine writes the DC and renders it after "Response", the way a published monster does.`,
     `- "acts" ON A TRAIT OR REACTION: name anything OTHER than this creature that your row makes act — attack, rise, move, carry, obey — exactly as the sheet above names it, or null. A table can only run it if that thing is a row on the sheet with rules of its own; if it is not, rewrite the row so this creature does the work. (A row that raises "a spore-puppet" needs a spore-puppet on the sheet.)`,
     `- "heals" ON A TRAIT OR REACTION: true if the row gives this creature Hit Points back on its own, every round, with no action spent; false otherwise. A one-off heal, a heal that costs an action, and a heal on another creature are all false.`,
+    HEAL_WHEN_LINE,
     `- "quantities" ON A TRAIT OR REACTION: how many separate NUMBERS the row needs a table to know — every damage amount, every distance or area size, every bonus or penalty. Count them and answer the number. Then WRITE every one of them: {dmg} for damage the engine should fill, {dc} for a save DC, and a literal number for a distance or an area ("a 15-foot Emanation", "within 30 feet"). A row that promises a number and does not write it cannot be run at a table and is refused — "gains Temporary Hit Points" with no amount, "an Emanation" with no size, "deals extra Fire damage" with no amount. If the row needs no numbers at all, answer 0. A BONUS YOU ONLY DESCRIBE IS STILL A NUMBER: "deals extra Fire damage", "gains Temporary Hit Points", "is fiercer while Bloodied" each need an amount a table can read, so COUNT them. If you cannot give the amount as {dmg}, do not promise it.`,
     `- "mechanics" ON A TRAIT OR REACTION: how many separate things the row makes a table do — count them, and answer the number. One row, one mechanic: a row that turns a blow back AND steps in front of an ally is two, a row that hides it AND heals it is two. Write the one that matters and leave the other out; we take only rows that answer 1.`,
     `- "imposes" ON A TRAIT OR REACTION: name the condition the row involves, or null if it involves none. A row that requires one condition and inflicts another names the one it INFLICTS.`,
@@ -597,7 +618,7 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
   // a trait is a RULE: it names a DC, damage, a number, a condition, or a rule verb — a sentence with none is flavor and goes to the description (the archlich's "Bound Dead of the Kingdom", check-in 2026-10-11)
   const scrubDmg = stripUnplacedDmg; // ONE rule, shared with the landing in generate.mjs
   const MECHANIC = /\{dc\}|\{dmg\}|\d|\b(?:Advantage|Disadvantage|Resistance|Immun\w*|Vulnerab\w*|condition|saving throw|attack roll|Hit Points|Temporary|Speed|reach|range|can't|cannot|ignores?|regains?|takes? (?:no|half|extra|double|additional)|deals? (?:extra|double|additional)|Blinded|Charmed|Deafened|Frightened|Grappled|Paralyzed|Poisoned|Prone|Restrained|Stunned|Incapacitated|Invisible|Difficult Terrain|indistinguishable|motionless|rather than|counts as)\b/i;
-  const traitsAll = (Array.isArray(p.traits) ? p.traits : []).map((t) => ({ clause: str(t?.clause, 120), name: str(t?.name, 40), imposes: imposesFromRelation(t?.imposes, t?.condition_relation), requiresConditionNamed: requiredConditionFrom(t?.imposes, t?.condition_relation), acts: str(t?.acts, 60) || null, heals: t?.heals === true, mechanics: Number.isFinite(Number(t?.mechanics)) ? Number(t.mechanics) : null, quantities: Number.isFinite(Number(t?.quantities)) ? Number(t.quantities) : null, condition_relation: CONDITION_RELATIONS.includes(t?.condition_relation) ? t.condition_relation : null, trigger: fillBonusDmg(perTurn(clean(t?.trigger) || null, clean(t?.effect))), effect: scrubDmg(fillBonusDmg(clean(t?.effect))), rawEffect: fillBonusDmg(clean(t?.effect)), /* the answer BEFORE the strip — the bonus refusal has to see a token the strip would remove (2026-11-17) */ flavor: str(t?.flavor, 160) || null,
+  const traitsAll = (Array.isArray(p.traits) ? p.traits : []).map((t) => ({ clause: str(t?.clause, 120), name: str(t?.name, 40), imposes: imposesFromRelation(t?.imposes, t?.condition_relation), requiresConditionNamed: requiredConditionFrom(t?.imposes, t?.condition_relation), acts: str(t?.acts, 60) || null, heals: t?.heals === true, heal_when: HEAL_WHEN.includes(t?.heal_when) ? t.heal_when : null, mechanics: Number.isFinite(Number(t?.mechanics)) ? Number(t.mechanics) : null, quantities: Number.isFinite(Number(t?.quantities)) ? Number(t.quantities) : null, condition_relation: CONDITION_RELATIONS.includes(t?.condition_relation) ? t.condition_relation : null, trigger: fillBonusDmg(perTurn(clean(t?.trigger) || null, clean(t?.effect))), effect: scrubDmg(fillBonusDmg(clean(t?.effect))), rawEffect: fillBonusDmg(clean(t?.effect)), /* the answer BEFORE the strip — the bonus refusal has to see a token the strip would remove (2026-11-17) */ flavor: str(t?.flavor, 160) || null,
     // AN EXPLICIT "none" DROPS THE ROW; A MISSING ANSWER DOES NOT. The call saying
     // "this only describes the creature" is an answer and we act on it. The field
     // absent means the call failed or is an older shape, and a failed call never
@@ -618,14 +639,31 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
   // The denial is read in the SENTENCE THE VERB SITS IN, so a denial elsewhere in a long trait does
   // not excuse a heal that names no amount. These words are the owner's own from the handoff.
   const DENIES_HEALING = /\b(?:can't|cannot|can not|won't|will not|doesn't|does not|unable to|no longer|never)\b|\bgains no benefit\b/i;
-  const healOk = (t) => {
-    const tx = `${t.trigger ?? ''} ${t.effect}`;
+  // ONE READER FOR "THIS ROW'S TEXT GIVES HIT POINTS BACK", shared by `healOk` and the heal_when
+  // check below (work order of 6 December, Part B). Lifted unchanged; it is not widened.
+  const textHeals = (tx) => {
     const m = /\b(?:regains?|restores?|heals?|recovers?)\b[^.]*\bhit points\b/i.exec(tx);
-    if (!m) return true;
+    if (!m) return false;
     const from = tx.lastIndexOf('.', m.index) + 1;
     const to = tx.indexOf('.', m.index + m[0].length);
-    if (DENIES_HEALING.test(tx.slice(from, to === -1 ? undefined : to))) return true;
+    return !DENIES_HEALING.test(tx.slice(from, to === -1 ? undefined : to));
+  };
+  const healOk = (t) => {
+    const tx = `${t.trigger ?? ''} ${t.effect}`;
+    if (!textHeals(tx)) return true;
     return /\{dmg\}/.test(tx) && (!!t.trigger || /\b(?:\d\/Day|Recharge|once)\b/i.test(tx));
+  };
+  // A ROW HEALS ITS CREATURE ONLY THE WAYS PRINT DOES (work order of 6 December, Part B). The call
+  // says when (`heal_when`, from the form); the engine refuses "other", and refuses a row whose own
+  // text gives Hit Points back while the answer is missing or "none" (the owner's D1: the call
+  // contradicting its own row, read with the reader above). Its own turn, a damage type it takes
+  // and a death pass here and go on to every check that already exists. The reaction's save is
+  // read too, since a Reaction can carry its whole effect there.
+  const healWhenWhy = (x) => {
+    if (x.heal_when === 'other') return 'it gives the creature Hit Points back on something no printed monster heals on (0 of 329) — print heals a monster at the start of its own turn, when it takes one named damage type, or when a creature dies; write one of those or leave the heal out';
+    const tx = `${x.trigger ?? ''} ${x.effect ?? ''} ${x.response ?? ''} ${x.save?.success ?? ''}`;
+    if ((x.heal_when == null || x.heal_when === 'none') && textHeals(tx)) return 'the row gives the creature Hit Points back and the answer does not say when — answer "heal_when"';
+    return null;
   };
   // AN ESCALATION NAMES ITS AMOUNT (critic's table read, 2026-10-25: Glacier's
   // Heart, "this bonus increases each time it applies" — no amount, unadjudicable
@@ -810,6 +848,7 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
     // droppable: "a +{dmg} bonus to its AC" shipped as "a + bonus". Refused the way every other
     // unrunnable authored row is refused, rather than stripped and left as a hole.
     : dmgAsBonus(t) ? '{dmg} is written as a bonus, and this engine prices damage, not bonuses — the row promises a number nothing can fill'
+      : healWhenWhy(t) ? healWhenWhy(t)
       : !healOk(t) ? 'heal names no amount or no limit'
         : !escalationOk(t) ? 'escalation names no amount or no ceiling'
           : !t.passive_effect && !MECHANIC.test(`${t.trigger ?? ''} ${t.effect}`) ? 'the call named no passive effect and the sentence states no rule'
@@ -821,7 +860,7 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
   // filtered silently on `name && trigger && response`, so a reaction dropped for
   // any reason looked identical to a call that wrote none — the same blindness the
   // trait refusals were given a reason for on 2026-10-25.
-  const reactionsAll = (Array.isArray(p.reactions) ? p.reactions : []).map((r) => ({ clause: str(r?.clause, 120), name: str(r?.name, 40), imposes: imposesFromRelation(r?.imposes, r?.condition_relation), requiresConditionNamed: requiredConditionFrom(r?.imposes, r?.condition_relation), acts: str(r?.acts, 60) || null, heals: r?.heals === true, mechanics: Number.isFinite(Number(r?.mechanics)) ? Number(r.mechanics) : null, quantities: Number.isFinite(Number(r?.quantities)) ? Number(r.quantities) : null, condition_relation: CONDITION_RELATIONS.includes(r?.condition_relation) ? r.condition_relation : null, trigger: clean(r?.trigger), response: clean(r?.response),
+  const reactionsAll = (Array.isArray(p.reactions) ? p.reactions : []).map((r) => ({ clause: str(r?.clause, 120), name: str(r?.name, 40), imposes: imposesFromRelation(r?.imposes, r?.condition_relation), requiresConditionNamed: requiredConditionFrom(r?.imposes, r?.condition_relation), acts: str(r?.acts, 60) || null, heals: r?.heals === true, heal_when: HEAL_WHEN.includes(r?.heal_when) ? r.heal_when : null, mechanics: Number.isFinite(Number(r?.mechanics)) ? Number(r.mechanics) : null, quantities: Number.isFinite(Number(r?.quantities)) ? Number(r.quantities) : null, condition_relation: CONDITION_RELATIONS.includes(r?.condition_relation) ? r.condition_relation : null, trigger: clean(r?.trigger), response: clean(r?.response),
     // A REACTION MAY FORCE A SAVE, IN THE SAVE FORM'S OWN FIELDS (2026-11-17). Print writes two:
     // the Chain Devil's Unnerving Gaze is the shape — "*Response—Wisdom Saving Throw:* DC 15, the
     // triggering creature. *Failure:* …". The fields are the save form's, read the same way, so one
@@ -884,6 +923,7 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
       : !quantitiesOk(r) ? `the call counts ${r.quantities} number(s) the row promises and only ${quantitiesStated(r)} are written — a promised amount, area or bonus with no number cannot be run`
       : firstTimeEachTurn(r) ? 'it fires "the first time each turn", which print never writes (0 of 329)'
       : damagesAndHeals(r) ? 'it deals damage and heals in one row, which no printed block does (0 of 329)'
+      : healWhenWhy(r) ? healWhenWhy(r)
       : overCap(r) ? `the trigger or response runs past ${RULES_TEXT_CAP} characters, longer than any reaction print writes — it is refused rather than cut mid-word`
       // A SAVE WRITTEN AS PROSE IN A RESPONSE IS REFUSED (2026-11-17). `reactionWhy` had no save
       // check at all, so "The attacker must succeed on a {dc} Strength saving throw or take {dmg}
