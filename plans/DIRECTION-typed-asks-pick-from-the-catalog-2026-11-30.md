@@ -120,12 +120,38 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   (`scripts/smoke-evidence/HANDOFF-template-fixes-landed-2026-12-03.md`): all nine audit
   complaints the fixes aimed at are gone; serious complaints on the 11 rows 8 to 2; catalog rows
   flagged 63% to 55%, serious 29% to 20%; both scoreboards unchanged.
-- **Next: item 1. The current work order,**
-  `plans/HANDOFF-typed-requests-pick-from-the-catalog-2026-12-03.md`. Not "the sort names a
-  template": the sort runs after the rows are written, and the twelve showed the pick has to come
-  before the invention. It is its own call, confirmed by the existing template step. Probe:
-  `scripts/smoke-evidence/PROBE-pick-first-2026-12-03.md` (about four requests move on the two
-  forties; the catalog holds a template for roughly one typed request in eight).
+- **Then item 1, the pick. Done, landed 4 December**
+  (`scripts/smoke-evidence/HANDOFF-pick-from-the-catalog-2026-12-04.md`). One call names a
+  template for each of the GM's requests from the catalog, with no invented idea; the template
+  step is the second judge. It is sound: 75 of 77 sheets identical to their tapes, both scoreboards
+  unchanged, and a refused pick leaves the sheet as it was. **On the two forties it closed no
+  request:** two picks landed and both were the template the sheet already had. On the twelve it
+  placed Interpose on both lines written for it, which the invent-first order had missed.
+
+**What the pick round showed, for whoever plans next** (Fable's read of the recordings and traces,
+4 December; counts are of one recorded roll):
+
+- **Half of the exact picks had no seat to go to (4 of 8 across the forties and the twelve).** A
+  pick may not take a seat that answers a different request, and the trait seat places only Traits
+  and Reactions. The familiar's "teleports short distances" (`blink`, a bonus action) is the one
+  request this lost outright. This was Fable's planning error: the probe write-up assumed the trait
+  seat could hold it.
+- **The cause is the order.** The idea call has already invented both seats and tied them to
+  requests before the pick is known. On the twelve's shield construct the pick placed Interpose and
+  the other seat's invention then wrote a second, flagged version of the same thing. A pick made
+  BEFORE the invention could claim its seat, and the invention would be told what is taken.
+- **The pick sees about half the catalog: a mean of 52 of 114 templates per sheet.** About 25 are
+  withheld because the idea call judged the body cannot do them, up to 14 more because the body
+  question was never asked and the template's key words decided, and about 23 by other gates.
+  `blink` was withheld on 30 of 41 sheets. None of the probe's candidates was among them this time.
+  Whether the body judgement should stand when the GM asked for the ability by name is an open
+  question for the owner; the 5 November ruling (taste stands down when the GM asks) points one way.
+- **The rider weld refused the GM's own words once.** "Grapples on hit and pulls 10 ft" drew
+  `hook-rider`, and the weld refused it because the tendril's grapple already opens with the same
+  clause. The row print would write is one sentence doing both. Parked.
+- **A refused pick does not hand its seat to the next pick** (the reeve, on the first re-record).
+- The second judge refused "scary when low on health" as `bloodied-fury` and "reaction to parry" as
+  `riposte`. Both refusals are right.
 
 **What the live twelve of 3 December showed about item 1** (Fable's read of the trace lines in
 `BLOCKS-template-twelve-2026-12-03.md`; twelve lines, one roll, so leads and not rates). Seven of
