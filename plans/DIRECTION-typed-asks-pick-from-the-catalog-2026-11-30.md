@@ -120,7 +120,12 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   (`scripts/smoke-evidence/HANDOFF-template-fixes-landed-2026-12-03.md`): all nine audit
   complaints the fixes aimed at are gone; serious complaints on the 11 rows 8 to 2; catalog rows
   flagged 63% to 55%, serious 29% to 20%; both scoreboards unchanged.
-- **Next: item 1, by having the same sort call name a template.** No work order written yet.
+- **Next: item 1. The current work order,**
+  `plans/HANDOFF-typed-requests-pick-from-the-catalog-2026-12-03.md`. Not "the sort names a
+  template": the sort runs after the rows are written, and the twelve showed the pick has to come
+  before the invention. It is its own call, confirmed by the existing template step. Probe:
+  `scripts/smoke-evidence/PROBE-pick-first-2026-12-03.md` (about four requests move on the two
+  forties; the catalog holds a template for roughly one typed request in eight).
 
 **What the live twelve of 3 December showed about item 1** (Fable's read of the trace lines in
 `BLOCKS-template-twelve-2026-12-03.md`; twelve lines, one roll, so leads and not rates). Seven of
