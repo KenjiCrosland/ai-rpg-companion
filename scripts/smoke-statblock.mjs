@@ -27,7 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { buildTape, takeAnswer, unusedAnswers, decide, formatMiss, familyOf, MISS_BODY, FAMILY_NAMES, sheetsDiffer, differingFields, onlyKeyOrderDiffers , notReplayable, hasAnswer, onlyCatalogTextDiffers } from './lib/tape.mjs';
+import { buildTape, takeAnswer, unusedAnswers, decide, formatMiss, familyOf, MISS_BODY, FAMILY_NAMES, sheetsDiffer, differingFields, onlyKeyOrderDiffers , notReplayable, hasAnswer, onlyCatalogTextDiffers, CARRIED_FAMILIES } from './lib/tape.mjs';
 import { ARMS, ARM_NAMES } from './lib/arms.mjs';
 // the engine's own reader for a CR typed in the words, so the harness and the page agree (item 0.4)
 import { crFromPrompt } from '../src/tools/statblock-generator/reskin/lexicon.mjs';
@@ -70,13 +70,14 @@ const recording = args.includes('--record');
 // THE RIBBON IS PARKED AND OFF BY DEFAULT (owner, 2026-11-23). `--ribbons` turns it on, which is
 // what a replay of baseline-2026-11-23 needs; every other run reproduces the product's default.
 const ribbons = args.includes('--ribbons');
-// RE-KEY THE TAPES WHEN ONLY THE CATALOG'S WORDING CHANGED (work order of 30 November, Part A).
-// A template's rules text is shown on the template-picking call, so one sentence changed in one
-// template changes that prompt on most sheets of both forties, and re-recording from that call would
-// re-roll which template each sheet picked. With this flag, a `fit` prompt that has no recorded
-// answer is served the recorded pick of a `fit` call in the same generation that offered the same
-// template ids in the same order with every other line the same: only how a template is worded
-// moved, so the recorded choice stands. Any other difference is a real miss. Use it with
+// RE-KEY THE TAPES WHEN ONLY A ROW'S WORDING CHANGED (30 November; widened 2 December). A
+// template's fixed text is printed in the template-picking menu, and a row already on the sheet is
+// printed in the sort's list and the catch-up call's sheet. So one sentence reworded in one template
+// changes those prompts, and re-recording from them would re-roll which template was picked, how
+// requests were sorted and what the catch-up call wrote. With this flag, a prompt of one of those
+// three calls with no recorded answer is served the recorded answer of the same call in the same
+// generation when every line that differs is a row line with the same label (`onlyCatalogTextDiffers`).
+// The audit, the 2014 conversion and enrichment are never carried. Use it with
 // `--only N --live-from miss --record`, one sheet at a time.
 const rekeyCatalog = args.includes('--rekey-catalog');
 // THREE REPLAY MODES (2026-11-16).
@@ -290,7 +291,7 @@ const run = async () => {
           return;
         }
       }
-      if (rekeyCatalog && familyOf(armed) === 'fit' && !hasAnswer(served, armed)) {
+      if (rekeyCatalog && CARRIED_FAMILIES.includes(familyOf(armed)) && !hasAnswer(served, armed)) {
         const k = caseCalls.findIndex((c, idx) => !rekeyUsed.has(idx) && onlyCatalogTextDiffers(c.prompt, armed));
         if (k >= 0) {
           rekeyUsed.add(k); rekeyed += 1; fromTape += 1;
@@ -633,7 +634,7 @@ const run = async () => {
       }
       if (missCount) lines.push(`[harness] ${missCount} prompt(s) had no recorded answer during this entry: ${Object.entries(missFamilies).map(([k, v]) => `${k} x${v}`).join(', ')}`);
       if (arm) lines.push(`[harness] arm "${armName}": ${arm.why} — ${armedPrompts} prompt(s) rewritten, ${armedAnswers} answer(s) rewritten`);
-      if (rekeyCatalog) lines.push(`[harness] rekey-catalog: ${rekeyed} template-picking call(s) carried over from the tape — only the catalog's wording differed`);
+      if (rekeyCatalog) lines.push(`[harness] rekey-catalog: ${rekeyed} call(s) carried over from the tape (template pick, sort, catch-up) — only a row's wording differed`);
       if (mode !== 'strict' || arm) lines.push(`[harness] ${fromTape} call(s) from the tape, ${wentLive} live${liveFrom ? ` (live from the ${liveFrom} call onward)` : ''}`);
       // WHAT THE TAPE WAS CUT AGAINST. The key is the user turn only, so a changed system turn or
       // model is invisible to it — and every answer on the tape was given under the old ones.

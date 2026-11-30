@@ -63,17 +63,46 @@ export const fitMenuOf = (prompt) => {
 };
 
 /**
- * ONLY THE CATALOG'S WORDING DIFFERS between two `fit` prompts: the same template ids, offered in
- * the same order, and every line outside the menu the same. Then the recorded pick is a valid
- * answer to the new prompt — the model was choosing between the same templates in the same
- * situation, and only how a template is worded moved. Anything else is a real miss. A prompt of
- * another call never passes: its opening line, which is outside the menu, is another call's.
+ * THE CALLS A ROW'S WORDING REACHES, AND THE LINE EACH ONE PRINTS IT ON (work order of 2 December).
+ * A template's fixed text is printed in the template-picking menu, and since the sort landed a row
+ * already on the sheet is printed in the sort's list and the catch-up call's sheet. Each family's
+ * row line starts with a LABEL — the template id, or the row's name and section — and the label
+ * does not change when only the wording does. Measured on both forties: these three families are
+ * the only ones that print a template's sentence as a labelled line; the audit, the 2014
+ * conversion and enrichment print it too, and are deliberately never carried — the audit reading
+ * the new wording is the measurement, and the conversion must convert it.
+ */
+const ROW_LINE = {
+  fit: (l) => /^- ([a-z0-9:-]+) \[/.exec(l)?.[1] ?? null,                       // - <template id> [<section>…]: <text>
+  sort: (l) => { const m = /^- (.+?) \[([A-Za-z ]+)\]: /.exec(l); return m ? `${m[1]}|${m[2]}` : null; }, // - <Row Name> [<Section>]: <text>
+  repair: (l) => { const m = /^([A-Z][A-Za-z ]+) \/ (.+?): /.exec(l); return m ? `${m[1]}|${m[2]}` : null; }, // <Section> / <Row Name>: <text>
+};
+
+/**
+ * ONLY A ROW'S WORDING DIFFERS between two prompts of the same carried call: the same number of
+ * lines, and every line that differs is a row line of that call's shape carrying the same label on
+ * both sides. Then the recorded answer is a valid answer to the new prompt — the call was choosing
+ * between, or reading, the same rows in the same situation, and only how a row is worded moved.
+ * Anything else is a real miss. This is an assumption about the model that a recording cannot
+ * test; a live run is where fresh behaviour is read.
  */
 export const onlyCatalogTextDiffers = (oldPrompt, newPrompt) => {
-  const a = fitMenuOf(oldPrompt); const b = fitMenuOf(newPrompt);
-  if (!a || !b || a.outside !== b.outside || a.ids.length !== b.ids.length) return false;
-  return a.ids.every((id, k) => id === b.ids[k]);
+  const fam = familyOf(newPrompt);
+  const label = ROW_LINE[fam];
+  if (!label || familyOf(oldPrompt) !== fam) return false;
+  const a = String(oldPrompt ?? '').split('\n'); const b = String(newPrompt ?? '').split('\n');
+  if (a.length !== b.length) return false;
+  let differs = false;
+  for (let k = 0; k < a.length; k += 1) {
+    if (a[k] === b[k]) continue;
+    const la = label(a[k]); if (!la || la !== label(b[k])) return false;
+    differs = true;
+  }
+  return differs;
 };
+
+/** The families whose recorded answer `onlyCatalogTextDiffers` may carry over. */
+export const CARRIED_FAMILIES = Object.keys(ROW_LINE);
 
 /** Which call this is, by the line its builder opens with. 'unknown' is reported, never guessed at. */
 export const familyOf = (prompt) => {
