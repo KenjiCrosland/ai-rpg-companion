@@ -1,0 +1,74 @@
+[
+  {
+    "name": "",
+    "description": "a duelist who parries blows with her rapier",
+    "cr": "4",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "an old swordmaster with a reaction to parry",
+    "cr": "6",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "a skeleton knight that turns attacks aside with its blade",
+    "cr": "3",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "a frost wolf whose bite slows its prey",
+    "cr": "3",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "a mud golem whose fists slow whoever they hit",
+    "cr": "6",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "a giant spider whose venom slows on a hit",
+    "cr": "2",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "a constrictor vine that crushes whatever it holds each turn",
+    "cr": "4",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "a giant squid that squeezes grappled sailors every round",
+    "cr": "7",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "an animated chain that grapples and burns what it holds each turn",
+    "cr": "5",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "a ghoul that heals when it kills",
+    "cr": "3",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "a blood knight who regains health each time he drops a foe",
+    "cr": "8",
+    "rules": "2024"
+  },
+  {
+    "name": "",
+    "description": "a demon that feeds on the dying to mend its wounds",
+    "cr": "10",
+    "rules": "2024"
+  }
+]
