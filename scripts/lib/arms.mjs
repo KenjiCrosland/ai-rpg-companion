@@ -134,12 +134,40 @@ export const traitNamesItsRequest = (prompt) => {
   return `${p.slice(0, at)}, "clause": <required: the NUMBER 1-${n} of the ask this answers, or 0 for none>${p.slice(at)}`;
 };
 
+/**
+ * ARM "heal-when": the freehand writer is asked WHEN a row it writes gives its own creature Hit Points
+ * back, as one more field on its trait and reaction forms. Print's monsters heal themselves at the
+ * start of their own turn, by an action they spend, or from damage of one type they take (329 blocks);
+ * the writer also writes heals on things that happen to other creatures, which can fire many times a
+ * round. The field is added to the OUTGOING PROMPT; the engine does not read it. (Fable, 6 December 2026.)
+ */
+export const HEAL_WHEN_LINE = '- "heal_when" ON A TRAIT OR REACTION: when the row gives THIS creature Hit Points back. Answer exactly one of: "none" (the row never does); "its_turn" (once on each of its own turns, at the start or the end); "damage_it_takes" (when this creature itself takes damage of a type the row names); "a_death" (when a creature dies, or this creature reduces one to 0 Hit Points); "other" (anything else: something that happens to another creature, each time it hits, a condition someone has, a spell being cast).';
+export const askWhenItHeals = (prompt) => {
+  const p = String(prompt); const i = p.indexOf('- "heals" ON A TRAIT OR REACTION:'); if (i < 0) return p;
+  const j = p.indexOf('\n', i); return j < 0 ? `${p}\n${HEAL_WHEN_LINE}` : `${p.slice(0, j)}\n${HEAL_WHEN_LINE}${p.slice(j)}`;
+};
+
+/** The same question, also listed as a field of the trait and reaction forms themselves (beside "heals"), so the reply format carries it. */
+export const HEAL_WHEN_SLOT = '"heal_when": one of none/its_turn/damage_it_takes/a_death/other — when the row gives this creature Hit Points back, ';
+export const askWhenItHealsInTheForm = (prompt) => askWhenItHeals(prompt).split('"heals": true if it restores this creature Hit Points every round for free, ').join('"heals": true if it restores this creature Hit Points every round for free, ' + HEAL_WHEN_SLOT);
+
 export const ARMS = {
   /** the sheet as the engine built it — the baseline every other arm is measured against */
   none: { call: 'audit', answer: emptyFindings, live: false,
     why: "the audit's answer with its findings emptied; everything else kept" },
   /** what ships now. The taped sheets already are this, so it generates nothing new */
   today: { live: false, why: 'the taped answer, untouched' },
+  /** the freehand writer says when its row heals; live from the writer's call */
+  'heal-when': { call: 'seat', prompt: askWhenItHeals, live: true,
+    why: 'a live one-row writer whose trait and reaction forms also ask when the row heals its own creature' },
+  /** the same question put to the catch-up call, which shares the forms; live from that call */
+  'heal-when-catch-up': { call: 'repair', prompt: askWhenItHeals, live: true,
+    why: 'a live catch-up call whose trait and reaction forms also ask when the row heals its own creature' },
+  /** the question listed in the row forms too, so the reply format carries it */
+  'heal-when-form': { call: 'seat', prompt: askWhenItHealsInTheForm, live: true,
+    why: 'a live one-row writer whose trait and reaction forms list the heal question as a field of the row' },
+  'heal-when-form-catch-up': { call: 'repair', prompt: askWhenItHealsInTheForm, live: true,
+    why: 'a live catch-up call whose trait and reaction forms list the heal question as a field of the row' },
   /** the trait idea is asked which typed request it answers; live from the invent call */
   'trait-request': { call: 'idea', prompt: traitNamesItsRequest, live: true,
     why: 'a live invent call whose reply format asks the trait idea for its request number too' },

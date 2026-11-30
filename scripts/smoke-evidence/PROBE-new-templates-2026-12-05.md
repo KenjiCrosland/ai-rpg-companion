@@ -71,3 +71,9 @@ gm40/28 r2 "can reroll one attack against her per round" -> parry (partial) | re
 gm40/37 r1 "steals hats lol" -> pilfer (partial) | only steals small held/worn objects via a save-based action, not the humorous hat-snatching on a hit or a sustained thief identity
 gm40/37 r2 "steals hats lol" -> pilfer (partial) | the hat-stealing is a failed save DEX action, not a steal folded into its attacks; it takes any light carried object, not specifically a hat
 ```
+
+**Correction, 6 December (Fable).** The table above says print has nothing for `kill-mend`. It has
+one row: the Will-o'-Wisp's Consume Life (a bonus action on a creature at 0 Hit Points; the wisp
+regains 10 (3d6) at CR 2). My search looked for "reduces … to 0 Hit Points" and that row says "a
+living creature … that has 0 Hit Points". See
+`scripts/smoke-evidence/MEASURE-freehand-heals-2026-12-06.md`, section 1.

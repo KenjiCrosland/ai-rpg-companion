@@ -321,3 +321,10 @@ TOTALS over the rolls that finished (mean per roll of the six sheets):
    base  rolls 48 | answered 29.0 | mismatch 7.0 | open 11.3 | not-a-row 7.7 | audit complaints 47.7 (15.3 high)
    trait rolls 47 | answered 27.9 | mismatch 7.1 | open 12.3 | not-a-row 7.1 | audit complaints 38.5 (16.0 high)
 ```
+
+**Correction, 6 December (Fable).** The mismatch rates above (3% for catalog, print and body rows,
+26% for freehand and catch-up rows) were counted with the engine's own check, which reads a row's
+timing from its wording. Read one by one, about 10 of the 15 mismatches on the two recorded forties
+are false alarms, and the check reads freehand wording worse than template wording. Treat the gap
+as partly the check. The counts of answered and open requests in this file do not depend on it.
+See `scripts/smoke-evidence/MEASURE-freehand-heals-2026-12-06.md`, section 5.
