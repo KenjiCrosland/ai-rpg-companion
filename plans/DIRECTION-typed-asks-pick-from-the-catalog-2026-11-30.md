@@ -142,12 +142,38 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   3 and 4 (templates for what was asked) or item 5 (a sounder freehand writer), not the order of
   calls.** Whatever is next is measured as two arms over several fresh rolls of the same sheets
   before it is ordered; a recorded forty is one roll.
-- **Next: four templates for what GMs asked, offered through the pick only. The current work
-  order,** `plans/HANDOFF-four-templates-for-what-gms-asked-2026-12-05.md`: parry, slowing-strike and
-  crushing-hold in print's words, and kill-mend. Probe:
-  `scripts/smoke-evidence/PROBE-new-templates-2026-12-05.md` (the pick named each for its request
-  and for no other, 82 calls). **After it: the name-match deletion below**, which the owner has
-  agreed goes.
+- **Then four templates for what GMs asked, offered through the pick only. Done, landed 6
+  December** (`scripts/smoke-evidence/HANDOFF-four-templates-2026-12-06.md`; Fable's check: the 41
+  changed tapes are what the report says, three mutations of Fable's choosing went red, both
+  forties replay exactly). Parry, slowing-strike and crushing-hold in print's words, and kill-mend.
+  Over the arms and two twelves the pick called a new template exact 16 times and 11 were placed
+  (Parry 4, the heal on a kill 7, the crushing hold 1). On three fresh rolls of four GM sheets:
+  answered 5.0 to 6.0 per set, open 4.3 to 2.7. **What it showed that is still open:** the slow
+  was called exact twice and never tried, because a rider needs the action seat although it adds
+  no row; on half the twelve the pick never ran, because the request had been filed as a
+  description or credited early to a body row by shared words; and every heal on a kill reads
+  "mismatch" on the scoreboard, which is the timing reader below, not the row.
+- **Two corrections to what Fable wrote earlier.** (1) Print does have a heal on a kill: the
+  Will-o'-Wisp's Consume Life, 10 (3d6) at CR 2. The probe write-up of 5 December says print has
+  none; a search missed it. `kill-mend` is to be sized to it (half a hit). (2) **"A freehand row
+  is a mismatch 26% of the time against 3%" (above) was counted with a check that reads a row's
+  timing from its wording** (`rowWhen` / `rowOften`). Read one by one, about 10 of the 15
+  mismatches on the two forties are false alarms, and the check reads freehand wording worse than
+  template wording, so part of that gap is the check. The audit's flag rates of 30 November (68%
+  against 2%) were measured another way and stand. Measured in
+  `scripts/smoke-evidence/MEASURE-freehand-heals-2026-12-06.md`, section 5.
+- **Next: a freehand row heals its monster only the ways print does. The current work order,**
+  `plans/HANDOFF-freehand-heals-follow-print-2026-12-06.md`, after the owner found two broken heal
+  traits in his own use (a heal whenever anything nearby takes Fire damage; a heal on every hit).
+  This is item 5, a sounder freehand writer, taken one fault at a time: the writer says when its
+  row heals, as a field on the row, and the engine refuses what print never does.
+- **After it: the word matches that decide meaning.** Three found so far, one kind of fault: the
+  name-match deletion below (the owner has agreed it goes); a row credited with a request early,
+  by shared words (30 of 100 requests on the two forties never reach the invent call or the pick);
+  and the timing reader that marks a request "mismatch". Each wants a call's answer in its place.
+- **Template leads for a later round:** a heal from the creature's own attack, limited to the
+  first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
+  on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.
 - **An existing fault found on the way, not fixed:** the pass that removes rows against a "can't"
   clause deletes a row whose NAME shares a word with the clause (`nameHit`, the lacks sweep in
   `generate.mjs`). "Can't leave the river" removed a lure named "River's Lure". A word match
