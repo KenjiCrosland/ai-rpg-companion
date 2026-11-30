@@ -1,0 +1,466 @@
+diff --git a/src/tools/statblock-generator/reskin/__tests__/a-typed-request-picks-from-the-catalog.spec.js b/src/tools/statblock-generator/reskin/__tests__/a-typed-request-picks-from-the-catalog.spec.js
+index c3acf70e..c338bdde 100644
+--- a/src/tools/statblock-generator/reskin/__tests__/a-typed-request-picks-from-the-catalog.spec.js
++++ b/src/tools/statblock-generator/reskin/__tests__/a-typed-request-picks-from-the-catalog.spec.js
+@@ -9,7 +9,7 @@
+  * the seat is fitted from its invented idea exactly as before.
+  */
+ import { generateReskin } from '../generate.mjs';
+-import { buildPickPrompt, validatePick, validatePickResponse, seatPicks } from '../pick-from-catalog.mjs';
++import { buildPickPrompt, validatePick, validatePickResponse, seatOrder } from '../pick-from-catalog.mjs';
+ 
+ const PICK_HEAD = 'A game master typed a monster. The numbered requests below are things they typed';
+ const FIT_HEAD = "A monster's signature ability has been described in plain words";
+@@ -23,19 +23,25 @@ const menuIds = (p) => [...p.matchAll(/^- ([a-z0-9:-]+) \[/gm)].map((m) => m[1])
+  * `pick(requests)` answers the pick call (or throws); `accept(prompt)` says whether the template step
+  * takes the one template it is shown. Every other template-step prompt is refused.
+  */
+-const build = async ({ requests, actionAnchor = null, traitAnchor = null, pick = () => ({ picks: [] }), accept = () => true }) => {
++const build = async ({ requests, actionAnchor = null, traitAnchor = null, pick = () => ({ picks: [] }), accept = () => true, traitTemplate = null, traitWrites = null }) => {
+   const concept = `a fey knight who ${requests.join(' and ')}`;
+-  let cached = null; const asked = { pick: [], fit: [], seat: [] };
++  let cached = null; const asked = { pick: [], fit: [], seat: [], idea: [] };
+   const sheet = await generateReskin({
+     mechanics: [], archetype: 'brute', concept, userConcept: concept, cr: 5, fixedName: 'Fey Knight',
+     path: { path: 'homebrew', print_body: null, relation: null, class: null },
+-  }, async (p0) => {
++  }, async (p0, validate) => {
+     const p = typeof p0 === 'string' ? p0 : JSON.stringify(p0);
+     if (p.startsWith(PICK_HEAD)) { asked.pick.push(p); return JSON.stringify(pick(requests)); }
+     if (p.startsWith('A game master typed a monster and the sheet')) return JSON.stringify({ sorted: [] });
+     if (p.startsWith('You are repairing the ABILITIES')) return JSON.stringify(EMPTY);
+     if (/"hold_shape": \{"shape"/.test(p)) return JSON.stringify({ shoots: { yes: false, because: '' }, is_a_swarm: { yes: false, because: '' }, hold_shape: { shape: 'none', because: '' }, casts: { yes: false, because: '' } });
+     if (p.startsWith('You are inventing the SIGNATURE ability')) {
++      asked.idea.push(p);
++      const traitIdea = { idea: 'Its hide is thick and hard to cut through.', section: 'trait', trigger: 'always', effect: 'defense', family: 'brute', ...(traitAnchor ? { clause: traitAnchor } : {}) };
++      // the form asks for the trait alone, and a model answers that way; the real client refuses an
++      // answer its validator rejects, so this one does too
++      const out = p.includes('invent ONLY the trait') ? JSON.stringify({ trait: traitIdea }) : null;
++      if (out) { if (validate && !validate(out)) throw new Error('Failed to generate a valid response.'); return out; }
+       return JSON.stringify({
+         action: { idea: 'It cuts a ring of silver light around itself.', section: 'action', trigger: 'save', effect: 'damage', family: 'brute', ...(actionAnchor ? { clause: actionAnchor } : {}) },
+         trait: { idea: 'Its hide is thick and hard to cut through.', section: 'trait', trigger: 'always', effect: 'defense', family: 'brute', ...(traitAnchor ? { clause: traitAnchor } : {}) },
+@@ -45,9 +51,15 @@ const build = async ({ requests, actionAnchor = null, traitAnchor = null, pick =
+       asked.fit.push(p);
+       const ids = menuIds(p);
+       if (ids.length === 1 && accept(p)) return JSON.stringify({ template: ids[0], because: 'the request', asked: '', name: 'Silver Step' });
++      if (traitTemplate && ids.includes(traitTemplate)) return JSON.stringify({ template: traitTemplate, because: 'the trait', asked: requests[1] ?? '', name: 'Hard Hide' }); // a real answer quotes the request it serves
+       return JSON.stringify({ template: null, declined_because: 'no_fit', closest: null, missing: 'nothing offered' });
+     }
+-    if (p.startsWith('You are writing ONE ability')) { asked.seat.push(p); return JSON.stringify(EMPTY); }
++    if (p.startsWith('You are writing ONE ability')) {
++      asked.seat.push(p);
++      if (traitWrites && /write a trait|a trait\b/i.test(p)) return JSON.stringify({ traits: [{ name: 'Snarl of the Wounded', trigger: 'While the knight is Bloodied',
++        effect: 'creatures within 10 feet of it have Disadvantage on attack rolls against creatures other than the knight', imposes: null, condition_relation: 'none', acts: null, heals: false, mechanics: 1, quantities: 0, passive_effect: 'threat' }] });
++      return JSON.stringify(EMPTY);
++    }
+     const rk = keysOf(p, 'renames');
+     if (rk.length || !cached) {
+       cached = JSON.stringify({ name: 'Fey Knight', type: 'Fey', size: 'Medium', alignment: 'Neutral', senses: '', languages: '',
+@@ -88,14 +100,10 @@ describe('the prompt and the validator', () => {
+   test('a template named for two requests is kept once, for the earliest', () => {
+     expect(v([{ request: 2, template: 'blink', fit: 'exact' }, { request: 1, template: 'blink', fit: 'exact' }]).kept).toEqual([{ n: 1, request: 'a', template: 'blink' }]);
+   });
+-  test('a seat takes the pick for its own request, then a seat answering none, never one answering another', () => {
+-    const seats = (a, t) => [{ seat: 'action', anchor: a, carries: ['action', 'bonus_action', 'reaction', 'rider'] }, { seat: 'trait', anchor: t, carries: ['trait', 'reaction'] }];
+-    const sec = () => 'reaction';
+-    expect(Object.keys(seatPicks([{ n: 1, request: 'a', template: 'x' }], seats('b', 'a'), sec).bySeat)).toEqual(['trait']);
+-    expect(Object.keys(seatPicks([{ n: 1, request: 'a', template: 'x' }], seats('b', null), sec).bySeat)).toEqual(['trait']);
+-    expect(seatPicks([{ n: 1, request: 'a', template: 'x' }], seats('b', 'c'), sec).bySeat).toEqual({});
+-    expect(seatPicks([{ n: 1, request: 'a', template: 'x' }], seats(null, null), () => 'bonus_action').bySeat.action).toBeTruthy(); // the trait seat places no bonus action
+-    expect(seatPicks([{ n: 1, request: 'a', template: 'x' }], [seats(null, null)[1]], () => 'bonus_action').bySeat).toEqual({});
++  test('a seat is chosen by what it can place: a reaction prefers the trait seat', () => {
++    expect(seatOrder('trait')).toEqual(['trait']);
++    for (const sec of ['action', 'bonus_action', 'rider']) expect(seatOrder(sec)).toEqual(['action']);
++    expect(seatOrder('reaction')).toEqual(['trait', 'action']);
+   });
+ });
+ 
+@@ -129,11 +137,6 @@ describe('through the pipeline', () => {
+     expect(rows(sheet).find((e) => e.template === 'blink')).toMatchObject({ picked: true });
+   });
+ 
+-  test('a pick is not tried when every seat that could carry it answers another request', async () => {
+-    const { sheet, asked } = await build({ requests: [TELEPORT, SCARY, HITS], actionAnchor: 2, traitAnchor: 3, pick: blinkFor(1) });
+-    expect(asked.fit.some((p) => menuIds(p).length === 1 && menuIds(p)[0] === 'blink')).toBe(false);
+-    expect(rows(sheet).some((e) => e.picked)).toBe(false);
+-  });
+ 
+   test('when the template step refuses the pick, the seat is fitted exactly as without one', async () => {
+     const a = await build({ requests: [TELEPORT, SCARY], actionAnchor: 1, pick: blinkFor(1), accept: () => false });
+@@ -155,6 +158,72 @@ describe('through the pipeline', () => {
+     expect(JSON.stringify(a.sheet.sections)).toBe(JSON.stringify(b.sheet.sections));
+   });
+ 
++  test('the pick comes before the invent call, and a confirmed action pick tells it the action seat is taken', async () => {
++    const { sheet, asked } = await build({ requests: [TELEPORT, SCARY], pick: blinkFor(1) });
++    expect(asked.pick).toHaveLength(1); expect(asked.idea).toHaveLength(1);
++    const p = asked.idea[0];
++    expect(p).not.toMatch(new RegExp(`^\\d+\\. "${TELEPORT}"`, 'm')); // the answered request is not handed on
++    expect(p).toMatch(new RegExp(`^1\\. "${SCARY}"`, 'm'));
++    expect(p).toMatch(/^- \[Bonus Actions\] Silver Step \(Recharge 4-6\): /m); // the picked row is shown
++    expect(p).toMatch(/BUILD THIS: the ACTION seat is already filled by the row "Silver Step \(Recharge 4-6\)" above/);
++    const reply = p.slice(p.lastIndexOf('Return ONLY JSON: '));
++    expect(reply.startsWith('Return ONLY JSON: {"trait": {')).toBe(true);
++    expect(reply).toMatch(/"family": "<\.\.\.>", "clause": <required: the NUMBER 1-1 of the ask this answers, or 0 for none>\}/);
++    expect(asked.fit.filter((q) => menuIds(q).length === 1 && menuIds(q)[0] === 'blink')).toHaveLength(1); // one template-step call per confirmed pick
++    expect(rows(sheet).find((e) => e.template === 'blink')).toMatchObject({ sec: 'Bonus Actions', picked: true, clauseBy: 'pick', clause: TELEPORT });
++  });
++
++  test('a confirmed trait pick leaves only the action to invent', async () => {
++    const { sheet, asked } = await build({ requests: [SCARY, TELEPORT], pick: () => ({ picks: [{ request: 1, template: 'bloodied-fury', fit: 'exact' }] }) });
++    const p = asked.idea[0];
++    const reply = p.slice(p.lastIndexOf('Return ONLY JSON: '));
++    expect(reply.startsWith('Return ONLY JSON: {"action": {')).toBe(true);
++    expect(reply).not.toMatch(/"trait": \{/);
++    expect(p).not.toMatch(new RegExp(`^\\d+\\. "${SCARY}"`, 'm'));
++    expect(rows(sheet).find((e) => e.template === 'bloodied-fury')).toMatchObject({ sec: 'Traits', picked: true });
++  });
++
++  test('a reaction pick takes the trait seat when it is free and the action seat when it is not', async () => {
++    const free = await build({ requests: [TELEPORT, SCARY], pick: () => ({ picks: [{ request: 1, template: 'interpose', fit: 'exact' }] }) });
++    expect(free.asked.idea[0].slice(free.asked.idea[0].lastIndexOf('Return ONLY JSON: ')).startsWith('Return ONLY JSON: {"action": {')).toBe(true); // the trait seat holds it
++    const taken = await build({ requests: [SCARY, TELEPORT], pick: () => ({ picks: [{ request: 1, template: 'bloodied-fury', fit: 'exact' }, { request: 2, template: 'interpose', fit: 'exact' }] }) });
++    expect(rows(taken.sheet).filter((e) => e.picked).map((e) => e.template).sort()).toEqual(['bloodied-fury', 'interpose']);
++  });
++
++  test('when the template step refuses a pick, the next exact pick that fits the seat is tried', async () => {
++    const { sheet, asked } = await build({ requests: [TELEPORT, SCARY, HITS], pick: () => ({ picks: [{ request: 1, template: 'blink', fit: 'exact' }, { request: 3, template: 'self-invisibility', fit: 'exact' }] }), accept: (p) => menuIds(p)[0] !== 'blink' });
++    expect(asked.fit.filter((q) => menuIds(q).length === 1).map((q) => menuIds(q)[0])).toEqual(['blink', 'self-invisibility']);
++    expect(rows(sheet).find((e) => e.picked)).toMatchObject({ template: 'self-invisibility', clause: HITS });
++  });
++
++  test('with the action seat taken, a trait idea that names a remaining request binds the row written for it', async () => {
++    // A catalog row placed in either seat is not bound to the request its idea named; a written row
++    // is, through the idea's request number. In the new form that number counts only the requests
++    // left after the pick, so "1" here is SCARY, not TELEPORT.
++    const { sheet } = await build({ requests: [TELEPORT, SCARY], pick: blinkFor(1), traitAnchor: 1, traitWrites: true }); // the writer names no request: the binding is the idea's number
++    const r = rows(sheet).find((e) => e.name === 'Snarl of the Wounded');
++    expect(r).toBeTruthy();
++    expect(r.clauseId).toBeTruthy();
++    expect(sheet.generation.ledger.find((e) => e.clause === SCARY)).toMatchObject({ status: 'answered', row: 'Snarl of the Wounded' });
++  });
++
++  test('the pick sees a template whose body question nobody answered; an ordinary seat does not', async () => {
++    const { asked } = await build({ requests: ['teleports short distances', SCARY], pick: none, accept: () => false });
++    expect(menuIds(asked.pick[0])).toContain('blink');
++    for (const q of asked.fit) expect(menuIds(q)).not.toContain('blink');
++  });
++
++  test('with no confirmed pick the invent prompt is the one it always was', async () => {
++    const failed = await build({ requests: [TELEPORT, SCARY], pick: () => { throw new Error('down'); } });
++    const nothing = await build({ requests: [TELEPORT, SCARY], pick: none });
++    const refused = await build({ requests: [TELEPORT, SCARY], pick: blinkFor(1), accept: () => false });
++    expect(nothing.asked.idea).toEqual(failed.asked.idea);
++    expect(refused.asked.idea).toEqual(failed.asked.idea);
++    const p = failed.asked.idea[0]; const at = p.indexOf('\nCONCEPT: ');
++    expect(p.slice(at - 1, at)).not.toBe('\n'); // the sheet runs straight into the concept: nothing was added for an empty pick
++    expect(failed.asked.idea[0].slice(failed.asked.idea[0].lastIndexOf('Return ONLY JSON: '))).toMatch(/^Return ONLY JSON: \{"action": \{.*\}, "trait": \{/s);
++  });
++
+   test('interpose is offered to the pick on a body without the warden style, and not to an ordinary seat', async () => {
+     const { asked } = await build({ requests: [TELEPORT, SCARY], pick: none, accept: () => false });
+     expect(menuIds(asked.pick[0])).toContain('interpose');
+diff --git a/src/tools/statblock-generator/reskin/generate.mjs b/src/tools/statblock-generator/reskin/generate.mjs
+index 34313741..468d2f85 100644
+--- a/src/tools/statblock-generator/reskin/generate.mjs
++++ b/src/tools/statblock-generator/reskin/generate.mjs
+@@ -12,7 +12,7 @@ import { DONORS } from './donors.mjs'; // probe C's donor pin only
+ import { honestSpeed, honestLanguages, honestAttackNames, honestFireDefenses, materialVulnerability, ANATOMY } from './header.mjs';
+ import { renderStatblock2024 } from '../format-2024/render.mjs';
+ import printBlocks from '@/data/srd52-monsters.json';
+-import { attackDamageTypeOf, clauseAsksACurse, declaredBodyFacts, templateExcludedBy, sheetEngines, conditionsImposedTwice, bandFor, composedReason, leadForSeat, composedCandidates, gateStandsDown, LINE_MOVE, orderByStamps, NOVA_CAP, liveBodyRequirements, readBodyVerdicts, templatesFor, shapesForAsked, renderTemplate, AUGMENTATION_KINDS, coveredBySheet, fallbackMenu, rankByVerb, conceptVerbs, valueCheck, SEAT_DEFAULT_TRAIT, MECHANIC_OWED_TRAIT, TEMPLATE_BY_ID, buildIdeaPrompt, validateIdeaResponse, parseIdeas, buildFitPrompt, validateFitResponse, parseFit, TEMPLATES, blindDealable, UTILITY, gateOf, saveStatsFor, conditionEarnedByDamage, splitMinorClause, isPlaceholderRowName, significantWords, citationsIn, mayCurseUnasked} from './templates.mjs';
++import { attackDamageTypeOf, clauseAsksACurse, declaredBodyFacts, templateExcludedBy, sheetEngines, conditionsImposedTwice, bandFor, composedReason, leadForSeat, composedCandidates, gateStandsDown, LINE_MOVE, orderByStamps, NOVA_CAP, liveBodyRequirements, readBodyVerdicts, templatesFor, shapesForAsked, renderTemplate, AUGMENTATION_KINDS, coveredBySheet, fallbackMenu, rankByVerb, conceptVerbs, valueCheck, SEAT_DEFAULT_TRAIT, MECHANIC_OWED_TRAIT, TEMPLATE_BY_ID, buildIdeaPrompt, validateIdeaResponse, validateTraitOnlyIdeaResponse, parseIdeas, buildFitPrompt, validateFitResponse, parseFit, TEMPLATES, blindDealable, UTILITY, gateOf, saveStatsFor, conditionEarnedByDamage, splitMinorClause, isPlaceholderRowName, significantWords, citationsIn, mayCurseUnasked} from './templates.mjs';
+ import { drawLibraryRow, nameHash, curseEffectFor } from './library.mjs';
+ import { cardBudget } from './card-budgets.mjs';
+ import { lintStatblock, EMPTY_SAVE_OUTCOME, saveIsUnrollable } from '../format-2024/lint.mjs';
+@@ -53,7 +53,7 @@ import { capsFix2024, applyCorrections as applyTextFixes, DETERMINISTIC_TEXT_RUL
+ import { printSelfReference, tailNamesKind } from './print-names.mjs';
+ import { printRowsFor, asksPrintChanges, buildPrintChangesPrompt, validatePrintChangesResponse, validatePrintChanges } from './print-changes.mjs';
+ import { buildSortPrompt, rowsForSort, validateSortResponse, validateSort } from './sort-asks.mjs';
+-import { buildPickPrompt, pickMenuLines, validatePickResponse, validatePick, seatPicks } from './pick-from-catalog.mjs';
++import { buildPickPrompt, pickMenuLines, validatePickResponse, validatePick, seatOrder } from './pick-from-catalog.mjs';
+ import CORPUS_FOR_SELF_REF from '@/data/srd52-monsters.json';
+ import { anatomyIn } from './header.mjs';
+ import { mechanicUnkept, honestNouns, claimWordIn } from './name-claims.mjs';
+@@ -6812,6 +6812,13 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+     // no-op that the whole suite passed. Same class as the `gmAsked`/`askWhy` scope bug
+     // of 2026-10-18; caught here by checking the scope rather than trusting green.
+     let openAsksT = [];
++    // THE INVENT CALL RUNS AFTER THE PICK (work order of 4 December). It used to run here, before the
++    // template step was defined, so the pick came after both seats were invented and tied to requests
++    // and half its exact picks had no seat to go to. It is the same block, called below once the pick
++    // has confirmed what it can. `taken` says what the pick holds: the requests it answers are not
++    // handed to this call, the picked rows are shown after the sheet, and only a free seat is asked
++    // for. With nothing taken, the prompt is the one it has always been.
++    const runIdeaCall = async (taken = { withheld: new Set(), pickedRows: [], actionTaken: null, traitTaken: false }) => {
+     try {
+       // 1e, THE IDEA STARTS FROM THE GM'S CLAUSE ON A PRINT BODY (critic's ruling,
+       // 2026-10-20). The hydra's idea was about fanning bites when the GM had
+@@ -6858,13 +6865,14 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+       // the call to name nothing. The reader keeps its full list and its ordering for the
+       // seats; the FILTER belongs here, on the clause call's own declared `kind`, which
+       // is a field and not a reading of the GM's words.
+-      const openClausesT = unansweredClauses({ anyPath: true }).filter((c) => c.kind === 'mechanical' && !c.head);
++      const openAllT = unansweredClauses({ anyPath: true }).filter((c) => c.kind === 'mechanical' && !c.head);
++      const openClausesT = openAllT.filter((c) => !taken.withheld.has(c.handed)); // a request the pick answered is not handed on
+       openAsksT = openClausesT;
+-      const headsDropped = unansweredClauses({ anyPath: true }).length - openClausesT.length;
++      const headsDropped = unansweredClauses({ anyPath: true }).length - openAllT.length;
+       if (openClausesT.length) trace('open asks handed to the idea call:', `${openClausesT.map((c) => `"${c.handed}"${c.mechanic ? ` [${c.mechanic}]` : ''}`).join(' · ')}${headsDropped ? ` (${headsDropped} descriptive head(s) withheld — the call is shown asks, not the creature)` : ''}`);
+       else trace('open asks handed to the idea call:', `none — the record holds no unanswered MECHANICAL clause${headsDropped ? ` (${headsDropped} descriptive head(s) withheld)` : ''}; the call rolls unanchored as before`);
+       const rawIdea = await callLLM(buildIdeaPrompt({ openClauses: openClausesT, askedMechanic: options.askedMechanic ?? null, // ONE call answers both seats, so there is no seat to lead by here — the per-seat lead belongs in fitSeat. Telling this call BOTH clause asks is a separate change (see plans/the-ask-lands-2026-10-27.md).
+-         bodyRequirements: bodyReqsT, owedClause: owedClauseForIdea(), name: p.name, cr, concept: readPhrases(concept), sheetLines: sheetSoFarT, seats: seatsT, energy: options.energy ?? null, wantTrait: traitWildcardAllowed, engines: enginesT, verbs: conceptVerbs(`${options.userConcept ?? concept} ${seatsT?.action ?? ''} ${seatsT?.trait ?? ''}`) }), validateIdeaResponse);
++         bodyRequirements: bodyReqsT, owedClause: owedClauseForIdea(), name: p.name, cr, concept: readPhrases(concept), sheetLines: sheetSoFarT, seats: seatsT, energy: options.energy ?? null, wantTrait: traitWildcardAllowed && !taken.traitTaken, pickedRows: taken.pickedRows, actionTaken: taken.actionTaken, engines: enginesT, verbs: conceptVerbs(`${options.userConcept ?? concept} ${seatsT?.action ?? ''} ${seatsT?.trait ?? ''}`) }), taken.actionTaken ? validateTraitOnlyIdeaResponse : validateIdeaResponse);
+       ideasT = parseIdeas(rawIdea, openClausesT.map((c) => c.handed));
+       for (const seatN of ['action', 'trait']) {
+         const got = ideasT?.[seatN]; if (!got) continue;
+@@ -6922,6 +6930,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+     } catch (e7) {
+       trace('signature idea call failed —', `${e7?.message ?? e7}; the library stands in`);
+     }
++    };
+     // ONE VERB, ONE BIND (critic 2026-09-29: "erupts" bound a ground-burst action AND
+     // a bloodied-burst trait): the concept keys the action bound are spent, and the
+     // trait seat reads the concept with those words masked
+@@ -8345,47 +8354,6 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+       if (!raw) return 'the call offered no quote, and the key table finds no verb either';
+       return `the call quoted "${raw}", which is not in the GM's own words (every significant word must be), and the key table finds no verb either`;
+     };
+-    // THE PICK (work order of 3 December). Before either seat is fitted, one call is shown the GM's
+-    // own requests — the list the idea call was handed — and the whole legal catalog, with no
+-    // invented idea, and names a template for each request or none. A template it calls EXACT is
+-    // tried in a seat (`seatPicks`) and put to the template step as the second judge; if that step
+-    // refuses, the seat is fitted with its invented idea exactly as before. A failed call is no pick.
+-    const pickSeats = [
+-      ...(pendingWildcard && !floatingOrb && wildcardAllowed && !printPlain && ideasT?.action ? [{ seat: 'action', anchor: ideasT.action.clause ?? null, carries: ['action', 'bonus_action', 'reaction', 'rider'] }] : []),
+-      ...(traitWildcardAllowed && !printPlain && ideasT?.trait ? [{ seat: 'trait', anchor: ideasT.trait.clause ?? null, carries: ['trait', 'reaction'] }] : []),
+-    ];
+-    let picksBySeat = {};
+-    if (openAsksT.length && pickSeats.length) {
+-      const shippedNow = new Set(Object.values(sections).flat().flatMap((e2) => [e2.template, e2.seed]).filter(Boolean));
+-      const pickLegal = (t) => !shippedNow.has(t.id) && renderTemplate(t, ctxT, {}, { blind: true }) !== null
+-        && !(t.id === 'guarded-stance' && guardedStanceIsIllegal(monster.ac ?? scaled.ac));
+-      const pickCtx = { ...ctxT, section: null, trigger: null, text: String(options.userConcept ?? concept ?? ''), imposed: imposedT, gmAsked: true };
+-      const pickList = templatesFor(pickCtx).filter(pickLegal);
+-      // THE OWNER'S D1 (3 December): `interpose` is offered to the pick on any body. Its text no longer
+-      // names "a creature that it guards", so the warden gate protects nothing in it, and taste stands
+-      // down when the GM asks. Only this list changes; an ordinary seat's list still needs the warden.
+-      if (!pickList.some((t) => t.id === 'interpose')) {
+-        const iv = templatesFor({ ...pickCtx, style: 'warden' }).find((t) => t.id === 'interpose');
+-        if (iv && pickLegal(iv)) pickList.push(iv);
+-      }
+-      const menuLinesP = pickMenuLines(pickList, cr);
+-      const offeredIds = pickList.filter((t) => menuLinesP.some((l) => l.startsWith(`- ${t.id} [`))).map((t) => t.id);
+-      const requestsP = openAsksT.map((c) => c.handed);
+-      try {
+-        const rawP = await callLLM(buildPickPrompt({ name: p.name, cr, type: p.type ?? options.resolvedType ?? '', typed: String(options.userConcept ?? concept ?? ''),
+-          rows: rowsForSort(Object.fromEntries(Object.entries(sections).map(([k, es]) => [k, (es ?? []).filter((e2) => e2 !== pendingWildcard)]))), requests: requestsP, menuLines: menuLinesP }), validatePickResponse);
+-        const { kept, seen } = validatePick(rawP, { requests: requestsP, templateIds: offeredIds });
+-        for (const v of seen) trace('pick:', `"${v.request}" — ${v.template ?? 'none'}${v.fit ? ` (${v.fit})` : ''}${v.why ? `; not acted on: ${v.why}` : '; kept'}${v.missing ? ` — missing: ${v.missing.slice(0, 100)}` : ''}`);
+-        const seated = seatPicks(kept, pickSeats, (id) => TEMPLATE_BY_ID.get(id)?.section ?? null);
+-        for (const u of seated.unseated) trace('pick not tried:', `"${u.pick.request}" -> ${u.pick.template}: ${u.why}`);
+-        for (const [seatP, pk] of Object.entries(seated.bySeat)) {
+-          const c = openAsksT.find((x) => x.handed === pk.request);
+-          const rec = (clauseRecord ?? []).find((x) => c?.id && x.id === c.id);
+-          picksBySeat[seatP] = { template: TEMPLATE_BY_ID.get(pk.template), request: { id: c?.id ?? null, text: pk.request, mechanic: c?.mechanic ?? null, shape: c?.shape ?? null, when: rec?.askWhen ?? null, often: rec?.askOften ?? null } };
+-          trace('pick tried in a seat:', `${seatP} — "${pk.request}" -> ${pk.template}`);
+-        }
+-      } catch (eP) { trace('pick call failed —', `${eP?.message ?? eP}; the seats are fitted from their invented ideas, as before the pick existed`); picksBySeat = {}; }
+-    }
+     // WHERE A RIDER WOULD LAND, AND THE THREE STRUCTURAL CHECKS THAT CAN REFUSE IT (no row to ride,
+     // the same trigger already on the host, a pull or push on a row that holds or repeats). One
+     // definition, read by the rider weld below and by the pick before a picked rider is kept
+@@ -8404,17 +8372,75 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+       const pushOnHold = !!host && !dupTrig && riderMoves && (hostHolds || hostRepeats);
+       return { wantRanged, host, riderTrig, dupTrig, riderMoves, hostHolds, hostRepeats, pushOnHold };
+     };
+-    const fitSeatOrPick = async (seat, idea) => {
+-      const pk = picksBySeat[seat];
+-      if (pk?.template) {
+-        const got = await fitSeat(seat, { idea: pk.request.text, clause: pk.request.text, section: pk.template.section, trigger: pk.template.trigger ?? null, effect: pk.template.effect ?? null }, pk);
++    // THE PICK, AND ITS CONFIRMATION, BEFORE THE INVENTION (work orders of 3 and 4 December). One call
++    // is shown the GM's own requests and the whole legal catalog, with no invented idea, and names a
++    // template for each request or none. A template it calls EXACT claims the seat that can place it
++    // (`seatOrder`) and is confirmed there by the template step, with the rider weld's own checks for
++    // a rider. A refusal releases the seat for the next exact pick that fits it. Only then is the
++    // invent call made, told what is taken. A failed pick call is no pick: the sheet is built as before.
++    const pickSeats = [
++      ...(pendingWildcard && !floatingOrb && wildcardAllowed && !printPlain ? ['action'] : []),
++      ...(traitWildcardAllowed && !printPlain ? ['trait'] : []),
++    ];
++    const pickRequestsT = unansweredClauses({ anyPath: true }).filter((c) => c.kind === 'mechanical' && !c.head); // the list the invent call is handed
++    const confirmedT = {}; // seat -> { pick, got }
++    if (pickRequestsT.length && pickSeats.length) {
++      const shippedNow = new Set(Object.values(sections).flat().flatMap((e2) => [e2.template, e2.seed]).filter(Boolean));
++      const pickLegal = (t) => !shippedNow.has(t.id) && renderTemplate(t, ctxT, {}, { blind: true }) !== null
++        && !(t.id === 'guarded-stance' && guardedStanceIsIllegal(monster.ac ?? scaled.ac));
++      // THE OWNER'S D1 (4 December): the body judgement rides on the invent call, which now comes
++      // after the pick, so the pick's list is built with it set aside, the way `liveBodyRequirements`
++      // asks which body questions are worth putting. The pick and the template step are the judges.
++      const bodySetAside = new Proxy({}, { get: () => true, has: () => true });
++      const pickCtx = { ...ctxT, section: null, trigger: null, text: String(options.userConcept ?? concept ?? ''), imposed: imposedT, gmAsked: true, bodyVerdicts: bodySetAside };
++      const pickList = templatesFor(pickCtx).filter(pickLegal);
++      // THE OWNER'S D1 (3 December): `interpose` is offered to the pick on any body.
++      if (!pickList.some((t) => t.id === 'interpose')) {
++        const iv = templatesFor({ ...pickCtx, style: 'warden' }).find((t) => t.id === 'interpose');
++        if (iv && pickLegal(iv)) pickList.push(iv);
++      }
++      const menuLinesP = pickMenuLines(pickList, cr);
++      const offeredIds = pickList.filter((t) => menuLinesP.some((l) => l.startsWith(`- ${t.id} [`))).map((t) => t.id);
++      const requestsP = pickRequestsT.map((c) => c.handed);
++      let kept = [];
++      try {
++        const rawP = await callLLM(buildPickPrompt({ name: p.name, cr, type: p.type ?? options.resolvedType ?? '', typed: String(options.userConcept ?? concept ?? ''),
++          rows: rowsForSort(Object.fromEntries(Object.entries(sections).map(([k, es]) => [k, (es ?? []).filter((e2) => e2 !== pendingWildcard)]))), requests: requestsP, menuLines: menuLinesP }), validatePickResponse);
++        const v = validatePick(rawP, { requests: requestsP, templateIds: offeredIds });
++        kept = v.kept;
++        for (const x of v.seen) trace('pick:', `"${x.request}" — ${x.template ?? 'none'}${x.fit ? ` (${x.fit})` : ''}${x.why ? `; not acted on: ${x.why}` : '; kept'}${x.missing ? ` — missing: ${x.missing.slice(0, 100)}` : ''}`);
++      } catch (eP) { trace('pick call failed —', `${eP?.message ?? eP}; the seats are fitted from their invented ideas, as before the pick existed`); kept = []; }
++      for (const pk of kept) {
++        const tpl = TEMPLATE_BY_ID.get(pk.template);
++        const seatP = seatOrder(tpl?.section).find((x) => pickSeats.includes(x) && !confirmedT[x]);
++        if (!seatP) { trace('pick not tried:', `"${pk.request}" -> ${pk.template}: ${seatOrder(tpl?.section).some((x) => pickSeats.includes(x)) ? 'every seat that could place it is taken' : 'no seat on this sheet places it'}`); continue; }
++        const c = pickRequestsT.find((x) => x.handed === pk.request);
++        const rec = (clauseRecord ?? []).find((x) => c?.id && x.id === c.id);
++        const pick = { template: tpl, request: { id: c?.id ?? null, text: pk.request, mechanic: c?.mechanic ?? null, shape: c?.shape ?? null, when: rec?.askWhen ?? null, often: rec?.askOften ?? null } };
++        trace('pick tried in a seat:', `${seatP} — "${pk.request}" -> ${pk.template}`);
++        const got = await fitSeat(seatP, { idea: pick.request.text, clause: pick.request.text, section: tpl.section, trigger: tpl.trigger ?? null, effect: tpl.effect ?? null }, pick);
+         const landing = got?.section === 'Rider' ? riderLanding(got) : null;
+         const refusedAt = !landing ? null : !landing.host ? 'the sheet has no attack row for it to ride'
+           : landing.dupTrig ? `"${landing.host.name}" already carries a rider with the same trigger` : landing.pushOnHold ? `it moves the target, and "${landing.host.name}" holds the target or is repeated by the Multiattack` : null;
+-        if (got && refusedAt) trace('pick declined at the landing:', `${seat} — "${pk.request.text}" -> ${pk.template.id}: ${refusedAt}, so the weld would refuse it; the seat is fitted with its invented idea as before`);
+-        else if (got) { pickPlaced[seat] = got.row; trace('picked from the catalog:', `${seat} — "${pk.request.text}" -> ${pk.template.id} as "${got.row.name}" (${got.section})`); return got; }
++        if (got && refusedAt) { trace('pick declined at the landing:', `${seatP} — "${pick.request.text}" -> ${tpl.id}: ${refusedAt}, so the weld would refuse it; the seat stays free`); continue; }
++        if (got) { confirmedT[seatP] = { pick, got }; trace('pick confirmed:', `${seatP} — "${pick.request.text}" -> ${tpl.id} as "${got.row.name}" (${got.section}); the invent call is told this seat is taken`); }
+       }
+-      return fitSeat(seat, idea);
++    }
++    {
++      const takenRows = Object.values(confirmedT);
++      await runIdeaCall({
++        withheld: new Set(takenRows.map((x) => x.pick.request.text)),
++        pickedRows: takenRows.map((x) => `- [${x.got.section}] ${x.got.row.name}: ${String(x.got.row.text ?? '').replace(/\s+/g, ' ')}`),
++        actionTaken: confirmedT.action && !confirmedT.trait ? confirmedT.action.got.row.name : null,
++        traitTaken: !!confirmedT.trait, // both taken: the no-trait form, and the action idea it returns is not used
++      });
++    }
++    // A SEAT THE PICK CONFIRMED IS PLACED FROM THAT ANSWER — one template-step call per confirmed
++    // pick, never two. A free seat is fitted from its invented idea as before.
++    const fitSeatOrPick = async (seat, idea) => {
++      const done = confirmedT[seat];
++      if (done) { pickPlaced[seat] = done.got.row; trace('picked from the catalog:', `${seat} — "${done.pick.request.text}" -> ${done.pick.template.id} as "${done.got.row.name}" (${done.got.section})`); return done.got; }
++      return idea ? fitSeat(seat, idea) : null;
+     };
+     // A PICKED ROW A LATER GATE DROPS IS SAID SO (3 December). The rider weld is checked before a pick
+     // is kept; the seat's other gates (the trait ceiling, a taken name, pull-through's verb) are not,
+@@ -8839,7 +8865,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
+     }
+     }
+     if (traitWildcardAllowed) { // an OWED trait seats whether or not the idea call produced one (the claimed gaze owed Vile Appearance and the idea call returned nothing, 2026-09-28)
+-      let traitT = printPlain || !ideasT?.trait ? null : await fitSeatOrPick('trait', ideasT.trait);
++      let traitT = printPlain || (!ideasT?.trait && !confirmedT.trait) ? null : await fitSeatOrPick('trait', ideasT?.trait ?? null);
+       // a trait that SUPERSEDES a chassis row removes it, as an action does (one
+       // body, one mending: Warded Mending replaces the warden's Regeneration) —
+       // on BOTH ship paths, the plain one and the beside-the-owed-row one
+diff --git a/src/tools/statblock-generator/reskin/pick-from-catalog.mjs b/src/tools/statblock-generator/reskin/pick-from-catalog.mjs
+index 6eb04674..9c762c94 100644
+--- a/src/tools/statblock-generator/reskin/pick-from-catalog.mjs
++++ b/src/tools/statblock-generator/reskin/pick-from-catalog.mjs
+@@ -91,26 +91,11 @@ export function validatePick(raw, { requests = [], templateIds = [] } = {}) {
+ }
+ 
+ /**
+- * WHICH SEAT A KEPT PICK IS TRIED IN (work order, 3c). `seats` is the seats the engine is going to
+- * fit, in order: `{ seat, anchor, carries }` — `anchor` is the request the seat's invented idea
+- * answers (or null), `carries` the template sections the seat can place. A pick goes to the seat
+- * anchored to the same request; otherwise to a seat anchored to no request (the owner's D2: what
+- * the GM asked for outranks a surprise row); never to a seat anchored to a different request. One
+- * pick per seat.
+- *
+- * @returns {{ bySeat: Record<string, { n: number, request: string, template: string }>, unseated: Array<{ pick: object, why: string }> }}
++ * WHICH SEAT A KEPT PICK CLAIMS (work order of 4 December). The pick now runs before anything is
++ * invented, so there is no invented idea for it to displace and no anchor to respect: a seat is
++ * chosen by what it can place. The trait seat places only Traits and Reactions; the action seat
++ * places an action, a bonus action, a reaction or a rider welded to an attack. A reaction prefers
++ * the trait seat, so the action seat stays free for the action the invent call will write.
++ * @returns {string[]} the seats to try, in order
+  */
+-export function seatPicks(kept, seats, sectionOf) {
+-  const bySeat = {}; const unseated = [];
+-  for (const pick of kept) {
+-    const section = sectionOf(pick.template);
+-    const free = seats.filter((s) => !bySeat[s.seat] && s.carries.includes(section));
+-    const target = free.find((s) => s.anchor === pick.request) ?? free.find((s) => !s.anchor);
+-    if (target) { bySeat[target.seat] = pick; continue; }
+-    const why = !seats.some((s) => s.carries.includes(section)) ? `no seat on this sheet places a ${section} row`
+-      : !free.length ? 'every seat that could carry it is taken'
+-        : 'every seat that could carry it answers a different request';
+-    unseated.push({ pick, why });
+-  }
+-  return { bySeat, unseated };
+-}
++export const seatOrder = (section) => (section === 'trait' ? ['trait'] : section === 'reaction' ? ['trait', 'action'] : ['action']);
+diff --git a/src/tools/statblock-generator/reskin/templates.mjs b/src/tools/statblock-generator/reskin/templates.mjs
+index 19b30225..6db4dc34 100644
+--- a/src/tools/statblock-generator/reskin/templates.mjs
++++ b/src/tools/statblock-generator/reskin/templates.mjs
+@@ -2877,7 +2877,13 @@ export function conceptVerbs(conceptText) {
+   return [...new Set(rankByVerb(TEMPLATES, conceptText).flatMap((r) => r.concept))];
+ }
+ 
+-export function buildIdeaPrompt({ name, cr, concept, sheetLines, seats = null, energy = null, wantTrait = true, engines = [], verbs = [], owedClause = null, bodyRequirements = [], askedMechanic = null, openClauses = [] }) {
++// The trait idea's reply object, shared by the two-seat form and the action-seat-taken form.
++const TRAIT_REPLY = '{"idea": "<1-2 sentences in the game\'s own language: a passive rule of its body or nature, and make it a memorable one. In the published statblocks about ONE trait IN A HUNDRED fires when the creature is hit (3 of 324). Nearly every published trait is always-on — how it senses, where it can walk, what its body is made of, how it fights, what it ignores — or it happens on its own turn. Do NOT reach for \"when something hits it, the attacker is hurt\" unless the concept is genuinely ABOUT the creature\'s surface (a body of fire, a hide of spines). A tracker, a climber, a thing that is hard to see, a thing that keeps coming: those are traits too>", "trigger": "<...>", "effect": "<...>", "family": "<...>"}';
++// `pickedRows` and `actionTaken` (work order of 4 December): a catalog row the pick placed before this
++// call is shown after the sheet, and when it holds the ACTION seat only the trait is asked for, tied to
++// a request by number like the action is. With neither, the prompt is the one it has always been.
++export function buildIdeaPrompt({ name, cr, concept, sheetLines, seats = null, energy = null, wantTrait = true, engines = [], verbs = [], owedClause = null, bodyRequirements = [], askedMechanic = null, openClauses = [], pickedRows = [], actionTaken = null }) {
++  const clauseField = openClauses.length ? `, "clause": <required: the NUMBER 1-${openClauses.length} of the ask this answers, or 0 for none>` : '';
+   // THE REGISTER, NOT THE LENGTH (owner, 2026-10-27: "tell deepseek this is for
+   // dnd but also to use maximum creativity so then it'll be easier to match to
+   // an existing template... encourage the llm to be creative, thematic,
+@@ -2913,14 +2919,14 @@ BUT THINK LIKE A 5e DESIGNER WHILE YOU DO IT. This has to be something that coul
+ 
+ NO NUMBERS: no dice, no DCs, no distances in feet, no damage amounts, no uses per day. The engine owns every number and will pour your idea into a printed rules shape afterwards — your job is the mechanic and the fiction, in the game's own language.
+ THE SHEET SO FAR (${name}, CR ${cr}) — everything already on it, header and rows:
+-${sheetLines}
++${sheetLines}${pickedRows.length ? `\n${pickedRows.join('\n')}` : ''}
+ CONCEPT: ${concept}
+ ${askedMechanic ? `WHAT THE GM ASKED A ROW TO DO: **${askedMechanic}**. An earlier call read this from the GM's own words, and the catalog has a shape that DOES it — so an idea serving this will be printed as that shape, and an idea that wanders will be fitted to whatever it happens to resemble instead. This is the ask; serve it in your own fiction.` : ''}
+ ${owedClause ? `THE CLAUSE THIS ABILITY IS FOR — the sheet is a PRINTED creature plus what the GM added, and this is what they added. It is the whole reason this sheet is not just the printed monster, and nothing on it answers the clause yet. Invent the ability that makes THIS true of THIS creature; do not describe the creature in general: "${String(owedClause).replace(/"/g, "'")}"
+ ` : ''}${openClauses.length ? `THE GM'S OWN ASKS THAT NOTHING ON THE SHEET ANSWERS YET — each idea you invent must ANSWER ONE OF THESE, and must say WHICH BY ITS NUMBER in its "clause" field:
+ ${openClauses.map((c, i) => `${i + 1}. "${c.handed}"${c.mechanic ? ` — an earlier call read this as asking for: ${c.mechanic}` : ''}`).join('\n')}
+ This is the whole point of the ability. A row that is good in itself and answers none of these is the wrong row: the GM typed these words and is waiting to see them on the page. If two seats are asked for, give them DIFFERENT numbers where there are two to give. "clause" is REQUIRED on every idea: answer the number of the ask it serves, or 0 if it serves none of them.
+-` : ''}${verbs.length ? `THE CONCEPT'S OWN VERBS: ${verbs.join(', ')} — the signature is one of these verbs made mechanical; an idea that abandons them for something the concept never said (a teleport, a mist, a generic burst) is the wrong idea however clever. ` : ''}${seats ? `BUILD THIS: the action idea builds "${seats.action}"${wantTrait && !seats.packaged ? `; the trait idea makes "${seats.trait}" true on the sheet` : ''}. ` : ''}${engines.length ? `THE SHEET'S ENGINE IS ALREADY BUILT: ${engines.join(', ')} — the concept's holding, swallowing, or caging is DONE by those rows; do not describe it again in any wording. Build the concept's OTHER face. ` : ''}The rows above already OWN their fiction — never describe another version of one; the best ideas key off a condition a row applies, or set up a state the rows exploit.${energy ? ` This creature's energy is ${energy}.` : ''}
++` : ''}${verbs.length ? `THE CONCEPT'S OWN VERBS: ${verbs.join(', ')} — the signature is one of these verbs made mechanical; an idea that abandons them for something the concept never said (a teleport, a mist, a generic burst) is the wrong idea however clever. ` : ''}${actionTaken ? `BUILD THIS: the ACTION seat is already filled by the row "${actionTaken}" above, which answers something the GM typed — invent ONLY the trait.${seats?.trait ? ` The trait idea makes "${seats.trait}" true on the sheet.` : ''} ` : seats ? `BUILD THIS: the action idea builds "${seats.action}"${wantTrait && !seats.packaged ? `; the trait idea makes "${seats.trait}" true on the sheet` : ''}. ` : ''}${engines.length ? `THE SHEET'S ENGINE IS ALREADY BUILT: ${engines.join(', ')} — the concept's holding, swallowing, or caging is DONE by those rows; do not describe it again in any wording. Build the concept's OTHER face. ` : ''}The rows above already OWN their fiction — never describe another version of one; the best ideas key off a condition a row applies, or set up a state the rows exploit.${energy ? ` This creature's energy is ${energy}.` : ''}
+ NOT A SIGNATURE (the wide run's biggest miss class, 12 of 48): a damage resistance or immunity, "blades only chip it", "can't be moved", "immune to its own fire", or a saving-throw bonus — those are the HEADER's to grant and the engine already derives them from type and energy. A trait idea must be a RULE that happens. In the published statblocks a trait is most often one of these — choose the one THIS concept actually implies, not the first listed: how it MOVES (through walls or earth, over water, up sheer faces, without provoking, where others cannot); what its PRESENCE does to the space around it each turn (an emanation of cold, stench, dread, light, or broken ground); what it SPENDS or RECOVERS (regeneration with a catch, a reserve it draws on, a change when Bloodied or when an ally falls); what it SENSES or how it HIDES (what it can always find, what it can pass for); how it gets STRONGER mid-fight (a condition on the target it exploits, allies beside it). What happens to whoever touches or hits it is the RAREST trait in the published statblocks — 3 of 324 — and belongs only to a body that is plainly corrosive, barbed, or adhesive; a bias toward it makes every monster the same monster. Tag each idea: "section" is action | bonus_action | reaction | rider (a clause on the creature's own attack: "when it hits, …")${wantTrait ? ' (the trait idea is always a trait)' : ''}; "trigger" is one of ${TRIGGERS.join(' | ')}; "effect" is one of ${EFFECTS.join(" | ")}; and "family" is the KIND of ability this is, one of:
+ ${IDEA_FAMILIES.map((f) => `  ${f} — ${FAMILY_GLOSS[f]}`).join("\n")}
+ Pick the family that describes what you just invented, not what the creature is. An idea can be only one.
+@@ -2929,7 +2935,7 @@ ${bodyRequirements.map((r) => `- ${r.id}: ${r.needs}`).join('\n')}
+ Judge the BODY, not the creature's temperament, job, mood or gear: a man with a crab's temperament is not a crab, a fierce bear is not sticky, and a poisoner is not made of metal. A thing the creature merely CARRIES or USES is not its body.
+ But the concept does not have to use the requirement's words — judge what the body plainly IS. A pit of tar is sticky without the word "sticky". A thing bound to a shrine HAS a ward. A creature shaped like a chest can pass for one. Say true when the body is plainly that thing even if the concept never names it.
+ Both mistakes cost something. A wrong TRUE puts a rule on the page a GM can see is nonsense \u2014 a bear that glues people to itself. A wrong FALSE takes away an ability the creature obviously should have \u2014 a mimic that isn't sticky. Weigh them evenly and answer on the body. "because" quotes the concept's OWN WORDS, and only for a true answer.
+-` : ''}Return ONLY JSON: {"action": {"idea": "<2-3 sentences in the game\'s own language: one mechanic, striking and specific>", "section": "<action|bonus_action|reaction>", "trigger": "<...>", "effect": "<...>", "family": "<...>"${openClauses.length ? `, "clause": <required: the NUMBER 1-${openClauses.length} of the ask this answers, or 0 for none>` : ''}}${wantTrait ? ', "trait": {"idea": "<1-2 sentences in the game\'s own language: a passive rule of its body or nature, and make it a memorable one. In the published statblocks about ONE trait IN A HUNDRED fires when the creature is hit (3 of 324). Nearly every published trait is always-on — how it senses, where it can walk, what its body is made of, how it fights, what it ignores — or it happens on its own turn. Do NOT reach for \"when something hits it, the attacker is hurt\" unless the concept is genuinely ABOUT the creature\'s surface (a body of fire, a hide of spines). A tracker, a climber, a thing that is hard to see, a thing that keeps coming: those are traits too>", "trigger": "<...>", "effect": "<...>", "family": "<...>"}' : ''}${bodyRequirements.length ? ', "body_verdicts": [{"id": "<id copied exactly>", "means": <true|false>, "because": "<the concept\'s own words, or \\"\\">"}]' : ''}}`;
++` : ''}Return ONLY JSON: {${actionTaken ? `"trait": ${TRAIT_REPLY.slice(0, -1)}${clauseField}}` : `"action": {"idea": "<2-3 sentences in the game\'s own language: one mechanic, striking and specific>", "section": "<action|bonus_action|reaction>", "trigger": "<...>", "effect": "<...>", "family": "<...>"${openClauses.length ? `, "clause": <required: the NUMBER 1-${openClauses.length} of the ask this answers, or 0 for none>` : ''}}${wantTrait ? `, "trait": ${TRAIT_REPLY}` : ''}`}${bodyRequirements.length ? ', "body_verdicts": [{"id": "<id copied exactly>", "means": <true|false>, "because": "<the concept\'s own words, or \\"\\">"}]' : ''}}`;
+ }
+ 
+ export function validateIdeaResponse(jsonString) {
+@@ -2940,6 +2946,17 @@ export function validateIdeaResponse(jsonString) {
+   return p != null && typeof p.action?.idea === 'string' && p.action.idea.trim().length >= 20;
+ }
+ 
++/**
++ * THE ACTION-SEAT-TAKEN FORM ASKS FOR THE TRAIT ALONE (work order of 4 December), so its answer has no
++ * action idea and `validateIdeaResponse` would refuse every one of them: on the first re-record the
++ * call was retried three times and failed on both sheets that used the form, taking the trait idea and
++ * the body judgements with it. Same shape check, on the seat that was asked for.
++ */
++export function validateTraitOnlyIdeaResponse(jsonString) {
++  const p = tryParse(jsonString);
++  return p != null && typeof p.trait?.idea === 'string' && p.trait.idea.trim().length >= 20;
++}
++
+ /**
+  * The call's body verdicts as {id: boolean}. Anything malformed is simply absent,
+  * and an absent id falls back to that template's `keys` in the menu filter.
