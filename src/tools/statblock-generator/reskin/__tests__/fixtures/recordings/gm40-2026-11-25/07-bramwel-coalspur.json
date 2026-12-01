@@ -209,10 +209,7 @@
   "archetype": "skirmisher",
   "archetype_source": "auto",
   "immunities": "Fire, Poison; Charmed, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned",
-  "lint_findings": [
-   "dangling-use-ref: Traits/Servitor Arm Detachment: \"uses Cinder Grenade even\" references an entry that doesn't exist — reference a real entry by its exact name",
-   "undefined-attack-ref: Traits/Servitor Arm Detachment references a use of \"Cinder Grenade even\", which is not defined anywhere in the statblock — rewrite the reference to name a real entry"
-  ],
+  "lint_findings": [],
   "monsterDescription": "dwarf artificer",
   "selectedChallengeRating": "4",
   "monsterName": "Bramwel Coalspur",

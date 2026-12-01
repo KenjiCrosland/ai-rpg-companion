@@ -167,7 +167,7 @@
      "name": "Hand Crossbow",
      "text": "*Ranged Attack Roll:* +6, range 30/120 ft. 17 (4d6 + 3) Piercing damage, and Tobias has Advantage on its next attack roll against the target before the end of its next turn.",
      "part": true,
-     "weapon": "crossbow",
+     "weapon": "hand crossbow",
      "authored": true,
      "clause": "nets and a hand crossbow",
      "feature": "Vex",
