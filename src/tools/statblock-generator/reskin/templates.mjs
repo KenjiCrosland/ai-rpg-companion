@@ -447,7 +447,8 @@ const ENGINE_SLOTS = ['dc', 'atk', 'avg', 'dice', 'avg_half', 'dice_half', 'dama
 // the shapes' tags (section comes from `replaces`); melee-rider / ranged
 // replacements weld INTO an existing row and are not a standalone template
 const SHAPE_TAGS = {
-  parry: ['on_being_hit', 'defense'], 'slowing-strike': ['on_hit', 'movement'], 'crushing-hold': ['on_hit', 'damage'], 'kill-mend': ['always', 'resource'], // kill-mend is a trait: a trait that keys on a hit would be refused (a trait seat may take no on_hit template) // the four pick-only templates (5 December)
+  parry: ['on_being_hit', 'defense'], 'slowing-strike': ['on_hit', 'movement'], 'crushing-hold': ['on_hit', 'damage'], 'kill-mend': ['always', 'resource'],
+  'turn-of-fate': ['on_being_hit', 'defense'], 'mist-form': ['on_being_hit', 'defense'], 'light-fingers': ['always', 'resource'], 'drowning-grip': ['always', 'condition'], 'siege-monster': ['always', 'damage'], bloodlust: ['always', 'damage'], // six more pick-only templates (9 December); the traits are `always`, as kill-mend // kill-mend is a trait: a trait that keys on a hit would be refused (a trait seat may take no on_hit template) // the four pick-only templates (5 December)
   'relic-object': ['always', 'defense'], // the object IS the defense; destroying it takes the regeneration with it
   'kill-denial': ['always', 'condition'], // fires on a kill, said in the frame — the same way death-burst says "when it dies" on the `always` cell
   trample: ['save', 'damage'], leap: ['save', 'damage'], 'thrown-burst': ['save', 'damage'],
@@ -1432,8 +1433,8 @@ export const MECHANIC = {
   swallow: ['swallow'],
   gaze: ['gaze-single', 'gaze-aura', 'random-ray'],
   snare: ['snare', 'snare-bolt', 'slowing-strike'],
-  grapple: ['snatch', 'hook-drag', 'hook-rider', 'reel', 'pull-through', 'adhesive', 'crushing-hold'],
-  shove: ['shield-bash', 'push-prone', 'charge-push', 'obstacle-pull', 'disarm'],
+  grapple: ['snatch', 'hook-drag', 'hook-rider', 'reel', 'pull-through', 'adhesive', 'crushing-hold', 'drowning-grip'],
+  shove: ['shield-bash', 'push-prone', 'charge-push', 'obstacle-pull', 'disarm', 'light-fingers', 'siege-monster'],
   charm: ['lure', 'aggro-curse', 'pacify'],
   fear: ['fear-aura', 'escalating-dread', 'terror-pulse', 'phobia', 'wail'],
   dazzle: ['sensory-strike', 'reveal', 'marking-light', 'bolt-mark'],
@@ -1448,9 +1449,9 @@ export const MECHANIC = {
   zone: ['zone', 'zone-seed', 'blighted-ground', 'aberrant-ground', 'energy-aura'],
   disguise: ['false-appearance', 'mimicry', 'blurred-form'],
   // split from one bucket of 8, which was the worst in the measurement
-  harden: ['shell-withdraw', 'sealed-body', 'guarded-stance', 'patient-defense', 'parry'],
-  resist: ['absorption', 'evasion', 'shielded-mind', 'undead-fortitude'],
-  escalate: ['bloodied-fury', 'blood-frenzy', 'rampage', 'berserk', 'execute', 'condition-payoff', 'exploiter', 'assassinate', 'isolation', 'wind-up'],
+  harden: ['shell-withdraw', 'sealed-body', 'guarded-stance', 'patient-defense', 'parry', 'turn-of-fate'],
+  resist: ['absorption', 'evasion', 'shielded-mind', 'undead-fortitude', 'mist-form'],
+  escalate: ['bloodied-fury', 'blood-frenzy', 'rampage', 'berserk', 'execute', 'condition-payoff', 'exploiter', 'assassinate', 'isolation', 'wind-up', 'bloodlust'],
   mend: ['lay-on-hands', 'second-wind', 'warded-mending', 'death-restoration', 'kill-mend'],
   command: ['rally', 'volley-order', 'herd', 'pack-tactics'],
   track: ['uncanny-sense', 'faultless-tracker', 'bound', 'focus', 'feint-slip', 'slow-bolt', 'stunning-strike', 'bolt-restrain', 'bolt-drag', 'truth-aura'],

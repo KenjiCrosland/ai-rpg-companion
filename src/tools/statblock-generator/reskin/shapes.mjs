@@ -1080,6 +1080,60 @@ export const SHAPES = [
     roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'trait',
     frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'When the creature reduces a creature to 0 Hit Points, the creature regains {avg_half} ({dice_half}) Hit Points.'])),
   },
+  // ----- SIX MORE FOR WHAT GMS ASKED (work order of 9 December, Part 2) -----
+  // Offered through the pick alone, as the four of 5 December. Put to every recorded pick prompt of
+  // both forties with nothing else changed (scripts/smoke-evidence/PROBE-templates-2026-12-09.md):
+  // none was called exact for a request it was not written for. Traits and reactions, because picked
+  // traits and reactions have landed 4 times in 4 and picked riders have not.
+  {
+    // "can reroll one attack against her per round": exact 2 rolls of 3. Print's cousin is Parry (a
+    // Reaction to being hit that can make the attack miss); a reaction is once a round by its own cost.
+    id: 'turn-of-fate', name: 'Turn of Fate', pick_only: true, invented: true,
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'reaction',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, '*Trigger:* A creature the creature can see hits it with an attack roll. *Response:* The attacker rerolls the attack roll and must use the new roll.'])),
+  },
+  {
+    // "turns to mist when hurt": exact 2 rolls of 3. The mist form is print's own, sentence for sentence:
+    // the Vampire's Shape-Shift ("can't take any actions, speak, or manipulate objects … can enter an
+    // enemy's space and stop there … If air can pass through a space, the mist can do so, but it can't
+    // pass through liquid. It has Resistance to all damage"), less "except the damage it takes from
+    // sunlight", which is the Vampire's own weakness. The trigger is invented. LIMITED TO 2/DAY: a
+    // reaction is once a round, and Resistance to all damage every round for that price is more than
+    // print gives anything; print's daily reaction is Protective Magic (3/Day).
+    id: 'mist-form', name: 'Mist Form', pick_only: true, invented: true, gate: '2/Day',
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'reaction',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, "*Trigger:* The creature takes damage. *Response:* The creature becomes a cloud of mist until the start of its next turn. While in mist form, it can't take any actions, speak, or manipulate objects, it can enter an enemy's space and stop there, and if air can pass through a space, the mist can do so, but it can't pass through liquid. It has Resistance to all damage."])),
+  },
+  {
+    // "steals one thing and runs", "steals hats": named every roll, called partial ("not specifically
+    // hats"). Once a turn, on a hit, so it rides the creature's own attacks and cannot repeat.
+    id: 'light-fingers', name: 'Light Fingers', pick_only: true, invented: true, host: 'melee',
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'trait',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, "Once on each of its turns when the creature hits a creature with a melee attack, it can take one object weighing 10 pounds or less that the target is wearing or carrying but isn't holding, and it can then move up to half its Speed without provoking Opportunity Attacks."])),
+  },
+  {
+    // "drowning": called partial. Print suffocates a creature it holds: the Water Elemental's Whelm
+    // ("is suffocating unless it can breathe water") and the Darkmantle's Crush. Offered only where an
+    // attack row grapples, as crushing-hold.
+    id: 'drowning-grip', name: 'Drowning Grip', pick_only: true, host_imposes: 'Grappled',
+    cite: 'Water Elemental/Whelm (CR 5); Darkmantle/Crush (CR 1/2) — "is suffocating unless it can breathe water"',
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'trait',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'A creature Grappled by the creature is suffocating unless it can breathe water.'])),
+  },
+  {
+    // "shoulders through walls": partial once. Print's own row, word for word.
+    id: 'siege-monster', name: 'Siege Monster', pick_only: true,
+    cite: 'Earth Elemental/Siege Monster (CR 5); Kraken (CR 23); Tarrasque (CR 30); Treant (CR 9)',
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'trait',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'The creature deals double damage to objects and structures.'])),
+  },
+  {
+    // "gets a free bite when he drops someone". Not testable in the probe: the request was credited to
+    // a weapon row and never reached the pick. A Bonus Action on its own turn, so at most once a round.
+    id: 'bloodlust', name: 'Bloodlust', pick_only: true, invented: true, host: 'melee',
+    roles: ['brute', 'skirmisher', 'artillery', 'controller', 'lurker', 'defender'], styles: [], cr_range: [0, 30], replaces: 'trait',
+    frames: Object.fromEntries(['0-2', '3-5', '6-9', '10-12', '13-20', '21+'].map((b) => [b, 'When the creature reduces a creature to 0 Hit Points with a melee attack on its turn, it can make one {melee_name} attack as a Bonus Action.'])),
+  },
 ];
 
 export const STYLES = {

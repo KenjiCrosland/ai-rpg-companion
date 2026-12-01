@@ -307,7 +307,7 @@ describe('the catalog', () => {
     // rule has to be named here, in a test, so the choice is visible in review.
     // The four pick-only templates of 5 December carry no key words either: they are offered to the pick
     // call alone, which judges the GM's words itself, and key words would add verbs to the invent prompt.
-    const KEYLESS_BY_DESIGN = new Set(['kill-denial', 'relic-object', 'parry', 'slowing-strike', 'crushing-hold', 'kill-mend']);
+    const KEYLESS_BY_DESIGN = new Set(['kill-denial', 'relic-object', 'parry', 'slowing-strike', 'crushing-hold', 'kill-mend', 'turn-of-fate', 'mist-form', 'light-fingers', 'drowning-grip', 'siege-monster', 'bloodlust']);
     for (const t of TEMPLATES) {
       if (KEYLESS_BY_DESIGN.has(t.id)) { expect(t.mechanic).toBeTruthy(); continue; }
       expect(t.keys.length).toBeGreaterThanOrEqual(6);
