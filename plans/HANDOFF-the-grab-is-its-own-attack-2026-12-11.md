@@ -129,6 +129,10 @@ none, by the pass's existing rules.
 Grab (Abduct needs it) and whatever weapon the pass gives him. The GM typed no weapon, so "Grab and
 Light Hammer", print's own Bugbear Warrior, is acceptable. Show his block in the report.
 
+His Light Hammer currently reads "range 30/120 ft.", which is the chassis Javelin's range and fails
+the checker (`print-range`); print's Light Hammer is 20/60. If it still reads 30/120 after this part,
+find why print's range did not ride with print's name on a hybrid row and fix that here.
+
 ## 7. Part D: a part stands down when the call already named that thing
 
 "A troll with claws like scythes" shipped an attack named **"Like Scythes"** on 2 of 2 probe rolls.
@@ -171,13 +175,50 @@ message says it timed out. Show the test red on today's code.
 
 This is shared code used by every tool. Keep the change to those few lines.
 
-## 9. The end pass stays, as the net
+## 9. Part F: the checker reads print's own forms
+
+The owner asked how close release is. His bar is 4 or fewer failing sheets on the GM forty and 1 or
+fewer on the canary; today they are 12 and 3. Fable read all 24 failures by hand
+(`CHECK-gm40-typed-weapon-2026-12-10.md`, `CHECK-the-forty-typed-weapon-2026-12-10.md`). **All 3
+canary failures and 3 of the 12 GM sheets are the checker being wrong.** A gate that fails good
+sheets cannot tell us when we are done, so these go first. Each fix is to the reading, measured
+against print; none loosens a rule.
+
+1. **`adjudicable-target` on "the triggering creature"** (`checker.mjs` line 1611). All three canary
+   failures: Briar Blood, Sulfurous Reek, The Red Wall, each "*Response—… Saving Throw:* DC n, the
+   triggering creature." That is print's own form: the Chain Devil's Unnerving Gaze, 1 of print's 185
+   save targets. A save in a Reaction aimed at the triggering creature has a target.
+2. **`dangling-ref` on a row name with a comma** (line 1126). Old Marta's Multiattack says "a use of
+   Duck, You Fool" and the row is named "Duck, You Fool"; the checker stopped at the comma and looked
+   for "Duck". Match the reference against the sheet's own row names, longest first.
+3. **"can use X even if …" read as a row named "X even"** (`format-2024/lint.mjs` lines 932 and
+   1408, and the checker's copy). Bramwel's trait says "it can use Cinder Grenade even if it is
+   recharging"; the row "Cinder Grenade (Recharge 5-6)" exists. One misreading produced three
+   findings. Same remedy: match against the sheet's row names.
+4. **An "or N (dice) if …" alternative is summed** (the damage read behind `per-attack-ceiling`,
+   line 1030). The Mimic's Bite reads "22 (4d8 + 4) Piercing damage—or 39 (8d8 + 3) Piercing damage
+   if the target is Grappled by the mimic—plus 13 (3d8) Acid damage" and the checker counted 74 a
+   hit. Print writes this form on two rows (the Mimic's Bite, the Swarm of Venomous Snakes' Bites).
+   Take the larger alternative, not the sum. The Mimic will still read hot; it is hot (see below).
+5. **Tobias's Hand Crossbow carries the weapon stamp `crossbow`.** Its text is right (30/120, the
+   hand crossbow's); the checker compares the range with the stamp and fails it. Fix the stamp where
+   it is set, not the checker.
+
+Tests: each on the recorded row, red before. The checker's print-corpus test must stay at zero
+findings of each changed kind on the 329.
+
+**Expected after this part:** canary 3 failing sheets to 0. GM 12 to 10 (Old Marta, Tobias). Bramwel
+keeps one failure the triage did not settle (`print-range`: "Alchemical Hammer", a thrown returning
+hammer on a ranged-only row); report what the stamp and the call's answer are for it. If the counts
+come out otherwise, say which finding and why.
+
+## 10. The end pass stays, as the net
 
 Leave `aWeaponDoesNotGrapple` as it is. After Parts A to C, a weapon should not reach it holding
 anything. Its `weapon keeps its hold:` trace line becomes the detector: **any such line on the
 feature runs is a fourth place this order did not find. Report it; do not add a fourth exception.**
 
-## 10. How it is judged
+## 11. How it is judged
 
 - **Tests first, each shown red with its subject removed.**
   - A: the lead-pipe frame on `brute-5-grappler` (the call names the slot "Lead Pipe", answers
@@ -192,6 +233,7 @@ feature runs is a fourth place this order did not find. Report it; do not add a 
   - D: the troll's naming answer and words ship "Scytheclaw". Controls: Tobias's Net (no call name
     contains "net") still lands; a slot the call answered a weapon for is not affected.
   - E: as in section 8.
+  - F: as in section 9.
 - **Replay the known-bad sheets:** GM s09 and canary s24, live from the first changed call. Blocks in
   the report.
 - **The feature runs, three rolls each:** `weapon-grab` and `weapon-grab-edges` (16 prompts). Report,
@@ -212,9 +254,10 @@ feature runs is a fourth place this order did not find. Report it; do not add a 
 4. On the feature runs, the Grab row and the weapon together price the round above the card (the
    existing final price line says so), or a sheet ships two rows named Grab.
 5. A weapon still grapples on the feature runs after Parts A to C.
-6. Any fix seems to need a word rule or a wider list.
+6. A Part F change makes any print block fail, or clears a failure the hand read called real.
+7. Any fix seems to need a word rule or a wider list.
 
-## 11. For the owner: one consequence to know
+## 12. For the owner: one consequence to know
 
 "A scarecrow with a pitchfork that pins its victims" will ship a Pitchfork that only does damage and
 a Grab that pins. Last round kept the pin on the Pitchfork because the GM asked for it. The engine
@@ -222,7 +265,28 @@ cannot tell "the pitchfork pins" from "he grabs with his free hand" without aski
 question, so this order treats every weapon the same way. If the owner wants a weapon to keep a hold
 the GM typed for that weapon, that is a new field on the naming call and a later order.
 
-## 12. Carried forward, not in this order
+## 13. Carried forward, not in this order
+
+**From the failure triage of 11 December (the next order, to be measured first).** After Part F and
+Part C, these GM forty sheets still fail for a real reason:
+
+- **Mimic (CR 9) and Sharptooth Whisper (the Assassin at CR 6): too much damage, on every roll.** The
+  same numbers appear in all 65 saved runs of each. Print's damage rider is pasted onto an attack the
+  budget already priced in full (Shortsword 22 plus print's 17 Poison, twice a round, against a
+  budget of 42), and a print-named row is left out of the final price pass at any CR. Likely one fix.
+- **Gelatinous Cube (CR 5): too weak, on every roll** (reads CR 2.5; print's AC 6 kept with nothing
+  to make up for it), an unscaled DC 12 beside its DC 16, and chassis traits print's cube lacks
+  (Spider Climb).
+- **Headers:** Rimewake Creeper (an INT 3 ice elemental that speaks the donor's Draconic), Cliffroad
+  Outrider (a knight on a wyvern typed "Large Dragon", INT 5). Not flagged but the same class:
+  "dwarf artificer" typed a Construct.
+- **Singles:** Young Black Dragon's freehand trait with its save written as prose; "Petrifying
+  Stillness" that paralyzes; the Lady's "Can't leave the river" (below).
+
+That is 9 real failing sheets against a bar of 4. Also owed for release and not found in the code:
+the owner's ruling of 13 November that a request with no effect becomes **one line on the card**
+naming what was not statted. And the release read itself must be cold; no cold read is on record
+since 13 November (11 rejects of 40).
 
 - **The idea drift** at the invent call ("a lantern that shows the truth" invented as a fear effect):
   six of thirteen failed writer rows. To be measured.
