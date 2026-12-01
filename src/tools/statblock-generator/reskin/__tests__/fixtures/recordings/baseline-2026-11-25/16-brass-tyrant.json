@@ -99,6 +99,7 @@
      "imposes": "Frightened",
      "template": "fear-aura",
      "duration": "target_start",
+     "family": "aura",
      "area": {
       "shape": "Emanation",
       "size": 20

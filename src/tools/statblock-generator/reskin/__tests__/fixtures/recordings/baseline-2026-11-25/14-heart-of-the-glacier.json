@@ -272,6 +272,7 @@
       "template": "energy-aura",
       "boundKeys": [],
       "gmQuote": "trailing a wake of killing cold",
+      "family": "aura",
       "area": {
        "shape": "Emanation",
        "size": 5

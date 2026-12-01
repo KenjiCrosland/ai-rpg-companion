@@ -265,6 +265,7 @@
      {
       "name": "Thrown Knife",
       "text": "*Ranged Attack Roll:* +3, range 20/60 ft. 6 (2d4 + 1) Piercing damage.",
+      "gmArmed": true,
       "weapon": "dagger",
       "attacksPerRound": 1
      }
