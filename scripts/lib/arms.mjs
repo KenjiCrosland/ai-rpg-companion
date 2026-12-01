@@ -144,12 +144,30 @@ export const traitNamesItsRequest = (prompt) => {
  */
 export { HEAL_WHEN_LINE, HEAL_WHEN_SLOT } from '../../src/tools/statblock-generator/reskin/author.mjs';
 
+/**
+ * ARM "also-slot": the one-row writer's SAVE and STRIKE forms get one more field, a sentence for
+ * whatever the row does that the fields cannot hold. Measured 8 December
+ * (scripts/measure-writer-loss.mjs): of 17 rows the writer wrote for a typed request, 4 do what was
+ * typed, and on several the IDEA it was handed had the request and the form had nowhere to put it
+ * ("on a hit she steals one visible object" became a strike with a Frightened save and nothing
+ * else). The slot's wording names no kind of effect, so it cannot teach the answer. The field is
+ * added to the OUTGOING PROMPT; the engine does not read or render it, so this measures what the
+ * writer would say, not a sheet. (Fable.)
+ */
+export const ALSO_SLOT = ', "also": one sentence for anything else the row does that the fields above cannot hold, in rules terms and with no number, or null if the fields say it all }';
+export const addAlsoSlot = (prompt) => String(prompt)
+  .replace('"success": "half"|"none", "recharge": true|false }.', `"success": "half"|"none", "recharge": true|false${ALSO_SLOT}.`)
+  .replace('"movement": "pushed up to N feet" | "pulled up to N feet" | null, "curse": true|false }. The engine writes it as its own row', `"movement": "pushed up to N feet" | "pulled up to N feet" | null, "curse": true|false${ALSO_SLOT}. The engine writes it as its own row`);
+
 export const ARMS = {
   /** the sheet as the engine built it — the baseline every other arm is measured against */
   none: { call: 'audit', answer: emptyFindings, live: false,
     why: "the audit's answer with its findings emptied; everything else kept" },
   /** what ships now. The taped sheets already are this, so it generates nothing new */
   today: { live: false, why: 'the taped answer, untouched' },
+  /** the save and strike forms get a free sentence for what the fields cannot hold; live from the writer */
+  'also-slot': { call: 'seat', prompt: addAlsoSlot, live: true,
+    why: 'a live one-row writer whose save and strike forms carry one more field: a sentence for anything the fields cannot hold' },
   /** the trait idea is asked which typed request it answers; live from the invent call */
   'trait-request': { call: 'idea', prompt: traitNamesItsRequest, live: true,
     why: 'a live invent call whose reply format asks the trait idea for its request number too' },

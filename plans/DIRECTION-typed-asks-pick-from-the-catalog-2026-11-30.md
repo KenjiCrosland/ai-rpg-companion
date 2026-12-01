@@ -183,18 +183,26 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   ledger: 49) and has not called an undone request done. **The numbers we now read: GM forty 28
   yes, 8 part, 18 no of 54; canary 19 yes, 9 part, 6 no of 34.** Every "answered" count earlier in
   this note was the engine's ledger and flatters.
-- **Next: a request is not marked done until a call says the sheet does it. The current work
-  order,** `plans/HANDOFF-a-credit-is-checked-by-a-call-2026-12-08.md`
-  (`scripts/smoke-evidence/PROBE-credited-requests-2026-12-07.md`). The false credits are not the
-  timing regex. They are made when a row is written: a weapon the GM named takes the whole request
-  (12 yes, 9 part, 2 no), and a one-row writer's row written "for" a request its fielded forms
-  cannot express (4 yes, 4 part, 9 no; the catch-up call's free-text rows: 9 yes of 10). 16 of 88
-  requests are marked done and are not, and a credited request never reaches the catch-up call.
-  The judge's question, asked before the catch-up call, reopens them; the sort call's own prompt
-  was tried for this and reopens a third of requests that are done.
-- **Then, owed:** the amount rule above (what a row's `{dmg}` is should be the writer's answer, not
-  a verb list); the name-match deletion (the owner has agreed it goes); and why the one-row
-  writer's fielded forms cannot express what GMs type, which is the question under most of this.
+- **A request is not marked done until a call says the sheet does it. Done, landed 8 December**
+  (`scripts/smoke-evidence/HANDOFF-a-credit-is-checked-2026-12-08.md`; Fable's check in
+  `PROBE-writer-loss-2026-12-08.md`). The judge's question is asked before the catch-up call and a
+  "no" on a credited request reopens it. **It pays a little:** on three fresh rolls of the fourteen
+  sheets, done 27 to 34 and not done 48 to 38; of 23 reopenings 6 ended done, and of the 8 rows the
+  catch-up call wrote, half are poor. It never reopened a done request. Kept as a safety net and as
+  the engine's only record that a row it wrote does not do what was typed. GM forty now 32 yes, 6
+  part, 16 no of 54; canary 19, 9, 6 of 34.
+- **Why the one-row writer's rows fall short, measured** (`PROBE-writer-loss-2026-12-08.md`). Of
+  the 13 of 17 that do: on 5 the idea had the request and the save or strike form had nowhere to
+  put it ("steals one visible object" became a Frightened save); on 6 the idea had already drifted
+  before the writer ran ("a lantern that shows the truth" invented as a fear effect); 2 other. And
+  once, a later pass replaced weapons the GM typed with a printed body's own (Warden Halvek).
+- **Next, the current work order:** `plans/HANDOFF-the-form-carries-one-sentence-2026-12-09.md`.
+  Two checks the catch-up call lacks (a promised list never written; a heal with no amount), and,
+  if the owner agrees, one validated sentence on the save and strike forms. In a probe the writer
+  filled it on 24 of 25 rows and it carried the lost request on 4 of the 5 form losses.
+- **Then, owed:** the idea drift at the invent call (to be measured); the amount rule that strips
+  `{dmg}` after "restores"; the name-match deletion (the owner has agreed it goes); print canon
+  against a typed weapon (the owner's to rule on).
 - **Template leads for a later round:** a heal from the creature's own attack, limited to the
   first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
   on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.

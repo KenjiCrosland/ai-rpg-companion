@@ -1,0 +1,183 @@
+
+gm40/06 r1 strike "Pilfer" for "steals one thing and runs"
+   idea:   Nib makes a melee attack roll against a creature's AC; on a hit, she steals one visible object the target is holding or wearing (a coin, key, ring) and the target must make a Wisdom saving throw or be Frightened of Nib until the end of its next turn, as the su
+   fields: Wisdom · on Needle · Frightened
+   ALSO:   On a hit, Nib takes one visible object the target is holding or wearing, such as a coin, key, or ring.
+
+gm40/06 r1 answered as a trait instead: "Guttering Mote"
+
+gm40/19 r1 save "True Name Demand" for "a lantern that shows the truth"
+   idea:   Halvek levels his lantern and demands each creature within its light speak its true name. A creature that fails its save is Frightened and can't willingly move away from Halvek until the end of its next turn; on a success it is immune to this effect until the 
+   fields: Wisdom · each creature in a 30-foot Cone · Frightened
+   ALSO:   A creature that fails its save can't willingly move away from Halvek until the end of its next turn; on a success it is immune to this effect until the end of its next turn.
+
+gm40/28 r1 save "Face-Down Fortune" for "can reroll one attack against her per round"
+   idea:   Madame Zolga cuts the deck and deals one card face-down before a creature she can see; that creature must make a Wisdom saving throw. On a failure it is Charmed by her until the end of her next turn, believing every word she says about its future and unable to
+   fields: Wisdom · one creature within 30 feet · Charmed
+   ALSO:   While Charmed this way, the first attack the creature makes against Madame Zolga is rolled twice and it must use the lower roll, and the creature can't willingly move away from her.
+
+gm40/28 r1 answered as a trait instead: "The Table Is Always Set"
+
+gm40/28 r1 answered as a aura instead: "The Table Is Always Set"
+
+gm40/33 r1 answered as a trait instead: "The Unwatched Step"
+
+gm40/33 r1 save "Stolen Stride" for "only moves when nobody is looking at it"
+   idea:   The witnessed fixes its eyeless gaze on one creature it can see, and that creature's eyes cloud with weeping marble dust. The target must make a Wisdom saving throw; on a failure, it is Blinded until the end of its next turn, its sight stolen by the statue's s
+   fields: Wisdom · one creature within 30 feet · Blinded
+   ALSO:   Until the end of the witnessed's next turn, the witnessed can move and take actions regardless of being observed.
+
+gm40/33 r1 answered as a trait instead: "Frozen in the Gaze"
+
+base/04 r1 save "Passing Toll" for "tolls for the dying"
+   idea:   The bell ringer swings the phantom bell's rope and lets the clapper fall: each creature of its choice within the knell's reach hears the passing toll and must succeed on a Wisdom saving throw or be marked for death — it takes Necrotic damage at the start of ea
+   fields: Wisdom · each creature in a 30-foot Emanation · Necrotic damage · Prone
+   ALSO:   A creature that fails the save is marked for death, taking Necrotic damage at the start of each of its turns until it receives magical healing or the bell ringer is destroyed; a creature that fails while Bloodied also drops Prone.
+
+base/05 r1 save "Engulfing Howl" for "carries stolen voices"
+   idea:   The elemental drives its howling body over one creature it can see within reach: the target must succeed on a Dexterity saving throw or be engulfed, pulled into the vortex's space and Restrained there, deafened, and unable to speak or cast spells with verbal c
+   fields: Dexterity · one creature within 10 feet · Restrained · pulled up to 5 feet
+   ALSO:   On a failure, the target is pulled into the elemental's space, is Deafened, and cannot speak or cast spells with verbal components; a Restrained target repeats the save at the start of each of its turns, and on a success it is no longer engulfed, is pushed to the nearest unoccupied space, and the effect ends.
+
+base/05 r1 answered as a trait instead: "Churning Cage"
+
+base/05 r1 answered as a trait instead: "Churning Cage"
+
+base/08 r1 save "Breaching Charge" for "shoulders through walls"
+   idea:   The siege-golem lurches in a straight, unstoppable line and shoulders through everything in its path — creatures, barricades, and the soft stone of walls alike — each creature in that line must succeed on a Strength saving throw or be shoved aside and knocked 
+   fields: Strength · each creature in a 30-foot Line · Prone
+   ALSO:   The siege-golem moves in a straight line up to its Speed through the spaces of any creatures and through barriers and walls of stone or lesser material in that line, its movement is not slowed or stopped by them, and it leaves a passage behind it.
+
+base/08 r1 answered as a trait instead: "Lurching Mass"
+
+base/12 r1 save "Buzzing Mandate" for "commands lesser swarms"
+   idea:   As a bonus action, the archon commands a cloud of plague-flies to descend on one creature it can see within 60 feet. The target must succeed on a Constitution saving throw or have the Poisoned condition until the end of the archon's next turn.
+   fields: Constitution · one creature within 60 feet · Poisoned
+   ALSO:   (null)
+
+base/12 r1 answered as a trait instead: "Bounty of the Blighted"
+
+base/12 r1 answered as a reaction instead: "Bounty of the Blighted"
+
+base/14 r1 save "Grinding Wake" for "trailing a wake of killing cold"
+   idea:   The heart never turns. It moves in a straight line on its turn, and each time it enters a creature's space that creature must make a Dexterity saving throw; on a failure it is knocked Prone and the heart's heavy bulk grinds over it, dealing Cold damage that le
+   fields: Dexterity · each creature whose space the heart enters · Cold damage · Prone
+   ALSO:   The heart moves in a straight line on its turn and can enter another creature's space; the ground where it passed is difficult terrain until it moves again.
+
+base/14 r1 answered as a trait instead: "Bleeding Core"
+
+base/14 r1 save "Bleeding Core" for "The heart's core is blue glacier ice, and the cold bleeds out of it: at the start of each of the heart's turns, every creature within its reach that is touching t
+   idea:   The heart's core is blue glacier ice, and the cold bleeds out of it: at the start of each of the heart's turns, every creature within its reach that is touching the ground must succeed on a Constitution saving throw or take Cold damage and have its Speed reduc
+   fields: Constitution · each creature within 10 feet that is touching the ground · Cold damage
+   ALSO:   On a failed save, the target's Speed is reduced by 10 feet until the end of its next turn.
+
+base/29 r1 save "Toll for the Nearly Dead" for "ring themselves over the dying"
+   idea:   The swarm fixes on the creature nearest to death within its reach and rings a single tolling note meant only for them. That creature makes a Wisdom saving throw; on a failure it is Frightened of the swarm until the end of its next turn, and while Frightened th
+   fields: Wisdom · one creature within 5 feet · Frightened
+   ALSO:   While Frightened this way, the creature repeats the save whenever it takes damage, dropping Prone on a failure — half-lowered into the grave.
+
+base/29 r1 answered as a trait instead: "Ragged Peal"
+
+base/30 r1 save "Reliquary Spray" for "digests reliquaries"
+   idea:   The ooze rears up and brings its half-dissolved prize down across the floor — or hurls it — sending a spray of sanctified oil and reliquary-grit across a wide line. Each creature in the area must make a Dexterity saving throw; on a failure it takes Acid damage
+   fields: Dexterity · each creature in a 30-foot Line · Acid damage · Blinded
+   ALSO:   The ooze must have a reliquary or similar object to hurl; it brings its half-dissolved prize down across the floor or throws it, and the object is destroyed in the process.
+
+base/30 r1 answered as a trait instead: "Spilled Consecration"
+
+base/07 r1 save "Scalding Smoke" for "Hydra — whose stumps smoke instead of regrowing"
+   idea:   The hydra rears back all its necks and vents a thick, scalding smoke from every mouth and smoking stump in a cone. Each creature in the cone must make a Constitution saving throw; on a failure, it takes Fire damage and is Blinded until the end of its next turn
+   fields: Constitution · each creature in a 30-foot Cone · Fire damage · Blinded
+   ALSO:   On a failed save, the target is Blinded until the end of its next turn.
+
+base/07 r1 answered as a trait instead: "Severed Stump"
+
+gm40/06 r2 strike "Filch" for "steals one thing and runs"
+   idea:   Nib makes a melee attack roll against a creature's AC; on a hit, she steals one visible object the target is holding or wearing (a coin, key, ring) and the target must make a Wisdom saving throw or be Frightened of Nib until the end of its next turn, as the su
+   fields: Wisdom · on Needle · Frightened
+   ALSO:   On a hit, Nib steals one visible object the target is holding or wearing (a coin, key, or ring).
+
+gm40/06 r2 answered as a trait instead: "Mote of Dancing Light"
+
+gm40/19 r2 save "Lantern's Reckoning" for "a lantern that shows the truth"
+   idea:   Halvek levels his lantern and demands each creature within its light speak its true name. A creature that fails its save is Frightened and can't willingly move away from Halvek until the end of its next turn; on a success it is immune to this effect until the 
+   fields: Wisdom · each creature in a 30-foot Cone · Frightened
+   ALSO:   A creature that fails is Frightened and can't willingly move away from Halvek until the end of its next turn; on a success it is immune to this effect until the end of its next turn.
+
+gm40/28 r2 save "Fated Fumble" for "can reroll one attack against her per round"
+   idea:   Madame Zolga cuts the deck and deals one card face-down before a creature she can see; that creature must make a Wisdom saving throw. On a failure it is Charmed by her until the end of her next turn, believing every word she says about its future and unable to
+   fields: Wisdom · one creature within 60 feet · Charmed
+   ALSO:   On a failed save, the creature is Charmed by Madame Zolga until the end of her next turn and must reroll its first attack roll against her while Charmed, using the new result.
+
+gm40/28 r2 answered as a trait instead: "The Cards Decide"
+
+gm40/28 r2 answered as a aura instead: "The Reading Has Been Taken"
+
+gm40/33 r2 answered as a trait instead: "Unwitnessed Motion"
+
+gm40/33 r2 answered as a trait instead: "Unobserved Stillness"
+
+base/04 r2 save "Passing Toll" for "tolls for the dying"
+   idea:   The bell ringer swings the phantom bell's rope and lets the clapper fall: each creature of its choice within the knell's reach hears the passing toll and must succeed on a Wisdom saving throw or be marked for death — it takes Necrotic damage at the start of ea
+   fields: Wisdom · each creature in a 30-foot Emanation · Necrotic damage · Prone
+   ALSO:   A creature marked this way takes Necrotic damage at the start of each of its turns until it receives magical healing or the bell ringer is destroyed; a creature that fails its save while Bloodied also drops Prone.
+
+base/04 r2 answered as a trait instead: "Toll Through Stone"
+
+base/04 r2 answered as a trait instead: "Toll Through Stone"
+
+base/05 r2 save "Voice-Devouring Whirl" for "carries stolen voices"
+   idea:   The elemental drives its howling body over one creature it can see within reach: the target must succeed on a Dexterity saving throw or be engulfed, pulled into the vortex's space and Restrained there, deafened, and unable to speak or cast spells with verbal c
+   fields: Dexterity · one creature within 10 feet · Restrained · pulled up to 10 feet
+   ALSO:   On a failed save, the target is engulfed into the elemental's space, Deafened, and unable to speak or cast spells with verbal components; it repeats the save at the start of each of its turns, ending the effect on itself on a success.
+
+base/05 r2 answered as a trait instead: "Voice-Devouring Whirl"
+
+base/08 r2 save "Breaching Charge" for "shoulders through walls"
+   idea:   The siege-golem lurches in a straight, unstoppable line and shoulders through everything in its path — creatures, barricades, and the soft stone of walls alike — each creature in that line must succeed on a Strength saving throw or be shoved aside and knocked 
+   fields: Strength · each creature in a 30-foot Line · Prone · pushed up to 10 feet
+   ALSO:   The siege-golem moves along the line to its full Speed without its movement being slowed or stopped by creatures or by nonmagical walls, barricades, or barricades of worked stone in its path, and the sections it passes through are destroyed.
+
+base/12 r2 save "Plague Command" for "commands lesser swarms"
+   idea:   As a bonus action, the archon commands a cloud of plague-flies to descend on one creature it can see within 60 feet. The target must succeed on a Constitution saving throw or have the Poisoned condition until the end of the archon's next turn.
+   fields: Constitution · one creature within 60 feet · Poisoned
+   ALSO:   The target cannot be targeted by this ability again until the end of the archon's next turn.
+
+base/12 r2 answered as a trait instead: "Harvest of the Wasting"
+
+base/12 r2 answered as a reaction instead: "Harvest of the Wasting"
+
+base/14 r2 save "Grinding Wake" for "trailing a wake of killing cold"
+   idea:   The heart never turns. It moves in a straight line on its turn, and each time it enters a creature's space that creature must make a Dexterity saving throw; on a failure it is knocked Prone and the heart's heavy bulk grinds over it, dealing Cold damage that le
+   fields: Dexterity · each creature whose space the heart enters · Cold damage · Prone
+   ALSO:   If the heart enters a creature's space, that creature must make the save; on a failure it is knocked Prone and takes the Cold damage, and the ground it was ground across becomes difficult terrain until the heart moves on.
+
+base/14 r2 answered as a trait instead: "Bleeding Rime"
+
+base/14 r2 save "Bleeding Rime" for "The heart's core is blue glacier ice, and the cold bleeds out of it: at the start of each of the heart's turns, every creature within its reach that is touching t
+   idea:   The heart's core is blue glacier ice, and the cold bleeds out of it: at the start of each of the heart's turns, every creature within its reach that is touching the ground must succeed on a Constitution saving throw or take Cold damage and have its Speed reduc
+   fields: Constitution · each creature within 10 feet that is touching the ground · Cold damage
+   ALSO:   A creature that fails has its Speed reduced until the end of its next turn.
+
+base/29 r2 save "Solemn Vigil" for "ring themselves over the dying"
+   idea:   The swarm fixes on the creature nearest to death within its reach and rings a single tolling note meant only for them. That creature makes a Wisdom saving throw; on a failure it is Frightened of the swarm until the end of its next turn, and while Frightened th
+   fields: Wisdom · one creature within 30 feet · Frightened
+   ALSO:   While Frightened this way, whenever the creature takes damage it must repeat the save or drop Prone.
+
+base/29 r2 answered as a trait instead: "Ragged Peal"
+
+base/30 r2 save "Reliquary Spray" for "digests reliquaries"
+   idea:   The ooze rears up and brings its half-dissolved prize down across the floor — or hurls it — sending a spray of sanctified oil and reliquary-grit across a wide line. Each creature in the area must make a Dexterity saving throw; on a failure it takes Acid damage
+   fields: Dexterity · each creature in a 30-foot Line · Acid damage · Blinded
+   ALSO:   The ooze brings a half-dissolved reliquary down across the floor or hurls it; on a failed save the victim is also Blinded until the end of its next turn as the burning oil finds its eyes.
+
+base/30 r2 answered as a trait instead: "Sanctified Seepage"
+
+base/07 r2 save "Scalding Vents" for "Hydra — whose stumps smoke instead of regrowing"
+   idea:   The hydra rears back all its necks and vents a thick, scalding smoke from every mouth and smoking stump in a cone. Each creature in the cone must make a Constitution saving throw; on a failure, it takes Fire damage and is Blinded until the end of its next turn
+   fields: Constitution · each creature in a 30-foot Cone · Fire damage · Blinded
+   ALSO:   On a failed save, the target is Blinded until the end of its next turn.
+
+base/07 r2 answered as a trait instead: "Severed Stump"
+
+writer calls carrying the slot: 54 | saves and strikes returned: 25 | with a sentence in the slot: 24

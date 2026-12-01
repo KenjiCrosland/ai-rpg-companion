@@ -1,0 +1,83 @@
+
+gm06 [judge no; reader part] REQUEST "steals one thing and runs" -> Filch
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: Nib makes a melee attack roll against a creature's AC; on a hit, she steals one visible object the target is holding or wearing (a coin, key, ring) and the target must make a Wisdom saving throw or be Frightened of Nib until the end of its next turn, as the sudden absence distracts it.
+   ANSWERED AS strikes: {"clause":"steals one thing and runs","name":"Filch","attack":"Needle","save":"Wisdom","condition":"Frightened","movement":null,"curse":false}
+
+gm19 [judge no; reader no] REQUEST "a lantern that shows the truth" -> Lantern of True Names
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: Halvek levels his lantern and demands each creature within its light speak its true name. A creature that fails its save is Frightened and can't willingly move away from Halvek until the end of its next turn; on a success it is immune to this effect until the end of its next turn.
+   ANSWERED AS saves: {"clause":"a lantern that shows the truth","name":"Lantern of True Names","stat":"Wisdom","target":"each creature in a 15-foot Cone","damage":false,"type":null,"condition":"Frightened","movement":null,"success":"none","recharge":false}
+
+gm21 [judge no; reader no] REQUEST "Has a pet hyena that fights next to him" -> Snarling Command
+   SEAT: a trait, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a trait, an aura, a reaction, a rider or a strik
+   IDEA: While Bloodied, Gorrak's voice cracks into snarling commands, and each of his attacks deals an extra 1d8 damage as he fights faster and wilder.
+   ANSWERED AS traits: {"clause":"While Bloodied, Gorrak's voice cracks into snarling commands, and each of his attacks deals an extra 1d8 damage as he fights faster and wilder.","name":"Snarling Command","trigger":"While Bloodied","effect":"Gorrak's attacks deal an extra {dmg} damage.","imposes":null,"condition_relation":"none","acts":null,"heals":false,"heal_when":"none","mechanics":1,"quantities":1,"passive_effect":"bonus"}
+
+gm21 [judge yes; reader yes] REQUEST "I want him to feel scary when he's low on health" -> Snarling Command
+   SEAT: a trait, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a trait, an aura, a reaction, a rider or a strik
+   IDEA: While Bloodied, Gorrak's voice cracks into snarling commands, and each of his attacks deals an extra 1d8 damage as he fights faster and wilder.
+   ANSWERED AS traits: {"clause":"While Bloodied, Gorrak's voice cracks into snarling commands, and each of his attacks deals an extra 1d8 damage as he fights faster and wilder.","name":"Snarling Command","trigger":"While Bloodied","effect":"Gorrak's attacks deal an extra {dmg} damage.","imposes":null,"condition_relation":"none","acts":null,"heals":false,"heal_when":"none","mechanics":1,"quantities":1,"passive_effect":"bonus"}
+
+gm24 [judge yes; reader yes] REQUEST "leaves difficult terrain" -> Black Rime Wake
+   SEAT: a trait, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a trait, an aura, a reaction, a rider or a strik
+   IDEA: The creeper leaves a wake of slick black rime; the ground it moves across on its turn becomes difficult terrain for other creatures until the start of its next turn, and it ignores that terrain entirely.
+   ANSWERED AS traits: {"clause":"The creeper leaves a wake of slick black rime; the ground it moves across on its turn becomes difficult terrain for other creatures until the start of its next turn, and it ignores that terrain entirely.","name":"Black Rime Wake","trigger":null,"effect":"The ground the creeper moves across on its turn becomes difficult terrain for other creatures until the start of its next turn, and the creeper ignores di
+
+gm27 [judge yes; reader yes] REQUEST "frightens with a look" -> Verdict of the Drowned Glare
+   (no writer answer on the tape names this row)
+
+gm28 [judge no; reader no] REQUEST "can reroll one attack against her per round" -> Face-Down Card
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: Madame Zolga cuts the deck and deals one card face-down before a creature she can see; that creature must make a Wisdom saving throw. On a failure it is Charmed by her until the end of her next turn, believing every word she says about its future and unable to bring itself to strike the woman holding its fate in her hands — and while Charmed this way, the fi
+   ANSWERED AS saves: {"clause":"Madame Zolga cuts the deck and deals one card face-down before a creature she can see; that creature must make a Wisdom saving throw. On a failure it is Charmed by her until the end of her next turn, believing every word she says about its future and unable to bring itself to strike the woman holding its fate in her hands — and while Charmed this way, the first attack it makes against her is made with disa
+
+gm33 [judge part; reader part] REQUEST "only moves when nobody is looking at it" -> Petrifying Stillness
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: The witnessed fixes its eyeless gaze on one creature it can see, and that creature's eyes cloud with weeping marble dust. The target must make a Wisdom saving throw; on a failure, it is Blinded until the end of its next turn, its sight stolen by the statue's sorrow.
+   ANSWERED AS saves: {"clause":"only moves when nobody is looking at it","name":"Petrifying Stillness","stat":"Wisdom","target":"one creature within 30 feet","damage":false,"type":null,"condition":"Paralyzed","movement":null,"success":"none","recharge":false}
+
+cn04 [judge no; reader part] REQUEST "tolls for the dying" -> Toll of Passage
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: The bell ringer swings the phantom bell's rope and lets the clapper fall: each creature of its choice within the knell's reach hears the passing toll and must succeed on a Wisdom saving throw or be marked for death — it takes Necrotic damage at the start of each of its turns until it receives magical healing or the bell ringer is destroyed, and a creature th
+   ANSWERED AS saves: {"clause":"tolls for the dying","name":"Toll of Passage","stat":"Wisdom","target":"each creature in a 30-foot Emanation","damage":true,"type":"necrotic","condition":"Prone","movement":null,"success":"none","recharge":false}
+
+cn05 [judge no; reader no] REQUEST "carries stolen voices" -> Howling Engulfment
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: The elemental drives its howling body over one creature it can see within reach: the target must succeed on a Dexterity saving throw or be engulfed, pulled into the vortex's space and Restrained there, deafened, and unable to speak or cast spells with verbal components as stolen voices scream around it. A Restrained creature repeats the save at the start of 
+   ANSWERED AS saves: {"clause":"carries stolen voices","name":"Howling Engulfment","stat":"Dexterity","target":"one creature within 10 feet","damage":false,"type":null,"condition":"Restrained","movement":"pulled up to 5 feet","success":"none","recharge":false}
+
+cn07 [judge yes; reader yes] REQUEST "Hydra — whose stumps smoke instead of regrowing" -> Scalding Vents
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: The hydra rears back all its necks and vents a thick, scalding smoke from every mouth and smoking stump in a cone. Each creature in the cone must make a Constitution saving throw; on a failure, it takes Fire damage and is Blinded until the end of its next turn as the fumes sear its eyes and fill its lungs.
+   ANSWERED AS saves: {"clause":"Hydra — whose stumps smoke instead of regrowing","name":"Scalding Vents","stat":"Constitution","target":"each creature in a 30-foot Cone","damage":true,"type":"Fire","condition":"Blinded","movement":null,"success":"half","recharge":true}
+
+cn08 [judge no; reader part] REQUEST "shoulders through walls" -> Breaching Lurch
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: The siege-golem lurches in a straight, unstoppable line and shoulders through everything in its path — creatures, barricades, and the soft stone of walls alike — each creature in that line must succeed on a Strength saving throw or be shoved aside and knocked Prone, and the golem's movement is not slowed or stopped by them.
+   ANSWERED AS saves: {"clause":"shoulders through walls","name":"Breaching Lurch","stat":"Strength","target":"each creature in a 30-foot Line","damage":false,"type":null,"condition":"Prone","movement":"pushed up to 10 feet","success":"none","recharge":true}
+
+cn12 [judge no; reader no] REQUEST "commands lesser swarms" -> Vermin Vicar's Edict
+   SEAT: a bonus action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save — and leave every other array empt
+   IDEA: As a bonus action, the archon commands a cloud of plague-flies to descend on one creature it can see within 60 feet. The target must succeed on a Constitution saving throw or have the Poisoned condition until the end of the archon's next turn.
+   ANSWERED AS saves: {"clause":"commands lesser swarms","name":"Vermin Vicar's Edict","stat":"Constitution","target":"one creature within 60 feet","damage":false,"type":null,"condition":"Poisoned","movement":null,"success":"none","recharge":false}
+
+cn14 [judge part; reader yes] REQUEST "trailing a wake of killing cold" -> Grinding Wake
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: The heart never turns. It moves in a straight line on its turn, and each time it enters a creature's space that creature must make a Dexterity saving throw; on a failure it is knocked Prone and the heart's heavy bulk grinds over it, dealing Cold damage that leaves the ground beneath slick and splintered, an area of difficult terrain that lasts until the hear
+   ANSWERED AS saves: {"clause":"trailing a wake of killing cold","name":"Grinding Wake","stat":"Dexterity","target":"each creature whose space the heart enters","damage":true,"type":"Cold","condition":"Prone","movement":null,"success":"none","recharge":false}
+
+cn23 [judge part; reader part] REQUEST "fights from a shield wall" -> The Red Wall
+   SEAT: a trait, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a trait, an aura, a reaction, a rider or a strik
+   IDEA: Vashka fights shoulder-to-shoulder and behind his shield: any creature that enters the space of Vashka or an ally within his reach, or tries to move through him, must succeed on a Strength saving throw or be stopped and immediately driven back, and Vashka's own space counts as difficult terrain while he is standing. The wall cannot be slipped past or flanked
+   ANSWERED AS reactions: {"clause":"Vashka fights shoulder-to-shoulder and behind his shield: any creature that enters the space of Vashka or an ally within his reach, or tries to move through him, must succeed on a Strength saving throw or be stopped and immediately driven back","name":"The Red Wall","trigger":"A creature moves into Vashka's space or the space of an ally within his reach, or tries to move through Vashka's space.","save":{"s
+
+cn29 [judge part; reader part] REQUEST "ring themselves over the dying" -> Gravewatch Toll
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: The swarm fixes on the creature nearest to death within its reach and rings a single tolling note meant only for them. That creature makes a Wisdom saving throw; on a failure it is Frightened of the swarm until the end of its next turn, and while Frightened this way, whenever it takes damage it must repeat the save or drop Prone, already half-lowered into th
+   ANSWERED AS saves: {"clause":"ring themselves over the dying","name":"Gravewatch Toll","stat":"Wisdom","target":"one creature within 30 feet","damage":false,"type":null,"condition":"Frightened","movement":null,"success":"none","recharge":false}
+
+cn30 [judge no; reader part] REQUEST "digests reliquaries" -> Flung Reliquary
+   SEAT: an action, and more than one form can fill it. Write exactly one row, in whichever of these forms the ability actually is — a save or a strike — and leave every other arr
+   IDEA: The ooze rears up and brings its half-dissolved prize down across the floor — or hurls it — sending a spray of sanctified oil and reliquary-grit across a wide line. Each creature in the area must make a Dexterity saving throw; on a failure it takes Acid damage and is Blinded until the end of its next turn as the burning oil finds its eyes.
+   ANSWERED AS saves: {"clause":"digests reliquaries","name":"Flung Reliquary","stat":"Dexterity","target":"each creature in a 30-foot Line","damage":true,"type":"Acid","condition":"Blinded","movement":null,"success":"none","recharge":true}
