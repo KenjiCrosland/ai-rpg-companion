@@ -2795,6 +2795,40 @@ export const promisesUnwrittenList = (text) => {
 };
 
 /**
+ * A WEAPON DOES NOT GRAPPLE (owner's ruling, 9 December: "a lead pipe doesn't grapple … swap grapple
+ * with prone"). A grappler chassis's melee row is a pair of jaws (after the Giant Crocodile); when the
+ * GM names a weapon, the row takes the weapon's name and die and its hold rode along: "Lead Pipe … If
+ * the target is a Large or smaller creature, it has the Grappled condition (escape DC 14). While
+ * Grappled, the target has the Restrained condition."
+ *
+ * Print agrees, measured: 94 printed attack rows are named for a weapon on the weapon table, and 0 of
+ * them grapple. So a row whose `weapon` is a weapon-table weapon — the call's own answer, validated
+ * against the table where the row's weapon is resolved — keeps the GM's weapon and trades the hold for
+ * Prone, which a heavy blow does in print. The size clause stays as written. Closed facts only: the
+ * weapon table and the condition's own name.
+ *
+ * NOT WHEN ANOTHER ROW NEEDS THE HOLD. A swallow, a drag or a squeeze that requires a Grappled target
+ * would lose its trigger, so the row is left as it is and the trace says so.
+ */
+const WEAPON_HOLD = /(If the target is an? [A-Za-z ]+? creature, )?(?:it|the target) has the Grappled condition \(escape DC \d+\)\.(\s*While Grappled, the target has the Restrained condition\.)?/;
+export function aWeaponDoesNotGrapple(sections, trace = () => {}) {
+  const rows = Object.values(sections ?? {}).flat().filter(Boolean);
+  for (const e of rows) {
+    const w = e?.weapon ? WEAPONS[e.weapon] : null;
+    if (!w || w.launcher || !/Attack Roll/.test(e.text ?? '') || !/Grappled condition/.test(e.text ?? '')) continue;
+    const name = String(e.name ?? '').replace(/ \(.*\)$/, '');
+    const needs = rows.find((o) => o !== e && (String(o?.requiresCondition ?? '') === 'Grappled' || (o?.text && new RegExp(`\\b(?:Grappled by|grappling)\\b`).test(o.text))));
+    if (needs) { trace('weapon keeps its hold:', `"${name}" is a ${e.weapon} and grapples, but "${String(needs.name).replace(/ \(.*\)$/, '')}" needs a creature it is grappling; the hold stays so that row can fire`); continue; }
+    const m = WEAPON_HOLD.exec(e.text);
+    if (!m) { trace('weapon keeps its hold:', `"${name}" is a ${e.weapon} and grapples in a sentence this pass does not rewrite; left as it is`); continue; }
+    e.text = e.text.replace(m[0], `${m[1] ?? ''}${m[1] ? 'it' : 'the target'} has the Prone condition.`).replace(/\s{2,}/g, ' ');
+    const was = Array.isArray(e.imposes) ? e.imposes : e.imposes ? [e.imposes] : [];
+    e.imposes = [...new Set([...was.filter((c) => c !== 'Grappled' && c !== 'Restrained'), 'Prone'])];
+    trace('a weapon does not grapple:', `"${name}" is a ${e.weapon}; its hold becomes Prone (print: 0 of 94 weapon attack rows grapple)${m[2] ? ', and the Restrained that rode the hold goes with it' : ''}`);
+  }
+}
+
+/**
  * WHICH ROWS TIE A TYPED REQUEST: the row's own `clause`, a credit it carries (`answersAlso`, from the
  * sort), or the request's id among its clause ids — less a credit the credit check withdrew, which the
  * row keeps in `creditWithdrawn` (8 December). One reader, for the catch-up call's list and the check.
@@ -13973,6 +14007,10 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     }
   }
 
+  // A WEAPON DOES NOT GRAPPLE (owner, 9 December). Run last, so it holds whatever path put the hold
+  // there: a named weapon taking a grappler chassis's jaws row kept "it has the Grappled condition …
+  // While Grappled, the target has the Restrained condition" on a Lead Pipe.
+  aWeaponDoesNotGrapple(monster.sections ?? {}, trace);
   // THE STORED FINDINGS ARE THE FINISHED SHEET'S (owner, 2026-11-21).
   //
   // The sheet lints read the finished sheet — that is the whole premise of the instrument — and
