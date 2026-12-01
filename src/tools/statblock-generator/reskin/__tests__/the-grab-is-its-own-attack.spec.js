@@ -31,7 +31,7 @@ const run = async ({ cr = 5, style = null, archetype = 'brute', concept, slotNam
     });
   } finally { console.log = orig; }
   const rows = Object.values(m.sections).flat();
-  return { rows, attack: (n) => rows.find((e) => bare(e.name) === n && /Attack Roll/.test(e.text ?? '')), trace: lines.join('\n') };
+  return { m, rows, attack: (n) => rows.find((e) => bare(e.name) === n && /Attack Roll/.test(e.text ?? '')), trace: lines.join('\n') };
 };
 
 describe('Part A: the body\'s grabbing slot is never named for a weapon', () => {
@@ -44,11 +44,14 @@ describe('Part A: the body\'s grabbing slot is never named for a weapon', () => 
     expect(r.rows.find((e) => /^Multiattack/.test(e.name)).text).toMatch(/Grab/);
     expect(r.trace).toMatch(/the grab is its own attack: "Lead Pipe" is a weapon/);
   }, 30000);
-  test('a part on the holding slot is left as it was (held back, 11 December: the Titan\'s "scythe-arms")', async () => {
+  test("a weapon the GM typed as a part (the executioner's axe): Grab holds and survives \"one weapon, one rule set\"", async () => {
     const concept = "an executioner with a headsman's axe";
     const r = await run({ style: 'grappler', concept, slotNames: { 'Melee Attack': 'Chopping Block' }, weapons: { 'Chopping Block': 'none' }, clauses: [{ text: concept, kind: 'mechanical', shape: 'attack' }] });
-    expect(r.attack('Grab')).toBeUndefined();
-    expect(r.trace).not.toMatch(/the grab is its own attack/);
+    const axe = r.rows.find((e) => /Axe/.test(e.name) && /Attack Roll/.test(e.text));
+    expect(axe).toBeDefined();
+    expect(holds(axe)).toBe(false);
+    expect(holds(r.attack('Grab'))).toBe(true);
+    expect(r.trace).not.toMatch(/chassis row off: Actions\/"Grab"/);
   }, 30000);
   test('control: a slot the call named for a body part and answered "none" for is untouched', async () => {
     // and a body-part PART on the slot keeps it too: "crushing jaws" lands as "Crushing Jaws", still holding
@@ -105,5 +108,47 @@ describe('Part A on a printed body', () => {
     expect(r.trace).toMatch(/class body: the fighter stands on the Gladiator/);
     expect(r.trace).not.toMatch(/the grab is its own attack/);
     expect(r.attack('Lead Pipe')).toBeDefined();
+  }, 30000);
+});
+
+describe('Part D: a part stands down when the naming call already named that thing', () => {
+  const concept = 'a troll with claws like scythes';
+  test('"Like Scythes" never ships: the call\'s "Scytheclaw" stands, and still answers the request', async () => {
+    const r = await run({ concept, slotNames: { 'Melee Attack': 'Scytheclaw' }, weapons: { Scytheclaw: 'none' }, clauses: [{ text: concept, kind: 'mechanical', shape: 'attack' }] });
+    expect(r.attack('Like Scythes')).toBeUndefined();
+    expect(r.attack('Scytheclaw')).toBeDefined();
+    expect(r.trace).toMatch(/named part stands down: "Like Scythes" — the naming call already named this "Scytheclaw"/);
+    expect(r.attack('Scytheclaw').answersAlso).toContain(concept);
+  }, 30000);
+  test('control: the call answered a weapon for the slot, so the part is not withdrawn', async () => {
+    const r = await run({ concept, slotNames: { 'Melee Attack': 'Scytheclaw' }, weapons: { Scytheclaw: 'glaive' }, clauses: [{ text: concept, kind: 'mechanical', shape: 'attack' }] });
+    expect(r.trace).not.toMatch(/named part stands down/);
+  }, 30000);
+  test('control: a part whose noun no call name contains still lands (a net beside a "Scytheclaw")', async () => {
+    const c2 = 'a troll with claws like scythes who throws nets';
+    const r = await run({ concept: c2, slotNames: { 'Melee Attack': 'Scytheclaw' }, weapons: { Scytheclaw: 'none' }, clauses: [{ text: c2, kind: 'mechanical', shape: 'attack' }] });
+    expect(r.rows.some((e) => /\bNet\b/.test(bare(e.name)) && /Attack Roll/.test(e.text))).toBe(true); // the parts pass names it "Throws Net"
+  }, 30000);
+});
+
+// THE TITAN (canary s24), first replay: the Scythe part stood down, and the Spitting Maw part then
+// took the freed slot, so the call's "Scythe-Arms" was overwritten all the same. A slot whose call
+// name stood is reserved; the next part clones.
+describe('Part D: the slot whose call name stood is reserved', () => {
+  test('"four scythe-arms, a spitting maw": Scythe-Arms keeps its slot and the Spitting Maw lands beside it', async () => {
+    const concept = 'A Large insectile horror. It has four scythe-arms, a spitting maw, and a shell that sheds acid.';
+    const r = await run({ cr: 9, style: 'grappler', concept, slotNames: { 'Melee Attack': 'Scythe-Arms' }, weapons: { 'Scythe-Arms': 'none' }, clauses: [{ text: 'It has four scythe-arms', kind: 'mechanical', shape: 'attack' }, { text: 'a spitting maw', kind: 'mechanical', shape: 'attack' }] });
+    expect(r.attack('Scythe-Arms')).toBeDefined();
+    expect(r.attack('Spitting Maw')).toBeDefined();
+    // ONE ROW HOLDS (work order of 12 December, Part 3): the body's slot keeps the grab, the maw does not
+    expect(holds(r.attack('Scythe-Arms'))).toBe(true);
+    expect(holds(r.attack('Spitting Maw'))).toBe(false);
+    expect(r.trace).toMatch(/one row holds: "Spitting Maw" keeps no grab of its own/);
+    // and the request the stood-down part carried is answered by the row whose name stood, in the ledger
+    expect((r.m.generation?.ledger ?? []).find((e) => e.clause === 'It has four scythe-arms')).toMatchObject({ status: 'answered', row: 'Scythe-Arms' });
+  }, 30000);
+  test('control: with no other grabbing attack on the sheet, the maw keeps its own grab', async () => {
+    const r = await run({ concept: 'a swamp lurker with a spitting maw', slotNames: { 'Melee Attack': 'Claw' }, weapons: { Claw: 'none' }, clauses: [{ text: 'a spitting maw', kind: 'mechanical', shape: 'attack' }] });
+    expect(holds(r.attack('Spitting Maw'))).toBe(true);
   }, 30000);
 });

@@ -4839,11 +4839,35 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   const clauseRecord = groundedClauses(p.clauses, options.userConcept ?? concept, () => {}, p.lacks);
   const authorAttackKeys = Object.values(scaled.sections).flat().filter((e) => !e.rules && /Attack Roll/.test(e.text ?? '') && !e.wildcard_slot).map((e) => e.name);
   if (!printExact && authorAttackKeys.length) {
-    const parts = partRows(clauseRecord, { cap: body === 'dragon' ? 5 : Math.max(4, authorAttackKeys.length + 2) }); // four parts fit a one-slot chassis (Meshrin's bite went to the repair call on a brute-5 with one slot, step 7 round five)
+    const partsAll = partRows(clauseRecord, { cap: body === 'dragon' ? 5 : Math.max(4, authorAttackKeys.length + 2) }); // four parts fit a one-slot chassis (Meshrin's bite went to the repair call on a brute-5 with one slot, step 7 round five)
     const keyMode = (k) => { const t = Object.values(scaled.sections).flat().find((x) => x.name === k)?.text ?? ''; return /Melee or Ranged/.test(t) ? 'both' : /Ranged Attack Roll/.test(t) ? 'ranged' : 'melee'; };
+    // A PART STANDS DOWN WHEN THE CALL ALREADY NAMED THAT THING (work order of 11 December, Part D).
+    // "A troll with claws like scythes" shipped an attack named "Like Scythes": the naming call had
+    // named the slot "Scytheclaw" and answered "none", and this pass read "scythes" off its noun list.
+    // When a weapon part's noun is inside the name the call gave a slot of a fitting mode, and the call
+    // answered "none" for that name, the call's name stands and the part takes no slot and no clone.
+    // The request the part carried stays tied to that row.
+    const fitsMode = (a, k) => { const km = keyMode(k); return a.mode === 'both' || km === 'both' || km === a.mode; };
+    const callNamedKeys = new Set(); // a slot whose call name stood: no other part may take it either (the Titan's Spitting Maw did, first replay)
+    const parts = partsAll.filter((a) => {
+      if (!a.weapon) return true;
+      const noun = String(a.weapon).toLowerCase().replace(/s$/, ''); // the pass stamps "scythes" for "like scythes"; the call wrote "Scytheclaw"
+      const k = authorAttackKeys.find((k2) => { const nm = String(p.renames?.[k2] ?? '').trim(); return nm && fitsMode(a, k2) && weaponAnswerKind(p.weapons?.[nm]) === 'none' && nm.toLowerCase().includes(noun); });
+      if (!k) return true;
+      const slotRow = Object.values(scaled.sections).flat().find((x) => x.name === k);
+      if (slotRow && a.clause) {
+        slotRow.answersAlso = [...new Set([...(slotRow.answersAlso ?? []), a.clause])];
+        // the ledger reads a row's clause ids, not `answersAlso` (the Titan's "four scythe-arms" showed open)
+        const cid = (clauseRecord ?? []).find((c) => c.text === a.clause)?.id;
+        if (cid) slotRow.clauseIds = [...new Set([...(slotRow.clauseIds ?? []).map(String), String(cid)])];
+      }
+      callNamedKeys.add(k);
+      trace('named part stands down:', `"${a.name}" — the naming call already named this "${p.renames[k]}" and answered that it is no weapon; its name stands`);
+      return false;
+    });
     if (parts.length) {
       authored = { attacks: parts, saves: [], traits: [], reactions: [], crossRef: null, unplaced: [], parts: true };
-      const free = authorAttackKeys.slice(); const placed = authored.attacks.map((a) => ({ ...a, key: null }));
+      const free = authorAttackKeys.filter((k) => !callNamedKeys.has(k)); const placed = authored.attacks.map((a) => ({ ...a, key: null }));
       // A SLOT THE NAMING CALL ARMED WITH A WEAPON THE GM TYPED IS NOT FREE (owner's ruling, 9 December:
       // a typed weapon wins). Captain Vane's call named her slots Rapier and Pistol and answered "pistol";
       // this pass, reading its own noun list, made the parts Rapier and Kick ("kicks barrels"), and Kick
@@ -4885,11 +4909,13 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // A PART ON THIS SLOT IS HELD BACK (11 December): the parts pass guesses "weapon" from its noun list
       // and read the Titan's "four scythe-arms" as a Scythe, which moved a canary sheet (stop rule 1).
       // Only a name the naming call gave the slot is read here, by its own weapons answer.
-      if (authored?.placed?.some((a) => a.key === k)) continue;
-      if (!isWeaponRow({ name: nm }, weaponAnswerOf)) continue;
+      const part = authored?.placed?.find((a) => a.key === k) ?? null;
+      const weaponish = part ? !!part.weapon : isWeaponRow({ name: nm }, weaponAnswerOf);
+      if (!weaponish) continue;
       if (Object.entries(p.renames ?? {}).some(([k2, v]) => k2 !== k && /^grab$/i.test(String(v ?? '').trim()))) { trace('the grab stays on the weapon:', `"${nm}" holds, and a row is already named Grab`); continue; }
       p.renames[k] = 'Grab'; (p.damage_types ??= {}).Grab = 'Bludgeoning'; (p.weapons ??= {}).Grab = 'none';
-      {
+      if (part) part.key = null; // the part lands as its own attack, cloned from a priced row, with no hold
+      else {
         const w = weaponNamed(p.weapons?.[nm]) ?? weaponFor(nm) ?? null;
         authored ??= { attacks: [], saves: [], traits: [], reactions: [], crossRef: null, unplaced: [], placed: [] };
         authored.placed = authored.placed ?? [];
@@ -5332,7 +5358,12 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // which now reads a field instead of the prose, could not correct the save
       // on exactly the rows that needed it most (3 of 4 blocks failed `save-fit`
       // on the small regression). The weld knows the condition; it stamps it.
-      if (a.rider && !new RegExp(`has the ${a.rider} condition`).test(row.text)) { row.text = row.text.replace(/\.\s*$/, '') + riderText(a.rider); imposeOn(row, a.rider); }
+      // ONE ROW HOLDS (work order of 12 December, Part 3; the Titan Hollow-Scythe): a part's own grab
+      // rider stands down when another attack row on the sheet already grapples, so the body's slot is the
+      // one that holds. Print, measured: 28 blocks have a grabbing attack and none has two.
+      const otherHolds = a.rider === 'Grappled' && Object.values(sections).flat().some((o) => o !== row && /Attack Roll/.test(o.text ?? '') && ([].concat(o.imposes ?? []).includes('Grappled') || imposedConditions(o).includes('Grappled')));
+      if (otherHolds) trace('one row holds:', `"${a.name}" keeps no grab of its own — another attack on this sheet already grapples`);
+      else if (a.rider && !new RegExp(`has the ${a.rider} condition`).test(row.text)) { row.text = row.text.replace(/\.\s*$/, '') + riderText(a.rider); imposeOn(row, a.rider); }
       if (a.flavor) row.flavor = a.flavor; row.clause = a.clause;
     }
     const ma = esA.find((e) => /^Multiattack/.test(e.name));
@@ -12080,7 +12111,12 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       // The gate exclusion stays for every OTHER row: it exists so a nova is not offered
       // as a cheap swap. A payoff declares itself with `rewardsCondition`, which is the
       // narrow door, so nothing else changes.
-      && (!/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e2.name) || e2.rewardsCondition) && /Saving Throw[:*]|must (?:make|succeed on) a DC \d+/.test(e2.text ?? '') && !/Attack Roll:/.test(e2.text ?? ''));
+      // A LIMITED ACTION WITH NO DAMAGE IS OFFERED TOO (work order of 12 December, Part 2; the owner's
+      // heron: "Impaling Lunge (Recharge 5-6)" restrained a line for no damage and cost the whole action).
+      // The gate exclusion exists so a nova is not a cheap swap, and an action with no damage dice is no
+      // nova. It keeps its limit; the citation sync writes "if available". Print's own rows are left as
+      // print wrote them. Measured: 50 such rows cost the whole action on 1,012 sheets since 20 November.
+      && (!/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e2.name) || e2.rewardsCondition || (!e2.print && !/\d+ \(\d+d\d+/.test(e2.text ?? ''))) && /Saving Throw[:*]|must (?:make|succeed on) a DC \d+/.test(e2.text ?? '') && !/Attack Roll:/.test(e2.text ?? ''));
     // AND IT MUST HAVE A NAME TO BE NAMED BY (forty #3, 2026-11-02). The Choir of the
     // Pit shipped "It can replace one attack with a use of (A) or (B) Spellcasting to
     // cast *Bestow Curse*" — the third appearance of an empty lettered option. The
