@@ -648,9 +648,14 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
     const to = tx.indexOf('.', m.index + m[0].length);
     return !DENIES_HEALING.test(tx.slice(from, to === -1 ? undefined : to));
   };
+  // A ROW THE WRITER SAYS HEALS IS A HEAL, WHATEVER ITS WORDING (work order of 9 December). The text
+  // reader knows "regains" and not "regaining", so "Oath Harvest … regaining Hit Points" shipped with
+  // no amount. The call's own `heal_when` answer decides first; the reader is the fallback for a row
+  // with no answer. It is not widened.
+  const SAYS_IT_HEALS = ['its_turn', 'damage_it_takes', 'a_death'];
   const healOk = (t) => {
     const tx = `${t.trigger ?? ''} ${t.effect}`;
-    if (!textHeals(tx)) return true;
+    if (!SAYS_IT_HEALS.includes(t.heal_when) && !textHeals(tx)) return true;
     return /\{dmg\}/.test(tx) && (!!t.trigger || /\b(?:\d\/Day|Recharge|once)\b/i.test(tx));
   };
   // A ROW HEALS ITS CREATURE ONLY THE WAYS PRINT DOES (work order of 6 December, Part B). The call

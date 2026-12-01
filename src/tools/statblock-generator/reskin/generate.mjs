@@ -2782,6 +2782,19 @@ const ASK_SHAPE = /^(?:attack|save_area|save_single|condition|heal|buff_self|buf
 // DOES, so an aura, Pack Tactics or Magic Resistance is never caught.
 const FILLER_ROW = /\btakes the (?:Dash|Disengage|Hide)\b|\bDifficult Terrain doesn't cost\b|\bignores Difficult Terrain\b|\bmoves? (?:across|through) [^.]{0,40}without (?:being slowed|spending)\b/i;
 /**
+ * A ROW THAT PROMISES A LIST IT DOES NOT WRITE (the critic's fifth GM forty, 2026-11-09: Thornback's
+ * "choosing from the options below" with no options anywhere). Print writes a list inline as often
+ * as on its own lines — the Half-Dragon's "one of the following damage types (DM's choice): Acid,
+ * Cold, Fire, Lightning, or Poison" is a complete row — so a list anywhere in the row satisfies it.
+ * Lifted on 9 December, unchanged, so the one-row writer's landing and the catch-up call's landing
+ * share one copy. Returns what was promised, or null.
+ */
+export const promisesUnwrittenList = (text) => {
+  const t = String(text ?? '');
+  return /\b(?:from the options below|one of the following|listed below|from the list below|choose from the options)\b/i.test(t) && !/[.:]\s*\n|\n\s*[-*\d]|\b\d\s*—\s*|:\s*[^.\n]*,[^.\n]*(?:,|\bor\b)/.test(t) ? 'the options it says to choose from' : null;
+};
+
+/**
  * WHICH ROWS TIE A TYPED REQUEST: the row's own `clause`, a credit it carries (`answersAlso`, from the
  * sort), or the request's id among its clause ids — less a credit the credit check withdrew, which the
  * row keeps in `creditWithdrawn` (8 December). One reader, for the catch-up call's list and the check.
@@ -5294,6 +5307,11 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           const need = x?.requiresConditionNamed;
           if (need && !appliedHere.has(String(need))) {
             trace('authored row refused — requires a condition nothing applies:', `"${x.name}" needs its target to have ${need}, and no row on this sheet imposes it (the sheet applies: ${[...appliedHere].join(', ') || 'nothing'}); the row's trigger could never fire`);
+            return false;
+          }
+          const listX = promisesUnwrittenList(`${x?.trigger ?? ''} ${x?.effect ?? x?.response ?? ''}`);
+          if (listX) {
+            trace('authored row refused — promises a list it does not write:', `"${x.name}" promises ${listX} and the row carries none, so it is a dead row a GM cannot run (the one-row writer's landing refuses the same; one check since 9 December)`);
             return false;
           }
           const act = actsUnknown(x);
@@ -7934,13 +7952,8 @@ Return ONLY JSON with EXACTLY these corrected pieces:
               const countS = (dangS || slotS || actS || stateS || contraS) ? null
                 : (/\b(?:can take|makes|uses|has)\s+\d+\s*\(\s*\d+d\d+[^)]*\)\s*(?:Legendary Actions?|uses?|times?|attacks?)/i.exec(row.text ?? '') ?? [null])[0];
               // "choosing from the options below" / "one of the following" with nothing to choose from
-              const promisesList = /\b(?:from the options below|one of the following|listed below|from the list below|choose from the options)\b/i.test(row.text ?? '');
-              const listS = (dangS || slotS || actS || stateS || contraS || countS) ? null
-                // print writes its list INLINE as often as on its own lines — the Half-Dragon's
-                // "one of the following damage types (DM's choice): Acid, Cold, Fire, Lightning, or
-                // Poison" is a complete row, and a narrower test refused it. A list is a list
-                // wherever it sits; what Thornback has is a promise with nothing after it at all.
-                : (promisesList && !/[.:]\s*\n|\n\s*[-*\d]|\b\d\s*—\s*|:\s*[^.\n]*,[^.\n]*(?:,|\bor\b)/.test(row.text ?? '') ? 'the options it says to choose from' : null);
+              // ONE COPY since 9 December (promisesUnwrittenList): the catch-up call's landing uses it too.
+              const listS = (dangS || slotS || actS || stateS || contraS || countS) ? null : promisesUnwrittenList(row.text);
               // A CONDITION ON A HIT IS NOT WRITTEN AS A TRAIT (owner's ruling 2026-11-13).
               // MOVED HERE from the pipeline's final pass by the item 2 review, 2026-11-14, and the
               // review was right: at the end nothing can fill the seat, so the sheet shipped a
