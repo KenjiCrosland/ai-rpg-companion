@@ -4,7 +4,12 @@ Fable to Opus, 10 December. **Do not start until the owner says go.**
 
 Read first: `plans/DIRECTION-typed-asks-pick-from-the-catalog-2026-11-30.md` (the direction) and
 `scripts/smoke-evidence/HANDOFF-the-catalog-first-2026-12-09.md` (last round's report). This order
-is small: three narrow fixes, each measured below, and no new call or prompt question.
+is small: four narrow fixes, each measured below, and no new call or prompt question.
+
+Probe evidence for Parts 1 and 4: `scripts/smoke-evidence/BLOCKS-weapon-grab-probe-2026-12-10.md`
+(eight weapon-wielders that might also grab, one live roll each; batch
+`scripts/smoke-batches/weapon-grab.json`). **Use that batch as this order's feature run.** The forties
+hold no weapon-wielder that grabs, so they cannot show Part 4 at all.
 
 ## 1. Why
 
@@ -22,6 +27,9 @@ not getting it.
 
 Last round also showed a third fault, in Part 3 below: the catch-up placement put a second fear aura
 on a sheet that already had one.
+
+And the owner's own spot check found a fourth, in Part 4: his Pumpkin King shipped a **Scythe that
+grapples and restrains**, after the lead-pipe fix. "I don't think a scythe can grapple."
 
 ## 2. Part 1: an improvised weapon the GM typed keeps its name (the ring of keys)
 
@@ -54,10 +62,21 @@ has its own copy of the test.
 
 This reads two declared facts (the tie and the call's `askShape`). No word is read.
 
+**A second receipt, for a weapon typed in a describing phrase.** The probe's dock enforcer ("a dock
+enforcer with a lead pipe") came out with a **Longsword**: `print canon attack: "Lead Pipe" -> "Spear"`
+then `class weapon: "Spear" -> "Longsword"`. Its only clause is tagged descriptive, so the tie above
+does not cover it. The receipt here is a quote: **the row's whole name appears, word for word, in the
+GM's own words** (case aside). The naming call chose the name; the engine only checks the quote
+exists, which is validation, not a meaning rule. Either receipt keeps the name.
+
+Measured: of 52 attack renames by these two passes across both forties and the probe, exactly one
+renamed row's name is quoted from the GM's words, and it is the Lead Pipe.
+
 ### Measured reach
 
-On both forties, the only print-named attack row tied to a typed request is Halvek's. So the fix
-should change exactly one sheet. **First step: confirm by replay that the tie exists on the row at the
+On both forties, the only print-named attack row tied to a typed request is Halvek's, and no renamed
+row's name is quoted from the GM. So on the forties the fix should change exactly one sheet, and on
+the probe batch exactly one (the dock enforcer). **First step: confirm by replay that the tie exists on the row at the
 moment of the rename** (I read it off the finished sheet). If it does not, stop and report.
 
 ## 3. Part 2: the named-parts pass does not overwrite a weapon the call named (the pistol)
@@ -126,7 +145,64 @@ tape that moves.
 Halvek's "Aura of Authority" beside his new "Aura of Truth" must stay: check what family Aura of
 Authority has before and after, and report if Aura of Truth is now refused.
 
-## 5. Not built, and why
+## 5. Part 4: a weapon does not grapple, even when it is not on the weapons table (the scythe)
+
+### What happens today, traced
+
+The lead-pipe fix (`aWeaponDoesNotGrapple`, commit `7c298026`) trades a weapon's hold for Prone. Its
+test for "is a weapon" is `WEAPONS[e.weapon]`: the row's weapon must be on the weapons table. The
+owner's lead pipe passed because the naming call answered "club".
+
+A scythe is not on the table. Two ways such a row reaches the pass, both seen in the probe:
+
+- **The row's weapon label is not a table weapon.** The named-parts pass stamps the GM's own noun:
+  the Pumpkin King's Scythe carries `weapon: "scythe"`, the jailer's Chain `weapon: "chain"`.
+  `WEAPONS["scythe"]` is undefined, so the pass skips the row.
+- **The call's answer is dropped.** The naming call is asked "which weapon is it?" and answers in
+  plain words, or "none" for a body part. For the scarecrow it answered `Pitchfork = pitchfork`.
+  `weaponNamed` finds no table entry and the row is left with no weapon at all, exactly as if the call
+  had said "none".
+
+So the call has already said "this is a weapon", and the engine reads that answer only when the
+table happens to hold the word.
+
+### What to build
+
+1. **Keep the call's answer.** Where the weapons answer is resolved (`generate.mjs` near line 9662),
+   record on the row whether the call answered a weapon, answered "none", or gave no answer. Capture
+   it there, before anything else writes the row's `weapon`.
+2. **The pass reads that answer first.** A row is a weapon for this pass when the call answered a
+   weapon for it (on the table or not). When the call answered "none", it is not, whatever label a
+   later pass stamped (the jailer's chain: the call said "none", so a chain may still hold; print's
+   Chain Devil holds with one). When the call gave no answer, fall back to the row carrying a weapon
+   label. Launchers stay out, as today.
+3. **The GM's own ask is the exception.** If the row is tied to a typed request whose `askMechanic`
+   is `grapple` or `snare`, the hold stays, and the trace says the GM asked for it. The probe's
+   scarecrow typed "a pitchfork that pins its victims"; that clause is tagged `grapple` and tied to
+   the Pitchfork row, so its hold is the GM's and must stay.
+4. The existing exception stays: another row needs a grappled target.
+
+No word is read: the call's own answer, the tie, and the call's `askMechanic`.
+
+### Measured reach
+
+On both forties, 11 of 115 attack rows grapple. Ten are body parts the call answered "none" for or
+was not asked about (Bite, Jaws, Pseudopod, Thorned Tendril, Rubble Lash). One is a weapon, the
+bugbear chief's Greataxe, kept because Abduct needs the hold. So **no forty sheet should change.** On
+the probe batch the Pitchfork must keep its hold (the GM asked).
+
+That leaves no saved sheet showing the swap on an off-table weapon. The known-bad case is the owner's
+row, which he pasted:
+
+> Scythe. Melee Attack Roll: +9, reach 10 ft. 18 (3d8 + 5) Slashing damage plus 14 (4d6) Necrotic
+> damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 17).
+> While Grappled, the target has the Restrained condition.
+
+Test it on that row with the weapon label "scythe" and the call's answer "glaive", and again with
+the answer "scythe". Then roll the probe batch three times and report every weapon row that
+grapples, with why it was kept or swapped.
+
+## 6. Not built, and why
 
 - **"No template that needs a GM's noun filled in at the catch-up point."** I proposed this to the
   owner and the premise was wrong. The nonsense row ("can see being looked at within 30 feet") got
@@ -135,7 +211,7 @@ Authority has before and after, and report if Aura of Truth is now refused.
   the 10 templates placed last round do. A lead, not a build.
 - **"Three phases" answered by one Bloodied Burst.** One request. Nothing to build.
 
-## 6. How it is judged
+## 7. How it is judged
 
 - **Tests first, each shown red with its subject removed.**
   - Part 1: Halvek's frame. A print body, a melee row with no table weapon, tied by the sort to a
@@ -146,7 +222,15 @@ Authority has before and after, and report if Aura of Truth is now refused.
     call naming the slot something that is not a typed table weapon, the part takes the slot as today.
   - Part 3: a sheet with a Fear Aura and a pick of `gaze-aura` for an open request: refused, and the
     request goes to the catch-up call. Control: with no aura on the sheet, it is placed.
+  - Part 4: the owner's Scythe row becomes Prone under both call answers. Controls: a row the call
+    answered "none" for keeps its hold whatever label it carries; a weapon row tied to a `grapple`
+    request keeps its hold; the Entomb and Swallow cases still keep theirs.
+  - Part 1's second receipt: the dock enforcer's frame keeps "Lead Pipe". Control: a row whose name
+    is not in the GM's words is renamed as today.
 - **Replay the known-bad sheets**: GM s19 and s23 live from the first changed call. Show the blocks.
+- **The feature run**: `weapon-grab`, three rolls. Report each roll's attack rows, as the probe's
+  table does. The dock enforcer must keep a Lead Pipe; no weapon may grapple unless the GM asked or
+  another row needs it.
 - **Suite, build, then both forties re-recorded one sheet at a time** (only the tapes that move),
   strict replays, blocks and CHECK files, the report. Run the suite after the re-record.
 - No arms are needed for Parts 1 and 2: no call's prompt changes and the sheets are named. If Part 3
@@ -157,9 +241,10 @@ Authority has before and after, and report if Aura of Truth is now refused.
 1. Part 1 keeps any row other than Halvek's on the forties.
 2. Part 2 changes any sheet where the GM typed no table weapon.
 3. Part 3 removes a row from any finished sheet on the forties, or refuses Halvek's Aura of Truth.
-4. Any fix seems to need a word rule or a wider list.
+4. Part 4 changes any sheet on the forties, or takes the hold off a body part.
+5. Any fix seems to need a word rule or a wider list.
 
-## 7. Carried forward, not in this order
+## 8. Carried forward, not in this order
 
 From the last order and its report, still owed or parked:
 
@@ -174,7 +259,6 @@ From the last order and its report, still owed or parked:
 - A reroll, or a teleport as part of movement, with no limit on how often.
 - The bugbear chief's Greataxe still grapples because Abduct needs a grappled target. Whether the
   hold should move off the weapon is the owner's ruling to make.
-- The owner's lead pipe has been proven on his exact row but not seen on a regenerated sheet.
 - The judge call says "yes" to rows that are nonsense or duplicates. By hand, 3 of 8 partial
   placements last round were poor; by the judge, 1 of 7. Hand-read what a judged stop rule counts.
 - **Parked: the free sentence** on the save and strike forms. The owner's word: the last thing to

@@ -213,7 +213,7 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   the naming call named, and the aura templates declare their family.
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
-  name-match deletion (the owner has agreed it goes). The full list is section 7 of the work order.
+  name-match deletion (the owner has agreed it goes). The full list is section 8 of the work order.
 - **Template leads for a later round:** a heal from the creature's own attack, limited to the
   first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
   on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.
