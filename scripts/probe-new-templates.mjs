@@ -11,7 +11,8 @@ import fs from 'fs'; import path from 'path';
 import { familyOf } from './lib/tape.mjs';
 const B = 'src/tools/statblock-generator/reskin/__tests__/fixtures/recordings';
 // Print's own wording where print has the ability (the first three); SRD idiom otherwise.
-export const CANDIDATES = [
+// A LATER ROUND'S CANDIDATES come from a file (9 December): CANDIDATES_FILE=<json> runs the same probe on them.
+export const CANDIDATES = process.env.CANDIDATES_FILE ? JSON.parse(fs.readFileSync(process.env.CANDIDATES_FILE, 'utf8')) : [
   { id: 'parry', print: 'Bandit Captain, Knight, Gladiator, Erinyes and three more', line: '- parry [Reactions]: Trigger: The creature is hit by a melee attack roll while holding a weapon. Response: The creature adds {pb} to its AC against that attack, possibly causing it to miss.' },
   { id: 'slowing-strike', print: 'Frost Giant/Great Bow, Merfolk Skirmisher/Ocean Spear', line: '- slowing-strike [Rider]: If the target is a creature, its Speed decreases by 10 feet until the end of its next turn.' },
   { id: 'crushing-hold', print: 'Shambling Mound/Engulf, Animated Rug of Smothering/Smother', line: '- crushing-hold [Rider]: Until the grapple ends, the target takes {burst} {damage_type} damage at the start of each of its turns.' },

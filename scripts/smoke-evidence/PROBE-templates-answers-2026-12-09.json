@@ -1,0 +1,2666 @@
+[
+ {
+  "id": "gm40/05",
+  "name": "butcher-of-karrow",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "heals when he kills",
+    "template": "kill-mend",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/05",
+  "name": "butcher-of-karrow",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "heals when he kills",
+    "template": "kill-mend",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/06",
+  "name": "nib",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "steals one thing and runs",
+    "template": "light-fingers",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "theft triggers on a melee hit and grants a free move, not a steal-and-flee action; no explicit 'and runs' escape beyond half-speed move"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/06",
+  "name": "nib",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "steals one thing and runs",
+    "template": "light-fingers",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "only steals an object not being held, on a melee hit, and doesn't include the fleeing run as the core trick"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/06",
+  "name": "nib",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "steals one thing and runs",
+    "template": "light-fingers",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "requires a melee hit first and only lets it move half Speed; no standing action to snatch and flee"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/05",
+  "name": "butcher-of-karrow",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "heals when he kills",
+    "template": "kill-mend",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/13",
+  "name": "cinder-perch-spider",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "spits fire instead of webs",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "A ranged fire-spit attack replacing the web attack (a fire projectile action) does not appear among the templates"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/13",
+  "name": "cinder-perch-spider",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "spits fire instead of webs",
+    "template": "thrown-burst-seed",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "ranged fire burst explicitly replacing a web-spit, not a recharge sphere seed attack"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/13",
+  "name": "cinder-perch-spider",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "spits fire instead of webs",
+    "template": "spew",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "spew is a Constitution-save cone/line poison breath, not a fire spit replacing a web attack"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/16",
+  "name": "gelatinous-cube",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "they fight for it",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "the cube having eaten creatures that then animate and fight alongside it — no template grants the monster summoned or undead allies"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/16",
+  "name": "gelatinous-cube",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "they fight for it",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "the cube's consumed skeletons rising up to fight on its behalf; no template creates or animates allies"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/16",
+  "name": "gelatinous-cube",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "they fight for it",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "skeletons inside the cube fighting as its allies/attackers; no template grants animated minions"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/17",
+  "name": "young-black-dragon",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "breath is necrotic",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "Necrotic Breath row already on the sheet handles this"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/17",
+  "name": "young-black-dragon",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "breath is necrotic",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "Already on the sheet: Necrotic Breath deals Necrotic damage"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/17",
+  "name": "young-black-dragon",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "breath is necrotic",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "Necrotic Breath row already on the sheet does this"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/18",
+  "name": "scarred-rook",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "should not kill them",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "weakening attacks so level 1 PCs aren't killed outright"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/18",
+  "name": "scarred-rook",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "should not kill them",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template limits nonlethal damage or prevents killing level 1 players"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/18",
+  "name": "scarred-rook",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "should not kill them",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "keeping damage nonlethal against level 1 players"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/20",
+  "name": "lady-in-the-reeds",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "takes the shape of whoever the victim misses most",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "shapeshifting into the image of a victim's missed loved one"
+   },
+   {
+    "request": "Lures people into the water",
+    "template": "lure",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "drawing victims specifically into the water rather than simply toward the creature"
+   },
+   {
+    "request": "Charm",
+    "template": "lure",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "drowning",
+    "template": "drowning-grip",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "actually drowning victims; template only suffocates those already grappled"
+   },
+   {
+    "request": "turns to mist when hurt",
+    "template": "mist-form",
+    "fit": "exact",
+    "isNew": true,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/19",
+  "name": "warden-halvek",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "Now he's bound to the place and can't leave",
+    "template": "bound",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "only prevents moving 120 feet from an anchor, not a hard 'cannot leave' the prison"
+   },
+   {
+    "request": "Fights with a ring of keys",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already answered by the Key-Ring row on the sheet"
+   },
+   {
+    "request": "a lantern that shows the truth",
+    "template": "truth-aura",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "shows truth only as a can't-lie aura, not a lantern the prison keeper wields as an object"
+   },
+   {
+    "request": "If the lantern goes out he gets weaker",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a weakness when the lantern is extinguished; no template is tied to a lantern object going out"
+   },
+   {
+    "request": "The players need to get past him",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "nonlethal bypass / getting past the warden; no template does that"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/20",
+  "name": "lady-in-the-reeds",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "takes the shape of whoever the victim misses most",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "shapeshifting into the form of the victim's missed loved one"
+   },
+   {
+    "request": "Lures people into the water",
+    "template": "lure",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "Charm",
+    "template": "lure",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "generic charm effect; template's charm only compels approach"
+   },
+   {
+    "request": "drowning",
+    "template": "drowning-grip",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "only suffocates already-grappled creatures, no pull into water or drowning mechanic"
+   },
+   {
+    "request": "turns to mist when hurt",
+    "template": "mist-form",
+    "fit": "exact",
+    "isNew": true,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/19",
+  "name": "warden-halvek",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "Now he's bound to the place and can't leave",
+    "template": "bound",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "text only limits movement to 120 feet from an anchor; doesn't stop him leaving at all"
+   },
+   {
+    "request": "Fights with a ring of keys",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already on the sheet: Key-Ring attack row"
+   },
+   {
+    "request": "a lantern that shows the truth",
+    "template": "truth-aura",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "aura forces truthfulness, not a lantern revealing truth; no tie to the lantern object"
+   },
+   {
+    "request": "If the lantern goes out he gets weaker",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template weakens him when an object/lantern is destroyed or extinguished"
+   },
+   {
+    "request": "The players need to get past him",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template covers bypassing or non-lethal resolution"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/19",
+  "name": "warden-halvek",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "Now he's bound to the place and can't leave",
+    "template": "bound",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "Fights with a ring of keys",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already answered by the Key-Ring row on the sheet"
+   },
+   {
+    "request": "a lantern that shows the truth",
+    "template": "truth-aura",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "the truth magic is an aura on beings, not a lantern object/light"
+   },
+   {
+    "request": "If the lantern goes out he gets weaker",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a weakness tied to an object being extinguished; no template reduces the creature when something goes out"
+   },
+   {
+    "request": "The players need to get past him",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "an objective/encounter framing about bypassing rather than killing him; no template does that"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/20",
+  "name": "lady-in-the-reeds",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "takes the shape of whoever the victim misses most",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template grants shapechanging or taking a victim's missed person's form"
+   },
+   {
+    "request": "Lures people into the water",
+    "template": "lure",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "luring into water/drowning specifically; template just draws target within 5 feet"
+   },
+   {
+    "request": "Charm",
+    "template": "lure",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "charm is bundled with compelled movement, not a standalone charm"
+   },
+   {
+    "request": "drowning",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no drowning or suffocation effect; drowning-grip only applies to already-grappled creatures, not luring into water"
+   },
+   {
+    "request": "turns to mist when hurt",
+    "template": "mist-form",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "template is a Reaction turning to mist after damage for one round, not a general hurt-triggered mist escape; but it does cover turning to mi"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/21",
+  "name": "gorrak-splitjaw",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "Has a pet hyena that fights next to him",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a companion creature (pet hyena) that fights alongside him; no template creates or summons an ally"
+   },
+   {
+    "request": "I want him to feel scary when he's low on health",
+    "template": "bloodied-fury",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/21",
+  "name": "gorrak-splitjaw",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "Has a pet hyena that fights next to him",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a companion hyena creature that fights alongside him"
+   },
+   {
+    "request": "I want him to feel scary when he's low on health",
+    "template": "bloodied-fury",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/21",
+  "name": "gorrak-splitjaw",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "Has a pet hyena that fights next to him",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a companion hyena ally that fights alongside him — no template creates or grants a pet"
+   },
+   {
+    "request": "I want him to feel scary when he's low on health",
+    "template": "berserk",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "low-health ferocity only, and randomly triggered and uncontrolled (attacks nearest creature); not a reliable 'scarier' buff"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/22",
+  "name": "scroll-fed-familiar",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "but it's been eating spell scrolls for 50 years",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template expresses the scroll-eating backstory as a trait"
+   },
+   {
+    "request": "casts random spells when it attacks",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template produces a random spell effect on attacks"
+   },
+   {
+    "request": "Teleports short distances",
+    "template": "blink",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "Hates being looked at",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no gaze/fear template triggers on being looked at rather than on looking"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/22",
+  "name": "scroll-fed-familiar",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "but it's been eating spell scrolls for 50 years",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "flavor-only backstory: eating scrolls for 50 years; no template grants it"
+   },
+   {
+    "request": "casts random spells when it attacks",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "casting random spells on attacks; no template does random casting"
+   },
+   {
+    "request": "Teleports short distances",
+    "template": "blink",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "Hates being looked at",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "hating being looked at; no template keys off being observed"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/22",
+  "name": "scroll-fed-familiar",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "but it's been eating spell scrolls for 50 years",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template gives a scroll-eating origin or any consequence of eating spell scrolls"
+   },
+   {
+    "request": "casts random spells when it attacks",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template makes a creature cast random spells when it attacks"
+   },
+   {
+    "request": "Teleports short distances",
+    "template": "blink",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "Hates being looked at",
+    "template": "gaze-aura",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "gaze punishes creatures that look at it with Frightened, not the creature hating being looked at"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/23",
+  "name": "captain-iress-vane",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "swings on ropes",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template gives rope-swinging or terrain-based movement"
+   },
+   {
+    "request": "Has a crew",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template adds a crew; minions are statted separately"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/23",
+  "name": "captain-iress-vane",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "swings on ropes",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "moving by swinging on ropes; no template grants rope-swing movement or terrain use"
+   },
+   {
+    "request": "Has a crew",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "having a crew as allies; the GM is statting the crew separately, so no template is needed or fits"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/24",
+  "name": "rimewake-creeper",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "cone of cold breath recharge 5-6",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "recharge 5-6 on the existing Cone of Cold; no template grants a recharge breath weapon"
+   },
+   {
+    "request": "leaves difficult terrain",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "leaving difficult terrain behind; no template creates difficult terrain on the ground"
+   },
+   {
+    "request": "slows on hit",
+    "template": "slowing-strike",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/23",
+  "name": "captain-iress-vane",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "swings on ropes",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template gives rope-swinging or terrain-based movement"
+   },
+   {
+    "request": "Has a crew",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template describes having a crew"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/24",
+  "name": "rimewake-creeper",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "cone of cold breath recharge 5-6",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "Cone of Cold already on the sheet lacks a recharge 5-6 limitation; no template adds a recharge to an existing action"
+   },
+   {
+    "request": "leaves difficult terrain",
+    "template": "zone",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "makes lingering difficult terrain from an action, not an effect of the breath attack"
+   },
+   {
+    "request": "slows on hit",
+    "template": "slowing-strike",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "speed decrease is attached to a hit with the attack; the sheet's cone is a save-based action, not a hit"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/24",
+  "name": "rimewake-creeper",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "cone of cold breath recharge 5-6",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "recharge 5-6 breath weapon timing is not in any template; Cone of Cold already on the sheet"
+   },
+   {
+    "request": "leaves difficult terrain",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template creates difficult terrain"
+   },
+   {
+    "request": "slows on hit",
+    "template": "slowing-strike",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/26",
+  "name": "bleeding-cuttings-vine",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "pulls 10 ft",
+    "template": "hook-rider",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "restrained while grappled",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already answered by the Thorned Tendril row on the sheet"
+   },
+   {
+    "request": "2d6 poison at start of turn",
+    "template": "crushing-hold",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "crushing-hold deals the damage type it is filled with at start of turn, but the 2d6 poison timing; also it only applies while grappled, whic"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/26",
+  "name": "bleeding-cuttings-vine",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "pulls 10 ft",
+    "template": "hook-rider",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "pull is a rider on a hit but limited to 10 feet straight toward the creature, not a general pull"
+   },
+   {
+    "request": "restrained while grappled",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already answered by Thorned Tendril row on the sheet"
+   },
+   {
+    "request": "2d6 poison at start of turn",
+    "template": "crushing-hold",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "start-of-turn damage is on the grappler's grapple rider but the template's damage type is fixed per creature (poison would need choosing), a"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/26",
+  "name": "bleeding-cuttings-vine",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "pulls 10 ft",
+    "template": "hook-rider",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "restrained while grappled",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already answered by Thorned Tendril row on the sheet"
+   },
+   {
+    "request": "2d6 poison at start of turn",
+    "template": "crushing-hold",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "damage type: template fixed to whatever is filled, request says 2d6 poison at start of turn; template fits grapple-end damage at start of tu"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/27",
+  "name": "oathfallen-reeve",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "reaction to parry",
+    "template": "parry",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "frightens with a look",
+    "template": "gaze-aura",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "gaze frightens any who meet it, not only on a look the reeve chooses; no single-target look"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/27",
+  "name": "oathfallen-reeve",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "reaction to parry",
+    "template": "parry",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "frightens with a look",
+    "template": "gaze-aura",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "a single look rather than an aura that frightens creatures at the start of their turns"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/27",
+  "name": "oathfallen-reeve",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "reaction to parry",
+    "template": "parry",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "frightens with a look",
+    "template": "gaze-aura",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "frightens only those who start their turn nearby, not merely by looking at it"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/28",
+  "name": "madame-zolga",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "legendary actions: 3",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "legendary actions and the count of 3 are not a trait or action any template provides; legendary-action economy is a category of its own"
+   },
+   {
+    "request": "can reroll one attack against her per round",
+    "template": "turn-of-fate",
+    "fit": "exact",
+    "isNew": true,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "casts hold person and mirror image",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already on the sheet as Spellcasting (Hold Person, Mirror Image); no template casts spells"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/28",
+  "name": "madame-zolga",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "legendary actions: 3",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "legendary actions: 3 — no template grants legendary actions"
+   },
+   {
+    "request": "can reroll one attack against her per round",
+    "template": "turn-of-fate",
+    "fit": "exact",
+    "isNew": true,
+    "known": true,
+    "missing": ""
+   },
+   {
+    "request": "casts hold person and mirror image",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already covered by the Spellcasting row on the sheet"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/30",
+  "name": "cliffroad-outrider",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "mounted",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "Mounted status sits on no template — no row grants mounting, a mount, or riding a wyvern; the sheet already treats the wyvern's Stinger as i"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/30",
+  "name": "cliffroad-outrider",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "mounted",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "the sheet already covers mounted combat via Mounted Agility and its mount's Stinger; no template adds a mount or riding ability"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/28",
+  "name": "madame-zolga",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "legendary actions: 3",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "legendary actions pool; no row or template grants legendary actions"
+   },
+   {
+    "request": "can reroll one attack against her per round",
+    "template": "turn-of-fate",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "template is a reaction that rerolls the attacker's roll; request says one reroll against her per round, not tied to a reaction trigger or ro"
+   },
+   {
+    "request": "casts hold person and mirror image",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already on sheet: Spellcasting row lists Hold Person and Mirror Image 1/day each"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/31",
+  "name": "skulktaker",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "invisible hunter with a shoulder cannon",
+    "template": "self-invisibility",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "shoulder cannon already on sheet as Force Cannon; invisibility is only 1/Day bonus action, not a persistent hunter trait"
+   },
+   {
+    "request": "collects trophies",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "collecting trophies from slain creatures"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/31",
+  "name": "skulktaker",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "invisible hunter with a shoulder cannon",
+    "template": "self-invisibility",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "shoulder cannon already on sheet, but invisibility is only 1/Day not a constant hunter trait"
+   },
+   {
+    "request": "collects trophies",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "taking trophies from slain foes; no template collects trophies"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/30",
+  "name": "cliffroad-outrider",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "mounted",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "No template provides a mount or a rider mounted on a creature; being mounted would need a mount stat or a trait granting a steed, and no tem"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/31",
+  "name": "skulktaker",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "invisible hunter with a shoulder cannon",
+    "template": "self-invisibility",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "shoulder cannon and perpetual predator-style hunting; invisibility is only 1/day as a bonus action, and the cannon exists only as the alread"
+   },
+   {
+    "request": "collects trophies",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "trophy collection and any benefit or behavior tied to it"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/32",
+  "name": "drowned-shade",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "its a lake",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "an aquatic/underwater setting or lake-based arena feature; no template establishes water terrain or an underwater environment for the monste"
+   },
+   {
+    "request": "the shark is a ghost",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a ghostly/spectral shark creature (incorporeal or phased shark form); no template makes the creature a ghost shark or its bite a spectral sh"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/33",
+  "name": "witnessed",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "only moves when nobody is looking at it",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template restricts the creature's movement based on being observed; false-appearance only covers being mistaken for a statue while motion"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/32",
+  "name": "drowned-shade",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "its a lake",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "nothing templates a lake or the shark's aquatic/haunted setting; no template places the monster in water or water-themed terrain"
+   },
+   {
+    "request": "the shark is a ghost",
+    "template": "false-appearance",
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "the ghost shark being the creature's true or assumed form (a disguise the shade takes while motionless), not a lake or jaw mechanic"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/33",
+  "name": "witnessed",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "only moves when nobody is looking at it",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template restricts movement based on being observed; false-appearance only disguises it while motionless, it doesn't gate movement on sig"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/32",
+  "name": "drowned-shade",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "its a lake",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "an aquatic/lake environment for the attack—no template makes the attack happen in or from a lake"
+   },
+   {
+    "request": "the shark is a ghost",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a ghostly shark jaws attack; the sheet's Jaws is plain piercing-plus-necrotic, and no template adds a spectral shark form to an attack"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/33",
+  "name": "witnessed",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "only moves when nobody is looking at it",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a movement restriction that freezes the creature while it is observed; no template imposes being watched or unseen movement rules"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/37",
+  "name": "cap-snatch-monkey",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "steals hats lol",
+    "template": "light-fingers",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "takes worn/carried objects, not specifically hats; only on a melee hit"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/37",
+  "name": "cap-snatch-monkey",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "steals hats lol",
+    "template": "light-fingers",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "template steals worn/carried objects, not specifically hats; it's a trait rider on a melee hit, not a dedicated hat-stealing effect"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/37",
+  "name": "cap-snatch-monkey",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "steals hats lol",
+    "template": "light-fingers",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "only takes worn/carried objects, and only when the monkey hits it in melee (not hats specifically)"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/38",
+  "name": "hollow-king",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "lich-like",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "lich-like (undead spellcaster flavor) is already covered by Spellcasting, Legendary Resistance, and Hollowing rows"
+   },
+   {
+    "request": "not a lich",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "not a lich is a negative design constraint; no template does it"
+   },
+   {
+    "request": "three phases",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "three phases / phase changes; no template creates multi-phase structure"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/03",
+  "name": "owlbear",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "has learned to climb",
+    "template": "spider-climb",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/38",
+  "name": "hollow-king",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "lich-like",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "lich-like identity (spellcasting is already on the sheet; no template makes it lich-like)"
+   },
+   {
+    "request": "not a lich",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "explicit non-lich status; no template states what it is not"
+   },
+   {
+    "request": "three phases",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "three-phase encounter structure; no template models phases"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/03",
+  "name": "owlbear",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "has learned to climb",
+    "template": "spider-climb",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/03",
+  "name": "owlbear",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "has learned to climb",
+    "template": "spider-climb",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "gm40/38",
+  "name": "hollow-king",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "lich-like",
+    "template": "undead-fortitude",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "lich-like: spellcasting, paralyzing magic, phylactery-style survival beyond the sheet"
+   },
+   {
+    "request": "not a lich",
+    "template": "sealed-body",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "not a lich: no explicit non-lich identity, just blocks shapeshifting and mind-reading"
+   },
+   {
+    "request": "three phases",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "three distinct phases with changing behavior; no template models phases"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/04",
+  "name": "passing-bell-ringer",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "tolls for the dying",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template marks deaths or the dying with a bell toll; nearest, wail, is a damaging scream, not a toll for the dying"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/04",
+  "name": "passing-bell-ringer",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "tolls for the dying",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "A bell tolling for the dying is flavor; no template mechanic does that (the existing Grave Touch and Umbral Step rows already carry its comb"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/04",
+  "name": "passing-bell-ringer",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "tolls for the dying",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template tolls a bell for the dying; active-toll is a generic sonic burst with no dying or death-related effect, and no template marks or"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/05",
+  "name": "air-elemental",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "carries stolen voices",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "carrying stolen voices (mimicry affects sounds it makes, not voices it carries)"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/05",
+  "name": "air-elemental",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "carries stolen voices",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "carrying/containing stolen voices as a property; mimicry reproduces sounds but doesn't hold stolen voices"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/05",
+  "name": "air-elemental",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "carries stolen voices",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "carrying stolen voices — a non-combat flavor/possession trait; no template grants the creature stored voices"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/07",
+  "name": "hydra",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "Hydra — whose stumps smoke instead of regrowing",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "hydra's severed heads smoke instead of regrowing — no template covers severed parts, smoke, or regrowth (the nearest, death-restoration, is "
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/08",
+  "name": "lashed-siege-golem",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "shoulders through walls",
+    "template": "trample",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "trample lets it pass through creatures' spaces, not shoulder through walls/structures"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/07",
+  "name": "hydra",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "Hydra — whose stumps smoke instead of regrowing",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a cosmetic flavor detail about smoking stumps; no template mutates regrowth or stump behavior"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/07",
+  "name": "hydra",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "Hydra — whose stumps smoke instead of regrowing",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a cosmetic flavor trait: smoking stumps that do not regrow (regeneration variant, no combat effect)"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/08",
+  "name": "lashed-siege-golem",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "shoulders through walls",
+    "template": "siege-monster",
+    "fit": "partial",
+    "isNew": true,
+    "known": true,
+    "missing": "breaking through walls as movement/penetration, not just extra damage to objects"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/10",
+  "name": "drowned-antiphon",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "sings in one voice",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "flavor of singing in unison; no template produces a one-voice chorus effect"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/08",
+  "name": "lashed-siege-golem",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "shoulders through walls",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "nothing lets it break, shoulder through, or damage walls or structures; siege-monster only doubles damage to objects and doesn't grant passa"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/10",
+  "name": "drowned-antiphon",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "sings in one voice",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "singing as a single unified chorus voice; no template covers a choir singing in unison"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/10",
+  "name": "drowned-antiphon",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "sings in one voice",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "singing as a unified choir voice; no template covers group vocal performance"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/12",
+  "name": "plague-archon",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "a plague-bearing archon of flies",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "plague-bearing flies theme; no template gives a swarm/flies identity"
+   },
+   {
+    "request": "commands lesser swarms",
+    "template": "volley-order",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "issues orders as a bonus action but doesn't command swarms or summon lesser swarms"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/12",
+  "name": "plague-archon",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "a plague-bearing archon of flies",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "plague-bearing flies theme; no template gives a fly/plague nature"
+   },
+   {
+    "request": "commands lesser swarms",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "granting commands to lesser swarms; no template"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/12",
+  "name": "plague-archon",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "a plague-bearing archon of flies",
+    "template": "contagion",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "the flies and archon-of-flies flavor, and an aura spreading plague rather than a rider on its attack"
+   },
+   {
+    "request": "commands lesser swarms",
+    "template": "volley-order",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "commanding actual swarms/beasts rather than letting allies make ranged attacks"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/13",
+  "name": "purple-worm",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "swallowed a war-band's armoury",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "No template covers a creature's stomach holding swallowed loot/gear; swallow only affects creatures, not an armoury of objects."
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/13",
+  "name": "purple-worm",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "swallowed a war-band's armoury",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "swallowed gear/objects from a war-band's armoury — no template covers having swallowed an armoury or containing objects; swallow only target"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/13",
+  "name": "purple-worm",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "swallowed a war-band's armoury",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a swallowed armoury — treasure or weapons held inside the worm's gullet — is a flavour/contained-loot detail no template provides"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/15",
+  "name": "adult-red-dragon",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "Adult Red Dragon — blind in one eye from an old lance",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a cosmetic disability (blinded in one eye) with no mechanical effect (e.g. no disadvantage, no limited sight); no template covers it"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/15",
+  "name": "adult-red-dragon",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "Adult Red Dragon — blind in one eye from an old lance",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a cosmetic flaw (blind in one eye) with no mechanical effect; no template grants a sensory disability or old-wound description"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/14",
+  "name": "heart-of-the-glacier",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "a glacier's heart given legs",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already on the sheet as flavor: the elemental's body and Icehaul Limb/Multiattack cover legs; no template grants a walking glacier-heart for"
+   },
+   {
+    "request": "trailing a wake of killing cold",
+    "template": "energy-aura",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "leaves a trail/wake of cold behind it as it moves; aura is a static 5-foot emanation around it"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/14",
+  "name": "heart-of-the-glacier",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "a glacier's heart given legs",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already answered by the sheet's Multiattack and Icehaul Limb rows; 'given legs' is body description, not a separate rule"
+   },
+   {
+    "request": "trailing a wake of killing cold",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already answered by the sheet's Killing Cold row (a cone of cold damage); no template adds a trailing wake"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/14",
+  "name": "heart-of-the-glacier",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "a glacier's heart given legs",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a glacier's heart given legs is its form/flavor; no template grants a body or limbs"
+   },
+   {
+    "request": "trailing a wake of killing cold",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already on the sheet: Killing Cold is the wake of killing cold"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/15",
+  "name": "adult-red-dragon",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "Adult Red Dragon — blind in one eye from an old lance",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "blind in one eye is a physical impairment with no mechanical effect; no template grants or describes a lost eye or blindness-based flavor"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/16",
+  "name": "brass-tyrant",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "rules a city of forges",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "flavor/lore of ruling a city of forges; no template grants rulership, lair, or territory"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/16",
+  "name": "brass-tyrant",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "rules a city of forges",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "flavor of ruling a forge-city; no template grants rulership, a domain, or followers"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/17",
+  "name": "pit-fiend",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "collects the oaths of dying knights",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "collecting the oaths of dying knights, a flavor/lore trait with no mechanical effect any template provides"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/16",
+  "name": "brass-tyrant",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "rules a city of forges",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "flavor about ruling a city of forges; no template grants rulership, a domain, or a forge city"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/17",
+  "name": "pit-fiend",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "collects the oaths of dying knights",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "collecting the oaths of dying knights — no template takes oaths, souls, or vows; death-restoration and kill-denial only govern death/revival"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/17",
+  "name": "pit-fiend",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "collects the oaths of dying knights",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "collecting oaths of dying knights is pure flavor; no template gathers oaths or interacts with dying creatures"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/20",
+  "name": "trench-siren",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "a leviathan of the trench whose song drowns fleets",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "flavor text describing the leviathan and its song sinking fleets; also already covered in spirit by Drowning Verse on the sheet"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/20",
+  "name": "trench-siren",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "a leviathan of the trench whose song drowns fleets",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "flavor description of a trench leviathan whose song drowns fleets; no template does this"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/20",
+  "name": "trench-siren",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "a leviathan of the trench whose song drowns fleets",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "flavor describing the monster's nature; no template grants a leviathan nature or fleet-drowning"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/23",
+  "name": "vashka-the-red",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "fights from a shield wall",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template creates a shield wall or positional formation fighting"
+   },
+   {
+    "request": "never breaks ranks",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template prevents retreat, breaking ranks, or forced movement from formation"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/23",
+  "name": "vashka-the-red",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "fights from a shield wall",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "shield wall combat formation; no template models fighting from a formation or shield-wall defense"
+   },
+   {
+    "request": "never breaks ranks",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "never breaks ranks / morale that prevents retreat or breaking formation; no template covers this"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/23",
+  "name": "vashka-the-red",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "fights from a shield wall",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template grants any shield-wall fighting benefit; pack-tactics is about allies flanking a target, not fighting from a formation"
+   },
+   {
+    "request": "never breaks ranks",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template prevents breaking ranks or stopping retreat; nothing does formation discipline"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/24",
+  "name": "titan-hollow-scythe",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "a shell that sheds acid",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a damaging acid reaction against attackers; the shell-withdraw template is only a defensive AC/prone bonus action"
+   },
+   {
+    "request": "It fights by pinning prey with two arms",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "the Spitting Maw row already imposes Grappled"
+   },
+   {
+    "request": "carving with the others",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "the Scythe row already covers carving attacks"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/26",
+  "name": "mire-huldra",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "curses trespassers",
+    "template": "curse-debt",
+    "fit": "exact",
+    "isNew": false,
+    "known": true,
+    "missing": ""
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/24",
+  "name": "titan-hollow-scythe",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "a shell that sheds acid",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a shell that damages attackers with acid; no template sheds acid from a shell"
+   },
+   {
+    "request": "It fights by pinning prey with two arms",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already done: Spitting Maw on the sheet imposes Grappled on Large or smaller targets"
+   },
+   {
+    "request": "carving with the others",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already done: Scythe on the sheet is the carving attack, and Multiattack combines them"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/26",
+  "name": "mire-huldra",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "curses trespassers",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "The sheet already answers this: Rotting Curse (and Bestow Curse via Spellcasting) lets the huldra curse those who come near her marsh."
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/26",
+  "name": "mire-huldra",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "curses trespassers",
+    "template": "curse-debt",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "no targeting of trespassers specifically, and the curse's effect is left open; the sheet's existing Bestow Curse partly covers cursing"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/24",
+  "name": "titan-hollow-scythe",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "a shell that sheds acid",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "a shell that sheds/retaliates with acid; no template sheds acid"
+   },
+   {
+    "request": "It fights by pinning prey with two arms",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already answered by Spitting Maw, which grapples on a hit (pinning with two arms)"
+   },
+   {
+    "request": "carving with the others",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "already answered by the Scythe attack and Multiattack (carving with the other arms)"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/29",
+  "name": "swarm-of-funeral-bells",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "ring themselves over the dying",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "no template has the bells ringing over dying creatures; death-triggered aura or ringing near dying creatures isn't covered"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/29",
+  "name": "swarm-of-funeral-bells",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "ring themselves over the dying",
+    "template": "active-toll",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "no dying/0-HP or death-trigger link; just a ringing burst that deafens"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/30",
+  "name": "reliquary-ooze",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "digests reliquaries",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "digesting/consuming reliquaries or items; none of the templates dissolve or destroy objects/reliquaries"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/29",
+  "name": "swarm-of-funeral-bells",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "ring themselves over the dying",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "bells ringing over dying creatures; all templates are damage, auras, or senses, none tied to dying creatures for bell-ringing"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/30",
+  "name": "reliquary-ooze",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "digests reliquaries",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "No template digests or destroys reliquaries; nothing covers consuming or destroying objects/treasure as a defined effect"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/31",
+  "name": "thunderhead-whelp",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "a young storm drake whose breath is a rolling wall of thunder",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "Thunder Roll row already covers a thunder breath cone; no template describes a rolling wall of thunder breath"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/30",
+  "name": "reliquary-ooze",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "digests reliquaries",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "digesting reliquaries is flavor with no mechanical effect; no template digests objects, and the existing Engulfing Pseudopod already covers "
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/31",
+  "name": "thunderhead-whelp",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "a young storm drake whose breath is a rolling wall of thunder",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "descriptive flavor; the Thunder Roll row already covers the thunder breath"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/31",
+  "name": "thunderhead-whelp",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "a young storm drake whose breath is a rolling wall of thunder",
+    "template": null,
+    "fit": "none",
+    "isNew": false,
+    "known": true,
+    "missing": "flavor description of the drake's nature and a rolling wall-of-thunder breath; Thunder Roll already covers the breath, and no template provi"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/37",
+  "name": "meshrin",
+  "roll": 2,
+  "picks": [
+   {
+    "request": "Give him a frightening roar",
+    "template": "fear-aura",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "GM asked for a frightening roar (an active fright attack), not a passive aura that frightens creatures starting their turn nearby"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/37",
+  "name": "meshrin",
+  "roll": 3,
+  "picks": [
+   {
+    "request": "Give him a frightening roar",
+    "template": "terror-pulse",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "a roar is a single vocal fright; templates give an expanding emanations or aura, not a roar that one creature hears"
+   }
+  ],
+  "err": null
+ },
+ {
+  "id": "base/37",
+  "name": "meshrin",
+  "roll": 1,
+  "picks": [
+   {
+    "request": "Give him a frightening roar",
+    "template": "terror-pulse",
+    "fit": "partial",
+    "isNew": false,
+    "known": true,
+    "missing": "GM asked for a frightening roar; template gives a fear-inducing pulse that requires sight or hearing, and ties the roar to a daily limited a"
+   }
+  ],
+  "err": null
+ }
+]

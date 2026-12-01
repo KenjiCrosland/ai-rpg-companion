@@ -1,0 +1,8 @@
+[
+ { "id": "light-fingers", "print": null, "line": "- light-fingers [Traits]: Once on each of its turns when the creature hits a creature with a melee attack, it can take one object weighing 10 pounds or less that the target is wearing or carrying but isn't holding, and it can then move up to half its Speed without provoking Opportunity Attacks." },
+ { "id": "turn-of-fate", "print": null, "line": "- turn-of-fate [Reactions]: Trigger: A creature the creature can see hits it with an attack roll. Response: The attacker rerolls the attack roll and must use the new roll." },
+ { "id": "mist-form", "print": "Vampire/Shape-Shift (the mist form's own sentences)", "line": "- mist-form [Reactions]: Trigger: The creature takes damage. Response: The creature becomes a cloud of mist until the start of its next turn. While in mist form it can't take any actions, speak, or manipulate objects, it can enter an enemy's space and stop there, it can pass through any space air can pass through, and it has Resistance to all damage." },
+ { "id": "bloodlust", "print": null, "line": "- bloodlust [Traits]: When the creature reduces a creature to 0 Hit Points with a melee attack on its turn, it can make one {melee_name} attack as a Bonus Action." },
+ { "id": "siege-monster", "print": "Earth Elemental, Kraken, Tarrasque, Treant", "line": "- siege-monster [Traits]: The creature deals double damage to objects and structures." },
+ { "id": "drowning-grip", "print": "Water Elemental/Whelm, Darkmantle/Crush", "line": "- drowning-grip [Traits]: A creature Grappled by the creature is suffocating unless it can breathe water." }
+]

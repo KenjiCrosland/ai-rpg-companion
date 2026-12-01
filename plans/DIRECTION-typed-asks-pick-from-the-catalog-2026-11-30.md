@@ -196,13 +196,22 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   put it ("steals one visible object" became a Frightened save); on 6 the idea had already drifted
   before the writer ran ("a lantern that shows the truth" invented as a fear effect); 2 other. And
   once, a later pass replaced weapons the GM typed with a printed body's own (Warden Halvek).
-- **Next, the current work order:** `plans/HANDOFF-the-form-carries-one-sentence-2026-12-09.md`.
-  Two checks the catch-up call lacks (a promised list never written; a heal with no amount), and,
-  if the owner agrees, one validated sentence on the save and strike forms. In a probe the writer
-  filled it on 24 of 25 rows and it carried the lost request on 4 of the 5 form losses.
-- **Then, owed:** the idea drift at the invent call (to be measured); the amount rule that strips
-  `{dmg}` after "restores"; the name-match deletion (the owner has agreed it goes); print canon
-  against a typed weapon (the owner's to rule on).
+- **The owner's rulings of 9 December.** (1) More templates, and stay away from free writes: the
+  free sentence on the save and strike forms (it recovered 4 of 5 form losses in a probe) is the
+  last thing to try, after the catalog has had its turn. (2) A weapon the GM typed wins over a
+  printed body's own weapon list. Recognised weapons already do (15 sheets on the forties, none
+  replaced); an improvised one ("a ring of keys") is not registered as the GM's and was replaced
+  once. A lead.
+- **Next, the current work order:**
+  `plans/HANDOFF-the-catalog-before-the-catch-up-writer-2026-12-09.md`
+  (`scripts/smoke-evidence/PROBE-templates-2026-12-09.md`). Two checks the catch-up call lacks; six
+  pick-only templates; and a pick the seats could not take, exact or partial, placed before the
+  freehand catch-up call writes. The pick named a template for 23 requests on the forties and 4
+  were placed: only exact picks are acted on, only when a seat is free, and its "partial" is often
+  a quibble ("not specifically hats").
+- **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
+  as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
+  name-match deletion (the owner has agreed it goes); an improvised typed weapon on a printed body.
 - **Template leads for a later round:** a heal from the creature's own attack, limited to the
   first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
   on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.
