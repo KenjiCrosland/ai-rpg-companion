@@ -42,7 +42,7 @@ import { stripUnplacedDmg, manyTargets, REFUSED_FOR_DEAFENED_ALONE, swapDeafened
 import { buildRepairPrompt, buildSeatPrompt, parseAuthorResponse, validateAuthorResponse, traitWritesARider } from './author.mjs';
 import { featureRows } from './features.mjs';
 import { speciesFor, speciesRows, speciesFlavorRow, rowCap, SPECIES } from './species.mjs';
-import { WEAPONS, weaponFor, weaponNamed, namesWeapon, weaponsIn, finesseLike } from './weapons.mjs';
+import { WEAPONS, weaponFor, weaponNamed, namesWeapon, weaponsIn, finesseLike, weaponAnswerKind } from './weapons.mjs';
 import { effectOnly, danglingRefIn, repairMultiattackAttackList, repairReplaceClause, rowNamesOf, checkBlock, armorAc } from './checker.mjs';
 import { lintSheet, SHEET_LINTS, sheetCanCast, undefinedStateIn, contradictsSelfHeal } from './sheet-lints.mjs'; // the sheet lints, reachable from the pipeline since 2026-11-08 (the critic's §2a)
 import { capSingleTargetSave, ceilingFor, isSingleTargetSave } from './card-budgets.mjs';
@@ -2811,20 +2811,38 @@ export const promisesUnwrittenList = (text) => {
  * would lose its trigger, so the row is left as it is and the trace says so.
  */
 const WEAPON_HOLD = /(If the target is an? [A-Za-z ]+? creature, )?(?:it|the target) has the Grappled condition \(escape DC \d+\)\.(\s*While Grappled, the target has the Restrained condition\.)?/;
-export function aWeaponDoesNotGrapple(sections, trace = () => {}) {
+/**
+ * IS THIS ROW A WEAPON, FOR THE GRAPPLE PASS? (owner, 10 December: the Pumpkin King's Scythe.)
+ *
+ * The call's own answer first: it was asked "which weapon is it?" for this row. 'weapon' means it is
+ * one, on the weapons table or not (a scythe, a pitchfork); 'none' means it is not, whatever label a
+ * later pass stamped (a jailer's chain the call called "none" may hold, as print's Chain Devil does).
+ * With no answer, the row's own weapon label stands in. A launcher is never a holding weapon.
+ */
+const isHoldingWeapon = (e) => {
+  if (e?.weapon && WEAPONS[e.weapon]?.launcher) return false;
+  if (e?.weaponAnswer === 'weapon') return true;
+  if (e?.weaponAnswer === 'none') return false;
+  return !!e?.weapon;
+};
+export function aWeaponDoesNotGrapple(sections, trace = () => {}, clauses = []) {
   const rows = Object.values(sections ?? {}).flat().filter(Boolean);
   for (const e of rows) {
-    const w = e?.weapon ? WEAPONS[e.weapon] : null;
-    if (!w || w.launcher || !/Attack Roll/.test(e.text ?? '') || !/Grappled condition/.test(e.text ?? '')) continue;
+    if (!isHoldingWeapon(e) || !/Attack Roll/.test(e.text ?? '') || !/Grappled condition/.test(e.text ?? '')) continue;
     const name = String(e.name ?? '').replace(/ \(.*\)$/, '');
+    const what = e.weapon ? `a ${e.weapon}` : 'a weapon (the call\'s answer)';
+    // THE GM ASKED FOR THE HOLD: the row answers a typed request the naming call tagged grapple or
+    // snare ("a pitchfork that pins its victims"). Their ask is the rule; the hold stays.
+    const asked = (clauses ?? []).find((c) => ['grapple', 'snare'].includes(c?.askMechanic) && !c.polarity && rowTiesRequest(e, c));
+    if (asked) { trace('weapon keeps its hold:', `"${name}" is ${what} and grapples, but the GM asked for the hold ("${asked.text}")`); continue; }
     const needs = rows.find((o) => o !== e && (String(o?.requiresCondition ?? '') === 'Grappled' || (o?.text && new RegExp(`\\b(?:Grappled by|grappling)\\b`).test(o.text))));
-    if (needs) { trace('weapon keeps its hold:', `"${name}" is a ${e.weapon} and grapples, but "${String(needs.name).replace(/ \(.*\)$/, '')}" needs a creature it is grappling; the hold stays so that row can fire`); continue; }
+    if (needs) { trace('weapon keeps its hold:', `"${name}" is ${what} and grapples, but "${String(needs.name).replace(/ \(.*\)$/, '')}" needs a creature it is grappling; the hold stays so that row can fire`); continue; }
     const m = WEAPON_HOLD.exec(e.text);
-    if (!m) { trace('weapon keeps its hold:', `"${name}" is a ${e.weapon} and grapples in a sentence this pass does not rewrite; left as it is`); continue; }
+    if (!m) { trace('weapon keeps its hold:', `"${name}" is ${what} and grapples in a sentence this pass does not rewrite; left as it is`); continue; }
     e.text = e.text.replace(m[0], `${m[1] ?? ''}${m[1] ? 'it' : 'the target'} has the Prone condition.`).replace(/\s{2,}/g, ' ');
     const was = Array.isArray(e.imposes) ? e.imposes : e.imposes ? [e.imposes] : [];
     e.imposes = [...new Set([...was.filter((c) => c !== 'Grappled' && c !== 'Restrained'), 'Prone'])];
-    trace('a weapon does not grapple:', `"${name}" is a ${e.weapon}; its hold becomes Prone (print: 0 of 94 weapon attack rows grapple)${m[2] ? ', and the Restrained that rode the hold goes with it' : ''}`);
+    trace('a weapon does not grapple:', `"${name}" is ${what}; its hold becomes Prone (print: 0 of 94 weapon attack rows grapple)${m[2] ? ', and the Restrained that rode the hold goes with it' : ''}`);
   }
 }
 
@@ -4811,8 +4829,24 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       authored = { attacks: parts, saves: [], traits: [], reactions: [], crossRef: null, unplaced: [], parts: true };
       const keyMode = (k) => { const t = Object.values(scaled.sections).flat().find((x) => x.name === k)?.text ?? ''; return /Melee or Ranged/.test(t) ? 'both' : /Ranged Attack Roll/.test(t) ? 'ranged' : 'melee'; };
       const free = authorAttackKeys.slice(); const placed = authored.attacks.map((a) => ({ ...a, key: null }));
-      for (const a of placed) { const want = a.mode === 'ranged' ? ['ranged', 'both'] : a.mode === 'both' ? ['both', 'melee', 'ranged'] : ['melee', 'both']; const ix = free.findIndex((k) => want.includes(keyMode(k))); if (ix !== -1) a.key = free.splice(ix, 1)[0]; } // a part takes a slot of its OWN mode first: a crossbow on the melee slot turned the sheet's only melee row ranged and the Riposte pointed at nothing (Dame Oriel, sprint run 2026-10-12)
-      for (const a of placed) { if (a.key || a.mode === 'ranged') continue; const ix = free.findIndex((k) => keyMode(k) !== 'melee'); if (ix !== -1) a.key = free.splice(ix, 1)[0]; } // a melee part may still take a leftover ranged or hybrid slot (Meshrin's tail on the brute's ranged slot, step 7); a ranged part never takes a melee slot — it clones
+      // A SLOT THE NAMING CALL ARMED WITH A WEAPON THE GM TYPED IS NOT FREE (owner's ruling, 9 December:
+      // a typed weapon wins). Captain Vane's call named her slots Rapier and Pistol and answered "pistol";
+      // this pass, reading its own noun list, made the parts Rapier and Kick ("kicks barrels"), and Kick
+      // took the Pistol's slot. The test is closed facts: the call's own weapons answer, the weapons
+      // table, and the GM's words naming that weapon. Only a part of the same weapon may take the slot;
+      // any other part takes another free slot or clones, as a part with no slot already does.
+      const gmWeaponsP = new Set(weaponsIn(readPhrases(String(options.userConcept ?? concept ?? ''))));
+      const armedSlot = new Map();
+      for (const k of free) { const nm = p.renames?.[k]; const w = nm ? weaponNamed(p.weapons?.[nm]) : null; if (w && gmWeaponsP.has(w)) armedSlot.set(k, { name: nm, weapon: w }); }
+      const slotOpenFor = (k, a) => { const r = armedSlot.get(k); return !r || weaponNamed(a.weapon) === r.weapon || weaponFor(a.name) === r.weapon; };
+      for (const a of placed) { const want = a.mode === 'ranged' ? ['ranged', 'both'] : a.mode === 'both' ? ['both', 'melee', 'ranged'] : ['melee', 'both']; const ix = free.findIndex((k) => want.includes(keyMode(k)) && slotOpenFor(k, a)); if (ix !== -1) a.key = free.splice(ix, 1)[0]; } // a part takes a slot of its OWN mode first: a crossbow on the melee slot turned the sheet's only melee row ranged and the Riposte pointed at nothing (Dame Oriel, sprint run 2026-10-12)
+      for (const a of placed) { if (a.key || a.mode === 'ranged') continue; const ix = free.findIndex((k) => keyMode(k) !== 'melee' && slotOpenFor(k, a)); if (ix !== -1) a.key = free.splice(ix, 1)[0]; }
+      for (const [k, r] of armedSlot) {
+        if (!free.includes(k)) continue;
+        const slotRow = Object.values(scaled.sections).flat().find((x) => x.name === k);
+        if (slotRow) slotRow.gmArmed = true; // the GM's weapon: no later pass may evict it as a spare chassis row
+        trace('named parts leave a slot:', `"${r.name}" keeps the slot the naming call armed with a ${r.weapon} — the GM typed it`);
+      } // a melee part may still take a leftover ranged or hybrid slot (Meshrin's tail on the brute's ranged slot, step 7); a ranged part never takes a melee slot — it clones
       p.renames = p.renames ?? {}; p.damage_types = p.damage_types ?? {};
       for (const a of placed) if (a.key) { p.renames[a.key] = a.name; if (a.type) p.damage_types[a.name] = a.type; }
       authored.placed = placed;
@@ -5384,7 +5418,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     // one rule set — and the keeper absorbs the evicted row's swings, so the
     // round's damage rides with the name the GM typed.
     const modeOf = (e) => (/Ranged Attack Roll/.test(e.text ?? '') && !/Melee or Ranged/.test(e.text ?? '') ? 'ranged' : 'melee');
-    const chassisAttack = (e) => /Attack Roll/.test(e.text ?? '') && !e.part && !e.print && !e.rules && !e.kit && !e.feature && !e.template && !e.library && !e.authored;
+    const chassisAttack = (e) => /Attack Roll/.test(e.text ?? '') && !e.part && !e.gmArmed && !e.print && !e.rules && !e.kit && !e.feature && !e.template && !e.library && !e.authored;
     for (const wrow of Object.values(sections).flat().filter((e) => e.part && e.weapon && /Attack Roll/.test(e.text ?? ''))) {
       const mode = modeOf(wrow);
       for (const [secW, esW] of Object.entries(sections)) for (let i = esW.length - 1; i >= 0; i -= 1) {
@@ -9672,6 +9706,9 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         // resolves the row to no weapon — unless the GM's own words name the
         // weapon the name reads, because then the weapon is the ask.
         const saidNone = String(answer ?? '').trim().toLowerCase() === 'none';
+        // THE CALL'S ANSWER, KEPT AS IT WAS GIVEN (owner, 10 December). Captured here, before any later
+        // pass writes the row's `weapon`, because the grapple pass at the end asks it first.
+        e.weaponAnswer = weaponAnswerKind(answer);
         const gmTyped = !!(read && weaponsIn(readPhrases(String(options.userConcept ?? concept ?? ''))).includes(read));
         if (saidNone && read && !gmTyped) trace('weapon declined:', `"${bareW}" reads ${read} from its name, but the call answered none — the row carries no weapon`);
         if (saidNone && read && gmTyped) trace('weapon kept:', `"${bareW}": the call answered none, but the GM typed ${read} — the weapon is the ask`);
@@ -10251,6 +10288,19 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           }
         }
         const gmWeapons = new Set(weaponsIn(readPhrases(String(options.userConcept ?? concept ?? '')))); // the weapons the GM's own words name — read once for the melee and ranged rows below
+        // A WEAPON THE GM TYPED THAT THE TABLE DOES NOT HOLD (owner's ruling, 9 December: a typed weapon
+        // wins). `gmWeapons` only knows the weapons table, so Warden Halvek's "Key-Ring" (the GM's "Fights
+        // with a ring of keys") and a dock enforcer's "Lead Pipe" were renamed to the Gladiator's Spear and
+        // then a class's Longsword. Two receipts, both declared or quoted, neither a meaning rule: the row
+        // answers a typed request the naming call shaped as an attack, or the row's whole name is quoted
+        // word for word from the GM's own words.
+        const gmNamedRow = (e) => {
+          const tied = (clauseRecord ?? []).find((c) => c?.askShape === 'attack' && !c.polarity && rowTiesRequest(e, c));
+          if (tied) return `it answers the GM's "${tied.text}"`;
+          const nm = String(e.name ?? '').replace(/ \(.*\)$/, '').trim();
+          if (nm.length >= 3 && new RegExp(`(?<![A-Za-z])${nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`, 'i').test(readPhrases(String(options.userConcept ?? concept ?? '')))) return `its name is the GM's own words`;
+          return null;
+        };
         // A CHASSIS ROW BEYOND PRINT'S COUNT TAKES NO PRINT ROW (classes-eight 2026-10-19): the second
         // chassis ranged row took the Pirate Captain's Pistol numbers while its rename was refused as a
         // duplicate — a "Hurlaxe" with a pistol's 30/90 and text identical to the Pistol. Print has as many
@@ -10271,6 +10321,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           // and "an ogre with a greataxe" its Greatclub. The row keeps its weapon,
           // name, type and dice; print's numbers price it like any chassis row.
           if (e.weapon && gmWeapons.has(e.weapon) && e.weapon !== weaponFor(String(to ?? ''))) { e.gmArmed = true; trace('print canon yields:', `"${from}" keeps its ${e.weapon} — the GM typed it; the ${pc.name}'s ${to} does not replace the weapon`); return; }
+          { const why = to !== from ? gmNamedRow(e) : null; if (why) { e.gmArmed = true; trace('print canon yields:', `"${from}" keeps its name — ${why}; the ${pc.name}'s ${to} does not replace the GM's weapon`); return; } }
           // the print row's TYPE and RIDER ride along (a wolf's Bite is Piercing and
           // knocks Prone; ours dealt Poison — critic 2026-09-28); the seat's energy
           // rider leaves a plain print creature
@@ -10577,8 +10628,11 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           if (i >= pc.rangedRows.length) { if (closedPath && !outsidePrintsAttackList(e)) extraRows.push(e); return; } // print has no row for it — see the melee loop
           const prr = pc.rangedRows[i]; const to = prr?.name; const from = String(e.name ?? '').replace(/ \(.*\)$/, '');
           if (to && to !== from && Object.values(monster.sections).flat().some((e3) => e3 !== e && /Attack Roll/.test(e3.text ?? '') && String(e3.name ?? '').replace(/ \(.*\)$/, '').toLowerCase() === String(to).toLowerCase())) { if ((closedPath || printExact) && !outsidePrintsAttackList(e)) extraRows.push(e); /* EXACT IS CLOSED TOO (2026-10-29): `closedPath` is twist|class_npc, so the STRICTEST path was the one that kept a colliding chassis attack. The exact Mummy Lord shipped print's five actions plus a chassis "Desiccating Strike" at 49 damage, reading its offense at CR 21 — 8 over, on print's own CR 15 block. */ else trace('print canon attack kept:', `"${from}" stays — "${to}" is already an attack row on this sheet`); return; } // decided before any stamping; attack rows only (see the melee loop)
-          const gmArmed = !!(e.weapon && gmWeapons.has(e.weapon) && e.weapon !== weaponFor(String(to ?? '')));
-          if (gmArmed) { e.gmArmed = true; trace('print canon yields:', `"${from}" keeps its ${e.weapon} — the GM typed it; the ${pc.name}'s ${to} prices the row but does not replace the weapon`); }
+          const gmTable = !!(e.weapon && gmWeapons.has(e.weapon) && e.weapon !== weaponFor(String(to ?? '')));
+          const gmWhy = !gmTable && to && to !== from ? gmNamedRow(e) : null;
+          const gmArmed = gmTable || !!gmWhy;
+          if (gmTable) { e.gmArmed = true; trace('print canon yields:', `"${from}" keeps its ${e.weapon} — the GM typed it; the ${pc.name}'s ${to} prices the row but does not replace the weapon`); }
+          if (gmWhy) { e.gmArmed = true; trace('print canon yields:', `"${from}" keeps its name — ${gmWhy}; the ${pc.name}'s ${to} prices the row but does not replace the GM's weapon`); }
           if (prr?.range && !gmArmed) e.text = e.text.replace(/range \d+\/\d+ ft\./, `range ${prr.range} ft.`); // print's range for print's weapon (a Longbow is 150/600, not 30/90)
           if (prr?.type && DAMAGE_TYPES.includes(prr.type) && !gmArmed) e.text = e.text.replace(/(\d+ \(\d+d\d+(?: [+-] \d+)?\)) ([A-Z][a-z]+) damage/, `$1 ${prr.type} damage`);
           const printNear = nearPrintCr(cr, pc.cr);
@@ -14086,7 +14140,9 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   // A WEAPON DOES NOT GRAPPLE (owner, 9 December). Run last, so it holds whatever path put the hold
   // there: a named weapon taking a grappler chassis's jaws row kept "it has the Grappled condition …
   // While Grappled, the target has the Restrained condition" on a Lead Pipe.
-  aWeaponDoesNotGrapple(monster.sections ?? {}, trace);
+  aWeaponDoesNotGrapple(monster.sections ?? {}, trace, clauseRecord);
+  // the call's answer served this pass and nothing else; the saved sheet does not carry it
+  for (const e of Object.values(monster.sections ?? {}).flat()) if (e && 'weaponAnswer' in e) delete e.weaponAnswer;
   // THE STORED FINDINGS ARE THE FINISHED SHEET'S (owner, 2026-11-21).
   //
   // The sheet lints read the finished sheet — that is the whole premise of the instrument — and

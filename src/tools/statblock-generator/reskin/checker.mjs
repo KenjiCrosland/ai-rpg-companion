@@ -1461,6 +1461,7 @@ const RAYS_2014 = ['Charm Ray', 'Paralyzing Ray', 'Fear Ray', 'Slowing Ray', 'En
  */
 export function ridesOn(e) {
   if (e.part || e.feature || e.kit) return 'the user\'s own part, feature or species';
+  if (e.gmArmed) return 'a weapon the user typed, kept against print\'s rename'; // the engine's own stamp (work order of 10 December): Warden Halvek's Key-Ring
   if (e.print) return 'print rules row';
   const keys = (e.boundKeys ?? []).length ? ` (${e.boundKeys.slice(0, 4).join(', ')})` : '';
   if (e.library) return keys ? `seed keyed on the user's words${keys}`

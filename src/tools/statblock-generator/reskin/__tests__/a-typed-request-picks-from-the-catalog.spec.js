@@ -242,3 +242,32 @@ describe('one Recharge a sheet, at the catch-up point', () => {
     expect(gated).toHaveLength(1);
   });
 });
+
+// ONE AURA A SHEET, AT THE CATCH-UP POINT (work order of 10 December, Part 3). The catalog already
+// withheld a second aura from a sheet with one, but nothing declared that a fear or gaze aura IS one,
+// so the Scroll-Fed Familiar got Vile Appearance (gaze-aura) beside its Fear Aura. The five aura
+// templates now declare their family; the placement's "still legal" check reads it off the live sheet.
+// (This frame's pick menu offers fear-aura and truth-aura, not gaze-aura, so the pair is fear and truth.)
+import { templatesFor, sheetEngines } from '../templates.mjs';
+describe('one aura a sheet', () => {
+  const traced = async (picks) => {
+    const lines = []; const orig = console.log; console.log = (...a) => lines.push(a.join(' '));
+    let out;
+    try { out = await build({ requests: [TELEPORT, SCARY, HITS], actionAnchor: 3, traitAnchor: 3, pick: () => ({ picks }) }); } finally { console.log = orig; }
+    return { ...out, trace: lines.join('\n') };
+  };
+  test('a truth aura is refused beside a fear aura the placement just put down, and the request goes to the catch-up call', async () => {
+    const { sheet, asked, trace } = await traced([{ request: 1, template: 'fear-aura', fit: 'exact' }, { request: 2, template: 'truth-aura', fit: 'exact' }]);
+    expect(rows(sheet).some((e) => e.template === 'fear-aura')).toBe(true);
+    expect(rows(sheet).some((e) => e.template === 'truth-aura')).toBe(false);
+    expect(trace).toMatch(/"is scary when low on health" -> truth-aura \(exact\) — not placed: the sheet as it now stands does not allow it/);
+    expect((asked.repair ?? []).some((p) => p.includes(SCARY))).toBe(true);
+  });
+  test('control: with no aura on the sheet, the truth aura is placed', async () => {
+    const { sheet } = await traced([{ request: 2, template: 'truth-aura', fit: 'exact' }]);
+    expect(rows(sheet).some((e) => e.template === 'truth-aura')).toBe(true);
+  });
+  test('each of the five aura templates now declares the family the exclusion reads', () => {
+    for (const id of ['energy-aura', 'noxious-aura', 'truth-aura', 'gaze-aura', 'fear-aura']) expect(sheetEngines({ Traits: [{ name: 'X', template: id, text: '' }] }).has('aura')).toBe(true);
+  });
+});

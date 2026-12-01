@@ -892,6 +892,16 @@ export const FAMILY = {
   // grapple — Scree-Pit's third grapple row
   snatch: 'containment',
   'hook-rider': 'containment',
+  // aura — DECLARED 10 December (work order plans/HANDOFF-a-typed-weapon-wins-2026-12-10.md, Part 3).
+  // `EXCLUDE_ON` already withholds these five from a sheet with an aura, but nothing declared that
+  // they ARE one: the aura was recognised only by "starts its turn in a N-foot Emanation", a sentence
+  // the fear and gaze frames do not contain. So the catch-up placement put a gaze aura (Vile
+  // Appearance) beside the Scroll-Fed Familiar's Fear Aura: one save, one Frightened, one immunity.
+  'energy-aura': 'aura',
+  'noxious-aura': 'aura',
+  'truth-aura': 'aura',
+  'gaze-aura': 'aura',
+  'fear-aura': 'aura',
 };
 
 /**

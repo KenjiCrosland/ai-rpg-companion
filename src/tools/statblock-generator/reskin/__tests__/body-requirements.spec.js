@@ -278,7 +278,9 @@ describe('the declared family keeps a second row of it off the menu', () => {
     // call could read it as a fact (the cinder brute took Searing Hide and then authored a magma
     // reaction that did the same thing). It is an engine name `sheetEngines` already emits, which
     // is the invariant this test exists for.
-    expect(new Set(Object.values(FAMILY))).toEqual(new Set(['punisher', 'light-mark', 'containment', 'contact-damage']));
+    // `aura` joined 10 December on the same terms: `sheetEngines` already emitted it from the "starts its
+    // turn in a N-foot Emanation" sentence, which the fear and gaze aura frames do not contain.
+    expect(new Set(Object.values(FAMILY))).toEqual(new Set(['punisher', 'light-mark', 'containment', 'contact-damage', 'aura']));
   });
 
   it('reads the DECLARED family off the row before any text rule', () => {

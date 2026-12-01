@@ -109,9 +109,24 @@ const ALIASES = Object.keys(ALIAS).sort((a, b) => b.length - a.length);
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
 
 /** The weapon a plain-words answer names, or null. The call's answer goes through here. */
+const NO_WEAPON_ANSWER = /^(?:none|no|n\/a|null|nothing|unarmed|natural)$/;
+/**
+ * WHAT THE CALL ANSWERED, as a kind (owner, 10 December: "I don't think a scythe can grapple"). The
+ * naming call is asked "which weapon is it?" for every attack row. `weaponNamed` turns the answer into
+ * a TABLE weapon or null, so an answer the table does not hold ("pitchfork", "scythe") and an answer of
+ * "none" both came out null. This keeps them apart: 'weapon' (the call said it is one, on the table or
+ * not), 'none' (the call said it is not), or null (no answer). It reads the answer's form only.
+ */
+export function weaponAnswerKind(answer) {
+  if (answer == null) return null;
+  const a = norm(answer).replace(/^(?:a|an|the|its|his|her|their) /, '').replace(/s$/, '');
+  if (!a) return null;
+  return NO_WEAPON_ANSWER.test(a) ? 'none' : 'weapon';
+}
+
 export function weaponNamed(answer) {
   const a = norm(answer).replace(/^(?:a|an|the|its|his|her|their) /, '').replace(/s$/, '');
-  if (!a || /^(?:none|no|n\/a|null|nothing|unarmed|natural)$/.test(a)) return null;
+  if (!a || NO_WEAPON_ANSWER.test(a)) return null;
   const exact = NAMES.find((n) => a === n) ?? ALIASES.find((n) => a === n) ?? null;
   if (exact) return WEAPONS[exact] ? exact : ALIAS[exact];
   return weaponFor(a); // "a greatsword in both hands" still names the greatsword
