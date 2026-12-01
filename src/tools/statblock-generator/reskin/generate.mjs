@@ -8606,6 +8606,10 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         return host;
       }
       const sec = rr.section;
+      // ONE RECHARGE A SHEET (print: 0 of 329 blocks field two; the checker FAILs `dual-recharge`). The pass
+      // at ship un-gates a second damaging save, not a bonus action, so the first forty after this landed
+      // shipped Blink Step (Recharge 4-6) beside the familiar's Recharge 5-6. Read off the rows' own gates.
+      if (/^Recharge/.test(String(rr.gate ?? '')) && rowsNowP.some((e2) => /^Recharge/.test(String(e2.gate ?? '')) || /\(Recharge [\d–-]+\)$/.test(String(e2.name ?? '')))) return refuse('the sheet already carries a Recharge ability, and print never gives a monster two');
       const name = `${rr.name}${rr.gate ? ` (${rr.gate})` : ''}`;
       const bareN = String(rr.name).toLowerCase();
       if (rowsNowP.some((e2) => String(e2.name ?? '').replace(/ \(.*\)$/, '').toLowerCase() === bareN)) return refuse(`a row is already named "${rr.name}"`);

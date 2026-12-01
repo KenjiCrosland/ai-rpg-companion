@@ -217,3 +217,28 @@ describe('a pick the seats could not take is placed before the catch-up call wri
     expect(sheet.generation.ledger.find((e) => e.clause === TELEPORT)).toMatchObject({ status: 'answered', boundBy: 'sort' });
   });
 });
+
+// ONE RECHARGE A SHEET (9 December). The first forty after the placement landed shipped the familiar's
+// Blink Step (Recharge 4-6) beside its Fifty-Year Purging (Recharge 5-6): print fields two on 0 of 329
+// blocks and the checker FAILs it. The placement reads the rows' own gates; no word is read.
+describe('one Recharge a sheet, at the catch-up point', () => {
+  const traced = async (picks) => {
+    const lines = []; const orig = console.log; console.log = (...a) => lines.push(a.join(' '));
+    let out;
+    try { out = await build({ requests: [TELEPORT, SCARY, HITS], actionAnchor: 3, traitAnchor: 3, pick: () => ({ picks }) }); } finally { console.log = orig; }
+    return { ...out, trace: lines.join('\n'), gated: rows(out.sheet).filter((e) => /\(Recharge [\d–-]+\)$/.test(e.name)) };
+  };
+  test('a second Recharge template is refused, the request goes to the catch-up call, and the trace says why', async () => {
+    const { sheet, asked, trace, gated } = await traced([{ request: 1, template: 'blink', fit: 'exact' }, { request: 2, template: 'ground-burst', fit: 'exact' }]);
+    expect(rows(sheet).some((e) => e.template === 'blink')).toBe(true);
+    expect(rows(sheet).some((e) => e.template === 'ground-burst')).toBe(false);
+    expect(gated).toHaveLength(1);
+    expect(trace).toMatch(/"is scary when low on health" -> ground-burst \(exact\) — not placed: the sheet already carries a Recharge ability/);
+    expect((asked.repair ?? []).some((p) => p.includes(SCARY))).toBe(true);
+  });
+  test('control: with no Recharge on the sheet, the same template is placed', async () => {
+    const { sheet, gated } = await traced([{ request: 2, template: 'ground-burst', fit: 'exact' }]);
+    expect(rows(sheet).some((e) => e.template === 'ground-burst')).toBe(true);
+    expect(gated).toHaveLength(1);
+  });
+});
