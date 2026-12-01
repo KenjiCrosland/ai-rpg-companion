@@ -921,7 +921,10 @@ export function lintStatblock(monster, { chassis, plan, edition = '2024', seedTo
         for (const refRaw of m[1].split(/\s+or\s+/)) {
           const ref = refRaw.trim().replace(/\s*\(.*$/, '').replace(/'s\b.*$/, '').replace(STRIP_KIND, '').replace(STRIP_KIND, '').toLowerCase(); // twice: "its Umbral Step bonus action" sheds "action" then "bonus" // possessive strip: "Molten Crown's AC bonus" refs Molten Crown (FP 2026-09-01)
           if (!ref || OK_REFS.has(ref) || /stat block/i.test(refRaw)) continue;
-          const resolvedElsewhere = allEntries.some((x) => x.entry !== entry && x.entry.name.split(' (')[0].toLowerCase() === ref);
+          // A CAPTURE THAT RUNS PAST A REAL ROW'S NAME CITES THAT ROW (2026-12-11): "it can use Cinder
+          // Grenade even if it is recharging" captured "Cinder Grenade even", because "even" is not one
+          // of the words that end the capture. The sheet's own names decide, not a longer word list.
+          const resolvedElsewhere = allEntries.some((x) => { const base = x.entry.name.split(' (')[0].toLowerCase(); return x.entry !== entry && (base === ref || ref.startsWith(`${base} `)); });
           // Self-mentions are official (reuse-restriction prose inside the
           // same entry) — dangling only when the ENTIRE entry is a bare
           // delegation to itself with nothing else to point at (live:
@@ -1404,7 +1407,7 @@ export function lintStatblock(monster, { chassis, plan, edition = '2024', seedTo
         const KIND = /\s+(?:bonus\s+action|legendary\s+action|reaction|action|attack|trait|feature|bonus|twice|once|three\s+times)$/i; // bare `bonus` for the same reason as STRIP_KIND above
         const name = part.replace(/^\([A-C]\)\s*/, '').replace(/'s\b.*$/, '').replace(KIND, '').replace(KIND, '').trim();
         if (!name || !/^[A-Z]/.test(name) || /^(?:Spellcasting|Multiattack|Reaction|Bonus Action|Legendary Action|Action)$/i.test(name)) continue; // "use its Reaction to…" is the leader's print idiom (checker 2026-10-02)
-        if (!entryNames.some((n) => n === name || n.startsWith(name))) {
+        if (!entryNames.some((n) => n === name || n.startsWith(name) || name.startsWith(`${n} `))) { // a capture that runs past a real row's name cites that row ("Cinder Grenade even", 2026-12-11)
           push('undefined-attack-ref', 'reject', `${where} references a use of "${name}", which is not defined anywhere in the statblock — rewrite the reference to name a real entry`, undefined, loc);
         }
       }

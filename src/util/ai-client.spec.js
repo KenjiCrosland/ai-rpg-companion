@@ -129,3 +129,28 @@ describe('retry prompts (2026-09-21): a semantic rejection resamples, an unparse
     expect(asked[2]).toMatch(/not json at all/);
   });
 });
+
+// A TIMED-OUT REQUEST IS REPORTED AS A TIMEOUT (work order of 11 December, Part E). The hang guard
+// aborts the fetch, which rejects with the browser's `AbortError`, a DOMException whose `message` is
+// read-only. Assigning to it threw `TypeError: Cannot set property message of … which has only a
+// getter` from inside the catch, so the statblock engine's network retry (it reads `timedOut`) never
+// saw a timeout, and a timed-out call ended the generation with nothing saved.
+describe('a timed-out request', () => {
+  let generateGptResponse;
+  beforeEach(() => {
+    jest.resetModules();
+    localStorage.clear();
+    global.fetch = jest.fn();
+    ({ generateGptResponse } = require('./ai-client.mjs'));
+  });
+  test('ends in an error marked timedOut, whose message says it timed out, carrying the abort as its cause', async () => {
+    const abort = new DOMException('The operation was aborted.', 'AbortError');
+    global.fetch.mockRejectedValue(abort);
+    let caught = null;
+    try { await generateGptResponse('prompt'); } catch (e) { caught = e; }
+    expect(caught).not.toBeNull();
+    expect(caught.timedOut).toBe(true);
+    expect(caught.message).toMatch(/timed out after \d+s/);
+    expect(caught.cause).toBe(abort);
+  });
+});

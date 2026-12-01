@@ -14,6 +14,8 @@ import { renderStatblock2024 } from '../format-2024/render.mjs';
 import printBlocks from '@/data/srd52-monsters.json';
 import { attackDamageTypeOf, clauseAsksACurse, declaredBodyFacts, templateExcludedBy, sheetEngines, conditionsImposedTwice, bandFor, composedReason, leadForSeat, composedCandidates, gateStandsDown, LINE_MOVE, orderByStamps, NOVA_CAP, liveBodyRequirements, readBodyVerdicts, templatesFor, shapesForAsked, renderTemplate, AUGMENTATION_KINDS, coveredBySheet, fallbackMenu, rankByVerb, conceptVerbs, valueCheck, SEAT_DEFAULT_TRAIT, MECHANIC_OWED_TRAIT, TEMPLATE_BY_ID, buildIdeaPrompt, validateIdeaResponse, parseIdeas, buildFitPrompt, validateFitResponse, parseFit, TEMPLATES, blindDealable, UTILITY, gateOf, saveStatsFor, conditionEarnedByDamage, splitMinorClause, isPlaceholderRowName, significantWords, citationsIn, mayCurseUnasked} from './templates.mjs';
 import { drawLibraryRow, nameHash, curseEffectFor } from './library.mjs';
+import { imposedByFrame } from './templates.mjs';
+import { BANDS as TEMPLATE_BANDS } from './shapes.mjs';
 import { cardBudget } from './card-budgets.mjs';
 import { lintStatblock, EMPTY_SAVE_OUTCOME, saveIsUnrollable } from '../format-2024/lint.mjs';
 import { logger } from '@/util/logger.mjs';
@@ -1008,9 +1010,14 @@ export const syncMultiattackCitations = (sectionsMap, traceFn = () => {}) => {
  * the attack row imposing that condition, not the first melee row; one that declares
  * `moves_target: false` is a movement rider that leaves its target in reach (a slow).
  */
-export function riderLandingOn(seatT, { sections = {}, style = null, inline = 'the creature' } = {}) {
+export function riderLandingOn(seatT, { sections = {}, style = null, inline = 'the creature', isWeapon = null } = {}) {
   const RIDES_THE_BOW = new Set(['isolation', 'affliction']);
-  const rowsL = Object.values(sections).flat().filter(Boolean);
+  // A RIDER THAT GRABS DOES NOT RIDE A WEAPON (work order of 11 December, Part B). The reaper's Scythe
+  // took `snatch` and grappled on both rolls. The template's own record says whether it grabs (any
+  // band); the caller's weapon reader says which rows are weapons. No such host: no host, and the
+  // existing refusal for a rider with nowhere to ride applies.
+  const grabsT = TEMPLATE_BANDS.some((bd) => [].concat(imposedByFrame(seatT.template ?? seatT.row?.template ?? '', bd) ?? []).includes('Grappled'));
+  const rowsL = Object.values(sections).flat().filter(Boolean).filter((e2) => !(grabsT && isWeapon && /Attack Roll/.test(e2.text ?? '') && isWeapon(e2)));
   const wantRanged = seatT.host === 'ranged' || (style === 'archer' && RIDES_THE_BOW.has(seatT.template) && rowsL.some((e2) => /Ranged Attack Roll/.test(e2.text ?? '') && !/Melee or Ranged/.test(e2.text ?? '')));
   const tplL = TEMPLATE_BY_ID.get(seatT.template ?? seatT.row?.template ?? '');
   const host = tplL?.host_imposes
@@ -2819,12 +2826,17 @@ const WEAPON_HOLD = /(If the target is an? [A-Za-z ]+? creature, )?(?:it|the tar
  * later pass stamped (a jailer's chain the call called "none" may hold, as print's Chain Devil does).
  * With no answer, the row's own weapon label stands in. A launcher is never a holding weapon.
  */
-const isHoldingWeapon = (e) => {
+// ONE READER (work order of 11 December, section 3): the seats, the rider landing, the named-parts pass
+// and this end pass all ask it. `answerOf(name)` is the naming call's weapons answer for a row name,
+// for the passes that run before the answer is captured onto the row.
+export const isWeaponRow = (e, answerOf = null) => {
   if (e?.weapon && WEAPONS[e.weapon]?.launcher) return false;
-  if (e?.weaponAnswer === 'weapon') return true;
-  if (e?.weaponAnswer === 'none') return false;
+  const kind = e?.weaponAnswer ?? (answerOf ? answerOf(String(e?.name ?? '').replace(/ \(.*\)$/, '')) : null);
+  if (kind === 'weapon') return true;
+  if (kind === 'none') return false;
   return !!e?.weapon;
 };
+const isHoldingWeapon = (e) => isWeaponRow(e);
 export function aWeaponDoesNotGrapple(sections, trace = () => {}, clauses = []) {
   const rows = Object.values(sections ?? {}).flat().filter(Boolean);
   for (const e of rows) {
@@ -3446,7 +3458,7 @@ export function partRows(record, { cap = 4 } = {}) {
     // third species read). The range is the one weapon table's, not a copy.
     const propsP = WEAPONS[single] ?? null;
     const THROWN_RANGE = propsP?.thrown && propsP.reach ? propsP.range : null;
-    out.push({ key: null, clause: c.text, name, mode: PART_RANGED.test(single) ? 'ranged' : THROWN_RANGE ? 'both' : 'melee', thrownRange: THROWN_RANGE, type, rider, flavor: null, part: true, weapon: /^(?:tail|claw|talon|nail|tooth|fang|jaw|maw|bite|horn|antler|tusk|hoof|tentacle|stinger|sting|beak|pincer|fist|slam|gore|wing|kick|headbutt|finger)$/.test(single) ? null : single }); // a weapon noun earns one feature (step 8)
+    out.push({ key: null, clause: c.text, name, mode: PART_RANGED.test(single) ? 'ranged' : THROWN_RANGE ? 'both' : 'melee', thrownRange: THROWN_RANGE, type, rider, flavor: null, part: true, weapon: /^(?:tail|claw|talon|nail|tooth|fang|jaw|maw|bite|horn|antler|tusk|hoof|tentacle|stinger|sting|beak|pincer|fist|slam|gore|wing|kick|headbutt|finger)$/.test(single) ? null : (weaponFor(name) ?? single) }); // the table weapon the part's NAME reads first: "Hand Crossbow" is a hand crossbow, not its noun's crossbow (2026-12-11, Tobias's print-range) // a weapon noun earns one feature (step 8)
     if (out.length >= cap) break;
     }
     if (out.length >= cap) break;
@@ -4821,13 +4833,16 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       trace('final price:', `${when} Multiattack: the round ran ${round} against the card's ${target} — the attack rows re-solve at ${Math.round(f * 100)}% (${nAtk} attacks${legHits ? ` + ${legHits} legendary strikes` : ''}${underA ? ' on an authored sheet, under the card' : ' off one row after a supersede'})`);
     }
   };
+  // THE NAMING CALL'S WEAPONS ANSWER FOR A ROW NAME, as a kind (weapon / none / no answer): section 3's
+  // one reader takes it, for the passes that run before the answer is captured onto the row.
+  const weaponAnswerOf = (name) => weaponAnswerKind(p?.weapons?.[name]);
   const clauseRecord = groundedClauses(p.clauses, options.userConcept ?? concept, () => {}, p.lacks);
   const authorAttackKeys = Object.values(scaled.sections).flat().filter((e) => !e.rules && /Attack Roll/.test(e.text ?? '') && !e.wildcard_slot).map((e) => e.name);
   if (!printExact && authorAttackKeys.length) {
     const parts = partRows(clauseRecord, { cap: body === 'dragon' ? 5 : Math.max(4, authorAttackKeys.length + 2) }); // four parts fit a one-slot chassis (Meshrin's bite went to the repair call on a brute-5 with one slot, step 7 round five)
+    const keyMode = (k) => { const t = Object.values(scaled.sections).flat().find((x) => x.name === k)?.text ?? ''; return /Melee or Ranged/.test(t) ? 'both' : /Ranged Attack Roll/.test(t) ? 'ranged' : 'melee'; };
     if (parts.length) {
       authored = { attacks: parts, saves: [], traits: [], reactions: [], crossRef: null, unplaced: [], parts: true };
-      const keyMode = (k) => { const t = Object.values(scaled.sections).flat().find((x) => x.name === k)?.text ?? ''; return /Melee or Ranged/.test(t) ? 'both' : /Ranged Attack Roll/.test(t) ? 'ranged' : 'melee'; };
       const free = authorAttackKeys.slice(); const placed = authored.attacks.map((a) => ({ ...a, key: null }));
       // A SLOT THE NAMING CALL ARMED WITH A WEAPON THE GM TYPED IS NOT FREE (owner's ruling, 9 December:
       // a typed weapon wins). Captain Vane's call named her slots Rapier and Pistol and answered "pistol";
@@ -4851,6 +4866,36 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       for (const a of placed) if (a.key) { p.renames[a.key] = a.name; if (a.type) p.damage_types[a.name] = a.type; }
       authored.placed = placed;
       trace('named parts:', `${placed.map((a) => `${a.name} (${a.key ? 'slot' : 'clone'}${a.rider ? `, ${a.rider}` : ''}${a.mode === 'ranged' ? ', ranged' : ''})`).join(', ')} — the user's words, the engine's numbers`);
+    }
+  }
+  // THE GRAB IS ITS OWN ATTACK, NEVER A WEAPON'S (work order of 11 December, Part A; the owner: "a lead
+  // pipe doesn't grapple"). Seven donors carry an attack slot that declares a hold (the grapplers' only
+  // melee slot, the trap lurkers' Grasping Limb). When the name bound for that slot is a weapon (a part
+  // with a weapon, or a name the naming call answered a weapon for), the slot keeps its hold under
+  // print's name, Grab (the Bugbear Warrior's, beside its Light Hammer), and the weapon lands as its own
+  // attack with no hold. Print: of 68 monsters with a weapon attack, one also grabs, and it is this.
+  // NOT ON A PRINTED BODY (feature run, 11 December): print's own attack list is stamped onto the sheet
+  // after this, so on the Gladiator the Grab became print's Spear without its hold, the weapon left as a
+  // row beyond print's count, and the class made the Spear a Longsword: no grab and no lead pipe. On a
+  // printed body the sheet stays as it was before this part; that case is reported, not built here.
+  if (!printExact && !pathBody && !pcPlain) {
+    const holdingKeys = Object.values(scaled.sections).flat().filter((e) => !e.rules && /Attack Roll/.test(e.text ?? '') && [].concat(e.imposes ?? []).includes('Grappled')).map((e) => e.name);
+    for (const k of holdingKeys) {
+      const nm = String(p.renames?.[k] ?? '').trim(); if (!nm || /^grab$/i.test(nm)) continue;
+      // A PART ON THIS SLOT IS HELD BACK (11 December): the parts pass guesses "weapon" from its noun list
+      // and read the Titan's "four scythe-arms" as a Scythe, which moved a canary sheet (stop rule 1).
+      // Only a name the naming call gave the slot is read here, by its own weapons answer.
+      if (authored?.placed?.some((a) => a.key === k)) continue;
+      if (!isWeaponRow({ name: nm }, weaponAnswerOf)) continue;
+      if (Object.entries(p.renames ?? {}).some(([k2, v]) => k2 !== k && /^grab$/i.test(String(v ?? '').trim()))) { trace('the grab stays on the weapon:', `"${nm}" holds, and a row is already named Grab`); continue; }
+      p.renames[k] = 'Grab'; (p.damage_types ??= {}).Grab = 'Bludgeoning'; (p.weapons ??= {}).Grab = 'none';
+      {
+        const w = weaponNamed(p.weapons?.[nm]) ?? weaponFor(nm) ?? null;
+        authored ??= { attacks: [], saves: [], traits: [], reactions: [], crossRef: null, unplaced: [], placed: [] };
+        authored.placed = authored.placed ?? [];
+        authored.placed.push({ key: null, name: nm, mode: WEAPONS[w ?? '']?.launcher ? 'ranged' : 'melee', type: p.damage_types?.[nm] ?? null, weapon: w, rider: null, flavor: null });
+      }
+      trace('the grab is its own attack:', `"${nm}" is a weapon, so it leaves the slot that holds ("${k}"); that slot keeps its hold as Grab, and ${nm} lands beside it with no hold`);
     }
   }
   // apply renames; ANY unrenamed entry is a loud failure (owner spec)
@@ -5418,7 +5463,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     // one rule set — and the keeper absorbs the evicted row's swings, so the
     // round's damage rides with the name the GM typed.
     const modeOf = (e) => (/Ranged Attack Roll/.test(e.text ?? '') && !/Melee or Ranged/.test(e.text ?? '') ? 'ranged' : 'melee');
-    const chassisAttack = (e) => /Attack Roll/.test(e.text ?? '') && !e.part && !e.gmArmed && !e.print && !e.rules && !e.kit && !e.feature && !e.template && !e.library && !e.authored;
+    const chassisAttack = (e) => /Attack Roll/.test(e.text ?? '') && !e.part && !e.gmArmed && ![].concat(e.imposes ?? []).includes('Grappled') && !e.print && !e.rules && !e.kit && !e.feature && !e.template && !e.library && !e.authored;
     for (const wrow of Object.values(sections).flat().filter((e) => e.part && e.weapon && /Attack Roll/.test(e.text ?? ''))) {
       const mode = modeOf(wrow);
       for (const [secW, esW] of Object.entries(sections)) for (let i = esW.length - 1; i >= 0; i -= 1) {
@@ -8589,7 +8634,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     // (3 December): the vine's picked `hook-rider` passed the template step and was then refused at
     // the weld as a duplicate trigger, and the seat ended empty where it had a row before. The
     // reasons each check exists are with the weld.
-    const riderLanding = (seatT) => riderLandingOn(seatT, { sections, style: scaled.style ?? null, inline });
+    const riderLanding = (seatT) => riderLandingOn(seatT, { sections, style: scaled.style ?? null, inline, isWeapon: (e2) => isWeaponRow(e2, weaponAnswerOf) });
     // A PICK THE SEATS COULD NOT TAKE IS PLACED BEFORE THE CATCH-UP CALL WRITES (work order of 9 December,
     // Part 3; the owner's D1: a partial pick may be used). The pick names a template for a request and,
     // most of the time, nothing uses it: only an exact pick is acted on, and only if a signature seat is
@@ -11772,6 +11817,9 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           continue;
         }
         if (e.part || e.gmArmed || e.userSet) continue; // the GM's own weapon, already its row
+        // A ROW THAT GRABS IS NOT RE-ARMED (work order of 11 December, Part C): print's Grab on the bugbear
+        // chief became a Greataxe that grapples. Its declared condition, or the condition its text imposes.
+        if ([].concat(e.imposes ?? []).includes('Grappled') || imposedConditions(e).includes('Grappled')) { trace('class weapon:', `${secW}/"${String(e.name ?? '').replace(/ \(.*\)$/, '')}" keeps its own name — it grapples, and a weapon does not`); continue; }
         // A TEMPLATE THAT WRITES ITS OWN WEAPON IS NEVER RE-ARMED (2026-10-28).
         // This pass rewrites a row's range, reach, damage type and NAME to the
         // class's weapon and leaves the row's TEXT alone. A `throw-retrieve` row

@@ -315,10 +315,14 @@ export async function generateGptResponse(
       } else {
         validJson = true;
       }
-    } catch (error) {
-      if (error?.name === 'AbortError') {
+    } catch (caught) {
+      // A TIMEOUT IS REPORTED AS ONE (2026-12-11). The abort rejects with a DOMException whose
+      // `message` is read-only, so assigning to it threw from inside this catch and callers never
+      // saw `timedOut`. A new Error carries the timeout and keeps the abort as its cause.
+      let error = caught;
+      if (caught?.name === 'AbortError') {
+        error = new Error(`${providerConfig.name} request timed out after ${REQUEST_TIMEOUT_MS / 1000}s`, { cause: caught });
         error.timedOut = true;
-        error.message = `${providerConfig.name} request timed out after ${REQUEST_TIMEOUT_MS / 1000}s`;
       }
       logger.error('Error generating response:', error);
       // If it's a provider error, we already recorded it and set providerError

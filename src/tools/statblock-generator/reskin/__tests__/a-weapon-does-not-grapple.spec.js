@@ -54,15 +54,14 @@ describe('a weapon does not grapple', () => {
   });
 });
 
-// IN THE PIPELINE: the pass runs on the finished sheet. The grappler chassis with its jaws row renamed
-// "Lead Pipe" and declared a club by the naming call, as on the owner's sheet. In this stub frame the
-// chassis's Swallow survives (its removal for a "grip" hold needs the invent call's body verdicts, which
-// the stub does not give), so the pass must keep the hold and say why. The swap itself is the unit test
-// above, on the owner's own row.
+// IN THE PIPELINE (rewritten 11 December, work order Part A). The grappler chassis with its jaws row
+// renamed "Lead Pipe" and declared a club, as on the owner's sheet. This used to reach the end pass and
+// keep the hold for Swallow. The hold now never reaches the weapon: the slot that holds becomes Grab
+// (print's Bugbear Warrior), and the Lead Pipe lands beside it as a plain attack.
 import { generateReskin, renameKeysOf } from '../generate.mjs';
 import { pickDonor, scaleDonor } from '../scale.mjs';
 describe('in the pipeline', () => {
-  test('the pass reaches the finished sheet: the Lead Pipe is checked, and here Swallow keeps the hold', async () => {
+  test('the Lead Pipe on a grappler body: Grab holds, the Lead Pipe does not, and the Multiattack names both', async () => {
     const scaled = scaleDonor(pickDonor(5, 'grappler', 'brute'), 5, { mechanics: [] });
     const keys = renameKeysOf(scaled);
     const melee = keys.find((k) => /Melee Attack/.test(k)) ?? keys[0];
@@ -76,7 +75,9 @@ describe('in the pipeline', () => {
         return answer;
       });
     } finally { console.log = orig; }
-    expect(lines.join('\n')).toMatch(/weapon keeps its hold: "Lead Pipe" is a club and grapples, but "Swallow" needs a creature it is grappling/);
+    const t = lines.join('\n');
+    expect(t).toMatch(/the grab is its own attack: "Lead Pipe" is a weapon, so it leaves the slot that holds/);
+    expect(t).not.toMatch(/weapon keeps its hold/);
   }, 30000);
 });
 
@@ -136,7 +137,7 @@ describe('a weapon off the weapons table does not grapple either', () => {
 });
 
 describe('in the pipeline, the call\'s answer reaches the pass', () => {
-  test('a row the call answered "pitchfork" (off the table) is seen as a weapon at the end of the sheet', async () => {
+  test('a row the call answered "pitchfork" (off the table) is a weapon to the one reader, so it leaves the holding slot', async () => {
     const scaled = scaleDonor(pickDonor(5, 'grappler', 'brute'), 5, { mechanics: [] });
     const keys = renameKeysOf(scaled);
     const melee = keys.find((k) => /Melee Attack/.test(k)) ?? keys[0];
@@ -150,7 +151,7 @@ describe('in the pipeline, the call\'s answer reaches the pass', () => {
         return answer;
       });
     } finally { console.log = orig; }
-    // the stub's Swallow still needs the hold, so it stays; what matters is that the pass saw a weapon
-    expect(lines.join('\n')).toMatch(/weapon keeps its hold: "Pitchfork" is a weapon \(the call's answer\) and grapples, but "Swallow" needs a creature it is grappling/);
+    // section 3's one reader: the call's answer "pitchfork" is a weapon though the table does not hold it
+    expect(lines.join('\n')).toMatch(/the grab is its own attack: "Pitchfork" is a weapon/);
   }, 30000);
 });

@@ -438,6 +438,11 @@ export function danglingRefIn(text, names, rowName = '') {
     if (REF_SKIP.test(target)) continue;
     if (/\bcast\b/.test(ref[0])) continue;
     if (/stat block$/i.test(target)) continue; // print's own idiom: the Treant's Animate Trees points at another creature's stat block (critic's blockers audit 2026-10-03)
+    // A ROW NAME MAY CARRY PUNCTUATION THE TITLE-CASE RUN STOPS AT (2026-12-11): Old Marta's Multiattack
+    // cites "a use of Duck, You Fool" and the run ends at the comma, reading "Duck". The sheet's own
+    // names decide: if one of them starts where the citation starts, the longest such name is cited.
+    const at = ref.index + ref[0].length - ref[1].length;
+    if ([...names].sort((x, y) => String(y).length - String(x).length).some((n) => String(n).length > target.length && String(text).startsWith(String(n), at))) continue;
     if (!names.includes(target)) return target;
   }
   return null;
@@ -447,7 +452,13 @@ export function danglingRefIn(text, names, rowName = '') {
 export function attackRowsOf(m) {
   return allRows(m).filter(({ e }) => /Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '')).map(({ sec, e }) => { // 2024 "Attack Roll:" or 2014 "Melee Weapon Attack:" (the SRD 5.1 corpus reads by the same arithmetic)
     const atk = Number(/Attack(?: Roll)?:\*?\s*\+(\d+)/.exec(e.text)?.[1] ?? NaN); // 2024 "Attack Roll: +7" or 2014 "Weapon Attack: +7 to hit"
-    const main = String(e.text).replace(/,?\s*plus \d+ \(\d+d\d+(?: [+-] \d+)?\) \w+ damage if [^.]*\.?/g, '').split(/\bIf\b|\bWhen\b|, or \d+ \(/)[0]; // a rider that needs a condition ("if the attack roll had Advantage") is not always-on (critic's audit 2026-10-02)
+    // AN "—or N (dice) … if …—" ALTERNATIVE IS ONE HIT, NOT TWO (2026-12-11). Print writes it on two rows
+    // (the Mimic's Bite: "7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is
+    // Grappled by the mimic—plus 4 (1d8) Acid damage"; the Swarm of Venomous Snakes' Bites). The read
+    // summed both alternatives; it now keeps the larger, the worst case a GM rolls.
+    const ALT_DAMAGE = /(\d+ \(\d+d\d+(?: [+-] \d+)?\)) (\w+) damage\s*[—–]\s*or (\d+ \(\d+d\d+(?: [+-] \d+)?\)) \w+ damage[^—–.]*[—–]?\s*/g;
+    const oneHit = String(e.text).replace(ALT_DAMAGE, (m0, a1, type, a2) => `${avgOf(a1) >= avgOf(a2) ? a1 : a2} ${type} damage `);
+    const main = oneHit.replace(/,?\s*plus \d+ \(\d+d\d+(?: [+-] \d+)?\) \w+ damage if [^.]*\.?/g, '').split(/\bIf\b|\bWhen\b|, or \d+ \(/)[0]; // a rider that needs a condition ("if the attack roll had Advantage") is not always-on (critic's audit 2026-10-02)
     const parts = main.match(/\d+ \(\d+d\d+(?: [+-] \d+)?\)/g) ?? [];
     const first = /(\d+) \((\d+)d(\d+)(?: ([+-]) (\d+))?\)/.exec(main);
     return { sec, e, weapon: e.weapon, name: bare(e.name), atk, avg: parts.reduce((a, p) => a + avgOf(p), 0), ranged: /Ranged Attack Roll/.test(e.text) && !/Melee or Ranged/.test(e.text), bonus: first ? (first[4] === '-' ? -1 : 1) * Number(first[5] ?? 0) : null, dice: first ? `${first[2]}d${first[3]}` : null };
@@ -1608,7 +1619,10 @@ function gateAdjudicability(m, ctx, F) {
     if (how === 'save') {
       const head = /(?:Saving Throw\*?:\*?\s*DC \d+,\s*([^.*]+?)\.)|((?:[^.]*?)\bmust (?:make|succeed on) a DC \d+ \w+ saving throw)/.exec(t);
       const targetText = head ? (head[1] ?? head[2]) : t;
-      if (!TARGET_CLAUSE.test(targetText) && !/\bthis (?:aura|emanation|area)\b|starts its turn|enters the (?:aura|area|emanation)|whose space it enters|can see (?:it|the)/i.test(t)) F('adjudicable-target', 'fail', `${sec}/${bare(e.name)}: a save whose targets are neither a count nor an area`, bare(e.name));
+      // A ROW WITH A TRIGGER MAY AIM ITS SAVE AT "THE TRIGGERING CREATURE" (2026-12-11): print's own form
+      // (the Chain Devil's Unnerving Gaze). All three canary failures of this kind were that sentence.
+      const aimsAtTriggerer = /\bTrigger\b/.test(t) && /\bthe triggering creature\b/i.test(targetText);
+      if (!aimsAtTriggerer && !TARGET_CLAUSE.test(targetText) && !/\bthis (?:aura|emanation|area)\b|starts its turn|enters the (?:aura|area|emanation)|whose space it enters|can see (?:it|the)/i.test(t)) F('adjudicable-target', 'fail', `${sec}/${bare(e.name)}: a save whose targets are neither a count nor an area`, bare(e.name));
       if (!SAVE_OUTCOME.test(t)) F('adjudicable-outcome', 'fail', `${sec}/${bare(e.name)}: a save with no stated outcome`, bare(e.name));
     }
   }
