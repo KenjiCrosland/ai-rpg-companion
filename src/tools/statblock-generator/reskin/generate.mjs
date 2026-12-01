@@ -1928,7 +1928,7 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
     }
     if (row) {
       entry.row = bare(row.name);
-      entry.boundBy = (row.sortedAnswers ?? []).includes(c.text) ? 'sort' : (row.pickedAnswers ?? []).includes(c.text) ? 'pick' : (row.clauseBy ?? (row.clause === c.text ? 'anchor' : 'handed'));
+      entry.boundBy = (row.sortedAnswers ?? []).includes(c.text) ? 'sort' : (row.pickedAnswers ?? []).includes(c.text) ? 'pick' : (row.pickPartialAnswers ?? []).includes(c.text) ? 'pick-partial' : (row.clauseBy ?? (row.clause === c.text ? 'anchor' : 'handed'));
       // a clause that NAMES a condition is answered only by a row that imposes it (Fable, on s26's
       // "restrained while grappled" credited to a row that only grapples). Where neither the
       // reader's stamps nor the row's own record carries the condition, say so rather than guess.
@@ -6740,6 +6740,11 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   // a MATERIAL body at low CR has no wildcard slot either, and still owes a
   // trait (2026-09-28): the seat opens for it, the ACTION seat stays shut —
   // the claim gate's own finding (74% of CR<=2 blocks carry no non-attack action)
+  // THE PICK, KEPT FOR THE CATCH-UP POINT (work order of 9 December, Part 3). What the pick said for
+  // each request, and a placement that uses the template helpers of the seat block below; both are set
+  // there and read where the catch-up call's list is made.
+  let pickRecord = null;
+  let placePickAtCatchUp = null;
   if (pendingWildcard || body || traitWildcardAllowed) { // the template path composes on every sheet (step 7); part rows hold attack slots only // an authored sheet already holds its rows (fidelity pipeline step 5) // body lines have no slot row but still get a TRAIT seat (three seatless bodies, the wide run)
     // THE TEMPLATE SIGNATURE — create (plain words) → tag → fit (closed
     // menu) → render at the sheet's numbers → ship; a miss logs and the
@@ -8532,6 +8537,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         const rawP = await callLLM(buildPickPrompt({ name: p.name, cr, type: p.type ?? options.resolvedType ?? '', typed: String(options.userConcept ?? concept ?? ''),
           rows: rowsForSort(Object.fromEntries(Object.entries(sections).map(([k, es]) => [k, (es ?? []).filter((e2) => e2 !== pendingWildcard)]))), requests: requestsP, menuLines: menuLinesP }), validatePickResponse);
         const { kept, seen } = validatePick(rawP, { requests: requestsP, templateIds: offeredIds });
+        pickRecord = { seen, offeredIds, openAsks: openAsksT, pickCtx };
         for (const v of seen) trace('pick:', `"${v.request}" — ${v.template ?? 'none'}${v.fit ? ` (${v.fit})` : ''}${v.why ? `; not acted on: ${v.why}` : '; kept'}${v.missing ? ` — missing: ${v.missing.slice(0, 100)}` : ''}`);
         const seated = seatPicks(kept, pickSeats, (id) => TEMPLATE_BY_ID.get(id)?.section ?? null);
         for (const u of seated.unseated) trace('pick not tried:', `"${u.pick.request}" -> ${u.pick.template}: ${u.why}`);
@@ -8550,6 +8556,67 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     // the weld as a duplicate trigger, and the seat ended empty where it had a row before. The
     // reasons each check exists are with the weld.
     const riderLanding = (seatT) => riderLandingOn(seatT, { sections, style: scaled.style ?? null, inline });
+    // A PICK THE SEATS COULD NOT TAKE IS PLACED BEFORE THE CATCH-UP CALL WRITES (work order of 9 December,
+    // Part 3; the owner's D1: a partial pick may be used). The pick names a template for a request and,
+    // most of the time, nothing uses it: only an exact pick is acted on, and only if a signature seat is
+    // free. On the recorded forties it named a template for 23 requests and 4 were placed, and its
+    // "partial" is often a quibble ("not specifically hats"). So, for a request that still needs a row
+    // at the catch-up point, the template the pick named — exact or partial — is placed by the engine's
+    // own rendering and landing, with no second call, before the freehand catch-up writer is asked.
+    //
+    // Conservative by design: it never evicts or rewrites a row. The template must still be legal on
+    // the sheet as it stands, not already on it, and land where its section lands; a rider must find a
+    // host by `riderLandingOn`'s own checks and must not be a hold with no save (the seat's weld would
+    // gate that once per turn; this does not try). Any refusal leaves the request to the catch-up call.
+    // A partial pick binds as `pick-partial` and is exempt from nothing.
+    placePickAtCatchUp = (c) => {
+      if (!pickRecord) return null;
+      const asked = pickRecord.openAsks.find((x) => (c.id && x.id === c.id) || x.handed === c.text);
+      const v = asked ? pickRecord.seen.find((s2) => s2.request === asked.handed) : null;
+      if (!v?.template || !['exact', 'partial'].includes(v.fit) || !pickRecord.offeredIds.includes(v.template)) return null;
+      const t = TEMPLATE_BY_ID.get(v.template);
+      if (!t) return null;
+      const tag = `"${c.text}" -> ${t.id} (${v.fit})`;
+      const refuse = (why) => { trace('pick at the catch-up point:', `${tag} — not placed: ${why}; the request goes to the catch-up call`); return null; };
+      const rowsNowP = Object.values(sections).flat();
+      if (rowsNowP.some((e2) => e2.template === t.id || e2.seed === t.id || (e2.riderTemplates ?? []).includes(t.id))) return refuse('the template is already on the sheet');
+      const ctxNow = { ...pickRecord.pickCtx, imposed: [...new Set(rowsNowP.flatMap((e2) => imposedConditions(e2)))] };
+      const legalNow = [...templatesFor({ ...ctxNow, includePickOnly: true }), ...(t.id === 'interpose' ? templatesFor({ ...ctxNow, style: 'warden' }) : [])].some((x) => x.id === t.id);
+      if (!legalNow) return refuse('the sheet as it now stands does not allow it');
+      const rr = renderTemplate(t, ctxT, bindFills(t), { blind: true });
+      if (!rr) return refuse('it cannot be rendered on this sheet');
+      const clauseBy = v.fit === 'exact' ? 'pick' : 'pick-partial';
+      const text = stampT(rr.text);
+      if (rr.section === 'Rider') {
+        const landing = riderLanding({ template: t.id, section: 'Rider', host: t.host ?? null, row: { text, template: t.id } });
+        if (!landing.host) return refuse('the sheet has no attack row for it to ride');
+        if (landing.dupTrig) return refuse(`"${landing.host.name}" already carries a rider with the same trigger`);
+        if (landing.pushOnHold) return refuse(`it moves the target, and "${landing.host.name}" holds the target or is repeated by the Multiattack`);
+        const HOLDS_P = ['Restrained', 'Grappled', 'Paralyzed', 'Stunned', 'Incapacitated', 'Charmed'];
+        if (imposedConditions({ text }).some((x) => HOLDS_P.includes(x)) && !/Saving Throw/.test(text)) return refuse('it is a hold with no save, which only the seat\'s weld knows how to gate');
+        const host = landing.host;
+        host.weldedRiders = [...(host.weldedRiders ?? []), text];
+        host.text = `${String(host.text).trim()} ${text}`;
+        host.riderTemplates = [...new Set([...(host.riderTemplates ?? []), t.id])];
+        if (c.id) host.clauseIds = [...new Set([...(host.clauseIds ?? []).map(String), String(c.id)])];
+        if (clauseBy === 'pick') host.pickedAnswers = [...new Set([...(host.pickedAnswers ?? []), c.text])];
+        else host.pickPartialAnswers = [...new Set([...(host.pickPartialAnswers ?? []), c.text])];
+        { const wc = /has the (\w+) condition/.exec(text)?.[1]; if (wc && !host.imposes) imposeOn(host, wc); }
+        trace('pick at the catch-up point:', `${tag} — placed as a rider on "${String(host.name).replace(/ \(.*\)$/, '')}"`);
+        return host;
+      }
+      const sec = rr.section;
+      const name = `${rr.name}${rr.gate ? ` (${rr.gate})` : ''}`;
+      const bareN = String(rr.name).toLowerCase();
+      if (rowsNowP.some((e2) => String(e2.name ?? '').replace(/ \(.*\)$/, '').toLowerCase() === bareN)) return refuse(`a row is already named "${rr.name}"`);
+      if (sec === 'Traits' && t.trigger === 'on_hit') return refuse('a row that needs a hit is not a trait');
+      if (sec === 'Traits' && (sections.Traits ?? []).length >= (materialBody ? 4 : 3)) return refuse(`the sheet already carries ${(sections.Traits ?? []).length} traits, print's ceiling for this body`);
+      const row = carryDeclared({ name, ...(rr.gate ? { gate: rr.gate } : {}), text, library: true, template: t.id, ...(rr.imposes ? { imposes: rr.imposes } : {}) }, rr);
+      Object.assign(row, { clause: c.text, clauseBy, ...(c.id ? { clauseId: c.id } : {}), ...(clauseBy === 'pick' ? { picked: true } : { pickedPartial: true }) });
+      (sections[sec] = sections[sec] ?? []).push(row);
+      trace('pick at the catch-up point:', `${tag} — placed as "${name}" (${sec})`);
+      return row;
+    };
     const fitSeatOrPick = async (seat, idea) => {
       const pk = picksBySeat[seat];
       if (pk?.template) {
@@ -9402,12 +9469,17 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         }
       }
     }
-    const needsRow = catchUpList({ toSort, verdicts, reopened, clauseRecord, tiedTo });
+    const needsRowAll = catchUpList({ toSort, verdicts, reopened, clauseRecord, tiedTo });
+    // A PICK THE SEATS COULD NOT TAKE GOES FIRST (9 December, Part 3): a request the pick named a template
+    // for is placed from the catalog here, and only what is left goes to the freehand catch-up writer.
+    const placedAtCatchUp = placePickAtCatchUp ? needsRowAll.filter((c) => !!placePickAtCatchUp(c)) : [];
+    const needsRow = needsRowAll.filter((c) => !placedAtCatchUp.includes(c));
     const unclaimed = needsRow.slice(0, 2);
     if (needsRow.length > 2) trace('sort:', `${needsRow.length} requests need a row and the catch-up call takes two — not reached: ${needsRow.slice(2).map((c) => `"${c.text}"`).join(', ')}`);
-    if (toSort.length || reopened.length) sortRecord = { on_sheet: verdicts.filter((v) => v.is === 'on_sheet' && toSort.some((c) => c.text === v.request && tiedTo(c))).map((v) => ({ request: v.request, row: v.row })),
+    if (toSort.length || reopened.length || placedAtCatchUp.length) sortRecord = { on_sheet: verdicts.filter((v) => v.is === 'on_sheet' && toSort.some((c) => c.text === v.request && tiedTo(c))).map((v) => ({ request: v.request, row: v.row })),
       not_a_row: verdicts.filter((v) => v.is === 'not_a_row').map((v) => v.request), handed: unclaimed.map((c) => c.text), not_reached: needsRow.slice(2).map((c) => c.text),
-      ...(reopened.length ? { reopened: reopened.map((c) => c.text) } : {}) };
+      ...(reopened.length ? { reopened: reopened.map((c) => c.text) } : {}),
+      ...(placedAtCatchUp.length ? { placed_by_pick: placedAtCatchUp.map((c) => c.text) } : {}) };
     if (unclaimed.length) {
       trace('repair:', `${unclaimed.length} clause(s) with no row — ${unclaimed.map((c) => `"${c.text}"`).join(', ')}; one targeted call with the sheet as context`);
       try {

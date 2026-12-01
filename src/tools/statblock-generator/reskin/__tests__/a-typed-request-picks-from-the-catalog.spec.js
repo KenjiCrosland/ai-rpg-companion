@@ -23,7 +23,7 @@ const menuIds = (p) => [...p.matchAll(/^- ([a-z0-9:-]+) \[/gm)].map((m) => m[1])
  * `pick(requests)` answers the pick call (or throws); `accept(prompt)` says whether the template step
  * takes the one template it is shown. Every other template-step prompt is refused.
  */
-const build = async ({ requests, actionAnchor = null, traitAnchor = null, pick = () => ({ picks: [] }), accept = () => true }) => {
+const build = async ({ requests, actionAnchor = null, traitAnchor = null, pick = () => ({ picks: [] }), accept = () => true, override = () => null }) => {
   const concept = `a fey knight who ${requests.join(' and ')}`;
   let cached = null; const asked = { pick: [], fit: [], seat: [] };
   const sheet = await generateReskin({
@@ -31,9 +31,10 @@ const build = async ({ requests, actionAnchor = null, traitAnchor = null, pick =
     path: { path: 'homebrew', print_body: null, relation: null, class: null },
   }, async (p0) => {
     const p = typeof p0 === 'string' ? p0 : JSON.stringify(p0);
+    { const o = override(p); if (o != null) return o; }
     if (p.startsWith(PICK_HEAD)) { asked.pick.push(p); return JSON.stringify(pick(requests)); }
     if (p.startsWith('A game master typed a monster and the sheet')) return JSON.stringify({ sorted: [] });
-    if (p.startsWith('You are repairing the ABILITIES')) return JSON.stringify(EMPTY);
+    if (p.startsWith('You are repairing the ABILITIES')) { (asked.repair ??= []).push(p); return JSON.stringify(EMPTY); }
     if (/"hold_shape": \{"shape"/.test(p)) return JSON.stringify({ shoots: { yes: false, because: '' }, is_a_swarm: { yes: false, because: '' }, hold_shape: { shape: 'none', because: '' }, casts: { yes: false, because: '' } });
     if (p.startsWith('You are inventing the SIGNATURE ability')) {
       return JSON.stringify({
@@ -129,19 +130,27 @@ describe('through the pipeline', () => {
     expect(rows(sheet).find((e) => e.template === 'blink')).toMatchObject({ picked: true });
   });
 
-  test('a pick is not tried when every seat that could carry it answers another request', async () => {
+  // CHANGED 9 DECEMBER (plans/HANDOFF-the-catalog-before-the-catch-up-writer-2026-12-09.md, Part 3):
+  // a pick no seat could take is no longer dropped. It is not tried in a seat (as before), and it is
+  // placed at the catch-up point, where the request would otherwise go to the freehand writer.
+  test('a pick is not tried in a seat that answers another request; it is placed at the catch-up point instead', async () => {
     const { sheet, asked } = await build({ requests: [TELEPORT, SCARY, HITS], actionAnchor: 2, traitAnchor: 3, pick: blinkFor(1) });
     expect(asked.fit.some((p) => menuIds(p).length === 1 && menuIds(p)[0] === 'blink')).toBe(false);
-    expect(rows(sheet).some((e) => e.picked)).toBe(false);
+    expect(rows(sheet).filter((e) => e.picked).map((e) => e.template)).toEqual(['blink']);
+    expect(sheet.generation.ledger.find((e) => e.clause === TELEPORT)).toMatchObject({ status: 'answered', boundBy: 'pick' });
   });
 
+  // CHANGED 9 DECEMBER (Part 3): the seat is still fitted exactly as without a pick; what changes is
+  // that the request, still owed after the seats, is then answered from the catalog at the catch-up point.
   test('when the template step refuses the pick, the seat is fitted exactly as without one', async () => {
     const a = await build({ requests: [TELEPORT, SCARY], actionAnchor: 1, pick: blinkFor(1), accept: () => false });
     const b = await build({ requests: [TELEPORT, SCARY], actionAnchor: 1, pick: none, accept: () => false });
     expect(a.asked.fit.filter((p) => menuIds(p).length === 1 && menuIds(p)[0] === 'blink')).toHaveLength(1);
     expect(a.asked.fit.filter((p) => !(menuIds(p).length === 1 && menuIds(p)[0] === 'blink'))).toEqual(b.asked.fit);
     expect(a.asked.seat).toEqual(b.asked.seat); // a refused pick never reaches the freehand writer
-    expect(JSON.stringify(a.sheet)).toBe(JSON.stringify(b.sheet));
+    const seatRows = (m) => rows(m).filter((e) => !e.picked).map((e) => `${e.sec}/${e.name}`).sort();
+    expect(seatRows(a.sheet)).toEqual(seatRows(b.sheet)); // every row the seats wrote is the same
+    expect(rows(a.sheet).filter((e) => e.picked).map((e) => e.template)).toEqual(['blink']); // and the request is answered from the catalog
   });
 
   test('a picked rider the weld would refuse leaves the seat to its invented idea, as without a pick', async () => {
@@ -160,5 +169,51 @@ describe('through the pipeline', () => {
     expect(menuIds(asked.pick[0])).toContain('interpose');
     expect(asked.fit.length).toBeGreaterThan(0);
     for (const p of asked.fit) expect(menuIds(p)).not.toContain('interpose');
+  });
+});
+
+// PART 3 OF THE WORK ORDER OF 9 DECEMBER: a pick the seats could not take is placed at the catch-up
+// point, before the freehand catch-up writer is asked. Exact or partial (the owner's D1).
+describe('a pick the seats could not take is placed before the catch-up call writes', () => {
+  const blinkFit = (fit) => () => ({ picks: [{ request: 1, template: 'blink', fit }] });
+  const catchUpAsked = (asked, text) => (asked.repair ?? []).some((p) => p.includes(text));
+  test('an exact pick no seat took: placed, tied by pick, and the catch-up call is not asked for it', async () => {
+    const { sheet, asked } = await build({ requests: [TELEPORT, SCARY, HITS], actionAnchor: 2, traitAnchor: 3, pick: blinkFit('exact') });
+    const row = rows(sheet).find((e) => e.template === 'blink');
+    expect(row).toMatchObject({ clause: TELEPORT, clauseBy: 'pick', picked: true });
+    expect(catchUpAsked(asked, TELEPORT)).toBe(false);
+  });
+  test('a partial pick: placed, and tied as pick-partial so the scoreboard can tell it apart', async () => {
+    const { sheet } = await build({ requests: [TELEPORT, SCARY, HITS], actionAnchor: 2, traitAnchor: 3, pick: blinkFit('partial') });
+    const row = rows(sheet).find((e) => e.template === 'blink');
+    expect(row).toMatchObject({ clause: TELEPORT, clauseBy: 'pick-partial', pickedPartial: true });
+    expect(sheet.generation.ledger.find((e) => e.clause === TELEPORT)).toMatchObject({ status: 'answered', boundBy: 'pick-partial' });
+  });
+  test('with no pick, or a pick of none, the request goes to the catch-up call as before', async () => {
+    for (const pick of [none, () => ({ picks: [] })]) {
+      const { sheet, asked } = await build({ requests: [TELEPORT, SCARY, HITS], actionAnchor: 2, traitAnchor: 3, pick });
+      expect(rows(sheet).some((e) => e.template === 'blink')).toBe(false);
+      expect(catchUpAsked(asked, TELEPORT)).toBe(true);
+    }
+  });
+  test('a template already on the sheet is not placed twice; the request goes to the catch-up call, and the trace says why', async () => {
+    // blink is placed for the first request; the second request's pick names blink too (partial)
+    const lines = []; const orig = console.log; console.log = (...a) => lines.push(a.join(' '));
+    let out;
+    try { out = await build({ requests: [TELEPORT, SCARY, HITS], actionAnchor: 3, traitAnchor: 3, pick: () => ({ picks: [{ request: 1, template: 'blink', fit: 'exact' }, { request: 2, template: 'blink', fit: 'partial' }] }) }); } finally { console.log = orig; }
+    expect(rows(out.sheet).filter((e) => e.template === 'blink')).toHaveLength(1);
+    expect(lines.join('\n')).toMatch(/pick at the catch-up point: "is scary when low on health" -> blink \(partial\) — not placed: the template is already on the sheet/);
+    expect((out.asked.repair ?? []).some((p) => p.includes(SCARY))).toBe(true);
+  });
+  test('a pick the call called "none" fit is never placed, even if it names a template', async () => {
+    const { sheet } = await build({ requests: [TELEPORT, SCARY, HITS], actionAnchor: 2, traitAnchor: 3, pick: blinkFit('none') });
+    expect(rows(sheet).some((e) => e.template === 'blink')).toBe(false);
+  });
+  test('a partial pick for a request some row already answers is never used', async () => {
+    // the sort credits the request to a row already on the sheet: it never reaches the catch-up point
+    const credit = (p) => (p.startsWith('A game master typed a monster and the sheet') ? JSON.stringify({ sorted: [{ n: 1, is: 'on_sheet', row: 'Claw', why: 'stub' }, { n: 2, is: 'needs_row', row: '', why: 'stub' }] }) : null);
+    const { sheet } = await build({ requests: [TELEPORT, SCARY], pick: blinkFit('partial'), override: credit });
+    expect(rows(sheet).some((e) => e.template === 'blink')).toBe(false);
+    expect(sheet.generation.ledger.find((e) => e.clause === TELEPORT)).toMatchObject({ status: 'answered', boundBy: 'sort' });
   });
 });
