@@ -208,12 +208,17 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   requests judged done or partly done rose from 15/13/14 a roll to 17/16/17, and requests handed to
   the freehand writer fell from 8-11 a roll to 5-7. The GM forty as a whole did not move (31/8/14
   against 32/6/16, one roll). By hand, 3 of 8 partial placements were poor.
-- **Next, the current work order:** `plans/HANDOFF-a-typed-weapon-wins-2026-12-10.md`: an improvised
-  typed weapon keeps its name on a printed body, the named-parts pass does not overwrite a weapon
-  the naming call named, and the aura templates declare their family.
+- **Done, 10 December** (report: `scripts/smoke-evidence/HANDOFF-typed-weapon-report-2026-12-10.md`): a
+  weapon the GM typed keeps its name on a printed body (Halvek's Key-Ring, a lead pipe), the
+  named-parts pass leaves a slot the call armed (Vane's pistol), and the aura templates declare their
+  family. Its fourth part, a weapon's hold traded for Prone at the end of the sheet, fired 0 times on
+  40 live sheets: its two exceptions always applied, and a weapon still grappled on 4 of 16.
+- **Next, the current work order:** `plans/HANDOFF-the-grab-is-its-own-attack-2026-12-11.md`: the grab
+  becomes its own attack upstream, at the three places a hold lands on a weapon; plus a name the parts
+  pass built from a simile, and the shared AI client's timeout handler.
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
-  name-match deletion (the owner has agreed it goes). The full list is section 8 of the work order.
+  name-match deletion (the owner has agreed it goes). The full list is section 12 of the work order.
 - **Template leads for a later round:** a heal from the creature's own attack, limited to the
   first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
   on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.
