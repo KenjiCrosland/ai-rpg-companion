@@ -219,13 +219,20 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   request is reported as one; and five places the checker misread print's own forms are fixed.
   Failing sheets: GM forty 12 to 9, canary 3 to 0 (the bar is 4 and 1). Held: a part on the
   holding slot, a part that stands down, and the grab on a printed body.
-- **Next, the current work order:** `plans/HANDOFF-names-fit-and-the-swap-2026-12-12.md`, from the
-  owner's heron spot check: a name is checked against what the row does (damage and conditions),
-  a limited-use action with no damage can replace one attack, and the held grab work lands with the
-  Titan's answer.
+- **Done, 12 December** (report: `scripts/smoke-evidence/HANDOFF-names-report-2026-12-12.md`): the audit
+  call says what each model-chosen name promises and a mismatch the engine confirms is renamed; a
+  limited-use action with no damage can replace one attack; the held grab work landed and the
+  Titan has one holding attack. Failing sheets unchanged: GM forty 9, canary 0. The name check
+  renamed 1 of the 6 to 10 damaging names on about 95 sheets.
+- **Done, 13 December** (report: `scripts/smoke-evidence/HANDOFF-damage-names-report-2026-12-13.md`): a
+  name that says damage on a save the Multiattack offers is paid half a hit (the Dune Maw's "Sand
+  Eruption"), otherwise renamed; ruling R narrows the word guard for confirmed renames; print's rows away
+  from print's CR are priced with the round (the Mimic and the Assassin clear). GM forty failing 9 to 8.
+  The order's deferred parts (alignment and languages, Bramwel's hammer, the dragon's trait) and its
+  carried-forward list are section 6 of that report. **No work order is open.**
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
-  name-match deletion (the owner has agreed it goes). The full list is section 6 of the work order.
+  name-match deletion (the owner has agreed it goes). The full list is section 6d of the 13 December report.
 - **Template leads for a later round:** a heal from the creature's own attack, limited to the
   first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
   on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.
