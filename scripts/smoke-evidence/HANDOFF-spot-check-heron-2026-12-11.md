@@ -221,3 +221,22 @@ and most carry placeholder names ("Area Nova", "Legendary Dread"), so a blanket 
 - **Anchor** [body attack] — Melee Attack Roll: +5, reach 5 ft. 12 (2d8 + 3) Bludgeoning damage.
 - **Reel In** [seat writer] — Strength Saving Throw: DC 12, one creature within 30 feet. Failure: 7 (2d6) Bludgeoning damage, and the target is pulled up to 30 feet straight toward the anchor ogre, and the target has the Prone condition.
 - **Chain-Haul** [seat writer] — While the anchor is within the chain's reach of the ogre, the ogre draws the anchor back to its hand as part of any attack it makes with the anchor; while it stands still with the anchor planted, it has Advantage on saving throws 
+
+## Addendum: what loosening the 18 November hold would let through (measured)
+
+The owner asked for the risks. The saved traces since 20 November hold 81 distinct renames that the
+hold refused. I read an even sample of 27, each with the request its row answers and what the row
+does. By my read:
+
+| What the refused rename would have done | Count of 27 | Examples |
+|---|---|---|
+| A real improvement | 6 | "Fevered Breath" (a sword attack) → "Fevered Cut"; "Totem of Striking" (a heal) → "Totem of Mending"; "Half-Digested Hex" (a Force burst) → "Scroll Burst" |
+| No better, just different | 11 | "Grave Feeding" → "Gorge"; "Undertow Wrench" → "Breach Slam"; "Siegebreaker Shove" → "Timber Blast" |
+| More accurate but plainer, losing the GM's flavour | 4 | "Reliquary Spray" → "Corrosive Eruption" (typed: "digests reliquaries") |
+| Removes the only trace of a request the row does not meet | 5 | "Pilfer" and "Filch" → "Startling Jab" (typed: "steals one thing and runs"; the row frightens) |
+| Renames an ability the GM described in their own words | 1 | "Earthshaker Slam" → "Thunderous Stomp" |
+
+So loosening the hold for every audit rename is mostly churn: about 1 in 4 is a real improvement.
+Recommendation: loosen it only where the engine itself confirms the mismatch (the name promises damage
+and the row deals none; the name promises a condition and the row imposes none or a different one),
+and keep the hold for every other rename.
