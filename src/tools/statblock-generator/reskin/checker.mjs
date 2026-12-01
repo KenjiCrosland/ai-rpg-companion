@@ -449,15 +449,21 @@ export function danglingRefIn(text, names, rowName = '') {
 }
 
 // ---------------------------------------------------------------- arithmetic
+/**
+ * AN "—or N (dice) … if …—" ALTERNATIVE IS ONE HIT, NOT TWO (2026-12-11). Print writes it on two rows
+ * (the Mimic's Bite: "7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is
+ * Grappled by the mimic—plus 4 (1d8) Acid damage"; the Swarm of Venomous Snakes' Bites). A read that
+ * sums every figure counts both alternatives; this keeps the larger, the worst case a GM rolls.
+ * ONE COPY: the checker's attack read and the engine's final price pass (`priceTheRound`) both call it.
+ */
+const ALT_DAMAGE = /(\d+ \(\d+d\d+(?: [+-] \d+)?\)) (\w+) damage\s*[—–]\s*or (\d+ \(\d+d\d+(?: [+-] \d+)?\)) \w+ damage[^—–.]*[—–]?\s*/g;
+export const keepLargerAlternative = (text) => String(text ?? '').replace(ALT_DAMAGE, (m0, a1, type, a2) => `${avgOf(a1) >= avgOf(a2) ? a1 : a2} ${type} damage `);
+// ---------------------------------------------------------------- arithmetic
 export function attackRowsOf(m) {
   return allRows(m).filter(({ e }) => /Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '')).map(({ sec, e }) => { // 2024 "Attack Roll:" or 2014 "Melee Weapon Attack:" (the SRD 5.1 corpus reads by the same arithmetic)
     const atk = Number(/Attack(?: Roll)?:\*?\s*\+(\d+)/.exec(e.text)?.[1] ?? NaN); // 2024 "Attack Roll: +7" or 2014 "Weapon Attack: +7 to hit"
-    // AN "—or N (dice) … if …—" ALTERNATIVE IS ONE HIT, NOT TWO (2026-12-11). Print writes it on two rows
-    // (the Mimic's Bite: "7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is
-    // Grappled by the mimic—plus 4 (1d8) Acid damage"; the Swarm of Venomous Snakes' Bites). The read
-    // summed both alternatives; it now keeps the larger, the worst case a GM rolls.
-    const ALT_DAMAGE = /(\d+ \(\d+d\d+(?: [+-] \d+)?\)) (\w+) damage\s*[—–]\s*or (\d+ \(\d+d\d+(?: [+-] \d+)?\)) \w+ damage[^—–.]*[—–]?\s*/g;
-    const oneHit = String(e.text).replace(ALT_DAMAGE, (m0, a1, type, a2) => `${avgOf(a1) >= avgOf(a2) ? a1 : a2} ${type} damage `);
+    // an "—or N if …—" alternative is one hit: `keepLargerAlternative`, above
+    const oneHit = keepLargerAlternative(e.text);
     const main = oneHit.replace(/,?\s*plus \d+ \(\d+d\d+(?: [+-] \d+)?\) \w+ damage if [^.]*\.?/g, '').split(/\bIf\b|\bWhen\b|, or \d+ \(/)[0]; // a rider that needs a condition ("if the attack roll had Advantage") is not always-on (critic's audit 2026-10-02)
     const parts = main.match(/\d+ \(\d+d\d+(?: [+-] \d+)?\)/g) ?? [];
     const first = /(\d+) \((\d+)d(\d+)(?: ([+-]) (\d+))?\)/.exec(main);

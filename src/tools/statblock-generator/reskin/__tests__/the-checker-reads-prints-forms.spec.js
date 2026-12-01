@@ -53,7 +53,9 @@ describe('a citation that runs past a real row name cites that row', () => {
 describe('an "—or N (dice) … if …—" alternative is one hit', () => {
   test("the Mimic's Bite reads its larger alternative plus its rider, not both alternatives", () => {
     const bite = attackRowsOf(as2024(tape('gm40-2026-11-25', '14'))).find((a) => a.name === 'Bite');
-    expect(bite.avg).toBe(39 + 13);
+    // the tape as re-recorded 13 December: Part 2 of that order priced print's Bite with the round, so it reads
+    // "8 (1d8 + 4) Piercing damage—or 16 (3d8 + 3) Piercing damage if … Grappled—plus 4 (1d8) Acid damage"
+    expect(bite.avg).toBe(16 + 4);
     expect(rules(tape('gm40-2026-11-25', '14'))).not.toContain('per-attack-ceiling');
   });
   test("print's own two rows read the larger alternative", () => {

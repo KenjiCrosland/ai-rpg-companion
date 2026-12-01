@@ -45,7 +45,7 @@ import { buildRepairPrompt, buildSeatPrompt, parseAuthorResponse, validateAuthor
 import { featureRows } from './features.mjs';
 import { speciesFor, speciesRows, speciesFlavorRow, rowCap, SPECIES } from './species.mjs';
 import { WEAPONS, weaponFor, weaponNamed, namesWeapon, weaponsIn, finesseLike, weaponAnswerKind } from './weapons.mjs';
-import { effectOnly, danglingRefIn, repairMultiattackAttackList, repairReplaceClause, rowNamesOf, checkBlock, armorAc } from './checker.mjs';
+import { effectOnly, danglingRefIn, repairMultiattackAttackList, repairReplaceClause, rowNamesOf, checkBlock, armorAc, keepLargerAlternative, novasOf } from './checker.mjs';
 import { lintSheet, SHEET_LINTS, sheetCanCast, undefinedStateIn, contradictsSelfHeal } from './sheet-lints.mjs'; // the sheet lints, reachable from the pipeline since 2026-11-08 (the critic's §2a)
 import { capSingleTargetSave, ceilingFor, isSingleTargetSave } from './card-budgets.mjs';
 import { matcherPath, bodyForClass, bodyForPerson, hagFor, PRINT_ALIAS, printAliasFor } from './path.mjs';
@@ -826,6 +826,50 @@ const ROW_GATE = /\s*\((?:Recharge [\d–-]+|\d\/Day|Costs? \d+ Actions?)\)$/;
  * a save for half. A row that still carries its Recharge is untouched — it paid for its damage with
  * the gate. Run from `settleSheetBudgets` after the one-nova un-gate, which is what creates the case.
  */
+/**
+ * THE TWO FACTS THE NAME CHECK CONFIRMS WITH, read off the row's own rules text (work order of 12 December,
+ * corrected 13 December). The call says what a NAME promises; these say whether the ROW delivers it.
+ *
+ * "Deals no damage" is three facts: the row makes or cites no attack (a row that does deals that attack's
+ * damage — "Lash. The hollow king makes one Grave Bolt attack"), it does not fire when the creature hits
+ * (it rides that hit — "Splintering Blow"), and it never says "damage". There is no dice fact: "11 (2d10)
+ * Temporary Hit Points" read as damage dice and hid "Boiler Vent". Print: 0 of 1,310 rows deal damage
+ * without the word, and the 4 with dice and no "damage" are 2 heals and 2 Temporary Hit Point grants.
+ *
+ * "Condition X is missing" holds only when the row neither imposes X nor names it at all ("Welded Shut" is
+ * about the grapple its creature already holds).
+ */
+export const nameCheckFacts = (row, condition = null) => {
+  const t = String(row?.text ?? '');
+  const dealsNoDamage = !/Attack Roll|\bmakes (?:one|two|three|four|\d+) [^.]*?attacks?\b/.test(t) && !/\bhits\b/i.test(t) && !/\bdamage\b/i.test(t);
+  const conditionMissing = !!condition && !imposedConditions(row).includes(condition) && !new RegExp(`\\b${condition}\\b`, 'i').test(t);
+  return { dealsNoDamage, conditionMissing };
+};
+/**
+ * HALF OF ONE WHOLE HIT, R1'S PRICE FOR A ROW IN AN ATTACK'S PLACE (owner's ruling, 18 November). One copy,
+ * read by two callers: the floor for an idea about damage (below) and the name check's Remedy A (work
+ * order of 13 December: a name that says damage on a save the Multiattack offers is paid in damage).
+ * The attack it replaces is the BIGGEST whole hit the Multiattack offers; its type is that attack's.
+ */
+export const halfAHitOffered = (rows, multi) => {
+  const bareOf = (n) => String(n ?? '').replace(/ \((?:Recharge [\d–-]+|\d\/Day)\)$/, '').trim();
+  const attacks = rows.filter((e) => /Attack Roll|Weapon Attack/.test(String(e.text ?? ''))
+    && new RegExp(`\\b${bareOf(e.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(String(multi?.text ?? '')));
+  const host = attacks.slice().sort((a, b) => wholeHit(b.text) - wholeHit(a.text))[0] ?? null;
+  const hit = host ? wholeHit(host.text) : 0;
+  const type = host ? (/(\d+ \(\d+d\d+(?:\s*\+\s*\d+)?\)) (\w+) damage/.exec(String(host.text)) ?? [])[2] ?? null : null;
+  return { host, hit, type, want: hit ? Math.max(1, Math.round(hit / 2)) : 0 };
+};
+/** writes "N (dice) Type damage, and the target …" into a save row's Failure, and a save for half; null if it has no Failure */
+export const payHalfAHit = (row, want, type) => {
+  if (!want || !type || !/\*?Failure:\*?/.test(String(row?.text ?? ''))) return null;
+  const dice = engineDiceFor(want);
+  const sentence = `${dice.avg} (${dice.dice}) ${type} damage`;
+  row.text = String(row.text).replace(/(\*?Failure:\*?\s*)(The\b)?/, (m0, lead, the) => `${lead}${sentence}, and ${the ? 'the' : ''}`).replace(/\s{2,}/g, ' ');
+  if (!/\*?Success:\*?/.test(row.text)) row.text = `${String(row.text).replace(/\s*$/, '')} *Success:* Half damage only.`;
+  if (row.text_noRider) row.text_noRider = row.text;
+  return sentence;
+};
 export const priceAreaSwapAtHalfAHit = (sections, traceFn = () => {}) => {
   const rows = Object.values(sections ?? {}).flat().filter((e) => e?.name);
   const bareOf = (n) => String(n ?? '').replace(/ \((?:Recharge [\d–-]+|\d\/Day)\)$/, '').trim();
@@ -855,18 +899,10 @@ export const priceAreaSwapAtHalfAHit = (sections, traceFn = () => {}) => {
     // that number, so the floor is the same arithmetic read the other way. Only here: the idea said
     // damage, the row is an at-will area swap, and it deals none.
     if (!dealt && row.ideaEffect === 'damage') {
-      const attacks0 = rows.filter((e) => /Attack Roll|Weapon Attack/.test(String(e.text ?? ''))
-        && new RegExp(`\\b${bareOf(e.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(String(multi.text)));
-      const host0 = attacks0.slice().sort((a, b) => wholeHit(b.text) - wholeHit(a.text))[0];
-      const hit0 = host0 ? wholeHit(host0.text) : 0;
-      const type0 = host0 ? (/(\d+ \(\d+d\d+(?:\s*\+\s*\d+)?\)) (\w+) damage/.exec(String(host0.text)) ?? [])[2] : null;
-      if (hit0 && type0) {
-        const want = Math.max(1, Math.round(hit0 / 2));
-        const dice = engineDiceFor(want);
-        const sentence = `${dice.avg} (${dice.dice}) ${type0} damage`;
-        row.text = String(row.text).replace(/(\*Failure:\*\s*)/, `$1${sentence}, and `).replace(/\s{2,}/g, ' ');
-        if (!/\*Success:\*/.test(row.text)) row.text = `${String(row.text).replace(/\s*$/, '')} *Success:* Half damage only.`;
-        traceFn('an idea about damage gets damage:', `"${row.name}" — the idea was stamped damage and the row dealt none; R1's price is half of one whole hit of "${host0.name}" (${hit0}), so ${sentence}, save for half`);
+      const h = halfAHitOffered(rows, multi);
+      if (h.hit && h.type) {
+        const sentence = payHalfAHit(row, h.want, h.type);
+        if (sentence) traceFn('an idea about damage gets damage:', `"${row.name}" — the idea was stamped damage and the row dealt none; R1's price is half of one whole hit of "${h.host.name}" (${h.hit}), so ${sentence}, save for half`);
       }
     }
     if (!dealt) continue;
@@ -4809,8 +4845,16 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   const priceTheRound = (when) => {
     const rowsP = Object.entries(sections).flatMap(([sec, es]) => es.map((e) => ({ sec, e })));
     const printCrNear = !!pcPlain && nearPrintCr(cr, pcPlain.cr);
-    const atkRows = rowsP.filter(({ e }) => /Attack Roll/.test(e.text ?? '') && !e.print && !(e.printNamed && printCrNear) && !/\bBloodied\b/.test(e.text ?? '')); // print's name keeps print's numbers at print's CR; a borrow asked for above it re-solves with the round (the Night Hag at CR 7, step 8) // a swarm's row carries a half-clause keyed to the main one; re-dicing each expression on its own breaks the half (generate.spec's swarm pin)
-    const avgOfRow = (t) => [...String(t).split(/\bIf\b|\bWhen\b/)[0].matchAll(/(\d+) \(\d+d\d+(?: [+-] \d+)?\)/g)].reduce((a, x) => a + Number(x[1]), 0);
+    // PRINT'S ROW AWAY FROM PRINT'S CR RE-SOLVES WITH THE ROUND (work order of 13 December, Part 2). The
+    // filter left out every `e.print` row, and the print-canon rename sets `e.print` on a chassis attack
+    // it renames — so on a printed head far from print's CR, print's pasted rider rode a hit already
+    // priced in full and nothing brought the round back: the Mimic at CR 9 (print CR 2) dealt about
+    // 2.2 times its card, the Assassin at CR 6 (print CR 8) about 1.9 times, on every roll. A print row
+    // keeps print's numbers only where print's numbers are the right size: no printed head, or a
+    // printed head near print's CR — the narrower intent the comment below always stated.
+    const keepsPrintNumbers = (e) => (e.print || e.printNamed) && (!pcPlain || printCrNear);
+    const atkRows = rowsP.filter(({ e }) => /Attack Roll/.test(e.text ?? '') && !keepsPrintNumbers(e) && !/\bBloodied\b/.test(e.text ?? '')); // print's name keeps print's numbers at print's CR; a borrow asked for above it re-solves with the round (the Night Hag at CR 7, step 8) // a swarm's row carries a half-clause keyed to the main one; re-dicing each expression on its own breaks the half (generate.spec's swarm pin)
+    const avgOfRow = (t) => [...keepLargerAlternative(t).split(/\bIf\b|\bWhen\b/)[0].matchAll(/(\d+) \(\d+d\d+(?: [+-] \d+)?\)/g)].reduce((a, x) => a + Number(x[1]), 0); // an "—or N if …—" alternative is one hit
     const multiP = rowsP.find(({ e }) => /^Multiattack/.test(e.name ?? ''))?.e;
     const nAtk = multiP ? ({ one: 1, two: 2, three: 3, four: 4 }[(/makes (\w+)/i.exec(multiP.text) ?? [])[1]?.toLowerCase()] ?? 1) : 1;
     const best = atkRows.length ? Math.max(...atkRows.map(({ e }) => avgOfRow(e.text))) : 0;
@@ -12953,15 +12997,38 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         const hit = Object.entries(monster.sections ?? {}).flatMap(([sec, es]) => (es ?? []).map((e) => ({ sec, e }))).find(({ e }) => String(e.name ?? '').replace(/\s*\(.*\)$/, '').trim().toLowerCase() === ans.entry.toLowerCase());
         if (!hit) continue;
         const t = String(hit.e.text ?? '');
-        // "DEALS NO DAMAGE" IS THREE FACTS, not one (first forty re-record, 12 December): a row that makes or
-        // cites an attack deals that attack's damage ("Lash. The hollow king makes one Grave Bolt attack"),
-        // and a row that changes damage is about damage. Each is read off the row's own rules text.
-        const dealsNoDamage = !/\d+ \(\d+d\d+/.test(t) && !/Attack Roll|\bmakes (?:one|two|three|four|\d+) [^.]*?attacks?\b/.test(t) && !/\bdamage\b/i.test(t);
-        const confirmed = ans.promises === 'damage' ? dealsNoDamage
-          : ans.promises === 'condition' && ans.condition ? !imposedConditions(hit.e).includes(ans.condition)
-            : false;
-        trace('name check:', `"${ans.entry}" promises ${ans.promises}${ans.condition ? ` (${ans.condition})` : ''} — ${confirmed ? `confirmed mismatch: the row ${ans.promises === 'damage' ? 'deals no damage' : `imposes no ${ans.condition}`}${ans.rename ? `; rename offered: "${ans.rename}"` : '; no rename offered'}` : 'no mismatch the engine can confirm'}`);
-        if (confirmed && ans.rename) nameCheckRenames.push({ loc: { entry: hit.e.name, section: hit.sec }, rename: ans.rename, nameCheck: true });
+        const { dealsNoDamage, conditionMissing } = nameCheckFacts(hit.e, ans.condition);
+        const saysDamage = ans.saysDamage === true && !!ans.damageWord; // a "yes" counts only with its quote
+        if (ans.saysDamage === true && !ans.damageWord) trace('name check yes ignored:', `"${ans.entry}" — says_damage "yes" with ${ans.damageWordAsked ? `"${ans.damageWordAsked}", which is not a word of the name` : 'no quoted word'}`);
+        const damageMismatch = dealsNoDamage && (ans.promises === 'damage' || saysDamage);
+        const confirmed = damageMismatch || (ans.promises === 'condition' && conditionMissing);
+        trace('name check:', `"${ans.entry}" promises ${ans.promises}${ans.condition ? ` (${ans.condition})` : ''}${saysDamage ? `, says damage ("${ans.damageWord}"${ans.damageType ? `, ${ans.damageType}` : ''})` : ''} — ${confirmed ? `confirmed mismatch: the row ${damageMismatch ? 'deals no damage' : `imposes no ${ans.condition}`}${ans.rename ? `; rename offered: "${ans.rename}"` : '; no rename offered'}` : 'no mismatch the engine can confirm'}`);
+        // REMEDY A: PAID IN DAMAGE (the owner, 13 December: "can we just add a little damage to anything that has
+        // a damaging name?"). Only where every fact holds on the sheet: the name says damage with a real quote,
+        // the row deals none, the Multiattack offers it in an attack's place, it is a save with a Failure, it is
+        // not print's, and no other limited save with damage stands (print never fields two). The price is R1's.
+        if (damageMismatch && saysDamage && hit.sec !== 'Actions') trace('name check not paid:', `"${ans.entry}" — a ${hit.sec} row; only an action offered in an attack's place is paid; it takes the rename path`);
+        if (damageMismatch && saysDamage && !hit.e.print && !hit.e.printNamed && hit.sec === 'Actions') {
+          const rowsA = Object.values(monster.sections ?? {}).flat().filter((e) => e?.name);
+          const multiA = rowsA.find((e) => /^Multiattack/.test(String(e.name)));
+          const bareA = String(hit.e.name).replace(/\s*\(.*\)$/, '').trim();
+          const offered = !!multiA && new RegExp(`\\buse of (?:\\([A-Z]\\) )?${bareA.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(String(multiA.text ?? ''));
+          const isSave = /Saving Throw/i.test(t) && /\*?Failure:\*?/.test(t);
+          const otherNova = novasOf(monster).find((n) => n.e !== hit.e);
+          const why = !offered ? 'the Multiattack does not offer it' : !isSave ? 'it is not a save with a Failure' : otherNova ? `"${otherNova.name}" is already a limited save with damage` : null;
+          if (why) trace('name check not paid:', `"${bareA}" — ${why}; it takes the rename path`);
+          else {
+            const h = halfAHitOffered(rowsA, multiA);
+            const type = ans.damageType ?? h.type;
+            const sentence = h.hit ? payHalfAHit(hit.e, h.want, type) : null;
+            if (sentence) {
+              trace('name check paid:', `"${bareA}" — the name says damage ("${ans.damageWord}") and the row dealt none; R1's price is half of one whole hit of "${String(h.host.name).replace(/\s*\(.*\)$/, '')}" (${h.hit}), so ${sentence}${ans.damageType ? '' : ` (the call gave no type; the attack's own)`}, save for half`);
+              continue;
+            }
+            trace('name check not paid:', `"${bareA}" — no attack in the Multiattack to price it from; it takes the rename path`);
+          }
+        }
+        if (confirmed && ans.rename) nameCheckRenames.push({ loc: { entry: hit.e.name, section: hit.sec }, rename: ans.rename, nameCheck: true, damageWord: damageMismatch && saysDamage ? ans.damageWord : null });
       }
       // the metric runs whether or not there was anything to ASK: a sheet whose
       // only free row is a refused template has no claim to judge and would
@@ -13078,6 +13145,12 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         // rename path had no claims check at all, 2026-09-01): a rename
         // claiming an element the entry's damage doesn't pay is blocked,
         // the standing name stays.
+        // A RENAME FOR A NAME THAT SAYS DAMAGE MAY NOT KEEP THE WORD THAT SAYS IT (13 December, Part 1, 2d):
+        // "Splintering Blow" -> "Crushing Blow" still promised a blow.
+        if (f.damageWord && new RegExp(`(?:^|[^A-Za-z])${f.damageWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[^A-Za-z])`, 'i').test(String(f.rename ?? ''))) {
+          trace('name check rename refused —', `"${f.rename}" keeps "${f.damageWord}", the word that said damage`);
+          continue;
+        }
         {
           const src = (monster.sections?.[f.loc.section] ?? []).find((e) => e.name === old);
           const dealt = [...new Set([...(src?.text ?? '').matchAll(/\b(Bludgeoning|Piercing|Slashing|Fire|Cold|Lightning|Thunder|Poison|Acid|Necrotic|Radiant|Psychic|Force)(?= damage)/g)].map((m) => m[1]))];
@@ -13142,7 +13215,11 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           // (typed-fixes.mjs). It covers every row, and exempts a refused template's stand-in.
           const cl = String(row?.clause ?? row?.expresses ?? '');
           {
-            const lost = renameDropsAGmWord(row, bare, f.rename, [...String(cl).toLowerCase().match(/[a-z]{4,}/g) ?? [], ...auditGmWords]);
+            // RULING R (the owner, 13 December): a rename the name check CONFIRMED is guarded by the words the GM
+            // typed alone. The row's own `clause`/`expresses` text is the engine's wording, not the GM's: 458
+            // of 665 blocked renames were blocked for a word not in the typed request. Every other audit rename
+            // keeps the guard as it was.
+            const lost = renameDropsAGmWord(row, bare, f.rename, f.nameCheck ? auditGmWords : [...String(cl).toLowerCase().match(/[a-z]{4,}/g) ?? [], ...auditGmWords]);
             if (lost.length) {
               trace('audit rename blocked —', `"${bare}" -> "${f.rename}" would drop the GM's own word${lost.length > 1 ? 's' : ''} ${lost.map((w) => `"${w}"`).join(', ')}`);
               continue;

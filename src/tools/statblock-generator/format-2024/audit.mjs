@@ -28,6 +28,7 @@
  * - Findings feed the FIRST fix round only, capped at 6; the block is
  *   never re-audited and audit findings can never block shipping.
  */
+import { DAMAGE_TYPES } from '../reskin/facts.mjs'; // the rules' thirteen damage types — one list
 import { renderStatblock2024 } from './render.mjs';
 import { logger } from '@/util/logger.mjs';
 
@@ -130,6 +131,7 @@ export const AUDIT_NEVER_RENAME = new Set(['Multiattack', 'Spellcasting', 'Legen
   // brute engine + trait standards (print reuses these verbatim)
   'Swallow', 'Engulf', 'Smother', 'Whelm', 'Cage', 'Entomb', 'Cocoon', 'Trample', 'Regeneration', 'Immutable Form', 'Magic Resistance', 'Siege Monster']);
 export const NAME_PROMISES = ['damage', 'condition', 'movement', 'protection', 'healing', 'sense', 'other'];
+export { DAMAGE_TYPES };
 export const RULES_CONDITIONS = ['Blinded', 'Charmed', 'Deafened', 'Exhaustion', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious']; // the rules' own closed list
 function nameCheckLines(nameRows = []) {
   const names = [...new Set((nameRows ?? []).map((n) => String(n ?? '').trim()).filter(Boolean))];
@@ -140,6 +142,11 @@ Judge the NAME only, as a game master reading it at the table would, before read
 the name promises damage the entry does not deal, or a condition the entry does not impose, give a "rename"
 that fits what the entry actually does (plain English, this creature's register, no use-limit
 parenthetical, not another entry's name). Otherwise "rename" is null.
+Separately, for EVERY entry, answer "says_damage": "yes" if a reader would expect the NAME to hurt or wound
+(it names a blow, a stab, a burn, a bite and the like), even when it also promises a condition or movement;
+otherwise "no". When "yes", quote in "damage_word" the one word of the name that says so, exactly as it is
+written in the name, and give in "damage_type" the damage it would deal (one of: ${DAMAGE_TYPES.join(', ')}).
+When "no", both are null.
 ${names.map((n) => `- "${n}"`).join('\n')}
 
 `;
@@ -155,7 +162,18 @@ export function readNameChecks(raw, listed = []) {
     const promises = String(x?.promises ?? '').trim().toLowerCase();
     const condition = RULES_CONDITIONS.find((c) => c.toLowerCase() === String(x?.condition ?? '').trim().toLowerCase()) ?? null;
     const rename = typeof x?.rename === 'string' && x.rename.trim() && !/^null$/i.test(x.rename.trim()) ? x.rename.trim() : null;
-    return { entry, promises, condition, rename };
+    // DOES THE NAME SAY DAMAGE (work order of 13 December, Part 1). A second answer beside `promises`,
+    // because one promise per name missed "Skewering Hold": it promises Restrained, truly, and it also
+    // says it wounds. Validated here and judged nowhere: the quoted word must be in the entry's name (a
+    // quote that exists) and the type must be one of the thirteen. A "yes" without a real quote is kept
+    // as `saysDamage: true` with `damageWord: null`, so the engine can trace it and ignore it.
+    const sd = String(x?.says_damage ?? '').trim().toLowerCase();
+    const saysDamage = sd === 'yes' ? true : sd === 'no' ? false : null;
+    const quoted = typeof x?.damage_word === 'string' ? x.damage_word.trim().replace(/^["'“”]+|["'“”]+$/g, '') : '';
+    const damageWord = saysDamage && quoted && !/^null$/i.test(quoted)
+      && new RegExp(`(?:^|[^A-Za-z])${quoted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:$|[^A-Za-z])`, 'i').test(entry) ? quoted : null;
+    const damageType = DAMAGE_TYPES.find((t) => t.toLowerCase() === String(x?.damage_type ?? '').trim().toLowerCase()) ?? null;
+    return { entry, promises, condition, rename, saysDamage, damageWord, damageWordAsked: quoted || null, damageType: saysDamage ? damageType : null };
   }).filter((x) => x.entry && want.has(x.entry.toLowerCase()) && NAME_PROMISES.includes(x.promises));
 }
 
@@ -337,7 +355,7 @@ ${nameCheckLines(nameRows)}OUTPUT: JSON only, no markdown fences. Report at most
 { "name_grade": "A-F",
   "type_correction": null,
   "element_claims": [],${(nameRows ?? []).length ? `
-  "names": [ { "entry": "<an entry from NAME CHECK, exactly as listed>", "promises": "${NAME_PROMISES.join('|')}", "condition": "<the condition the name promises, or null>", "rename": "<a name that fits what the entry does, or null>" } ],` : ''}
+  "names": [ { "entry": "<an entry from NAME CHECK, exactly as listed>", "promises": "${NAME_PROMISES.join('|')}", "condition": "<the condition the name promises, or null>", "rename": "<a name that fits what the entry does, or null>", "says_damage": "yes|no", "damage_word": "<the word of the name that says damage, quoted from the name, or null>", "damage_type": "<${DAMAGE_TYPES.join('|')}, or null>" } ],` : ''}
   "findings": [ { "principle": <1-7>, "section": "<section name>",
   "entry": "<entry name>", "span": "<exact quoted text, verbatim>",
   "issue": "<one sentence>", "suggestion": "<one sentence, direction not prose>",
