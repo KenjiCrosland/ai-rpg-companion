@@ -202,16 +202,18 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   printed body's own weapon list. Recognised weapons already do (15 sheets on the forties, none
   replaced); an improvised one ("a ring of keys") is not registered as the GM's and was replaced
   once. A lead.
-- **Next, the current work order:**
-  `plans/HANDOFF-the-catalog-before-the-catch-up-writer-2026-12-09.md`
-  (`scripts/smoke-evidence/PROBE-templates-2026-12-09.md`). Two checks the catch-up call lacks; six
-  pick-only templates; and a pick the seats could not take, exact or partial, placed before the
-  freehand catch-up call writes. The pick named a template for 23 requests on the forties and 4
-  were placed: only exact picks are acted on, only when a seat is free, and its "partial" is often
-  a quibble ("not specifically hats").
+- **Done, 9 December** (report: `scripts/smoke-evidence/HANDOFF-the-catalog-first-2026-12-09.md`):
+  two checks on the catch-up call, six pick-only templates, and a pick the seats could not take,
+  exact or partial, placed before the freehand catch-up call writes. On its eight sheets the
+  requests judged done or partly done rose from 15/13/14 a roll to 17/16/17, and requests handed to
+  the freehand writer fell from 8-11 a roll to 5-7. The GM forty as a whole did not move (31/8/14
+  against 32/6/16, one roll). By hand, 3 of 8 partial placements were poor.
+- **Next, the current work order:** `plans/HANDOFF-a-typed-weapon-wins-2026-12-10.md`: an improvised
+  typed weapon keeps its name on a printed body, the named-parts pass does not overwrite a weapon
+  the naming call named, and the aura templates declare their family.
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
-  name-match deletion (the owner has agreed it goes); an improvised typed weapon on a printed body.
+  name-match deletion (the owner has agreed it goes). The full list is section 7 of the work order.
 - **Template leads for a later round:** a heal from the creature's own attack, limited to the
   first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
   on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.
