@@ -1,0 +1,159 @@
+# Arms, 13 December: three fresh rolls before (HEAD) and after, live from the audit
+
+## The forty sheets (GM s07 s11 s19 s22 s33 s36, canary s05 s37)
+
+before gm40-2026-11-25 7 r1 ok=1 smoke-out/gm40-2026-12-01T21-47-01
+before gm40-2026-11-25 11 r1 ok=1 smoke-out/gm40-2026-12-01T21-47-09
+before gm40-2026-11-25 19 r1 ok=1 smoke-out/gm40-2026-12-01T21-47-16
+before gm40-2026-11-25 22 r1 ok=1 smoke-out/gm40-2026-12-01T21-48-34
+before gm40-2026-11-25 33 r1 ok=1 smoke-out/gm40-2026-12-01T21-49-02
+before gm40-2026-11-25 36 r1 ok=1 smoke-out/gm40-2026-12-01T21-49-16
+before baseline-2026-11-25 5 r1 ok=1 smoke-out/sweep-2026-12-01T21-49-22
+before baseline-2026-11-25 37 r1 ok=1 smoke-out/sweep-2026-12-01T21-49-37
+before gm40-2026-11-25 7 r2 ok=1 smoke-out/gm40-2026-12-01T21-49-59
+before gm40-2026-11-25 11 r2 ok=1 smoke-out/gm40-2026-12-01T21-50-07
+before gm40-2026-11-25 19 r2 ok=1 smoke-out/gm40-2026-12-01T21-50-16
+before gm40-2026-11-25 22 r2 ok=1 smoke-out/gm40-2026-12-01T21-50-36
+before gm40-2026-11-25 33 r2 ok=1 smoke-out/gm40-2026-12-01T21-52-03
+before gm40-2026-11-25 36 r2 ok=1 smoke-out/gm40-2026-12-01T21-52-17
+before baseline-2026-11-25 5 r2 ok=1 smoke-out/sweep-2026-12-01T21-52-22
+before baseline-2026-11-25 37 r2 ok=1 smoke-out/sweep-2026-12-01T21-52-31
+before gm40-2026-11-25 7 r3 ok=1 smoke-out/gm40-2026-12-01T21-52-58
+before gm40-2026-11-25 11 r3 ok=1 smoke-out/gm40-2026-12-01T21-53-06
+before gm40-2026-11-25 19 r3 ok=1 smoke-out/gm40-2026-12-01T21-53-14
+before gm40-2026-11-25 22 r3 ok=1 smoke-out/gm40-2026-12-01T21-53-36
+before gm40-2026-11-25 33 r3 ok=1 smoke-out/gm40-2026-12-01T21-54-10
+before gm40-2026-11-25 36 r3 ok=1 smoke-out/gm40-2026-12-01T21-54-24
+before baseline-2026-11-25 5 r3 ok=1 smoke-out/sweep-2026-12-01T21-54-30
+before baseline-2026-11-25 37 r3 ok=1 smoke-out/sweep-2026-12-01T21-54-39
+after gm40-2026-11-25 7 r1 ok=1 smoke-out/gm40-2026-12-01T21-55-05
+after gm40-2026-11-25 11 r1 ok=1 smoke-out/gm40-2026-12-01T21-55-11
+after gm40-2026-11-25 19 r1 ok=1 smoke-out/gm40-2026-12-01T21-55-21
+after gm40-2026-11-25 22 r1 ok=1 smoke-out/gm40-2026-12-01T21-55-55
+after gm40-2026-11-25 33 r1 ok=1 smoke-out/gm40-2026-12-01T21-57-38
+after gm40-2026-11-25 36 r1 ok=1 smoke-out/gm40-2026-12-01T21-57-55
+after baseline-2026-11-25 5 r1 ok=1 smoke-out/sweep-2026-12-01T21-58-02
+after baseline-2026-11-25 37 r1 ok=1 smoke-out/sweep-2026-12-01T21-58-09
+after gm40-2026-11-25 7 r2 ok=1 smoke-out/gm40-2026-12-01T21-58-40
+after gm40-2026-11-25 11 r2 ok=1 smoke-out/gm40-2026-12-01T21-58-47
+after gm40-2026-11-25 19 r2 ok=1 smoke-out/gm40-2026-12-01T21-58-58
+after gm40-2026-11-25 22 r2 ok=1 smoke-out/gm40-2026-12-01T21-59-49
+after gm40-2026-11-25 33 r2 ok=1 smoke-out/gm40-2026-12-01T22-00-01
+after gm40-2026-11-25 36 r2 ok=1 smoke-out/gm40-2026-12-01T22-00-13
+after baseline-2026-11-25 5 r2 ok=1 smoke-out/sweep-2026-12-01T22-00-22
+after baseline-2026-11-25 37 r2 ok=1 smoke-out/sweep-2026-12-01T22-00-32
+after gm40-2026-11-25 7 r3 ok=1 smoke-out/gm40-2026-12-01T22-00-56
+after gm40-2026-11-25 11 r3 ok=1 smoke-out/gm40-2026-12-01T22-01-03
+after gm40-2026-11-25 19 r3 ok=1 smoke-out/gm40-2026-12-01T22-01-11
+after gm40-2026-11-25 22 r3 ok=1 smoke-out/gm40-2026-12-01T22-01-45
+after gm40-2026-11-25 33 r3 ok=1 smoke-out/gm40-2026-12-01T22-02-16
+after gm40-2026-11-25 36 r3 ok=1 smoke-out/gm40-2026-12-01T22-02-32
+after baseline-2026-11-25 5 r3 ok=1 smoke-out/sweep-2026-12-01T22-02-40
+after baseline-2026-11-25 37 r3 ok=1 smoke-out/sweep-2026-12-01T22-02-53
+ARM_DONE
+
+before r1  {"yes":7,"part":2,"no":4,"checked":20,"saysDamage":0,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":3,"renamedByCheck":1,"refusedKeepsWord":0,"blockedOther":3,"auditRenamed":0,"findings":18,"high":4}
+before r2  {"yes":7,"part":3,"no":3,"checked":20,"saysDamage":0,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":1,"renamedByCheck":0,"refusedKeepsWord":0,"blockedOther":1,"auditRenamed":0,"findings":20,"high":5}
+before r3  {"yes":7,"part":3,"no":3,"checked":20,"saysDamage":0,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":3,"renamedByCheck":1,"refusedKeepsWord":0,"blockedOther":4,"auditRenamed":0,"findings":15,"high":7}
+after r1   {"yes":7,"part":4,"no":2,"checked":20,"saysDamage":7,"yesIgnored":0,"paid":1,"notPaid":0,"confirmed":2,"renamedByCheck":1,"refusedKeepsWord":0,"blockedOther":1,"auditRenamed":0,"findings":14,"high":4}
+after r2   {"yes":7,"part":3,"no":3,"checked":20,"saysDamage":7,"yesIgnored":0,"paid":1,"notPaid":0,"confirmed":3,"renamedByCheck":1,"refusedKeepsWord":0,"blockedOther":2,"auditRenamed":1,"findings":19,"high":9}
+after r3   {"yes":7,"part":3,"no":3,"checked":20,"saysDamage":6,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":1,"renamedByCheck":1,"refusedKeepsWord":0,"blockedOther":3,"auditRenamed":0,"findings":22,"high":8}
+
+EVERY PAYMENT AND NAME-CHECK RENAME THAT LANDED:
+  before gm40/33 r1 | renamed -> "Locking Gaze" | "Petrifying Stillness" | Constitution Saving Throw: DC 15, one creature within 30 feet. Failure: The target has the Paralyzed condition until the end of its next turn.
+  before gm40/36 r3 | renamed -> "Sand Drag (Recharge 5-6)" | "Sand Eruption" | Dexterity Saving Throw: DC 14, one creature within 30 feet. Failure: The target is pulled up to 5 feet straight toward the dune maw, and the target has the Prone conditio
+  after gm40/11 r1 | renamed -> "Phantasmal Glare (Recharge 5-6)" | "Shrieking Phantoms" | Constitution Saving Throw: DC 13, one creature within 30 feet. Failure: The target has the Blinded condition until the end of its next turn.
+  after gm40/36 r1 | paid | "Sand Eruption" | Dexterity Saving Throw: DC 14, one creature within 30 feet. Failure: 10 (3d6) Bludgeoning damage, and the target is pulled up to 5 feet straight toward the dune maw, and 
+  after gm40/33 r2 | renamed -> "Paralyzing Stillness" | "Petrifying Stillness" | Constitution Saving Throw: DC 15, one creature within 30 feet. Failure: The target has the Paralyzed condition until the end of its next turn.
+  after gm40/36 r2 | paid | "Sand Eruption" | Dexterity Saving Throw: DC 14, one creature within 30 feet. Failure: 10 (3d6) Bludgeoning damage, and the target is pulled up to 5 feet straight toward the dune maw, and 
+  after gm40/11 r3 | renamed -> "Phantom Blind (Recharge 5-6)" | "Shrieking Phantoms" | Constitution Saving Throw: DC 13, one creature within 30 feet. Failure: The target has the Blinded condition until the end of its next turn.
+
+EVERY NO-DAMAGE SAVE THE MULTIATTACK OFFERS, WITH THE ANSWER (for Fable's hand read):
+  before gm40/11 r1 | "Shrieking Phantoms" — condition (Deafened) — confirmed mismatch: the row imposes no Deafened; no rename offered | unchanged | Constitution Saving Throw: DC 13, one creature within 30 feet. Failure: The target has the Blinded condition until the end of its next turn.
+  before gm40/19 r1 | "Lantern of True Names" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 14, each creature in a 15-foot Cone. Failure: The target has the Frightened condition until the end of its next turn.
+  before gm40/33 r1 | "Petrifying Stillness" — condition (Petrified) — confirmed mismatch: the row imposes no Petrified; rename offered: "Locking Gaze" | renamed "Locking Gaze" | Constitution Saving Throw: DC 15, one creature within 30 feet. Failure: The target has the Paralyzed condition until the end of its next turn.
+  before gm40/36 r1 | "Sand Eruption" — condition (Prone) — no mismatch the engine can confirm | unchanged | Dexterity Saving Throw: DC 14, one creature within 30 feet. Failure: The target is pulled up to 5 feet straight toward the dune maw, and the target has the Prone conditio
+  before base/5 r1 | "Howling Engulfment" — condition (Restrained) — no mismatch the engine can confirm | unchanged | Dexterity Saving Throw: DC 13, one creature within 10 feet. Failure: The target is pulled up to 5 feet straight toward the air elemental, and the target has the Restraine
+  before base/37 r1 | "Frightening Roar" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 15, each creature of Meshrin's choice in a 30-foot Emanation originating from Meshrin that can see or hear it. Failure: The target has the Frighte
+  before gm40/11 r2 | "Shrieking Phantoms" — condition (Blinded) — no mismatch the engine can confirm | unchanged | Constitution Saving Throw: DC 13, one creature within 30 feet. Failure: The target has the Blinded condition until the end of its next turn.
+  before gm40/19 r2 | "Lantern of True Names" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 14, each creature in a 15-foot Cone. Failure: The target has the Frightened condition until the end of its next turn.
+  before gm40/33 r2 | "Petrifying Stillness" — condition (Paralyzed) — no mismatch the engine can confirm | unchanged | Constitution Saving Throw: DC 15, one creature within 30 feet. Failure: The target has the Paralyzed condition until the end of its next turn.
+  before gm40/36 r2 | "Sand Eruption" — damage — confirmed mismatch: the row deals no damage; no rename offered | unchanged | Dexterity Saving Throw: DC 14, one creature within 30 feet. Failure: The target is pulled up to 5 feet straight toward the dune maw, and the target has the Prone conditio
+  before base/5 r2 | "Howling Engulfment" — condition (Restrained) — no mismatch the engine can confirm | unchanged | Dexterity Saving Throw: DC 13, one creature within 10 feet. Failure: The target is pulled up to 5 feet straight toward the air elemental, and the target has the Restraine
+  before base/37 r2 | "Frightening Roar" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 15, each creature of Meshrin's choice in a 30-foot Emanation originating from Meshrin that can see or hear it. Failure: The target has the Frighte
+  before gm40/11 r3 | "Shrieking Phantoms" — condition (Frightened) — confirmed mismatch: the row imposes no Frightened; rename offered: "Phantom Shriek" | unchanged | Constitution Saving Throw: DC 13, one creature within 30 feet. Failure: The target has the Blinded condition until the end of its next turn.
+  before gm40/19 r3 | "Lantern of True Names" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 14, each creature in a 15-foot Cone. Failure: The target has the Frightened condition until the end of its next turn.
+  before gm40/33 r3 | "Petrifying Stillness" — condition (Petrified) — confirmed mismatch: the row imposes no Petrified; rename offered: "Freezing Stillness" | unchanged | Constitution Saving Throw: DC 15, one creature within 30 feet. Failure: The target has the Paralyzed condition until the end of its next turn.
+  before gm40/36 r3 | "Sand Eruption" — damage — confirmed mismatch: the row deals no damage; rename offered: "Sand Drag" | renamed "Sand Drag (Recharge 5-6)" | Dexterity Saving Throw: DC 14, one creature within 30 feet. Failure: The target is pulled up to 5 feet straight toward the dune maw, and the target has the Prone conditio
+  before base/5 r3 | "Howling Engulfment" — movement — no mismatch the engine can confirm | unchanged | Dexterity Saving Throw: DC 13, one creature within 10 feet. Failure: The target is pulled up to 5 feet straight toward the air elemental, and the target has the Restraine
+  before base/37 r3 | "Frightening Roar" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 15, each creature of Meshrin's choice in a 30-foot Emanation originating from Meshrin that can see or hear it. Failure: The target has the Frighte
+  after gm40/11 r1 | "Shrieking Phantoms" — condition (Frightened) — confirmed mismatch: the row imposes no Frightened; rename offered: "Phantasmal Glare" | renamed "Phantasmal Glare (Recharge 5-6)" | Constitution Saving Throw: DC 13, one creature within 30 feet. Failure: The target has the Blinded condition until the end of its next turn.
+  after gm40/19 r1 | "Lantern of True Names" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 14, each creature in a 15-foot Cone. Failure: The target has the Frightened condition until the end of its next turn.
+  after gm40/33 r1 | "Petrifying Stillness" — condition (Paralyzed) — no mismatch the engine can confirm | unchanged | Constitution Saving Throw: DC 15, one creature within 30 feet. Failure: The target has the Paralyzed condition until the end of its next turn.
+  after gm40/36 r1 | "Sand Eruption" — damage, says damage ("Eruption", Bludgeoning) — confirmed mismatch: the row deals no damage; rename offered: " | PAID | Dexterity Saving Throw: DC 14, one creature within 30 feet. Failure: 10 (3d6) Bludgeoning damage, and the target is pulled up to 5 feet straight toward the dune maw, and 
+  after base/5 r1 | "Howling Engulfment" — condition (Restrained) — no mismatch the engine can confirm | unchanged | Dexterity Saving Throw: DC 13, one creature within 10 feet. Failure: The target is pulled up to 5 feet straight toward the air elemental, and the target has the Restraine
+  after base/37 r1 | "Frightening Roar" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 15, each creature of Meshrin's choice in a 30-foot Emanation originating from Meshrin that can see or hear it. Failure: The target has the Frighte
+  after gm40/11 r2 | "Shrieking Phantoms" — condition (Deafened) — confirmed mismatch: the row imposes no Deafened; no rename offered | unchanged | Constitution Saving Throw: DC 13, one creature within 30 feet. Failure: The target has the Blinded condition until the end of its next turn.
+  after gm40/19 r2 | "Lantern of True Names" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 14, each creature in a 15-foot Cone. Failure: The target has the Frightened condition until the end of its next turn.
+  after gm40/33 r2 | "Petrifying Stillness" — condition (Petrified) — confirmed mismatch: the row imposes no Petrified; rename offered: "Paralyzing Stillnes | renamed "Paralyzing Stillness" | Constitution Saving Throw: DC 15, one creature within 30 feet. Failure: The target has the Paralyzed condition until the end of its next turn.
+  after gm40/36 r2 | "Sand Eruption" — damage, says damage ("Eruption", Bludgeoning) — confirmed mismatch: the row deals no damage; rename offered: " | PAID | Dexterity Saving Throw: DC 14, one creature within 30 feet. Failure: 10 (3d6) Bludgeoning damage, and the target is pulled up to 5 feet straight toward the dune maw, and 
+  after base/5 r2 | "Howling Engulfment" — condition (Restrained) — no mismatch the engine can confirm | unchanged | Dexterity Saving Throw: DC 13, one creature within 10 feet. Failure: The target is pulled up to 5 feet straight toward the air elemental, and the target has the Restraine
+  after base/37 r2 | "Frightening Roar" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 15, each creature of Meshrin's choice in a 30-foot Emanation originating from Meshrin that can see or hear it. Failure: The target has the Frighte
+  after gm40/11 r3 | "Shrieking Phantoms" — condition (Frightened) — confirmed mismatch: the row imposes no Frightened; rename offered: "Phantom Blind" | renamed "Phantom Blind (Recharge 5-6)" | Constitution Saving Throw: DC 13, one creature within 30 feet. Failure: The target has the Blinded condition until the end of its next turn.
+  after gm40/19 r3 | "Lantern of True Names" — other — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 14, each creature in a 15-foot Cone. Failure: The target has the Frightened condition until the end of its next turn.
+  after gm40/33 r3 | "Petrifying Stillness" — condition (Paralyzed) — no mismatch the engine can confirm | unchanged | Constitution Saving Throw: DC 15, one creature within 30 feet. Failure: The target has the Paralyzed condition until the end of its next turn.
+  after gm40/36 r3 | "Sand Eruption" — other — no mismatch the engine can confirm | unchanged | Dexterity Saving Throw: DC 14, one creature within 30 feet. Failure: The target is pulled up to 5 feet straight toward the dune maw, and the target has the Prone conditio
+  after base/5 r3 | "Howling Engulfment" — movement (Restrained) — no mismatch the engine can confirm | unchanged | Dexterity Saving Throw: DC 13, one creature within 10 feet. Failure: The target is pulled up to 5 feet straight toward the air elemental, and the target has the Restraine
+  after base/37 r3 | "Frightening Roar" — condition (Frightened) — no mismatch the engine can confirm | unchanged | Wisdom Saving Throw: DC 15, each creature of Meshrin's choice in a 30-foot Emanation originating from Meshrin that can see or hear it. Failure: The target has the Frighte
+
+## The four herons (batch heron-cr4, tape heron-cr4-2026-12-01T22-08-49)
+
+TAPE src/tools/statblock-generator/reskin/__tests__/fixtures/recordings/heron-cr4-2026-12-01T22-08-49 ok=4
+before heron-cr4-2026-12-01T22-08-49 1 r1 ok=1 smoke-out/heron-cr4-2026-12-01T22-12-30
+before heron-cr4-2026-12-01T22-08-49 2 r1 ok=1 smoke-out/heron-cr4-2026-12-01T22-14-16
+before heron-cr4-2026-12-01T22-08-49 3 r1 ok=1 smoke-out/heron-cr4-2026-12-01T22-14-21
+before heron-cr4-2026-12-01T22-08-49 4 r1 ok=1 smoke-out/heron-cr4-2026-12-01T22-14-27
+before heron-cr4-2026-12-01T22-08-49 1 r2 ok=1 smoke-out/heron-cr4-2026-12-01T22-15-23
+before heron-cr4-2026-12-01T22-08-49 2 r2 ok=1 smoke-out/heron-cr4-2026-12-01T22-16-01
+before heron-cr4-2026-12-01T22-08-49 3 r2 ok=1 smoke-out/heron-cr4-2026-12-01T22-16-08
+before heron-cr4-2026-12-01T22-08-49 4 r2 ok=1 smoke-out/heron-cr4-2026-12-01T22-16-13
+before heron-cr4-2026-12-01T22-08-49 1 r3 ok=1 smoke-out/heron-cr4-2026-12-01T22-17-00
+before heron-cr4-2026-12-01T22-08-49 2 r3 ok=1 smoke-out/heron-cr4-2026-12-01T22-18-03
+before heron-cr4-2026-12-01T22-08-49 3 r3 ok=1 smoke-out/heron-cr4-2026-12-01T22-18-09
+before heron-cr4-2026-12-01T22-08-49 4 r3 ok=1 smoke-out/heron-cr4-2026-12-01T22-18-17
+after heron-cr4-2026-12-01T22-08-49 1 r1 ok=1 smoke-out/heron-cr4-2026-12-01T22-19-10
+after heron-cr4-2026-12-01T22-08-49 2 r1 ok=1 smoke-out/heron-cr4-2026-12-01T22-19-43
+after heron-cr4-2026-12-01T22-08-49 3 r1 ok=1 smoke-out/heron-cr4-2026-12-01T22-19-48
+after heron-cr4-2026-12-01T22-08-49 4 r1 ok=1 smoke-out/heron-cr4-2026-12-01T22-19-52
+after heron-cr4-2026-12-01T22-08-49 1 r2 ok=1 smoke-out/heron-cr4-2026-12-01T22-20-29
+after heron-cr4-2026-12-01T22-08-49 2 r2 ok=1 smoke-out/heron-cr4-2026-12-01T22-21-24
+after heron-cr4-2026-12-01T22-08-49 3 r2 ok=1 smoke-out/heron-cr4-2026-12-01T22-21-32
+after heron-cr4-2026-12-01T22-08-49 4 r2 ok=1 smoke-out/heron-cr4-2026-12-01T22-21-39
+after heron-cr4-2026-12-01T22-08-49 1 r3 ok=1 smoke-out/heron-cr4-2026-12-01T22-22-14
+after heron-cr4-2026-12-01T22-08-49 2 r3 ok=1 smoke-out/heron-cr4-2026-12-01T22-22-58
+after heron-cr4-2026-12-01T22-08-49 3 r3 ok=1 smoke-out/heron-cr4-2026-12-01T22-23-06
+after heron-cr4-2026-12-01T22-08-49 4 r3 ok=1 smoke-out/heron-cr4-2026-12-01T22-23-12
+HERON_DONE
+
+before r1  {"yes":1,"part":1,"no":0,"checked":14,"saysDamage":0,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":0,"renamedByCheck":0,"refusedKeepsWord":0,"blockedOther":0,"auditRenamed":1,"findings":5,"high":3}
+before r2  {"yes":1,"part":0,"no":1,"checked":14,"saysDamage":0,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":0,"renamedByCheck":0,"refusedKeepsWord":0,"blockedOther":0,"auditRenamed":1,"findings":4,"high":1}
+before r3  {"yes":2,"part":0,"no":0,"checked":14,"saysDamage":0,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":0,"renamedByCheck":0,"refusedKeepsWord":0,"blockedOther":0,"auditRenamed":2,"findings":6,"high":2}
+after r1   {"yes":2,"part":0,"no":0,"checked":14,"saysDamage":6,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":0,"renamedByCheck":0,"refusedKeepsWord":0,"blockedOther":1,"auditRenamed":1,"findings":2,"high":2}
+after r2   {"yes":2,"part":0,"no":0,"checked":14,"saysDamage":6,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":0,"renamedByCheck":0,"refusedKeepsWord":0,"blockedOther":0,"auditRenamed":0,"findings":8,"high":3}
+after r3   {"yes":1,"part":0,"no":1,"checked":14,"saysDamage":6,"yesIgnored":0,"paid":0,"notPaid":0,"confirmed":0,"renamedByCheck":0,"refusedKeepsWord":0,"blockedOther":0,"auditRenamed":2,"findings":7,"high":2}
+
+EVERY PAYMENT AND NAME-CHECK RENAME THAT LANDED:
+
+EVERY NO-DAMAGE SAVE THE MULTIATTACK OFFERS, WITH THE ANSWER (for Fable's hand read):
+  before hero/1 r1 | "Probing Bill" — damage — no mismatch the engine can confirm | unchanged | The warden makes one Bill attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Pro
+  before hero/4 r1 | "Stack Pin" — condition (Restrained) — no mismatch the engine can confirm | unchanged | The warden makes one Beak attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Res
+  before hero/1 r2 | "Probing Bill" — damage — no mismatch the engine can confirm | unchanged | The warden makes one Bill attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Pro
+  before hero/4 r2 | "Stack Pin" — condition (Restrained) — no mismatch the engine can confirm | unchanged | The warden makes one Beak attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Res
+  before hero/1 r3 | "Probing Bill" — condition (Prone) — no mismatch the engine can confirm | unchanged | The warden makes one Bill attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Pro
+  before hero/4 r3 | "Stack Pin" — condition (Restrained) — no mismatch the engine can confirm | unchanged | The warden makes one Beak attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Res
+  after hero/1 r1 | "Probing Bill" — damage, says damage ("Bill", Piercing) — no mismatch the engine can confirm | unchanged | The warden makes one Bill attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Pro
+  after hero/4 r1 | "Stack Pin" — condition (Restrained) — no mismatch the engine can confirm | unchanged | The warden makes one Beak attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Res
+  after hero/1 r2 | "Probing Bill" — damage, says damage ("Bill", Piercing) — no mismatch the engine can confirm | unchanged | The warden makes one Bill attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Pro
+  after hero/4 r2 | "Stack Pin" — condition (Restrained) — no mismatch the engine can confirm | unchanged | The warden makes one Beak attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Res
+  after hero/1 r3 | "Probing Bill" — damage, says damage ("Bill", Piercing) — no mismatch the engine can confirm | unchanged | The warden makes one Bill attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Pro
+  after hero/4 r3 | "Stack Pin" — condition (Restrained) — no mismatch the engine can confirm | unchanged | The warden makes one Beak attack. If it hits a creature, that creature is subjected to the following effect. Strength Saving Throw: DC 14. Failure: The target has the Res
