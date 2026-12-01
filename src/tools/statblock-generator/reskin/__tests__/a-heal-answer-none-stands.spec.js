@@ -33,7 +33,14 @@ const recordedRows = (file) => {
     return [...(j.traits ?? []).map((x) => ({ kind: 'traits', x })), ...(j.reactions ?? []).map((x) => ({ kind: 'reactions', x }))];
   });
 };
-const first = (file, name, hw) => recordedRows(file).find(({ x }) => x.name === name && (hw === undefined || x.heal_when === hw));
+// ROWS A LATER RE-RECORD NO LONGER HOLDS, QUOTED. Grumm's tape was re-recorded on 8 December after the
+// credit check reopened one of its requests, and the catch-up call then wrote a different row; the
+// answer these tests are about is copied exactly from the tape as committed at 828d89cc.
+const QUOTED = {
+  '25-grumm.json|Troll Mending': { kind: 'traits', x: { clause: '3/day he can heal another troll 2d8', name: 'Troll Mending', trigger: '3/Day, as an action', effect: 'Grumm restores {dmg} Hit Points to another troll within 10 feet of him.', imposes: null, condition_relation: 'none', acts: null, heals: false, heal_when: 'none', mechanics: 1, quantities: 1, passive_effect: 'ability' } },
+};
+const first = (file, name, hw) => recordedRows(file).find(({ x }) => x.name === name && (hw === undefined || x.heal_when === hw))
+  ?? ((q) => (q && (hw === undefined || q.x.heal_when === hw) ? q : undefined))(QUOTED[`${file}|${name}`]);
 const refusal = ({ kind, x }) => { const p = parseAuthorResponse(JSON.stringify({ [kind]: [x] }), {}); return p.refused.find((r) => r.name === x.name)?.why ?? null; };
 
 const CASES = [

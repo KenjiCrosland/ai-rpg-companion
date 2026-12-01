@@ -42,7 +42,8 @@ describe('the prompt is the measured one', () => {
     let n = 0;
     for (const run of ['gm40-2026-11-25', 'baseline-2026-11-25']) for (const f of fs.readdirSync(path.join(REC, run)).filter((x) => x.endsWith('.json'))) {
       const r = JSON.parse(fs.readFileSync(path.join(REC, run, f), 'utf8'));
-      const call = r.calls.find((c) => familyOf(c.prompt) === 'judge'); if (!call) continue;
+      // the LAST judge call: the engine's credit check (8 December) asks the same question earlier, mid-pipeline
+      const call = [...r.calls].reverse().find((c) => familyOf(c.prompt) === 'judge'); if (!call) continue;
       const e = r.input;
       expect(buildJudgePrompt(judgeInput(r.sheet, `${e.name ? `name: ${e.name} | ` : ''}${e.concept ?? e.description ?? ''}${e.role ? ` | role: ${e.role}` : ''}`))).toBe(call.prompt);
       n += 1;
@@ -142,6 +143,12 @@ describe('the lint report prints both scoreboards', () => {
     expect(t).toMatch(/Grumm[^\n]*"totem that gives allies \+2"[^\n]*engine answered[^\n]*judge no[^\n]*no totem and no bonus for allies/);
     expect(t).not.toMatch(/"spear"[^\n]*engine answered[^\n]*judge yes/); // they agree: not listed
     expect(t).not.toMatch(/"heals another troll"[^\n]*judge no/);          // open and no agree: not listed
+  });
+  test('the engine\'s "mismatch" pairs with the judge\'s "part", not its "no" (Fable\'s mutation, 7 December)', () => {
+    const led = [{ clause: 'pulls 10 ft', status: 'mismatch', boundBy: 'anchor', row: 'Hooked Tendril' }, { clause: 'kicks barrels', status: 'mismatch', boundBy: 'anchor', row: 'Kick' }];
+    const t = ledgerSection([{ name: 'Vine', ledger: led, judged: [{ request: 'pulls 10 ft', verdict: 'part', row: 'Hooked Tendril', missing: '20 ft, not 10' }, { request: 'kicks barrels', verdict: 'no', row: null, missing: 'no barrels' }] }]);
+    expect(t).not.toMatch(/"pulls 10 ft"/);                                  // agree: not listed
+    expect(t).toMatch(/"kicks barrels" — engine mismatch \(Kick\), judge no — no barrels/); // disagree: listed
   });
   test("without judged data: the engine's alone, as before", () => {
     const t = ledgerSection([{ name: 'Grumm', ledger, judged: null }]);

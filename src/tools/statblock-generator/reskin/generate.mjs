@@ -53,6 +53,7 @@ import { capsFix2024, applyCorrections as applyTextFixes, DETERMINISTIC_TEXT_RUL
 import { printSelfReference, tailNamesKind } from './print-names.mjs';
 import { printRowsFor, asksPrintChanges, buildPrintChangesPrompt, validatePrintChangesResponse, validatePrintChanges } from './print-changes.mjs';
 import { buildSortPrompt, rowsForSort, validateSortResponse, validateSort } from './sort-asks.mjs';
+import { buildJudgePrompt, judgeInputFrom, validateJudge, validateJudgeResponse, judgedCounts } from './judge.mjs';
 import { buildPickPrompt, pickMenuLines, validatePickResponse, validatePick, seatPicks } from './pick-from-catalog.mjs';
 import CORPUS_FOR_SELF_REF from '@/data/srd52-monsters.json';
 import { anatomyIn } from './header.mjs';
@@ -1876,7 +1877,9 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
   const rows = Object.values(sections ?? {}).flat().filter(Boolean);
   const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
   const idsOf = (r) => [...(r.clauseId ? [String(r.clauseId)] : []), ...((r.clauseIds ?? []).map(String))];
-  const boundRow = (c) => rows.find((r) => r.clause === c.text) ?? rows.find((r) => idsOf(r).includes(String(c.id)));
+  // a row whose credit the check withdrew (8 December) keeps its own `clause` but no longer answers the request
+  const live = (r, c) => !(r.creditWithdrawn ?? []).includes(c.text);
+  const boundRow = (c) => rows.find((r) => r.clause === c.text && live(r, c)) ?? rows.find((r) => idsOf(r).includes(String(c.id)) && live(r, c));
   // the SRD names the lint already holds; a named spell is answered by its own name and nothing else
   // a clause asks for a spell only when the GM's words about magic name it too: "lance and shield" is no spell ask
   const gmNamed = new Set((spellNames ? spellsTheGmNamed(castsQuote, spellNames) : []).map((x) => x.toLowerCase()));
@@ -1953,6 +1956,8 @@ export function buildLedger({ sections = {}, clauses = [], removals = [], spellN
     if ((sorted?.not_a_row ?? []).includes(c.text)) { out.push({ ...entry, status: 'not_a_row' }); continue; }
     const gone = removals.find((r) => r.clause === c.text || (r.clauseIds ?? []).includes(String(c.id)));
     if (gone) { entry.reason = 'removed'; entry.row = gone.name; entry.pass = gone.pass; entry.boundBy = gone.boundBy ?? null; }
+    // REOPENED BY THE CREDIT CHECK AND STILL UNANSWERED (8 December): its own reason, so the scoreboard can count them
+    else if ((sorted?.reopened ?? []).includes(c.text)) { entry.reason = 'judged-not-done'; }
     else if (rows.some((r) => String(r.claimedClause ?? '') === c.text)) { entry.reason = 'claimed'; }
     else if ((sorted?.not_reached ?? []).includes(c.text)) { entry.reason = 'not-reached'; } // it needs a row and the catch-up call's two places were taken
     else entry.reason = 'never-written';
@@ -2776,6 +2781,54 @@ const ASK_SHAPE = /^(?:attack|save_area|save_single|condition|heal|buff_self|buf
 // creature already has as an action, and a terrain walk. Named by what the row
 // DOES, so an aura, Pack Tactics or Magic Resistance is never caught.
 const FILLER_ROW = /\btakes the (?:Dash|Disengage|Hide)\b|\bDifficult Terrain doesn't cost\b|\bignores Difficult Terrain\b|\bmoves? (?:across|through) [^.]{0,40}without (?:being slowed|spending)\b/i;
+/**
+ * WHICH ROWS TIE A TYPED REQUEST: the row's own `clause`, a credit it carries (`answersAlso`, from the
+ * sort), or the request's id among its clause ids — less a credit the credit check withdrew, which the
+ * row keeps in `creditWithdrawn` (8 December). One reader, for the catch-up call's list and the check.
+ */
+export const rowTiesRequest = (e, c) => !(e?.creditWithdrawn ?? []).includes(c.text) && (e?.clause === c.text || (e?.answersAlso ?? []).includes(c.text)
+  || (!!c.id && (String(e?.clauseId ?? '') === String(c.id) || (e?.clauseIds ?? []).map(String).includes(String(c.id)))));
+
+const placedByPick = (c, rows) => rows.some((e) => rowTiesRequest(e, c) && ((e?.clauseBy === 'pick' && e?.clause === c.text) || (e?.pickedAnswers ?? []).includes(c.text)));
+
+/** A request the credit check could reopen: tied to a row, not a lack, not placed by the pick. */
+export const creditCheckable = (c, rows) => rows.some((e) => rowTiesRequest(e, c)) && !c.polarity && !placedByPick(c, rows);
+
+/**
+ * THE CREDIT CHECK'S DECISION (work order of 8 December). `judged` is the judge's validated answer,
+ * one entry per request in `asks`, in order. Only a verdict of "no" on a request tied to a row is
+ * acted on; a lack (it never goes to the catch-up call) and a request the pick placed (judged twice
+ * already) are reported with the reason their credit stands. Everything else is left alone.
+ *
+ * @returns {Array<{ clause: object, rows: object[], missing: string, standsBecause: string|null }>}
+ */
+export function creditsToReopen({ asks = [], judged = [], rows = [] } = {}) {
+  const out = [];
+  for (const [k, j] of judged.entries()) {
+    const c = asks[k];
+    if (!c || j?.verdict !== 'no') continue;
+    const tied = rows.filter((e) => rowTiesRequest(e, c));
+    if (!tied.length) continue; // already open: the sort and the catch-up call have it
+    const standsBecause = c.polarity ? 'a lack never goes to the catch-up call' : placedByPick(c, rows) ? 'the pick placed its row' : null;
+    out.push({ clause: c, rows: standsBecause ? [] : tied, missing: String(j.missing ?? ''), standsBecause });
+  }
+  return out;
+}
+
+/**
+ * THE CATCH-UP CALL'S LIST (8 December): the requests the sort said need a row, and those it said are on
+ * the sheet whose row no longer ties them; then the requests the credit check reopened, AFTER the
+ * sort's own and in typed order. A reopened request does not go back through the sort: in the probe
+ * the sort handed "a lantern that shows the truth" straight back to the row the check had ruled out.
+ * A request the sort credited and the check then reopened is already in the first part, once.
+ */
+export function catchUpList({ toSort = [], verdicts = [], reopened = [], clauseRecord = [], tiedTo = () => false } = {}) {
+  const verdictOf = (c) => verdicts.find((v) => v.request === c.text)?.is;
+  const sorted = toSort.filter((c) => verdictOf(c) === 'needs_row' || (verdictOf(c) === 'on_sheet' && !tiedTo(c)));
+  const reopenedTexts = new Set(reopened.map((c) => c.text));
+  return [...sorted, ...clauseRecord.filter((c) => reopenedTexts.has(c.text) && !sorted.includes(c))];
+}
+
 /**
  * ASK AGAINST ROW, IN THE TRACE (lifted out of generateReskin on 7 December so it can be tested).
  * For each clause that asked for a trigger or a limit, the row stamped with that clause is read by
@@ -9233,8 +9286,10 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     // The homebrew path keeps the mechanical-only filter: it has both seats, the
     // catalog and the shelf, so a descriptive clause there is flavour by design.
     const owedKinds = closedPath ? ['mechanical', 'descriptive'] : ['mechanical']; // closedPath is twist | class_npc
-    const tiedTo = (c) => Object.values(sections).flat().some((e) => e?.clause === c.text || (e?.answersAlso ?? []).includes(c.text)
-      || (c.id && (String(e?.clauseId ?? '') === String(c.id) || (e?.clauseIds ?? []).map(String).includes(String(c.id)))));
+    // A ROW WHOSE CREDIT THE CHECK WITHDREW (below) no longer ties the request, though it keeps its own
+    // `clause`: the row stays on the sheet with its standing, and only the request is reopened.
+    const tiesRow = rowTiesRequest;
+    const tiedTo = (c) => Object.values(sections).flat().some((e) => tiesRow(e, c));
     // the seat calls' own "this is description" answers are verdicts already given; they are not asked twice
     const seatProse = new Set((authored?.unplaced ?? []).map((u) => u?.clause).filter(Boolean));
     const toSort = clauseRecord.filter((c) => owedKinds.includes(c.kind) && !c.head && !c.polarity && !tiedTo(c) && !seatProse.has(c.text));
@@ -9262,11 +9317,50 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       repairCredited.push(`${c.text} -> ${String(row.name).replace(/ \(.*\)$/, '')}`);
     }
     for (const v of verdicts.filter((x) => x.is === 'not_a_row')) repairProse.push({ clause: v.request, where: 'description', bySort: true });
-    const needsRow = toSort.filter((c) => verdicts.find((v) => v.request === c.text)?.is === 'needs_row' || (verdicts.find((v) => v.request === c.text)?.is === 'on_sheet' && !tiedTo(c)));
+    // A CREDIT IS CHECKED BY A CALL (work order of 8 December,
+    // plans/HANDOFF-a-credit-is-checked-by-a-call-2026-12-08.md). A request is marked done the moment a
+    // row is written for it, and two kinds of row are often wrong about that: a weapon the GM named
+    // takes the whole request ("lance attack does extra 3d8 on a charge" made a Lance and nothing
+    // charges), and the one-row writer's row written "for" a request its fielded forms cannot express
+    // ("a lantern that shows the truth" became a cone that frightens; 4 of 17 such rows do what was
+    // typed). A credited request was closed and never reached this call: 16 of 88 on the two forties.
+    //
+    // So the judge's question is asked here, about the sheet as it stands and every request the
+    // scoreboard is shown. Whether a row does what was typed is a judgement of meaning; the call
+    // answers it and the engine acts only on "no" — measured, it said "no" on none of 49 requests a
+    // reader called done — and only by REOPENING the request. No row is removed or rewritten on this
+    // answer. A request the pick placed is not reopened (judged twice already, right 4 of 4), and a
+    // lack never goes to the catch-up call. "yes", "part", no verdict and a failed call change nothing.
+    const reopened = [];
+    {
+      const sortedOut = new Set(verdicts.filter((v) => v.is === 'not_a_row').map((v) => v.request));
+      const judgeAsks = clauseRecord.filter((c) => c.kind === 'mechanical' && !c.head && !typedFactsIn(c.text).length && !sortedOut.has(c.text));
+      // nothing that could be reopened, nothing to ask: the call is not made
+      if (judgeAsks.some((c) => creditCheckable(c, Object.values(sections).flat()))) {
+        const inputJ = judgeInputFrom(monster, sections, judgeAsks.map((c) => ({ text: c.text })), String(options.userConcept ?? concept ?? ''));
+        let judgedJ = null;
+        try {
+          const rawJ = await callLLM(buildJudgePrompt(inputJ), validateJudgeResponse);
+          judgedJ = validateJudge(rawJ, { requests: inputJ.requests, rowNames: inputJ.rows.map((r) => r.name) });
+        } catch (eJ) { trace('credit check failed —', `${eJ?.message ?? eJ}; every credit stands, as before the check existed`); }
+        if (judgedJ) {
+          const cJ = judgedCounts(judgedJ);
+          trace('credit check:', `${judgedJ.length} request(s) — ${cJ.yes} yes, ${cJ.part} part, ${cJ.no} no${cJ.none ? `, ${cJ.none} no verdict` : ''}`);
+          for (const d of creditsToReopen({ asks: judgeAsks, judged: judgedJ, rows: Object.values(sections).flat() })) {
+            if (d.standsBecause) { trace('credit check:', `"${d.clause.text}" — the call says the sheet does not do it, but ${d.standsBecause}; the credit stands`); continue; }
+            for (const e of d.rows) e.creditWithdrawn = [...new Set([...(e.creditWithdrawn ?? []), d.clause.text])];
+            reopened.push(d.clause);
+            trace('credit check reopened:', `"${d.clause.text}" — ${d.rows.map((e) => `"${String(e.name).replace(/ \(.*\)$/, '')}"`).join(', ')} no longer answers it (the row stays); the call says the sheet does not do it${d.missing ? `: ${d.missing}` : ''}`);
+          }
+        }
+      }
+    }
+    const needsRow = catchUpList({ toSort, verdicts, reopened, clauseRecord, tiedTo });
     const unclaimed = needsRow.slice(0, 2);
     if (needsRow.length > 2) trace('sort:', `${needsRow.length} requests need a row and the catch-up call takes two — not reached: ${needsRow.slice(2).map((c) => `"${c.text}"`).join(', ')}`);
-    if (toSort.length) sortRecord = { on_sheet: verdicts.filter((v) => v.is === 'on_sheet' && toSort.some((c) => c.text === v.request && tiedTo(c))).map((v) => ({ request: v.request, row: v.row })),
-      not_a_row: verdicts.filter((v) => v.is === 'not_a_row').map((v) => v.request), handed: unclaimed.map((c) => c.text), not_reached: needsRow.slice(2).map((c) => c.text) };
+    if (toSort.length || reopened.length) sortRecord = { on_sheet: verdicts.filter((v) => v.is === 'on_sheet' && toSort.some((c) => c.text === v.request && tiedTo(c))).map((v) => ({ request: v.request, row: v.row })),
+      not_a_row: verdicts.filter((v) => v.is === 'not_a_row').map((v) => v.request), handed: unclaimed.map((c) => c.text), not_reached: needsRow.slice(2).map((c) => c.text),
+      ...(reopened.length ? { reopened: reopened.map((c) => c.text) } : {}) };
     if (unclaimed.length) {
       trace('repair:', `${unclaimed.length} clause(s) with no row — ${unclaimed.map((c) => `"${c.text}"`).join(', ')}; one targeted call with the sheet as context`);
       try {

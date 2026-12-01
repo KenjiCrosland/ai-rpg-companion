@@ -112,7 +112,9 @@ if (mode === 'score-tapes') {
   const rows = []; let tapes = 0; let withJudge = 0; let unlabelled = 0;
   for (const dir of rest.slice(1)) for (const f of fs.readdirSync(dir).filter((x) => /^\d+-.*\.json$/.test(x)).sort()) {
     const r = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); tapes += 1;
-    const call = (r.calls ?? []).find((c) => familyOf(c.prompt) === 'judge'); if (!call) continue; withJudge += 1;
+    // THE LAST judge call is the scoreboard's: since 8 December the engine's credit check asks the same
+    // question earlier in the generation, mid-pipeline, and its call is on the tape first.
+    const call = [...(r.calls ?? [])].reverse().find((c) => familyOf(c.prompt) === 'judge'); if (!call) continue; withJudge += 1;
     const e = r.input ?? {}; const inp = judgeInput(r.sheet, `${e.name ? `name: ${e.name} | ` : ''}${e.concept ?? e.description ?? ''}${e.role ? ` | role: ${e.role}` : ''}`);
     if (!inp) continue;
     const sheetTag = `${/gm40/.test(dir) ? 'gm' : 'cn'}${f.slice(0, 2)}`;
