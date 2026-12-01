@@ -213,12 +213,19 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   named-parts pass leaves a slot the call armed (Vane's pistol), and the aura templates declare their
   family. Its fourth part, a weapon's hold traded for Prone at the end of the sheet, fired 0 times on
   40 live sheets: its two exceptions always applied, and a weapon still grappled on 4 of 16.
-- **Next, the current work order:** `plans/HANDOFF-the-grab-is-its-own-attack-2026-12-11.md`: the grab
-  becomes its own attack upstream, at the three places a hold lands on a weapon; plus a name the parts
-  pass built from a simile, and the shared AI client's timeout handler.
+- **Done, 11 December** (report: `scripts/smoke-evidence/HANDOFF-grab-report-2026-12-11.md`): when
+  the naming call names a grabbing body's attack for a weapon, the grab becomes its own Grab attack;
+  a rider that grabs does not ride a weapon; the bugbear chief keeps print's Grab; a timed-out AI
+  request is reported as one; and five places the checker misread print's own forms are fixed.
+  Failing sheets: GM forty 12 to 9, canary 3 to 0 (the bar is 4 and 1). Held: a part on the
+  holding slot, a part that stands down, and the grab on a printed body.
+- **Next, the current work order:** `plans/HANDOFF-names-fit-and-the-swap-2026-12-12.md`, from the
+  owner's heron spot check: a name is checked against what the row does (damage and conditions),
+  a limited-use action with no damage can replace one attack, and the held grab work lands with the
+  Titan's answer.
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
-  name-match deletion (the owner has agreed it goes). The full list is section 13 of the work order.
+  name-match deletion (the owner has agreed it goes). The full list is section 6 of the work order.
 - **Template leads for a later round:** a heal from the creature's own attack, limited to the
   first hit on each of its turns (print: the Vampire's Bite; the pick asks for it in its own words
   on two of the heal twelve); stealing, fear when Bloodied, escape when hurt, a companion that acts.
