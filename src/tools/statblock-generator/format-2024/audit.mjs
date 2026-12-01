@@ -116,7 +116,50 @@ ROWS WRITTEN FOR A PART OF THAT ASK:${bound.map((r) => `\n- ${r.section}/${Strin
 `;
 }
 
-export function buildAuditPrompt(monster, edition = '2024', { reskin = false, elementClaims = [], request = '', clauseRows = [] } = {}) {
+/**
+ * THE NAME CHECK (work order of 12 December, Part 1; the owner's heron: "Impaling Lunge" sounds like it
+ * deals damage and deals none). For every row whose name the model chose, the audit answers in its reply
+ * form what the NAME promises, from a closed list. The engine then confirms a mismatch from the row's own
+ * facts (damage dice, imposed conditions); this file only asks and reads.
+ */
+// names the audit never renames — one list, read by the rename guard and by the name check's row list
+export const AUDIT_NEVER_RENAME = new Set(['Multiattack', 'Spellcasting', 'Legendary Resistance',
+  // standardized escape rows (owner + print, 2026-08-26) — shared
+  // names are the point; a bespoke rename recreates the tell
+  'Cunning Action', 'Nimble Escape', 'Mounted Agility', 'Aerial Agility', 'Fleet Agility', 'Withdraw',
+  // brute engine + trait standards (print reuses these verbatim)
+  'Swallow', 'Engulf', 'Smother', 'Whelm', 'Cage', 'Entomb', 'Cocoon', 'Trample', 'Regeneration', 'Immutable Form', 'Magic Resistance', 'Siege Monster']);
+export const NAME_PROMISES = ['damage', 'condition', 'movement', 'protection', 'healing', 'sense', 'other'];
+export const RULES_CONDITIONS = ['Blinded', 'Charmed', 'Deafened', 'Exhaustion', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious']; // the rules' own closed list
+function nameCheckLines(nameRows = []) {
+  const names = [...new Set((nameRows ?? []).map((n) => String(n ?? '').trim()).filter(Boolean))];
+  if (!names.length) return '';
+  return `NAME CHECK. For EACH entry below, answer one object in "names": what the entry's NAME tells a reader to expect —
+${NAME_PROMISES.join(', ')}. If it is "condition", say which condition (one of: ${RULES_CONDITIONS.join(', ')}).
+Judge the NAME only, as a game master reading it at the table would, before reading the rules text. Then, if
+the name promises damage the entry does not deal, or a condition the entry does not impose, give a "rename"
+that fits what the entry actually does (plain English, this creature's register, no use-limit
+parenthetical, not another entry's name). Otherwise "rename" is null.
+${names.map((n) => `- "${n}"`).join('\n')}
+
+`;
+}
+
+/** The audit's name-check answers, validated by closed lists only. Unanswered or malformed is skipped. */
+export function readNameChecks(raw, listed = []) {
+  let parsed = null;
+  try { parsed = JSON.parse(String(raw ?? '').replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { return []; }
+  const want = new Set((listed ?? []).map((n) => String(n).trim().toLowerCase()));
+  return (Array.isArray(parsed?.names) ? parsed.names : []).map((x) => {
+    const entry = String(x?.entry ?? '').replace(/\s*\(.*\)$/, '').trim();
+    const promises = String(x?.promises ?? '').trim().toLowerCase();
+    const condition = RULES_CONDITIONS.find((c) => c.toLowerCase() === String(x?.condition ?? '').trim().toLowerCase()) ?? null;
+    const rename = typeof x?.rename === 'string' && x.rename.trim() && !/^null$/i.test(x.rename.trim()) ? x.rename.trim() : null;
+    return { entry, promises, condition, rename };
+  }).filter((x) => x.entry && want.has(x.entry.toLowerCase()) && NAME_PROMISES.includes(x.promises));
+}
+
+export function buildAuditPrompt(monster, edition = '2024', { reskin = false, elementClaims = [], request = '', clauseRows = [], nameRows = [] } = {}) {
   const is2014 = edition === '2014';
   return `You are auditing a D&D ${is2014 ? '5th edition (2014 rules)' : '2024-format'} monster statblock for MECHANICAL defects.
 Deterministic checks (math, DCs, damage bands, known formatting rules) have
@@ -290,10 +333,11 @@ name, and must never include a use-limit parenthetical — the engine
 appends "(Recharge 5-6)" and "(1/Day)" itself. Never rename Multiattack,
 Spellcasting, or Legendary Resistance.
 
-OUTPUT: JSON only, no markdown fences. Report at most 6 findings.
+${nameCheckLines(nameRows)}OUTPUT: JSON only, no markdown fences. Report at most 6 findings.
 { "name_grade": "A-F",
   "type_correction": null,
-  "element_claims": [],
+  "element_claims": [],${(nameRows ?? []).length ? `
+  "names": [ { "entry": "<an entry from NAME CHECK, exactly as listed>", "promises": "${NAME_PROMISES.join('|')}", "condition": "<the condition the name promises, or null>", "rename": "<a name that fits what the entry does, or null>" } ],` : ''}
   "findings": [ { "principle": <1-7>, "section": "<section name>",
   "entry": "<entry name>", "span": "<exact quoted text, verbatim>",
   "issue": "<one sentence>", "suggestion": "<one sentence, direction not prose>",
@@ -557,12 +601,7 @@ export function verifyAuditFindings(monster, raw) {
     // safe: a plain name, no use-limit parenthetical (the engine appends
     // those), no collision with another entry, and never on the three
     // rules-vocabulary names the table reads at a glance.
-    const NEVER_RENAME = new Set(['Multiattack', 'Spellcasting', 'Legendary Resistance',
-      // standardized escape rows (owner + print, 2026-08-26) — shared
-      // names are the point; a bespoke rename recreates the tell
-      'Cunning Action', 'Nimble Escape', 'Mounted Agility', 'Aerial Agility', 'Fleet Agility', 'Withdraw',
-      // brute engine + trait standards (print reuses these verbatim)
-      'Swallow', 'Engulf', 'Smother', 'Whelm', 'Cage', 'Entomb', 'Cocoon', 'Trample', 'Regeneration', 'Immutable Form', 'Magic Resistance', 'Siege Monster']);
+    const NEVER_RENAME = AUDIT_NEVER_RENAME;
     let rename = null;
     if (typeof f.rename === 'string' && f.rename.trim()) {
       const proposed = f.rename.trim();

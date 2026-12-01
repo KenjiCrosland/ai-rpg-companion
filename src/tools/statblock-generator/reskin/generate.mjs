@@ -37,7 +37,7 @@ export const guardedStanceWhyAt = (cr, ac) => `AC ${ac} already beats print's ${
 import { hpFormulaFor as hpFormulaForSize, saveDamageDiceFor as engineDiceFor, attackDamageDiceFor, D4_MAX } from '../format-2024/dice.mjs';
 import { areaDamage, damageIsThePoint, AFFLICTIONS, imposedConditions, strikeAddsNothing, TURN_DENIAL, KO_CONDITIONS } from './author.mjs'; // one definition: the conditions a finished row imposes
 import { CONDITIONS as CONDITIONS_CLOSED } from './author.mjs'; // 4a/A2: the validated condition list the authoring call answers against
-import { auditEligible, buildAuditPrompt, validateAuditResponse, verifyAuditFindings, auditTypeCorrection, readElementClaims } from '../format-2024/audit.mjs';
+import { auditEligible, buildAuditPrompt, validateAuditResponse, verifyAuditFindings, auditTypeCorrection, readElementClaims, readNameChecks, AUDIT_NEVER_RENAME } from '../format-2024/audit.mjs';
 import { KNOWN_SPELLS } from '../skeleton/flavor-prompt.mjs';
 import { routeFinding, renameDropsAGmWord, formatFinding } from './typed-fixes.mjs'; // the audit names the defect; nothing here acts on it
 import { stripUnplacedDmg, manyTargets, REFUSED_FOR_DEAFENED_ALONE, swapDeafenedToFrightened, seatTakes } from './author.mjs'; // one strip rule, shared with the parse
@@ -12929,7 +12929,40 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           .map((e) => ({ section: sec, name: e.name, clause: (clauseRecord ?? []).find((c) => c.id === e.clauseId)?.text ?? e.clause ?? '' })))
         .filter((r) => r.clause);
       if (clauseRows.length) trace('audit sees the ask:', `${clauseRows.length} row(s) shown with the clause they were written for`);
-      const rawAudit = await callLLM(buildAuditPrompt(monster, '2024', { reskin: true, elementClaims, request: options.userConcept ?? concept ?? '', clauseRows }) + libraryBrief, validateAuditResponse);
+      // THE NAME CHECK (work order of 12 December, Part 1; the owner: "Impaling Lunge sounds like it should
+      // provide damage"). Every row whose name the model chose is listed; the audit answers, in its reply
+      // form, what the NAME promises. The rows the model did not name are left out: print's, a class or
+      // species kit's, the GM's own words, locked and rules names, and a catalog row under its template's
+      // own name.
+      const nameRows = Object.values(monster.sections ?? {}).flat().filter((e) => {
+        const bareN = String(e?.name ?? '').replace(/\s*\(.*\)$/, '').trim();
+        if (!bareN || /^(?:Multiattack|Spellcasting|Legendary Resistance)$/.test(bareN) || AUDIT_NEVER_RENAME.has(bareN)) return false;
+        if (e.print || e.printNamed || e.kit || e.feature || e.part || e.gmArmed || e.userSet || e.name_locked || e.rules) return false;
+        if (e.template && TEMPLATE_BY_ID.get(e.template)?.name === bareN) return false;
+        return true;
+      }).map((e) => String(e.name).replace(/\s*\(.*\)$/, '').trim());
+      if (nameRows.length) trace('name check asked:', `${nameRows.length} row(s) the model named: ${nameRows.map((n) => `"${n}"`).join(', ')}`);
+      const rawAudit = await callLLM(buildAuditPrompt(monster, '2024', { reskin: true, elementClaims, request: options.userConcept ?? concept ?? '', clauseRows, nameRows }) + libraryBrief, validateAuditResponse);
+      // THE ENGINE CONFIRMS A MISMATCH FROM THE ROW'S OWN FACTS, and only then is a rename offered: a name
+      // that promises damage on a row with no damage dice, or a condition the row does not impose. Every
+      // other answer changes nothing. A confirmed rename goes through the audit's rename path below, with
+      // all of its guards; only the hold for a row that answers a typed request steps aside (the owner's
+      // narrow loosening, 12 December).
+      const nameCheckRenames = [];
+      for (const ans of readNameChecks(rawAudit, nameRows)) {
+        const hit = Object.entries(monster.sections ?? {}).flatMap(([sec, es]) => (es ?? []).map((e) => ({ sec, e }))).find(({ e }) => String(e.name ?? '').replace(/\s*\(.*\)$/, '').trim().toLowerCase() === ans.entry.toLowerCase());
+        if (!hit) continue;
+        const t = String(hit.e.text ?? '');
+        // "DEALS NO DAMAGE" IS THREE FACTS, not one (first forty re-record, 12 December): a row that makes or
+        // cites an attack deals that attack's damage ("Lash. The hollow king makes one Grave Bolt attack"),
+        // and a row that changes damage is about damage. Each is read off the row's own rules text.
+        const dealsNoDamage = !/\d+ \(\d+d\d+/.test(t) && !/Attack Roll|\bmakes (?:one|two|three|four|\d+) [^.]*?attacks?\b/.test(t) && !/\bdamage\b/i.test(t);
+        const confirmed = ans.promises === 'damage' ? dealsNoDamage
+          : ans.promises === 'condition' && ans.condition ? !imposedConditions(hit.e).includes(ans.condition)
+            : false;
+        trace('name check:', `"${ans.entry}" promises ${ans.promises}${ans.condition ? ` (${ans.condition})` : ''} — ${confirmed ? `confirmed mismatch: the row ${ans.promises === 'damage' ? 'deals no damage' : `imposes no ${ans.condition}`}${ans.rename ? `; rename offered: "${ans.rename}"` : '; no rename offered'}` : 'no mismatch the engine can confirm'}`);
+        if (confirmed && ans.rename) nameCheckRenames.push({ loc: { entry: hit.e.name, section: hit.sec }, rename: ans.rename, nameCheck: true });
+      }
       // the metric runs whether or not there was anything to ASK: a sheet whose
       // only free row is a refused template has no claim to judge and would
       // otherwise report no decoration at all.
@@ -13036,7 +13069,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           trace('audit rewrite:', `${f.loc.entry}: "${span.slice(0, 60)}" -> "${f.rewrite ? f.rewrite.slice(0, 60) : '(deleted)'}"`);
         }
       }
-      for (const f of findings.filter((x) => x.rename)) {
+      for (const f of [...nameCheckRenames, ...findings.filter((x) => x.rename)]) {
         const old = f.loc.entry; const gate = (old.match(/\s*\(.*\)$/) ?? [''])[0];
         const bare = old.replace(/\s*\(.*\)$/, '');
         // audit renames pass the SAME name-claims vet the model's renames
@@ -13131,7 +13164,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         {
           const bound = Object.values(monster.sections ?? {}).flat()
             .find((e) => String(e.name ?? '').replace(/\s*\(.*\)$/, '') === bare);
-          if (writtenForATypedClause(bound)) {
+          if (writtenForATypedClause(bound) && !f.nameCheck) {
             trace('audit rename held —', `"${bare}" was written for the GM's own clause (${bound.clauseId}${bound.clause ? `: "${String(bound.clause).slice(0, 60)}"` : ''}), so "${f.rename}" does not land; the finding stands as logged`);
             continue;
           }
@@ -13151,7 +13184,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
             e.text = e.text.replace(citeRe(bare), f.rename); // the guarded sweep — one definition with the print-canon rename above
           }
         }
-        if (applied) trace('audit rename:', `"${old}" -> "${fresh}"`);
+        if (applied) trace(f.nameCheck ? 'name check renamed:' : 'audit rename:', `"${old}" -> "${fresh}"`);
       }
 
       // THE AUDIT'S FINDINGS ARE CLASSIFIED HERE, AND NOTHING AT THE END OF THE LINE REWRITES A ROW.
