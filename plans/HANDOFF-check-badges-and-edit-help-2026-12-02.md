@@ -13,6 +13,37 @@ Read first: `scripts/smoke-evidence/MEASURE-balance-expected-values-2026-12-02.m
 `format-2024/balance-check.mjs`, `format-2024/expected-values.mjs`, `components/SheetBar.vue`, and
 `parchment.md` before styling.
 
+## 0. Where this stands (2 December, after Opus's first pass)
+
+Opus stopped on stop rule 3, correctly. Built and uncommitted when it stopped: the damage read moved unchanged
+into `reskin/damage-read.mjs`, damage per round in the data file, `judge` (the one scoring) in
+`expected-values.mjs`, CR 0 unflagged, 2014 hit points at CR 21 and up. Not started: the display (Parts B and C
+on the page) and all of Part E. Five pins in `balance-check.spec.js` are red until re-measured.
+
+**Approved as built:** the move into `damage-read.mjs`. Importing `checker.mjs` into the check grew the shared
+`Statblock2024` chunk from 54 kB to 766 kB; the standalone module imports nothing. Both forties replaying exactly
+is the proof that the move changed nothing.
+
+**The owner's ruling (2 December): attack bonus and save DC are normal within 2 points, in both editions.**
+- Why: they are whole numbers, and about half of all published monsters sit exactly 1 point off typical on attack
+  bonus (146 of 301 in 2024, 142 of 291 in 2014). With a band of ±1 each of those scored as the edge of normal,
+  and Overall read on target for 63% of published 2014 monsters (80% in 2024).
+- With ±2, measured: Overall on target for 262 of 301 in 2024 (87%) and 226 of 298 in 2014 (76%). A row is flagged
+  on attack bonus for 7 of 301 published 2024 monsters (41 before).
+- It replaces the measured ±1 for these two stats only. Hit points, armor class and damage keep their measured
+  widths. The 2018 post gives ±2 for both, and the DMG's method counts 2 points of attack bonus as one step of CR.
+- **Build:** the width for `atk` and `dc` is the ruled ±2, written in the data file beside the measured value
+  (keep the measured ±1 in the file as a record, named as such). The page's "How we arrived at these numbers"
+  says "within 2" for these two and does not call it measured. Re-measure and re-pin everything.
+- Stop rule 3 stands at 7 in 10, against the numbers above.
+
+**Also from the first pass:**
+- 7 published 2014 monsters read no attack bonus (the Guard, Mage, Archmage, Cult Fanatic, Merfolk, Tribal
+  Warrior and Gold Dragon Wyrmling), so their Overall is "not enough info yet". Find why the reader misses them
+  and fix the reader if it is a form it should read; report either way.
+- Beasts read hot more often than other monsters, mostly in 2014 (offense over for 46 of 71 beasts). Typical
+  leaves beasts out by the owner's brief; leave it, and say it in the report.
+
 ## 1. What is true today (measured 2 December)
 
 - **Damage per round can be read now.** `dmgRead` in `reskin/checker.mjs` reads all 240 published 2024
