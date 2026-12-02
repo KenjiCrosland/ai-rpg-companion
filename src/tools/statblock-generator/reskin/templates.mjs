@@ -19,6 +19,7 @@
  * The catalog is the union of shapes.mjs (frames per CR band) and the
  * library seeds (one text each). Both are authored against print.
  */
+import { gateFromName, gateOf } from './damage-read.mjs';
 import { SHAPES, bandFor } from './shapes.mjs';
 export { bandFor }; // the CR band is a shared closed fact; generate.mjs reads a template's per-band declarations with it
 import { LIBRARY_SEEDS, drawLibraryRow } from './library.mjs';
@@ -3409,8 +3410,7 @@ export const citationsIn = (text) => {
 };
 
 
-export const gateFromName = (e) => (/\((Recharge [\d–-]+|\d+\/Day)\)\s*$/.exec(String(e?.name ?? '')) ?? [])[1] ?? null;
-export const gateOf = (e) => e?.gate ?? gateFromName(e);
+export { gateFromName, gateOf } from './damage-read.mjs'; // moved there unchanged (2 December)
 
 /**
  * THE DAMAGE TYPE OF THE ATTACK A ROW STANDS IN PLACE OF.

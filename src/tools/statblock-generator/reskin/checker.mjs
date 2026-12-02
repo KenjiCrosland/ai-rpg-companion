@@ -35,11 +35,7 @@ const crNum = (k) => (String(k).includes('/') ? Number(String(k).split('/')[0]) 
 const CRS = Object.keys(TABLE).filter((k) => /^\d+$|^1\/[248]$|^0$/.test(k)).sort((a, b) => crNum(a) - crNum(b));
 const modOf = (v) => Math.floor((Number(v) - 10) / 2);
 const pbFor = (cr) => (dmgRow(cr)?.proficiency_bonus ?? (2 + Math.floor(Math.max(0, cr - 1) / 4)));
-const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
-const avgOf = (s) => Number(/(\d+) \(\d+d\d+/.exec(s)?.[1] ?? 0);
-const allRows = (m) => Object.entries(m.sections ?? {}).flatMap(([sec, es]) => (es ?? []).filter((e) => !/^Legendary Action Uses/.test(e?.name ?? '')).map((e) => ({ sec, e }))); // the 2024 preamble is not a row
-const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
+import { WORDS, avgOf, allRows, esc, bare, keepLargerAlternative, attackRowsOf, novasOf, sustainedOf } from './damage-read.mjs'; // one copy (2 December)
 // ONE DEFINITION, EVERY READER (2026-10-16). This scan used to live only here,
 // so the checker could FAIL a sheet for citing a row that does not exist while
 // generation happily built it: the Court Step-Wizard shipped a "Missed Step
@@ -449,143 +445,8 @@ export function danglingRefIn(text, names, rowName = '') {
 }
 
 // ---------------------------------------------------------------- arithmetic
-/**
- * AN "—or N (dice) … if …—" ALTERNATIVE IS ONE HIT, NOT TWO (2026-12-11). Print writes it on two rows
- * (the Mimic's Bite: "7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is
- * Grappled by the mimic—plus 4 (1d8) Acid damage"; the Swarm of Venomous Snakes' Bites). A read that
- * sums every figure counts both alternatives; this keeps the larger, the worst case a GM rolls.
- * ONE COPY: the checker's attack read and the engine's final price pass (`priceTheRound`) both call it.
- */
-const ALT_DAMAGE = /(\d+ \(\d+d\d+(?: [+-] \d+)?\)) (\w+) damage\s*[—–]\s*or (\d+ \(\d+d\d+(?: [+-] \d+)?\)) \w+ damage[^—–.]*[—–]?\s*/g;
-export const keepLargerAlternative = (text) => String(text ?? '').replace(ALT_DAMAGE, (m0, a1, type, a2) => `${avgOf(a1) >= avgOf(a2) ? a1 : a2} ${type} damage `);
-// ---------------------------------------------------------------- arithmetic
-export function attackRowsOf(m) {
-  return allRows(m).filter(({ e }) => /Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '')).map(({ sec, e }) => { // 2024 "Attack Roll:" or 2014 "Melee Weapon Attack:" (the SRD 5.1 corpus reads by the same arithmetic)
-    const atk = Number(/Attack(?: Roll)?:\*?\s*\+(\d+)/.exec(e.text)?.[1] ?? NaN); // 2024 "Attack Roll: +7" or 2014 "Weapon Attack: +7 to hit"
-    // an "—or N if …—" alternative is one hit: `keepLargerAlternative`, above
-    const oneHit = keepLargerAlternative(e.text);
-    const main = oneHit.replace(/,?\s*plus \d+ \(\d+d\d+(?: [+-] \d+)?\) \w+ damage if [^.]*\.?/g, '').split(/\bIf\b|\bWhen\b|, or \d+ \(/)[0]; // a rider that needs a condition ("if the attack roll had Advantage") is not always-on (critic's audit 2026-10-02)
-    const parts = main.match(/\d+ \(\d+d\d+(?: [+-] \d+)?\)/g) ?? [];
-    const first = /(\d+) \((\d+)d(\d+)(?: ([+-]) (\d+))?\)/.exec(main);
-    return { sec, e, weapon: e.weapon, name: bare(e.name), atk, avg: parts.reduce((a, p) => a + avgOf(p), 0), ranged: /Ranged Attack Roll/.test(e.text) && !/Melee or Ranged/.test(e.text), bonus: first ? (first[4] === '-' ? -1 : 1) * Number(first[5] ?? 0) : null, dice: first ? `${first[2]}d${first[3]}` : null };
-  });
-}
-// A ONCE-PER-FIGHT TRIGGER IS A GATE, WHEREVER IT IS WRITTEN (critic's hold 4,
-// 2026-10-16). novasOf only ever read a gate off the NAME — "(Recharge 5-6)",
-// "(1/Day)". A bloodied-burst or a death-burst carries its limit in its TEXT
-// ("The first time the swarm is Bloodied in a fight"), so a CR 13 swarm shipped
-// a 91 (14d12) Necrotic burst in a 30-foot emanation and the read said "nova
-// none" — the reader could not see it and the cap never priced it.
-// A CONDITION THAT DOES NOT SELF-END STATES WHEN IT ENDS. Measured over print's
-// 171 affliction rows: Prone is 50 bare of 51 (it self-ends — you stand up),
-// Grappled is always an escape DC, while these are NEVER bare. ONE definition,
-// used by the `condition-duration` gate and by the conversion-equivalence check
-// in gateEdition (2026-10-22): two copies of a bound pattern is how a gate and
-// its sibling drift apart.
-// MUST_BE_BOUNDED / CONDITION_BOUNDED now live in format-2024/lint.mjs so the
-// conversion gate can refuse a dropped duration with the same test this reports.
+export { keepLargerAlternative, attackRowsOf, novasOf, sustainedOf } from './damage-read.mjs'; // moved there unchanged (2 December): the page reads damage without the engine
 
-export function novasOf(m) {
-  const all = allRows(m);
-  return all.map(({ sec, e }, i) => {
-    const nameGate = !!gateOf(e); // the recorded gate, falling back to the name
-    if (!nameGate && !TEXT_GATE.test(e.text ?? '')) return null;
-    // the 2014 two-row breath: "Breath Weapons (Recharge 5–6). The dragon uses one of the following" and the damage sits in the rows beneath
-    const subs = /one of the following/i.test(e.text ?? '') && !/\d+ \(\d+d\d+/.test(e.text ?? '') ? all.slice(i + 1, i + 4).map((x) => x.e).filter((x) => /saving throw/i.test(x.text ?? '') && /\d+ \(\d+d\d+/.test(x.text ?? '')) : [];
-    const src = subs.length ? subs.sort((a, b) => avgOf(b.text) - avgOf(a.text))[0] : e;
-    if (!/Saving Throw/i.test(src.text ?? '') || !/\d+ \(\d+d\d+/.test(src.text ?? '')) return null;
-    return { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day' /* a once-per-fight trigger prices as a daily */, avg: avgOf(src.text), area: /each creature|Cone|Sphere|radius|Line|Emanation|Cube/i.test(src.text) };
-  }).filter(Boolean);
-}
-export function sustainedOf(m) {
-  const rows = attackRowsOf(m);
-  const multi = (m.sections?.Actions ?? []).find((e) => /^Multiattack/.test(e.name ?? ''));
-  let attacks = 1; let used = rows.slice().sort((a, b) => b.avg - a.avg)[0] ?? null;
-  if (multi) {
-    // `Number('five') ?? 1` is NaN: ?? only catches null/undefined, so a count word the
-    // table lacked read as NaN attacks and the Hydra's offense read 1/4 beside bands "ok"
-    // (critic A7, 2026-10-18). A count is a finite number or 1.
-    const n = /makes (\w+)/i.exec(multi.text)?.[1]; const nn = WORDS[n?.toLowerCase()] ?? Number(n); attacks = Number.isFinite(nn) ? nn : 1;
-    const named = rows.filter((r) => new RegExp(`\\b${esc(r.name)}s?\\b`, 'i').test(multi.text)); // 2014 writes "one with its bite and two with its claws"
-    if (named.length) used = named.slice().sort((a, b) => b.avg - a.avg)[0];
-  }
-  // an AT-WILL ray table fires three rays a round at random: three times the table's mean damage (print's Beholder; the orb at 13, rerun 2026-10-03)
-  const rayRow = allRows(m).find(({ e }) => /fires three rays/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? ''));
-  const rayEntries = rayRow ? String(rayRow.e.text).split(/\s\d — /).slice(1) : [];
-  const rays = rayEntries.length ? 3 * rayEntries.reduce((a, t) => a + (t.match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((b, p) => b + avgOf(p), 0), 0) / rayEntries.length : 0;
-  // A PASSIVE DAMAGE AURA IS SUSTAINED DAMAGE (critic A8, 2026-10-18): Widow Alderkin's
-  // "Trailing Cold" dealt 13 (3d8) to anyone starting its turn adjacent, no save, at CR 3,
-  // and this read it as zero because it is not an attack row. It fires once a round.
-  const aura = allRows(m).filter(({ e }) => !/Attack Roll/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? '') && /\b(?:starts|ends) its turn within|enters (?:the|a) [^.]{0,40}for the first time|moves within \d+ feet/i.test(e.text ?? ''))
-    .map(({ e }) => (String(e.text).match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0)).reduce((a, b) => a + b, 0);
-  // AN AT-WILL AREA ROW INSIDE THE MULTIATTACK IS NOT FREE (critic's release ruling, 2026-11-09).
-  // The Multiattack's "It can replace one attack with a use of X" lets a GM trade one attack for
-  // X every round, and when X is an area effect the round's damage multiplies instead of swapping.
-  // This read priced it at ZERO — it is not an attack row and not an aura — which is why the
-  // critic measured 3 hot sheets on sweep 3 and our gate measured none:
-  //   Gormak #32   Shattered Ground  38 to everything within 10 ft, replacing a 30 attack  (CR 9, band 57-62)
-  //   Barrow #38   Barrow Sweep      28 + Prone within 10 ft, replacing a 21 attack        (CR 6, band 33-38)
-  // Two targets is the conservative read the critic used; print's own area rows are priced the
-  // same way elsewhere in this file. PRINT'S WARRANT, measured before trusting the rule: of
-  // print's 24 at-will "replace one attack with X" rows across 329 blocks, **0** are an area
-  // effect whose damage reaches the attack they replace — print puts area damage behind a
-  // Recharge and keeps its at-will replace rows as control (Prone, Frightened, a grapple).
-  const replaceAoE = (() => {
-    const multi = allRows(m).find(({ e }) => /^Multiattack/.test(e.name ?? ''));
-    if (!multi) return 0;
-    const cited = [...String(multi.e.text ?? '').matchAll(/replace (?:one|two) attacks? with (?:a use of |one use of )?(?:\(A\) )?([A-Z][\w' -]+?)(?: or| \(|\.|,|$)/g)].map((x) => x[1].trim());
-    let worst = 0;
-    for (const name of cited) {
-      const row = allRows(m).find(({ e }) => String(e.name ?? '').replace(/ \(.*\)$/, '') === name);
-      if (!row || /\((?:Recharge [\d–-]+|\d\/Day)\)/.test(row.e.name ?? '')) continue; // a gated row is a nova, priced below
-      const t = String(row.e.text ?? '');
-      if (!/\b(?:Cone|Line|Emanation|Sphere|Cube|Cylinder)\b|each creature (?:within|in)/i.test(t)) continue;
-      const dmg = (t.match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0);
-      // it REPLACES one attack, so only the excess over that attack is new damage, doubled for a second target
-      worst = Math.max(worst, Math.max(0, dmg * 2 - (used?.avg ?? 0)));
-    }
-    return worst;
-  })();
-  const sustained = (used?.avg ?? 0) * attacks + rays + aura + replaceAoE;
-  const legUses = Number(m.legendary_uses ?? 3);
-  const legendary = (m.sections?.['Legendary Actions'] ?? []).filter((e) => !/^Legendary Action Uses/.test(e.name ?? '')).map((e) => {
-    const ref = /makes (one|two|\d+) ([A-Z][\w' -]+?) attacks?/.exec(e.text ?? '');
-    const cost = Number(/\(Costs (\d+) Actions?\)/i.exec(e.name ?? '')?.[1] ?? 1);
-    const once = /can['’]t (?:take|use) this action again|once per round|only once/i.test(e.text ?? '');
-    let per = 0;
-    if (ref) { const r = rows.find((a) => a.name === ref[2]); const k = WORDS[ref[1]] ?? Number(ref[1]); per = r ? r.avg * (Number.isFinite(k) ? k : 1) : 0; }
-    else per = (String(e.text ?? '').split(/\bIf\b/)[0].match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0);
-    // the DMG counts every use: a cost-1 damaging option with no repeat clause fires Uses times between turns (the critic's audit 2026-10-02 — one Searing Ray was counted where three fire)
-    const times = once ? 1 : Math.max(1, Math.floor(legUses / cost));
-    return { name: bare(e.name), avg: per * times, per, times };
-  }).sort((a, b) => b.avg - a.avg)[0] ?? null;
-  // A CASTER'S BURST IS A SPELL NAME, NOT A SAVE WITH DICE (owner's ruling, 2026-11-09: a limited
-  // damage spell "deals as much as a gated nova"). `novasOf` reads a ROW with a gate, a save and
-  // dice — and a Spellcasting row's "1/Day Each: *Fireball*" has none of those, only a name. So
-  // print's own Mage, Archmage and Lich all read as having NO nova: the Mage's Fireball 2/Day and
-  // Cone of Cold 1/Day are invisible to the offense read, and so is every caster we build. The
-  // prices are already in this file (SPELL_DAMAGE_AVG, imported above and until now unused here),
-  // so the fix is to read the list's limited damage spells and take the strongest.
-  const spellNova = (() => {
-    const row = allRows(m).find(({ e }) => /^Spellcasting/i.test(e.name ?? ''));
-    if (!row) return null;
-    const limited = String(row.e.text ?? '').replace(/\*\*/g, '').split('\n').filter((l) => /\d\/Day/i.test(l));
-    let best = null;
-    for (const line of limited) {
-      const per = Number(/(\d)\/Day/i.exec(line)?.[1]) || 1;
-      for (const sp of [...line.matchAll(/\*([A-Z][^*]*?)\*/g)].map((x) => x[1].trim())) {
-        const avg = SPELL_DAMAGE_AVG[sp];
-        if (avg && (!best || avg > best.avg)) best = { sec: row.sec, e: row.e, name: sp, gate: `${per}/Day`, avg, area: /Fireball|Cone of Cold|Lightning Bolt|Shatter|Ice Storm|Cloudkill|Thunderwave|Burning Hands|Wall of Fire/.test(sp) };
-      }
-    }
-    return best;
-  })();
-  const nova = [...novasOf(m), ...(spellNova ? [spellNova] : [])].sort((a, b) => b.avg - a.avg)[0] ?? null;
-  const uses = nova ? ({ 'Recharge 4-6': 2, 'Recharge 5-6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 }[nova.gate] ?? 1) : 0;
-  const withLegendary = sustained + (legendary?.avg ?? 0);
-  const dmg = (withLegendary * 3 + uses * Math.max(0, (nova ? nova.avg * (nova.area ? 2 : 1) : 0) - withLegendary)) / 3;
-  return { attacks, used, sustained: withLegendary, legendary, nova, dmg };
-}
 function crByBand(value, min, max) {
   let found = CRS[0];
   for (const k of CRS) { const r = TABLE[k]; if (Number(value) >= Number(r[min])) found = k; if (Number(value) >= Number(r[min]) && Number(value) <= Number(r[max])) return k; }

@@ -38,15 +38,24 @@
         <h3 class="sheet-bar__kicker">Arithmetic <span class="sheet-bar__kicker-note">— facts</span></h3>
         <p v-if="result.arithmetic === null" class="sheet-bar__note">The arithmetic could not be read on this sheet.</p>
         <p v-else-if="!result.arithmetic.length" class="sheet-bar__note">No arithmetic errors.</p>
-        <p v-for="(a, i) in result.arithmetic ?? []" v-else :key="i" class="sheet-bar__fact" data-testid="check-arithmetic"><strong v-if="FACT_LABEL[a.rule]">{{ FACT_LABEL[a.rule] }}.</strong> {{ a.message }}</p>
+        <div v-for="(a, i) in result.arithmetic ?? []" v-else :key="i" class="sheet-bar__fact" data-testid="check-arithmetic">
+          <p class="sheet-bar__fact-text"><strong v-if="FACT_LABEL[a.rule]">{{ FACT_LABEL[a.rule] }}.</strong> {{ a.message }}</p>
+          <div v-if="!editing && fixesFor(a).length" class="sheet-bar__fixes">
+            <ParButton v-for="f in fixesFor(a)" :key="f.label" variant="primary" size="small" :data-testid="`bar-fix-${f.id}`"
+              @click="$emit('apply-fix', f.sheet)">{{ f.label }}</ParButton>
+          </div>
+        </div>
       </div>
       <div class="sheet-bar__group">
         <div class="sheet-bar__compare-head">
           <h3 class="sheet-bar__kicker">Balance <span class="sheet-bar__kicker-note">— where this sheet sits against typical</span></h3>
           <p class="sheet-bar__legend" aria-hidden="true"><span class="sheet-bar__legend-tick" /> typical <span class="sheet-bar__legend-dot" /> this sheet</p>
         </div>
+        <p v-if="result.unflagged" class="sheet-bar__note" data-testid="check-cr0">
+          CR 0 runs from a {{ result.unflagged.hp[0] }} hit point creature to a {{ result.unflagged.hp[1] }} hit point one, so nothing is flagged here.
+        </p>
         <p v-if="result.source" class="sheet-bar__note" data-testid="check-source">
-          {{ sourceLine }}
+          {{ sourceLine }}<template v-if="result.source.hpFrom"> Hit points use the 2024 card's formula here: the 2018 one runs about a third below the published monsters at this CR.</template>
           <button type="button" class="sheet-bar__link" :aria-expanded="howOpen ? 'true' : 'false'" aria-controls="sheet-bar-how"
             data-testid="check-source-toggle" @click="howOpen = !howOpen">How we arrived at these numbers</button>
         </p>
@@ -60,7 +69,10 @@
             <li>Which formula: {{ sources.card.by }}'s <a :href="sources.card.url" target="_blank" rel="noopener noreferrer">{{ sources.card.title }}</a>, fitted to the whole Monster Manual.</li>
             <li v-if="result.source.n">The SRD monsters at this CR, as examples only (they are not the source of these numbers): {{ result.source.monsters.join(', ') }}.</li>
           </template>
-          <li>How the bar's ends were set: {{ widthText }}. That is how far eight in ten published monsters sit from their own CR's typical value, measured across every CR with {{ result.source.richMin }} or more SRD monsters, and used at every CR.</li>
+          <li v-if="result.source.hpFrom">Hit points: the 2024 card's formula ({{ cardHp }} at CR {{ result.cr }}), because the 2018 card's runs about a third below the published monsters at CR 21 and up.</li>
+          <li>How the bar's ends were set: {{ widthText }} That is how far eight in ten published monsters sit from their own CR's typical value, measured across every CR with {{ result.source.richMin }} or more SRD monsters. Attack bonus and save DC count as normal within 2 points. The same ends are used at every CR.</li>
+          <li>Damage per round: the best three rounds of a fight, divided by three. Each round is the creature's attacks, a limited ability (a Recharge, a once-a-day breath) or one use of a spell; each use counts once, legendary damage is added to every round, and an area spell or ability counts two targets. Spell damage is each spell's average at its own level, from the SRD; a cantrip grows with the caster's level.</li>
+          <li v-if="published">Outside is not wrong: {{ published.with_outside }} of {{ published.scored }} published monsters in this edition have a stat outside typical, and {{ published.with_outside_on_target }} of those read on target overall.</li>
           <li>Advisory only. Your sheet saves either way.</li>
         </ol>
         <ul class="sheet-bar__rows">
@@ -77,8 +89,21 @@
               </template>
             </span>
             <span class="sheet-bar__offset" :class="{ 'sheet-bar__offset--out': isOut(st), 'sheet-bar__offset--neutral': !st.offset }">{{ offsetText(st) }}</span>
+            <p v-if="st.key === 'dpr' && damageRounds" class="sheet-bar__working" data-testid="damage-working">
+              Best three rounds: {{ damageRounds }}
+            </p>
           </li>
         </ul>
+        <ul v-if="showBadges" class="sheet-bar__tiles" data-testid="check-badges">
+          <li v-for="b in BADGES" :key="b.key" class="sheet-bar__tile" :class="{ 'sheet-bar__tile--off': b.key === 'overall' && result.badges.overall && result.badges.overall.level !== 'on' }"
+            :data-testid="`badge-${b.key}`" :data-level="result.badges[b.key]?.level ?? 'unknown'">
+            <span class="sheet-bar__tile-label">{{ b.label }}</span>
+            <span class="sheet-bar__tile-word">{{ badgeWord(b.key) }}</span>
+          </li>
+        </ul>
+        <p v-if="showBadges && anyOut && published" class="sheet-bar__note" data-testid="check-outside-note">
+          Published monsters do this too: {{ published.with_outside }} of {{ published.scored }} have a stat outside typical, and {{ published.with_outside_on_target }} of those read on target overall.
+        </p>
       </div>
     </div>
   </section>
@@ -87,7 +112,8 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { ParButton, ParTooltip } from '@/parchment';
-import { SOURCES } from '../format-2024/expected-values.mjs';
+import { SOURCES, cardTypical } from '../format-2024/expected-values.mjs';
+import { hpFixes, parseHpLine, applySheetFix, modOf } from '../format-2024/edit-help.mjs';
 import { balanceCheck } from '../format-2024/balance-check.mjs';
 import { useStatblockExport, ROLL20_EXTENSION_URL } from './useStatblockExport.mjs';
 
@@ -98,7 +124,7 @@ const props = defineProps({
   /** the card is in edit mode: the bar's Edit reads "Save changes" and saves through the card */
   editing: { type: Boolean, default: false },
 });
-defineEmits(['use-in-encounter', 'edit', 'save', 'how-to-import']);
+defineEmits(['use-in-encounter', 'edit', 'save', 'how-to-import', 'apply-fix']);
 
 const result = computed(() => balanceCheck(props.monster));
 const detailsOpen = ref(false);
@@ -123,25 +149,63 @@ const typicalTip = computed(() => {
 const widthText = computed(() => {
   const w = result.value.source?.widths; if (!w) return '';
   const pts = (x) => (x.low === -x.high ? `within ${x.high}` : `from ${-x.low} under to ${x.high} over`);
-  const hp = `hit points from ${Math.round((1 - w.hp.low) * 100)}% under to ${Math.round((w.hp.high - 1) * 100)}% over typical`;
-  return `${hp}, armor class ${pts(w.ac)}, attack bonus ${pts(w.atk)}, save DC ${pts(w.dc)}`;
+  const pct = (x) => `from ${Math.round((1 - x.low) * 100)}% under to ${Math.round((x.high - 1) * 100)}% over typical`;
+  return `hit points ${pct(w.hp)}, damage per round ${pct(w.dpr)}, and armor class ${pts(w.ac)}.`;
 });
-const offCount = computed(() => result.value.counts.below + result.value.counts.above);
-const clean = computed(() => !!result.value.source && !offCount.value && !(result.value.counts.arithmetic > 0));
+// THE ROUNDS BEHIND THE DAMAGE FIGURE, shown when a spell or a limited ability is one of them (the owner, 2 December: "is
+// there a good way to show a user that spell damage is being used")
+const damageRounds = computed(() => {
+  const w = result.value.damageWorking;
+  if (!w || w.rounds.every((r) => r.kind === 'attacks')) return '';
+  return w.rounds.map((r) => (r.kind === 'attacks' ? `attacks ${r.value}` : `${r.label} ${r.value}${r.area ? ' (two targets)' : ''}`)).join(' · ');
+});
+const cardHp = computed(() => (result.value.cr ? cardTypical('2024', result.value.cr).hp : null));
+const published = computed(() => result.value.source?.published ?? null);
+
+// DEFENSE, OFFENSE, OVERALL (Part B): balanceCheck gives each a level from a closed list; the page only words them
+const BADGES = [{ key: 'defense', label: 'Defense' }, { key: 'offense', label: 'Offense' }, { key: 'overall', label: 'Overall' }];
+const SIDE_WORDS = { on: 'On target', 'slightly-under': 'Slightly under', 'slightly-over': 'Slightly over', under: 'Under', over: 'Over' };
+const OVERALL_WORDS = { on: 'On target', 'slightly-under': 'Runs a little soft', 'slightly-over': 'Runs a little hot', under: 'Runs soft', over: 'Runs hot' };
+const badgeWord = (key) => { const b = result.value.badges?.[key]; return b ? (key === 'overall' ? OVERALL_WORDS : SIDE_WORDS)[b.level] : 'Not enough info yet'; };
+const showBadges = computed(() => !!result.value.source && !result.value.unflagged);
+const anyOut = computed(() => result.value.stats.some((st) => isOut(st)));
+
+// THE FIXES ON AN ARITHMETIC FACT (Part E2): hit points and their dice, and a printed average set to its dice. Each
+// patches the saved sheet in its own shape; the page saves it like any edit.
+const sheetHp = computed(() => (props.monster?.sections
+  ? { hp: Number(props.monster.hp), formula: props.monster.hp_formula, con: props.monster.stats?.CON }
+  : { ...(parseHpLine(props.monster?.hit_points) ?? {}), con: Number(/CON\s+(\d+)/.exec(props.monster?.attributes ?? '')?.[1]) }));
+function fixesFor(a) {
+  if (a.rule === 'hp-formula') {
+    const h = sheetHp.value;
+    const f = hpFixes({ hp: h.hp, formula: h.formula, conMod: modOf(Number(h.con) || 10) });
+    if (!f) return [];
+    const out = [];
+    if (f.dice && f.dice.formula !== f.keep.formula) out.push({ id: 'hp-dice', label: `Set dice to ${f.dice.formula} (${f.dice.hp} hit points)`, sheet: applySheetFix(props.monster, { kind: 'hp', ...f.dice }) });
+    out.push({ id: 'hp-keep', label: `Set hit points to ${f.keep.hp}`, sheet: applySheetFix(props.monster, { kind: 'hp', ...f.keep }) });
+    return out.filter((x) => x.sheet);
+  }
+  if (a.rule === 'damage-dice' && a.loc) {
+    const sheet = applySheetFix(props.monster, { kind: 'damage', loc: a.loc });
+    return sheet ? [{ id: 'damage', label: `Set to ${a.expected}`, sheet }] : [];
+  }
+  return [];
+}
+const clean = computed(() => !!result.value.source && (result.value.unflagged || result.value.badges.overall?.level === 'on') && !(result.value.counts.arithmetic > 0));
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const checkLine = computed(() => {
   const r = result.value;
   if (!r.source) return 'The CR could not be read, so balance was not checked.';
   const parts = [];
   if (r.counts.arithmetic > 0) parts.push(plural(r.counts.arithmetic, 'arithmetic error', 'arithmetic errors'));
-  const out = r.stats.filter((st) => st.verdict === 'above' || st.verdict === 'below').map((st) => `${st.label.toLowerCase()} ${st.verdict === 'above' ? 'high' : 'low'}`);
-  if (out.length) parts.push(out.join(', '));
-  return `Balance at CR ${r.cr}: ${parts.length ? parts.join('; ') : 'close to typical'}`;
+  if (r.unflagged) parts.push('not flagged at CR 0');
+  else parts.push(r.badges.overall ? OVERALL_WORDS[r.badges.overall.level].toLowerCase() : 'not enough info yet');
+  return `Balance at CR ${r.cr}: ${parts.join('; ')}`;
 });
 
-const show = (s, v) => (s.key === 'atk' ? `+${v}` : String(v));
+const show = (s, v) => (s.key === 'atk' ? `+${v}` : String(Math.round(v))); // a median of three-round averages is not a whole number
 const valueText = (s) => (s.verdict === 'none' || s.value == null ? '—' : show(s, s.value));
-const isOut = (s) => s.verdict === 'above' || s.verdict === 'below';
+const isOut = (s) => !result.value.unflagged && (s.verdict === 'above' || s.verdict === 'below');
 // the brief's words: "4% under", "1 over", "on typical"; outside the band, "well under (38%)"
 const offsetText = (s) => {
   if (s.verdict === 'none') return 'None on this sheet';
@@ -221,6 +285,14 @@ a.sheet-bar__menu-item { color: var(--color-action-hover); }
   color: var(--par-color-title);
 }
 .sheet-bar__kicker-note { font-size: 1.4rem; font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; color: var(--par-color-text-secondary); }
+.sheet-bar__fixes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.sheet-bar__fact-text { margin: 0; }
+.sheet-bar__tiles { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.sheet-bar__tile { display: flex; flex-direction: column; gap: 0.2rem; padding: 1rem 1.4rem; border-radius: var(--par-radius-md); background: var(--par-color-verdict-neutral-bg); }
+.sheet-bar__tile--off { background: var(--par-color-verdict-off-bg); color: var(--par-color-verdict-off-text); }
+.sheet-bar__tile-label { font-size: 1.3rem; color: inherit; opacity: 0.85; }
+.sheet-bar__tile-word { font-size: 1.7rem; font-weight: 600; }
+@media (max-width: 600px) { .sheet-bar__tiles { grid-template-columns: 1fr; } }
 .sheet-bar__fact {
   margin: 0; padding: 1.2rem 1.6rem; border-radius: var(--par-radius-md);
   background: var(--par-color-verdict-off-bg); color: var(--par-color-verdict-off-text);
@@ -235,6 +307,7 @@ a.sheet-bar__menu-item { color: var(--color-action-hover); }
   gap: 0.4rem 1.6rem; padding: 0.7rem 0;
 }
 .sheet-bar__stat-label { color: var(--par-color-text-secondary); }
+.sheet-bar__working { grid-column: 1 / -1; margin: -0.2rem 0 0.2rem; font-size: 1.3rem; font-style: italic; color: var(--par-color-text-secondary); }
 .sheet-bar__value { font-weight: 600; }
 /* the bar: typical always at the centre; the dot's left is balanceCheck's position (each half scaled on its own) */
 .sheet-bar__track { position: relative; height: 1.4rem; margin: 0 0.7rem; border-radius: 0.7rem; background: var(--par-color-verdict-neutral-bg); }

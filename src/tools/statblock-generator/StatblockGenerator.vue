@@ -194,7 +194,7 @@
             <template v-else>The {{ languageNote }} translation didn't go through this time, so this one is in English.</template>
           </div>
           <SheetBar v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
-            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @how-to-import="openImportHelp" />
+            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp" />
           <p v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
           <Statblock ref="cardRef" :loadingPart1="loadingPart1"
             :width="850" :loadingPart2="loadingPart2" :monster="monster" :columns="userColumnsPreference" :premium="premium"
@@ -214,7 +214,7 @@
             Translation is available on 2024-format blocks only, so this 2014 block is in English.
           </div>
           <SheetBar v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
-            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @how-to-import="openImportHelp" />
+            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp" />
           <p v-if="!loadingPart1 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
           <!-- Staged loading (owner ask, 2026-07-30): the assembled draft
                renders read-only while the audit/fix ladder polishes it;

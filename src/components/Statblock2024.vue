@@ -47,6 +47,14 @@
               (<input v-model="edited.hp_formula" class="sb24-edit__input sb24-edit__input--short" aria-label="HP formula" />)
             </template>
           </p>
+          <div v-if="isEditing && hpFinding" class="sb24-edit__inline" data-testid="hp-finding">
+            <p class="sb24-edit__inline-msg">{{ hpFinding.message }}</p>
+            <template v-if="hpFix">
+              <button v-if="hpFix.dice && hpFix.dice.formula !== hpFix.keep.formula" type="button" class="sb24-edit__btn"
+                data-testid="fix-hp-dice" @click="applyHp(hpFix.dice)">Set dice to {{ hpFix.dice.formula }} ({{ hpFix.dice.hp }} hit points)</button>
+              <button type="button" class="sb24-edit__btn" data-testid="fix-hp-keep" @click="applyHp(hpFix.keep)">Set hit points to {{ hpFix.keep.hp }}</button>
+            </template>
+          </div>
           <p class="sb24-line" v-if="isEditing || monster.speed"><strong>{{ L.speed }}</strong>{{ ' ' }}<template v-if="!isEditing">{{ monster.speed }}</template>
             <input v-else v-model="edited.speed" class="sb24-edit__input sb24-edit__input--line" aria-label="Speed" />
           </p>
@@ -64,8 +72,9 @@
             <div class="sb24-ability-cell" v-for="stat in col" :key="stat">
               <span class="sb24-ability-abbr">{{ L.abilities[stat] ?? stat }}</span>
               <span v-if="!isEditing" class="sb24-ability-score">{{ monster.stats[stat] }}</span>
-              <input v-else v-model.number="edited.stats[stat]" type="number"
-                class="sb24-edit__input sb24-edit__input--score" :data-testid="`edit-${stat}`" :aria-label="stat" />
+              <input v-else v-model.number="edited.stats[stat]" type="number" min="1" max="30"
+                class="sb24-edit__input sb24-edit__input--score" :data-testid="`edit-${stat}`" :aria-label="stat"
+                @change="edited.stats[stat] = clampScore(edited.stats[stat])" />
               <span class="sb24-ability-mod">{{ signed(modOf(displayStat(stat))) }}</span>
               <span class="sb24-ability-save">{{ signed(displaySave(stat)) }}</span>
             </div>
@@ -139,7 +148,22 @@
                 </button>
                 <button class="sb24-edit__btn sb24-edit__btn--danger" @click="removeEntry(section.name, i)">✕</button>
               </div>
-              <textarea v-model="entry.text" class="sb24-edit__textarea" rows="3"></textarea>
+              <textarea v-model="entry.text" :key="entry._link?.flashes ?? 0" class="sb24-edit__textarea"
+                :class="{ 'edit-flash': entry._link?.flashes }" rows="3"></textarea>
+              <div v-if="entry._link" class="sb24-edit__inline sb24-edit__attack" :data-testid="`attack-link-${section.name}-${i}`">
+                <label class="sb24-edit__inline-label">Built on
+                  <select class="sb24-edit__select" :value="entry._link.ability ?? (entry._link.none ? 'none' : '')"
+                    :data-testid="`attack-ability-${section.name}-${i}`" @change="setAbility(entry, $event.target.value)">
+                    <option v-if="!entry._link.ability && !entry._link.none" value="" disabled>pick one</option>
+                    <option v-for="a in ABILITIES" :key="a" :value="a">{{ a }}</option>
+                    <option value="none">none</option>
+                  </select>
+                </label>
+                <span v-if="entry._link.note" :key="entry._link.flashes" class="sb24-edit__inline-note edit-flash" :data-testid="`attack-note-${section.name}-${i}`">{{ entry._link.note }}</span>
+              </div>
+              <p v-for="f in findingsFor(section.name, entry)" :key="f.message" class="sb24-edit__inline sb24-edit__inline-msg"
+                :data-testid="`entry-finding-${section.name}-${i}`">{{ f.message }}
+                <button v-if="f.rule === 'damage-dice'" type="button" class="sb24-edit__btn" @click="entry.text = fixDamageAverages(entry.text)">Set to {{ f.expected }}</button></p>
             </div>
             <button class="sb24-edit__btn sb24-edit__add" @click="addEntry(section.name)">+ Add to {{ section.name }}</button>
           </template>
@@ -188,7 +212,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import CardFooterAction from './CardFooterAction.vue';
 import Statblock2024Skeleton from './skeletons/Statblock2024Skeleton.vue';
 import { logger } from '@/util/logger.mjs';
@@ -196,6 +220,7 @@ import { labelsFor } from './statblock-labels.mjs';
 import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
 import { rerollEntry, rerollSection } from '@/tools/statblock-generator/format-2024/generate.mjs';
 import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
+import { hpFixes, inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES } from '@/tools/statblock-generator/format-2024/edit-help.mjs';
 
 // A ROW NAME THAT ENDS IN ITS OWN PUNCTUATION TAKES NO FULL STOP (forty #4, #33).
 // The card hard-coded `{{ name }}.` and shipped "Who Swings?." — `render.mjs` has
@@ -320,6 +345,7 @@ function startEdit() {
   proficientSaves.value = new Set(STAT_KEYS.filter(
     (s) => (m.saves?.[s] ?? modOf(m.stats[s])) > modOf(m.stats[s])
   ));
+  linkAttackRows(edited.value);
   isEditing.value = true;
 }
 
@@ -328,19 +354,30 @@ function cancelEdit() {
   edited.value = null;
 }
 
-function saveEdit() {
-  const m = edited.value;
+// THE NUMBERS SAVE DERIVES FROM THE SCORES (saves, initiative), in one place: Save writes them, and the live check reads
+// a copy with them applied, so editing a score never shows a stale "save is not mod or mod+PB" while typing.
+function deriveFromScores(m) {
   for (const s of STAT_KEYS) {
     m.stats[s] = Math.min(30, Math.max(1, Math.round(Number(m.stats[s]) || 10)));
     m.saves = m.saves ?? {};
     m.saves[s] = modOf(m.stats[s]) + (proficientSaves.value.has(s) ? (m.pb ?? 2) : 0);
   }
-  m.ac = Math.max(1, Math.round(Number(m.ac) || 10));
-  m.hp = Math.max(1, Math.round(Number(m.hp) || 1));
   m.initiative_bonus = modOf(m.stats.DEX);
   m.initiative_score = 10 + m.initiative_bonus;
+  return m;
+}
+const liveSheet = () => deriveFromScores(JSON.parse(JSON.stringify(edited.value)));
+function saveEdit() {
+  const m = deriveFromScores(edited.value);
+  m.ac = Math.max(1, Math.round(Number(m.ac) || 10));
+  m.hp = Math.max(1, Math.round(Number(m.hp) || 1));
   for (const s of SECTION_ORDER) {
     m.sections[s] = (m.sections[s] ?? []).filter((e) => e.name?.trim() && e.text?.trim());
+    for (const e of m.sections[s]) {
+      // the user's own choice of ability is kept on the row (Part E3); an inferred one is not written
+      if (e._link?.userSet) e.ability = e._link.ability ?? 'none';
+      delete e._link;
+    }
     if (!m.sections[s].length) delete m.sections[s];
   }
   emit('update-monster', m);
@@ -356,13 +393,66 @@ const bandHints = computed(() => {
   const m = edited.value;
   if (!isEditing.value || !m || m.cr == null) return [];
   try {
-    const r = balanceCheck(m, { edition: '2024' });
-    const show = (st, v) => (st.key === 'atk' ? `+${v}` : String(v));
+    const r = balanceCheck(liveSheet(), { edition: '2024' });
+    const show = (st, v) => (st.key === 'atk' ? `+${v}` : String(Math.round(v)));
     const off = r.stats.filter((st) => st.verdict === 'above' || st.verdict === 'below')
       .map((st) => `${st.label} ${show(st, st.value)} is well ${st.verdict === 'above' ? 'over' : 'under'} typical (${show(st, st.band.typical)})`);
-    return [...off, ...(r.arithmetic ?? []).map((x) => x.message)];
+    // an arithmetic finding with a place shows beside it (Part E1); the box keeps only the rest
+    return [...off, ...(r.arithmetic ?? []).filter((x) => !x.loc && x.rule !== 'hp-formula').map((x) => x.message)];
   } catch {
     return [];
+  }
+});
+
+// ---------------------------------------------------------------- edit mode helps (Part E; edit-help.mjs)
+const editCheck = computed(() => {
+  if (!isEditing.value || !edited.value) return null;
+  try { return balanceCheck(liveSheet(), { edition: '2024' }); } catch { return null; }
+});
+const hpFinding = computed(() => editCheck.value?.arithmetic?.find((f) => f.rule === 'hp-formula') ?? null);
+const hpFix = computed(() => (hpFinding.value
+  ? hpFixes({ hp: edited.value.hp, formula: edited.value.hp_formula, conMod: modOf(Number(edited.value.stats?.CON) || 10) })
+  : null));
+function applyHp({ hp, formula }) {
+  edited.value.hp = hp;
+  edited.value.hp_formula = formula;
+}
+const findingsFor = (section, entry) => (editCheck.value?.arithmetic ?? []).filter((f) => f.loc?.section === section && f.loc?.entry === entry.name);
+
+const scoreMod = (ability) => modOf(clampScore(edited.value?.stats?.[ability] ?? 10));
+const sheetPb = () => Number(edited.value?.pb) || 2;
+function linkAttackRows(m) {
+  const rows = SECTION_ORDER.flatMap((s) => (m.sections[s] ?? []).map((e) => ({ id: e, text: e.text, recorded: e.ability })));
+  const hasSpellcasting = SECTION_ORDER.some((s) => (m.sections[s] ?? []).some((e) => /^Spellcasting/i.test(e.name ?? '')));
+  const links = inferAbilities({ rows, scores: m.stats ?? {}, pb: Number(m.pb) || 2, hasSpellcasting });
+  for (const [e, l] of links) e._link = { ability: l.ability, none: !!l.none, mod: l.ability ? modOf(Number(m.stats[l.ability]) || 10) : null, userSet: false, note: '', first: null };
+}
+// a short note of what moved, from the row's numbers when editing began to now: "+6 to +7, 16 to 17"
+function noteFor(link, r) {
+  link.first ??= { atk: r.note.atk[0], avg: r.note.avg?.[0] ?? null };
+  const atk = `+${link.first.atk} to +${r.note.atk[1]}`;
+  return r.note.avg ? `${atk}, ${link.first.avg} to ${r.note.avg[1]}` : atk;
+}
+function relinkEntry(e, toMod) {
+  const r = relinkText(e.text, { fromMod: e._link.mod, toMod, pb: sheetPb() });
+  if (!r) { e._link.note = "This row isn't in the attack form, so its numbers were left as they are."; return; }
+  e.text = r.text;
+  e._link.mod = toMod;
+  e._link.note = noteFor(e._link, r);
+  e._link.flashes = (e._link.flashes ?? 0) + 1; // re-keys the row's box and note, so the change flashes once
+}
+function setAbility(e, value) {
+  if (value === 'none') { Object.assign(e._link, { ability: null, none: true, mod: null, userSet: true }); return; }
+  e._link.ability = value; e._link.none = false; e._link.userSet = true;
+  relinkEntry(e, scoreMod(value));
+}
+// a linked row follows its ability score as it changes (Part E3); nothing is saved until Save changes
+watch(() => (edited.value ? STAT_KEYS.map((k) => edited.value.stats?.[k]).join(',') : null), () => {
+  if (!edited.value) return;
+  for (const s of SECTION_ORDER) for (const e of edited.value.sections[s] ?? []) {
+    if (!e._link?.ability) continue;
+    const toMod = scoreMod(e._link.ability);
+    if (toMod !== e._link.mod) relinkEntry(e, toMod);
   }
 });
 
@@ -737,6 +827,39 @@ defineExpose({ startEdit, saveEdit, isEditing });
   font-size: 1.2rem;
   color: #7a5a1f;
 }
+
+/* Edit mode helps (Part E): a finding beside the row it is about, the hit point fixes, an attack row's ability. */
+.sb24-edit__inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  margin: 0.4rem 0 0.6rem;
+  font-size: 1.25rem;
+}
+.sb24-edit__inline-msg {
+  margin: 0.2rem 0;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--par-radius-sm);
+  background: var(--par-color-verdict-off-bg);
+  color: var(--par-color-verdict-off-text);
+}
+.sb24-edit__inline-label { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--par-color-text-secondary); }
+.sb24-edit__select {
+  font: inherit;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--par-color-border-strong);
+  border-radius: var(--par-radius-sm);
+  background: var(--par-color-surface);
+  color: var(--par-color-text);
+}
+.sb24-edit__inline-note { font-style: italic; color: var(--par-color-text-secondary); }
+/* a row whose numbers just followed its ability score flashes once (the owner, 2 December) */
+.edit-flash { animation: edit-flash 1.2s ease-out; }
+@keyframes edit-flash { from { background-color: var(--par-color-verdict-off-bg); } to { background-color: transparent; } }
+textarea.edit-flash { animation-name: edit-flash-box; }
+@keyframes edit-flash-box { from { background-color: var(--par-color-verdict-off-bg); } to { background-color: var(--par-color-surface); } }
+@media (prefers-reduced-motion: reduce) { .edit-flash { animation: none; } }
 
 .sb24-edit__section-head {
   display: flex;

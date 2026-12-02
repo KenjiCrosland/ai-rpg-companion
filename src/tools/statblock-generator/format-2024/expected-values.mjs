@@ -16,14 +16,28 @@
  * and 90th percentile of those gaps (hit points as a ratio, the rest in points). The same width applies at every
  * CR, so a CR 26 sheet is judged as strictly as a CR 5 one.
  *
- * Damage per round is not here yet: the check cannot read it (Release 2).
+ * Damage per round (2 December) is the best three rounds of a fight, spells included (`bestThreeRounds`,
+ * spell-damage.mjs; the owner's method) and judged like hit points: a ratio band, the card's 6 + 6 × CR (2024) or 5 + 5 × CR (2014) at a sparse CR, 25%
+ * more for a sheet with Legendary Actions there.
+ *
+ * Two corners (the owner, 2 December): CR 0 is never flagged, because nothing there is typical (1 to 13 hit points);
+ * and 2014 at CR 21 and up takes the 2024 card's hit points, because the 2018 card's runs a third below print there.
+ *
+ * `judge` is the one scoring: the page's check calls it on a sheet, and the build calls it on every published
+ * monster to store how many have a stat outside typical and still read on target overall.
  */
 import { maxAttackBonusOf, saveDcsOf } from './lint.mjs';
+import { bestThreeRounds } from './spell-damage.mjs';
 
 export const CR_KEYS = ['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
 export const RICH_MIN = 10;
 export const MIN_VALUES = 3;
-export const STATS = ['hp', 'ac', 'atk', 'dc'];
+export const STATS = ['hp', 'ac', 'atk', 'dc', 'dpr'];
+/** hit points and damage are judged as a ratio of typical; the rest in points */
+export const RATIO_STATS = new Set(['hp', 'dpr']);
+export const LEGENDARY_DAMAGE = 1.25;
+/** the widths the owner ruled instead of the measured ones (2 December) */
+export const RULED_WIDTH = { atk: { low: -2, high: 2 }, dc: { low: -2, high: 2 } };
 export const crValue = (k) => (k.includes('/') ? Number(k.split('/')[0]) / Number(k.split('/')[1]) : Number(k));
 const crKeyOf = (v) => CR_KEYS.find((k) => crValue(k) === Number(v)) ?? null;
 const q = (xs, p) => { const s = xs.slice().sort((a, b) => a - b); return s[Math.round(p * (s.length - 1))]; };
@@ -48,28 +62,45 @@ export const SOURCES = {
  * AC to the nearest, attack and DC down (the card's own rows below CR 2 agree).
  */
 const CARD_2024_LOW = {
-  '0': { ac: 13, hp: 3, atk: 2, dc: 9 },
-  '1/8': { ac: 13, hp: 9, atk: 3, dc: 10 },
-  '1/4': { ac: 13, hp: 15, atk: 3, dc: 10 },
-  '1/2': { ac: 14, hp: 24, atk: 4, dc: 11 },
-  '1': { ac: 14, hp: 30, atk: 4, dc: 11 },
+  '0': { ac: 13, hp: 3, atk: 2, dc: 9, dpr: 1 },
+  '1/8': { ac: 13, hp: 9, atk: 3, dc: 10, dpr: 3 },
+  '1/4': { ac: 13, hp: 15, atk: 3, dc: 10, dpr: 6 },
+  '1/2': { ac: 14, hp: 24, atk: 4, dc: 11, dpr: 9 },
+  '1': { ac: 14, hp: 30, atk: 4, dc: 11, dpr: 12 },
 };
 const DAMAGE_2014_LOW = { '0': 1, '1/8': 3, '1/4': 5, '1/2': 8 };
 export function cardTypical(edition, crKey) {
   const cr = crValue(crKey);
   if (edition === '2024') {
     if (CARD_2024_LOW[crKey]) return { ...CARD_2024_LOW[crKey] };
-    return { ac: Math.round(14 + cr / 3), hp: cr <= 20 ? 15 + 15 * cr : 315 + 50 * (cr - 20), atk: 4 + Math.floor(cr / 2), dc: 11 + Math.floor(cr / 2) };
+    return { ac: Math.round(14 + cr / 3), hp: cr <= 20 ? 15 + 15 * cr : 315 + 50 * (cr - 20), atk: 4 + Math.floor(cr / 2), dc: 11 + Math.floor(cr / 2), dpr: 6 + 6 * cr };
   }
   const damage = DAMAGE_2014_LOW[crKey] ?? (cr <= 7 ? 5 + 5 * cr : 5 * cr);
-  return { ac: Math.round(13 + cr / 3), hp: 3 * damage, atk: 4 + Math.floor(cr / 2), dc: 11 + Math.floor(cr / 2) };
+  // 2014 AT CR 21 AND UP TAKES THE 2024 CARD'S HIT POINTS (the owner, 2 December): three times the 2018 card's damage
+  // gives 360 at CR 24, a third under print (the Ancient Red Dragon has 546); the 2024 card's 515 leaves no published
+  // monster there outside on hit points.
+  const hp = cr >= 21 ? cardTypical('2024', crKey).hp : 3 * damage;
+  return { ac: Math.round(13 + cr / 3), hp, atk: 4 + Math.floor(cr / 2), dc: 11 + Math.floor(cr / 2), dpr: damage };
 }
 
 /** one published monster, read for the four stats with the readers the check uses */
-export const readMonster = (m, type) => {
+export const readMonster = (m, type, edition = '2024') => {
   const dcs = saveDcsOf(m);
-  return { name: m.name, type, cr: crKeyOf(m.cr), hp: Number(m.hp) || null, ac: Number(m.ac) || null, atk: maxAttackBonusOf(m), dc: dcs.length ? Math.max(...dcs) : null };
+  const dmg = damageOf(m, edition);
+  return { name: m.name, type, cr: crKeyOf(m.cr), hp: Number(m.hp) || null, ac: Number(m.ac) || null, atk: maxAttackBonusOf(m), dc: dcs.length ? Math.max(...dcs) : null, dpr: dmg.dpr, legendary: hasLegendary(m), spellcaster: dmg.spellsUnpriced };
 };
+/**
+ * A SHEET'S DAMAGE PER ROUND FOR THE CHECK, and whether it is a caster none of whose spells the table prices (its
+ * damage then reads "not enough info" when it falls below the band: a control caster's spells are not damage, and a
+ * spell the table lacks is not guessed).
+ */
+export function damageOf(m, edition = '2024') {
+  const b = bestThreeRounds(m, edition);
+  return { dpr: b.dpr, rounds: b.rounds, spells: b.spells, spellsUnpriced: b.spells && !b.pricedSpells };
+}
+/** a row named Spellcasting: a caster's damage is partly in spells the damage read only partly prices */
+export const hasSpellcasting = (m) => Object.values(m?.sections ?? {}).some((es) => (es ?? []).some((e) => /^Spellcasting/i.test(e?.name ?? '')));
+export const hasLegendary = (m) => (m?.sections?.['Legendary Actions'] ?? []).some((e) => !/^Legendary Action Uses/.test(e?.name ?? ''));
 
 function editionTable(edition, monsters) {
   const kept = monsters.filter((m) => m.cr && !isBeast(m.type));
@@ -85,26 +116,50 @@ function editionTable(edition, monsters) {
       by_cr[k] = { source: 'srd', n: pool.length, monsters: names, typical };
     } else {
       by_cr[k] = { source: 'card', n: pool.length, monsters: names, typical: cardTypical(edition, k) };
+      if (edition === '2014' && crValue(k) >= 21) by_cr[k].hp_from = '2024-card';
     }
   }
+  // CR 0 IS NEVER FLAGGED: its range, every published monster at it (beasts included), for the page's one line
+  const zero = monsters.filter((m) => m.cr === '0');
+  const span = (s) => { const xs = zero.map((m) => m[s]).filter((x) => x != null); return xs.length ? [Math.min(...xs), Math.max(...xs)] : null; };
+  by_cr['0'].unflagged = { n: zero.length, hp: span('hp'), atk: span('atk') };
   // the width, once, from the rich CRs
   const gaps = Object.fromEntries(STATS.map((s) => [s, []]));
   for (const k of rich) for (const m of byCr[k]) for (const s of STATS) {
     const t = by_cr[k].typical[s];
-    if (m[s] != null && t != null) gaps[s].push(s === 'hp' ? m[s] / t : m[s] - t);
+    if (m[s] != null && t != null) gaps[s].push(RATIO_STATS.has(s) ? m[s] / t : m[s] - t);
   }
   const widths = {};
   for (const s of STATS) {
     const lo = q(gaps[s], 0.1); const hi = q(gaps[s], 0.9);
-    widths[s] = s === 'hp' ? { low: Math.round(lo * 100) / 100, high: Math.round(hi * 100) / 100, unit: 'ratio', n: gaps[s].length } : { low: lo, high: hi, unit: 'points', n: gaps[s].length };
+    widths[s] = RATIO_STATS.has(s) ? { low: Math.round(lo * 100) / 100, high: Math.round(hi * 100) / 100, unit: 'ratio', n: gaps[s].length } : { low: lo, high: hi, unit: 'points', n: gaps[s].length };
+    // ATTACK BONUS AND SAVE DC ARE NORMAL WITHIN 2 POINTS (the owner's ruling, 2 December). They are whole numbers and
+    // about half of all published monsters sit exactly 1 off typical on attack bonus, so the measured ±1 scored each
+    // of them as the edge of normal (Overall on target for 63% of published 2014 monsters). The 2018 post gives ±2 for
+    // both; the DMG counts 2 points of attack bonus as one step of CR. The measured width stays in the file, named.
+    if (RULED_WIDTH[s]) widths[s] = { ...RULED_WIDTH[s], unit: 'points', ruled: true, measured: { low: lo, high: hi, n: gaps[s].length } };
   }
-  return { monsters: kept.length, rich_crs: rich, widths, by_cr };
+  const table = { monsters: kept.length, rich_crs: rich, widths, by_cr };
+  // OUTSIDE IS NOT WRONG (the owner, 2 December): every published monster (beasts included) through the same judge the
+  // page uses, for the line under the badges
+  const scored = monsters.filter((m) => m.cr && m.cr !== '0').map((m) => judge(m, table, m.cr));
+  const outside = scored.filter((j) => j.stats.some((x) => x.verdict === 'above' || x.verdict === 'below'));
+  table.published = {
+    scored: scored.length,
+    with_outside: outside.length,
+    with_outside_on_target: outside.filter((j) => j.badges.overall?.level === 'on').length,
+    overall: tally(scored.map((j) => j.badges.overall?.level ?? 'unknown')),
+    defense: tally(scored.map((j) => j.badges.defense?.level ?? 'unknown')),
+    offense: tally(scored.map((j) => j.badges.offense?.level ?? 'unknown')),
+  };
+  return table;
 }
+const tally = (xs) => { const o = {}; for (const x of xs) o[x] = (o[x] ?? 0) + 1; return o; };
 
 /** The whole file, from the two corpora as passed in (so the test and the script build it the same way). */
 export function buildExpectedValues({ print2024Raw, print2014Blocks, type2014 }) {
-  const p24 = print2024Raw.filter((m) => m.sections).map((m) => readMonster(m, m.type));
-  const p14 = print2014Blocks.map((b) => readMonster(b, type2014.get(b.name)));
+  const p24 = print2024Raw.filter((m) => m.sections).map((m) => readMonster(m, m.type, '2024'));
+  const p14 = print2014Blocks.map((b) => readMonster(b, type2014.get(b.name), '2014'));
   return {
     _meta: {
       purpose: 'Frozen numbers for the balance check: what is typical at each CR, where it came from, and how wide the band is. The page reads this and never parses SRD text.',
@@ -118,10 +173,72 @@ export function buildExpectedValues({ print2024Raw, print2014Blocks, type2014 })
   };
 }
 
-/** A stat's band around a typical value, by the edition's measured width. */
+/**
+ * A stat's band around a typical value, by the edition's measured width. A ratio band keeps its ends unrounded:
+ * at CR 0 typical damage is 1, and rounding 1 × 0.62 and 1 × 1.42 would close the band onto typical.
+ */
 export function bandFor(key, typical, width) {
   if (typical == null || !width) return null;
-  return key === 'hp'
-    ? { low: Math.round(typical * width.low), typical, high: Math.round(typical * width.high) }
+  return RATIO_STATS.has(key)
+    ? { low: typical * width.low, typical, high: typical * width.high }
     : { low: typical + width.low, typical, high: typical + width.high };
+}
+
+/**
+ * HOW FAR FROM TYPICAL, ON THE BAR'S OWN SCALE: 0 at typical, -1 at the band's low end, +1 at its high end, beyond
+ * those outside the band (not clamped). The same two half-scales as the bar's dot.
+ */
+export function scoreOf(value, band) {
+  if (value == null || !band) return null;
+  const { low, typical: t, high } = band;
+  return value >= t ? (value - t) / (high - t) : (value - t) / (t - low);
+}
+const mean = (xs) => { const ys = xs.filter((x) => x != null); return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : null; };
+/** the closed list the page words: up to 0.5 on target; under 1 slightly; 1 and beyond (the top of every band) under or over */
+export const levelOf = (score) => (score == null ? null : Math.abs(score) <= 0.5 ? 'on' : Math.abs(score) < 1 ? (score < 0 ? 'slightly-under' : 'slightly-over') : (score < 0 ? 'under' : 'over'));
+const badge = (score) => (score == null ? null : { score, level: levelOf(score) });
+/**
+ * A SIDE IS THE MEAN OF ITS STATS, UNLESS ONE IS FAR OUT (the owner, 2 December: "The farther away it gets from band
+ * the more it should indicate an unbalanced creature"). A CR 10 sheet with 22 hit points read defense "slightly under"
+ * because an armor class above typical was averaged against it. A stat more than twice its band's width from typical
+ * (a score beyond 2) now sets its side alone. Measured on published monsters: Overall on target 85% (2024) and 73%
+ * (2014), against 87% and 75% with a plain mean; letting any stat outside its band take over fell to 67% and 55%.
+ */
+export const FAR_OUT = 2;
+export function sideOf(zs) {
+  const ys = zs.filter((x) => x != null);
+  const far = ys.filter((x) => Math.abs(x) > FAR_OUT).sort((a, b) => Math.abs(b) - Math.abs(a));
+  return far.length ? far[0] : mean(ys);
+}
+
+/**
+ * THE ONE SCORING (the owner's brief, 2 December). Defense is hit points and armor class; offense is damage per round
+ * and accuracy (attack bonus and save DC, whichever the sheet has); overall is the two together. A badge whose stats
+ * cannot all be read is null ("not enough info yet"); overall needs both. CR 0 flags nothing and has no badges.
+ *
+ * @param values { hp, ac, atk, dc, dpr, legendary } — null where the sheet has none or it cannot be read
+ * @param table one edition of expected-values.json
+ */
+export function judge(values, table, crKey) {
+  const entry = crKey ? table?.by_cr?.[crKey] ?? null : null;
+  const unflagged = !!entry?.unflagged;
+  const stats = STATS.map((key) => {
+    let typical = entry?.typical?.[key] ?? null;
+    // a legendary sheet at a sparse CR is judged against 25% more damage (the owner's ruling, 2 December)
+    if (key === 'dpr' && typical != null && entry.source === 'card' && values.legendary) typical *= LEGENDARY_DAMAGE;
+    const band = entry ? bandFor(key, typical, table.widths[key]) : null;
+    const value = values[key] ?? null;
+    let verdict = value == null || !band ? null : unflagged ? 'in' : value < band.low ? 'below' : value > band.high ? 'above' : 'in';
+    // A CASTER NONE OF WHOSE SPELLS DEAL DAMAGE, READING UNDER, IS NOT ENOUGH INFO (Part A, the order's own words;
+    // narrowed 2 December once spells were priced): its spells may be control, or a damage spell the table lacks.
+    if (key === 'dpr' && verdict === 'below' && values.spellcaster) verdict = null;
+    return { key, value, band, verdict, score: verdict ? scoreOf(value, band) : null };
+  });
+  const z = Object.fromEntries(stats.map((x) => [x.key, x.score]));
+  const defense = z.hp != null && z.ac != null ? sideOf([z.hp, z.ac]) : null;
+  const accuracy = mean([z.atk, z.dc]);
+  const offense = z.dpr != null && accuracy != null ? sideOf([z.dpr, accuracy]) : null;
+  const overall = defense != null && offense != null ? mean([defense, offense]) : null;
+  const badges = unflagged || !entry ? { defense: null, offense: null, overall: null } : { defense: badge(defense), offense: badge(offense), overall: badge(overall) };
+  return { entry, unflagged, stats, badges };
 }

@@ -5,6 +5,7 @@
  * Signature Slot) -> verify -> lint. A rename that fails to apply FAILS
  * THE BLOCK LOUDLY (owner spec: no silent fallback names).
  */
+import { SPELL_DAMAGE_AVG, TEXT_GATE } from './damage-read.mjs';
 import { ASKED_MECHANICS, MECHANIC_GLOSS, verbHits, verbLines } from './route.mjs';
 import { readPhrases, headNoun, piAliasesIn, piGuard, removalClauses } from './lexicon.mjs';
 import { pickDonor, scaleDonor, stampAttacksPerRound } from './scale.mjs';
@@ -275,13 +276,9 @@ export const CASTER_SPELL_MENU = ['Detect Magic', 'Mage Hand', 'Minor Illusion',
 // per-cast averages (base slot level, 2024 text) — the tier engine's
 // numbers for the at-will-vs-daily call; zone spells also sit in
 // NEVER_AT_WILL regardless (the Web law: print never at-wills the zone)
-export 
-// 'Chain Lightning' and 'Finger of Death' are HIGH-CR PRINT SPELLS, priced here so the checker can
-// read a Lich's burst: its 1/Day line is Chain Lightning, Finger of Death and Power Word Kill, and
-// with none of them priced the CR 21 Lich read as having no nova at all. Neither is on any spell
-// menu, so pricing them changes no pick — only what the offense read can SEE. Power Word Kill stays
-// unpriced: it deals no damage, it ends a creature already at 100 Hit Points or fewer.
-const SPELL_DAMAGE_AVG = { 'Chain Lightning': 45, 'Finger of Death': 61, Fireball: 28, 'Lightning Bolt': 28, 'Scorching Ray': 21, Shatter: 13, 'Magic Missile': 10, 'Guiding Bolt': 14, 'Mind Spike': 13, 'Acid Arrow': 15, 'Ice Knife': 12, 'Cone of Cold': 36, Blight: 36, 'Vampiric Touch': 10, 'Ray of Sickness': 9, Thunderwave: 9, 'Burning Hands': 10, 'Ice Storm': 23, 'Wall of Fire': 22, Cloudkill: 22 };
+// SPELL_DAMAGE_AVG (per-cast averages, base slot level, 2024 text) lives in damage-read.mjs (2 December), where the
+// page's damage read can reach it without the engine. Re-exported here, so every caller is unchanged.
+export { SPELL_DAMAGE_AVG } from './damage-read.mjs';
 // THE UPCAST LAW (owner: "wouldn't a CR 12 have a higher fireball?" —
 // measured 2026-09-02, 33 print notations): at-will list spells stay
 // BASE level always (Adult Brass at-will Scorching Ray unnoted at CR 13,
@@ -3006,7 +3003,7 @@ const MECH_OPEN = /^(?:wields?|throws?|hurls?|bites?|claws?|swipes?|breathes?|ca
 // carrying the phrase, every one that is really gated carries its gate in its NAME
 // (Ghost's Possession (Recharge 6), Sea Hag's Death Glare (Recharge 5-6)); the rest are
 // triggers on attack rows and traits that no reader should have been pricing as novas.
-export const TEXT_GATE = /\bthe first time [^.]*\bin a fight\b|\bthe first time [^.]*\bis Bloodied\b|\bwhen (?:it|the \w+) dies\b/i;
+export { TEXT_GATE } from './damage-read.mjs'; // moved there unchanged (2 December)
 
 // THE NEGATION IS NOT THE RECEIPT (critic's hold 2, 2026-10-16). Every lack
 // phrase contains one — "no", "not", "cannot", "never" — so with the negation

@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import EXPECTED from '@/data/expected-values.json';
 import { balanceCheck, ARITHMETIC_RULES, positionOf, offsetOf } from '../balance-check.mjs';
-import { buildExpectedValues, bandFor, readMonster, CR_KEYS, RICH_MIN, STATS } from '../expected-values.mjs';
+import { buildExpectedValues, bandFor, readMonster, judge, scoreOf, levelOf, CR_KEYS, RICH_MIN, STATS, LEGENDARY_DAMAGE } from '../expected-values.mjs';
+import { lintStatblock } from '../lint.mjs';
 import { PRINT_2014, PRINT_2014_RAW } from '../../reskin/print-2014.mjs';
 
 const SRD52 = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../../data/srd52-monsters.json'), 'utf8'));
@@ -48,16 +49,20 @@ describe('the expected-values file', () => {
   test('values at a sparse CR are the card\'s, as transcribed from the two posts', () => {
     const t = (ed, cr) => EXPECTED[ed].by_cr[cr].typical;
     // 2024 v2 card (the owner's transcription, 2 December)
-    expect(t('2024', '0')).toEqual({ ac: 13, hp: 3, atk: 2, dc: 9 });
-    expect(t('2024', '12')).toEqual({ ac: 18, hp: 195, atk: 10, dc: 17 });
-    expect(t('2024', '26')).toEqual({ ac: 23, hp: 615, atk: 17, dc: 24 });
+    expect(t('2024', '0')).toEqual({ ac: 13, hp: 3, atk: 2, dc: 9, dpr: 1 });
+    expect(t('2024', '12')).toEqual({ ac: 18, hp: 195, atk: 10, dc: 17, dpr: 78 });
+    expect(t('2024', '26')).toEqual({ ac: 23, hp: 615, atk: 17, dc: 24, dpr: 162 });
     // 2018 card: HP three times damage; CR 0 takes the smallest listed damage, 1 (the owner's ruling)
-    expect(t('2014', '0')).toEqual({ ac: 13, hp: 3, atk: 4, dc: 11 });
-    expect(t('2014', '1/8')).toEqual({ ac: 13, hp: 9, atk: 4, dc: 11 });
-    expect(t('2014', '12')).toEqual({ ac: 17, hp: 180, atk: 10, dc: 17 });
+    expect(t('2014', '0')).toEqual({ ac: 13, hp: 3, atk: 4, dc: 11, dpr: 1 });
+    expect(t('2014', '1/8')).toEqual({ ac: 13, hp: 9, atk: 4, dc: 11, dpr: 3 });
+    expect(t('2014', '12')).toEqual({ ac: 17, hp: 180, atk: 10, dc: 17, dpr: 60 });
+    // 2014 at CR 21 and up takes the 2024 card's hit points (the owner, 2 December); the rest stays the 2018 card
+    expect(t('2014', '24')).toEqual({ ac: 21, hp: 515, atk: 16, dc: 23, dpr: 120 });
+    expect(EXPECTED['2014'].by_cr['24'].hp_from).toBe('2024-card');
+    expect(EXPECTED['2014'].by_cr['20'].hp_from).toBeUndefined();
   });
   test.each(['2024', '2014'])('%s: values at a rich CR are the medians of its SRD monsters', (ed) => {
-    const read = ed === '2024' ? print2024.map((m) => readMonster(m, m.type)) : PRINT_2014.map((b) => readMonster(b, type2014.get(b.name)));
+    const read = ed === '2024' ? print2024.map((m) => readMonster(m, m.type, '2024')) : PRINT_2014.map((b) => readMonster(b, type2014.get(b.name), '2014'));
     for (const cr of EXPECTED[ed].rich_crs) {
       const pool = read.filter((m) => m.cr === cr && !/\bbeasts?\b/i.test(m.type));
       for (const s of STATS) {
@@ -68,7 +73,9 @@ describe('the expected-values file', () => {
   });
   test.each(['2024', '2014'])('%s: bands — typical sits inside its band with room on both sides, at every CR', (ed) => {
     const w = EXPECTED[ed].widths;
-    expect(w.hp.low).toBeLessThan(1); expect(w.hp.high).toBeGreaterThan(1);
+    for (const s of ['hp', 'dpr']) { expect(w[s].unit).toBe('ratio'); expect(w[s].low).toBeLessThan(1); expect(w[s].high).toBeGreaterThan(1); }
+    // the owner's ruling: attack bonus and save DC are normal within 2 points; the measured width is kept, named
+    for (const s of ['atk', 'dc']) { expect([w[s].low, w[s].high, w[s].ruled]).toEqual([-2, 2, true]); expect(w[s].measured.n).toBeGreaterThan(50); }
     for (const s of ['ac', 'atk', 'dc']) { expect(w[s].low).toBeLessThan(0); expect(w[s].high).toBeGreaterThan(0); }
     for (const cr of CR_KEYS) for (const s of STATS) {
       const t = EXPECTED[ed].by_cr[cr].typical[s]; if (t == null) continue;
@@ -101,7 +108,8 @@ describe('balanceCheck on values', () => {
   test('a sheet with no saving throw reads "none" for the DC, never a failure', () => {
     const r = balanceCheck(sheet({ sections: { Actions: [{ name: 'Claw', text: '*Melee Attack Roll:* +6, reach 5 ft. 10 (2d6 + 3) Slashing damage.' }] } }));
     expect(stat(r, 'dc').verdict).toBe('none');
-    expect(r.counts.below + r.counts.above).toBe(0);
+    expect(r.stats.filter((x) => x.verdict === 'below' || x.verdict === 'above').map((x) => x.key)).not.toContain('dc');
+    expect(r.badges.offense).not.toBeNull(); // accuracy is the attack bonus alone
   });
   test('a value that cannot be read, or a CR that cannot be read, is "unknown", never a failure', () => {
     expect(stat(balanceCheck(sheet({ hp: null })), 'hp').verdict).toBe('unknown');
@@ -142,21 +150,125 @@ describe('balanceCheck on values', () => {
   });
 });
 
+describe('the scoring: Defense, Offense, Overall', () => {
+  const T = EXPECTED['2024']; const cr = '5'; const typ = T.by_cr[cr].typical;
+  const band = (k, t = typ[k]) => bandFor(k, t, T.widths[k]);
+  const at = (where) => Object.fromEntries(STATS.map((k) => [k, where(k, band(k))]));
+  test('a sheet on typical everywhere scores 0 and reads on target', () => {
+    const j = judge({ ...at((k, b) => b.typical), legendary: false }, T, cr);
+    for (const b of ['defense', 'offense', 'overall']) expect(j.badges[b]).toEqual({ score: 0, level: 'on' });
+  });
+  test('a sheet at the top of every band scores +1 and reads "runs hot" (over), on both halves and overall', () => {
+    const j = judge({ ...at((k, b) => b.high), legendary: false }, T, cr);
+    for (const x of j.stats) expect([x.key, x.verdict, x.score]).toEqual([x.key, 'in', 1]);
+    for (const b of ['defense', 'offense', 'overall']) expect(j.badges[b].level).toBe('over');
+  });
+  test('a glass cannon (offense high, defense low by the same amount) reads on target overall', () => {
+    const v = { hp: band('hp').low, ac: band('ac').low, atk: band('atk').high, dc: band('dc').high, dpr: band('dpr').high, legendary: false };
+    const j = judge(v, T, cr);
+    expect(j.badges.defense.level).toBe('under');
+    expect(j.badges.offense.level).toBe('over');
+    expect(j.badges.overall).toEqual({ score: 0, level: 'on' });
+  });
+  test('the levels: up to 0.5 on target, under 1 slightly, 1 and beyond under or over', () => {
+    expect([0, 0.5, -0.5, 0.51, -0.99, 1, -1, 2.5].map(levelOf)).toEqual(['on', 'on', 'on', 'slightly-over', 'slightly-under', 'over', 'under', 'over']);
+    expect(scoreOf(17, { low: 15, typical: 17, high: 19 })).toBe(0);
+    expect(scoreOf(21, { low: 15, typical: 17, high: 19 })).toBe(2); // not clamped: outside the band scores beyond 1
+  });
+  test('a badge whose stats cannot all be read is null; Overall needs both', () => {
+    const j = judge({ ...at((k, b) => b.typical), dpr: null, legendary: false }, T, cr);
+    expect(j.badges.offense).toBeNull();
+    expect(j.badges.overall).toBeNull();
+    expect(j.badges.defense).toEqual({ score: 0, level: 'on' });
+  });
+  test('a legendary sheet at a sparse CR is judged against 25% more damage; at a rich CR, against the median', () => {
+    const sparse = (legendary) => judge({ hp: 195, ac: 18, atk: 10, dc: 17, dpr: 78, legendary }, T, '12').stats.find((x) => x.key === 'dpr').band.typical;
+    expect(sparse(false)).toBe(78);
+    expect(sparse(true)).toBe(78 * LEGENDARY_DAMAGE);
+    const rich = (legendary) => judge({ ...at((k, b) => b.typical), legendary }, T, cr).stats.find((x) => x.key === 'dpr').band.typical;
+    expect(rich(true)).toBe(rich(false));
+  });
+});
+
+describe('a caster whose damage reads far under', () => {
+  const at6 = (sections) => balanceCheck({ name: 'T', cr: 6, hp: 120, ac: 15, sections }, { edition: '2024' });
+  const dagger = { name: 'Dagger', text: '*Melee Attack Roll:* +5, reach 5 ft. 4 (1d4 + 2) Piercing damage.' };
+  test('with a Spellcasting row it is "not enough info", not "under"; without one, the same numbers read under', () => {
+    const caster = at6({ Actions: [dagger, { name: 'Spellcasting', text: 'The mage casts one of the following spells.' }] });
+    expect(caster.stats.find((x) => x.key === 'dpr').verdict).toBe('unknown');
+    expect(caster.badges.offense).toBeNull();
+    const fighter = at6({ Actions: [dagger] });
+    expect(fighter.stats.find((x) => x.key === 'dpr').verdict).toBe('below');
+  });
+  test('a caster whose spells are priced is judged on its best three rounds, and the page gets the rounds that made it', () => {
+    const r14 = balanceCheck(as2014Page(PRINT_2014_RAW.find((m) => m.name === 'Mage')), { edition: '2014' });
+    expect(r14.stats.find((x) => x.key === 'dpr')).toMatchObject({ value: 61 });
+    expect(r14.stats.find((x) => x.key === 'dpr').verdict).not.toBe('unknown');
+    expect(r14.damageWorking.rounds.map((r) => r.label)).toEqual(['Cone of Cold', 'Fireball', 'Fireball']);
+    const r24 = balanceCheck(print2024.find((m) => m.name === 'Mage'), { edition: '2024' });
+    expect(r24.badges.overall.level).toBe('on');
+  });
+  test('one stat far out (beyond twice its band) sets its side alone: a CR 10 sheet with 22 hit points reads defense under and overall soft', () => {
+    const T = EXPECTED['2014']; const t = T.by_cr['10'].typical; const b = (k) => bandFor(k, t[k], T.widths[k]);
+    const j = judge({ hp: 22, ac: b('ac').high, atk: t.atk, dc: null, dpr: t.dpr, legendary: false }, T, '10');
+    expect(j.stats.find((x) => x.key === 'hp').score).toBeLessThan(-2);
+    expect(j.badges.defense.level).toBe('under');
+    expect(j.badges.overall.level).toBe('under');
+    // a stat just outside its band does not take over: it is averaged, as before
+    const near = judge({ hp: Math.floor(b('hp').low) - 1, ac: b('ac').high, atk: t.atk, dc: null, dpr: t.dpr, legendary: false }, T, '10');
+    expect(near.badges.defense.level).toBe('on');
+  });
+});
+
+describe('the two corners', () => {
+  test('a CR 0 sheet flags nothing and has no badges, and carries the published range', () => {
+    const r = balanceCheck({ name: 'Mote', cr: 0, hp: 40, ac: 25, sections: { Actions: [{ name: 'Zap', text: '*Melee Attack Roll:* +12, reach 5 ft. 30 (5d10 + 2) Force damage.' }] } });
+    expect(r.counts.below + r.counts.above).toBe(0);
+    expect(r.badges).toEqual({ defense: null, offense: null, overall: null });
+    expect(r.unflagged.hp).toEqual(EXPECTED['2024'].by_cr['0'].unflagged.hp);
+    expect(r.stats.find((x) => x.key === 'hp').offset.direction).toBe('over'); // the rows still say where it sits
+  });
+  test('a 2014 CR 24 sheet is judged against the 2024 card\'s hit points, and says so', () => {
+    const x = PRINT_2014_RAW.find((m) => m.name === 'Ancient Red Dragon');
+    const r = balanceCheck(as2014Page(x));
+    expect(r.stats.find((s) => s.key === 'hp').band.typical).toBe(515);
+    expect(r.source.hpFrom).toBe('2024-card');
+  });
+});
+
+describe('a finding carries its place and its number', () => {
+  test('an hp-formula finding carries the formula\'s average; an entry-scoped finding carries its section and entry', () => {
+    const r = balanceCheck({ name: 'Test', cr: 4, hp: 50, hp_formula: '13d8 + 26', ac: 15, stats: { STR: 16, DEX: 12, CON: 14, INT: 6, WIS: 10, CHA: 8 }, pb: 2,
+      sections: { Actions: [{ name: 'Claw', text: '*Melee Attack Roll:* +5, reach 5 ft. 20 (2d6 + 3) Slashing damage.' }] } });
+    const hp = r.arithmetic.find((a) => a.rule === 'hp-formula');
+    expect(hp.expected).toBe(84);
+    const dice = r.arithmetic.find((a) => a.rule === 'damage-dice');
+    expect(dice.loc).toEqual({ section: 'Actions', entry: 'Claw' }); // the linter names the entry
+    expect(dice.expected).toBe(10);
+  });
+});
+
 describe('SRD calibration: published monsters through the check', () => {
   const inside = (r) => !r.counts.below && !r.counts.above;
   const shares = (rs) => {
     const rich = rs.filter((r) => r.source?.kind === 'srd');
     return { rich: rich.length, richInside: rich.filter(inside).length, all: rs.length, allInside: rs.filter(inside).length };
   };
-  test('2024: the measured shares, and no official monster has an arithmetic finding', () => {
-    const rs = print2024.map((s) => balanceCheck(s, { edition: '2024' }));
-    expect(shares(rs)).toEqual(CALIBRATION_2024);
+  const overallTally = (rs) => { const o = {}; for (const r of rs) { if (r.cr === '0') continue; const l = r.badges.overall?.level ?? 'unknown'; o[l] = (o[l] ?? 0) + 1; } return o; };
+  const pages = {
+    2024: () => print2024.map((s) => balanceCheck(s, { edition: '2024' })),
+    2014: () => PRINT_2014_RAW.filter((x) => PRINT_2014.some((b) => b.name === x.name)).map(as2014Page).map((s) => balanceCheck(s, { edition: '2014' })),
+  };
+  test.each(['2024', '2014'])('%s: the measured shares, and no official monster has an arithmetic finding', (ed) => {
+    const rs = pages[ed]();
+    expect(shares(rs)).toEqual(CALIBRATION[ed]);
     expect(rs.flatMap((r) => r.arithmetic ?? ['unreadable'])).toEqual([]);
   });
-  test('2014: the measured shares, and no official monster has an arithmetic finding', () => {
-    const rs = PRINT_2014_RAW.filter((x) => PRINT_2014.some((b) => b.name === x.name)).map(as2014Page).map((s) => balanceCheck(s, { edition: '2014' }));
-    expect(shares(rs)).toEqual(CALIBRATION_2014);
-    expect(rs.flatMap((r) => r.arithmetic ?? ['unreadable'])).toEqual([]);
+  test.each(['2024', '2014'])('%s: Overall is on target for at least 7 in 10 published monsters, and the page agrees with the stored counts', (ed) => {
+    const t = overallTally(pages[ed]());
+    expect(t).toEqual(EXPECTED[ed].published.overall);
+    const n = Object.values(t).reduce((a, b) => a + b, 0);
+    expect(t.on / n).toBeGreaterThanOrEqual(0.7);
   });
   test('the arithmetic rules are rules the linter has', () => {
     const src = fs.readFileSync(path.resolve(__dirname, '../lint.mjs'), 'utf8');
@@ -186,9 +298,9 @@ describe('the generated sample (the recorded forties)', () => {
   });
 });
 
-// Measured on 2 December, pasted from the first run (the brief: "report the share that do"). "Inside" is inside the
-// band on every judged stat; rich counts every published monster at a rich CR, beasts included (a beast sheet is judged
+// Measured on 2 December, pasted from the first run (the brief: "report the share that do"); re-measured the same day with
+// damage per round as a fifth stat and the ruled ±2 for attack bonus and save DC. "Inside" is inside the band on every
+// judged stat; rich counts every published monster at a rich CR, beasts included (a beast sheet is judged
 // too). 2014 sparse is low because the generator's 2014 path builds to the DMG table, not the 2018 card.
-const CALIBRATION_2024 = { all: 329, allInside: 194, rich: 224, richInside: 139 };
-const CALIBRATION_2014 = { all: 327, allInside: 171, rich: 202, richInside: 118 };
-const GENERATED_SAMPLE = { '2014 card': [5, 14], '2014 srd': [16, 20], '2024 card': [20, 23], '2024 srd': [17, 23] };
+const CALIBRATION = { 2024: { all: 329, allInside: 217, rich: 224, richInside: 135 }, 2014: { all: 327, allInside: 183, rich: 202, richInside: 104 } };
+const GENERATED_SAMPLE = { '2014 card': [7, 14], '2014 srd': [17, 20], '2024 card': [19, 23], '2024 srd': [19, 23] };

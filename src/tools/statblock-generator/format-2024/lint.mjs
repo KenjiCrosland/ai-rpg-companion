@@ -339,7 +339,9 @@ function entriesOf(monster) {
  * or "DC N … saving throw", never a check DC or an escape DC. One owner each: the linter's band rules, the
  * page's balance check and the published-bands script all read with these.
  */
-export const ATTACK_BONUS_RX = /Attack(?: Roll)?:\*?\s*\+(\d+)/g;
+// `:\*{0,2}`: SRD 5.1 prints the Guard's, Mage's and five more spears and daggers as "*Melee or *Ranged Weapon Attack:** +3"
+// (two asterisks after the colon, a typo in the source); one asterisk read no attack bonus on them (2 December).
+export const ATTACK_BONUS_RX = /Attack(?: Roll)?:\*{0,2}\s*\+(\d+)/g;
 // BOTH SPELLINGS OF THE LABEL (13 December): print writes "*Wisdom Saving Throw*: DC 15"; the engine also writes "*Wisdom Saving
 // Throw:* DC 15" (21 of the forties' save rows). The old pattern read only the first, so those DCs were invisible to
 // the dc-band rule as well as to the balance check.

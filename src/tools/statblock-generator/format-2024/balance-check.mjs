@@ -7,14 +7,15 @@
  * the median of the SRD monsters at a CR with 10 or more of them, Blog of Holding's business card at a CR with
  * fewer. The band around typical is the spread measured at the rich CRs, the same at every CR.
  *
- * Four stats: hit points, armor class, attack bonus, save DC. Damage per round is not judged here yet: the
- * reader undercounts print's "one X attack and one Y attack" Multiattack (Release 2).
+ * Five stats: hit points, armor class, attack bonus, save DC, and damage per round (2 December, read by the offense
+ * read's own sum in reskin/damage-read.mjs). They add up to Defense, Offense and Overall through `judge`
+ * (expected-values.mjs), the same scoring the build runs on every published monster.
  *
  * Arithmetic is facts, not judgments: the linter's existing rules that check a number against the numbers it is
  * made from. No new rule is written here.
  */
 import EXPECTED from '@/data/expected-values.json';
-import { bandFor, RICH_MIN } from './expected-values.mjs';
+import { RICH_MIN, RATIO_STATS, judge, hasLegendary, damageOf } from './expected-values.mjs';
 import { lintStatblock, maxAttackBonusOf, saveDcsOf } from './lint.mjs';
 import { fromLegacyModel } from './generate.mjs';
 
@@ -25,6 +26,7 @@ export const BALANCE_STATS = [
   { key: 'ac', label: 'Armor class' },
   { key: 'atk', label: 'Attack bonus' },
   { key: 'dc', label: 'Save DC' },
+  { key: 'dpr', label: 'Damage per round' },
 ];
 const CR_KEYS = ['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
 const crValue = (k) => (k.includes('/') ? Number(k.split('/')[0]) / Number(k.split('/')[1]) : Number(k));
@@ -45,10 +47,10 @@ export function positionOf(value, band) {
   const p = value < t ? (t === low ? 0 : 0.5 * (value - low) / (t - low)) : (t === high ? 1 : 0.5 + 0.5 * (value - t) / (high - t));
   return Math.min(1, Math.max(0, p));
 }
-/** how far from typical, as the page says it: hit points in percent of typical, the others in points */
+/** how far from typical, as the page says it: hit points and damage in percent of typical, the others in points */
 export function offsetOf(key, value, band) {
   if (value == null || !band || band.typical == null) return null;
-  const unit = key === 'hp' ? 'percent' : 'points';
+  const unit = RATIO_STATS.has(key) ? 'percent' : 'points';
   const raw = unit === 'percent' ? Math.round(((value - band.typical) / band.typical) * 100) : value - band.typical;
   return { amount: Math.abs(raw), unit, direction: raw < 0 ? 'under' : raw > 0 ? 'over' : 'at' };
 }
@@ -60,7 +62,7 @@ const modelOf = (sheet) => (sheet?.sections ? sheet : fromLegacyModel(sheet));
 /**
  * @param sheet a finished sheet in either page shape (2024 with `sections`, or the 2014 legacy shape)
  * @param opts.edition '2024' | '2014'; by default a sheet with `sections` is 2024 and one without is 2014
- * @returns {{ edition, cr, source, stats, arithmetic, counts }} — `source` ({ kind: 'srd' | 'card', n, monsters, widths })
+ * @returns {{ edition, cr, source, stats, arithmetic, counts, badges, unflagged }} — `source` ({ kind: 'srd' | 'card', n, monsters, widths })
  *   is null when the sheet's CR cannot be read
  */
 export function balanceCheck(sheet, { edition = null } = {}) {
@@ -69,31 +71,39 @@ export function balanceCheck(sheet, { edition = null } = {}) {
   try { model = modelOf(sheet); } catch { model = null; }
   const cr = crKeyOf(model?.cr ?? sheet?.cr ?? sheet?.challenge_rating);
   const table = EXPECTED[ed] ?? null;
-  const entry = cr ? table?.by_cr?.[cr] ?? null : null;
   const dcs = model ? saveDcsOf(model) : [];
+  let dmg = null;
+  try { dmg = model ? damageOf(model, ed) : null; } catch { dmg = null; }
   const values = {
     hp: num(model?.hp),
     ac: num(model?.ac),
     atk: model ? maxAttackBonusOf(model) : null,
     dc: dcs.length ? Math.max(...dcs) : null,
+    dpr: dmg?.dpr == null ? null : Math.round(dmg.dpr),
+    legendary: model ? hasLegendary(model) : false,
+    spellcaster: !!dmg?.spellsUnpriced,
   };
+  const j = judge(values, table, cr);
+  const entry = j.entry;
   // A SHEET WITH NO ATTACK ROLL OR NO SAVING THROW HAS NOTHING TO JUDGE THERE: `none`, not `unknown`. `unknown`
   // is kept for a value that could not be read, or a CR with no published band (shown as "not enough info yet").
   // Measured: 193 of 329 official 2024 monsters have no save DC, which is not a gap in the check.
   const hasRows = !!model && Object.values(model.sections ?? {}).some((es) => (es ?? []).length);
   const stats = BALANCE_STATS.map(({ key, label }) => {
-    const value = values[key]; const band = entry ? bandFor(key, entry.typical[key], table.widths[key]) : null;
+    const { value, band, verdict: v, score } = j.stats.find((x) => x.key === key);
     const none = value == null && hasRows && (key === 'atk' || key === 'dc');
-    const verdict = none ? 'none' : value == null || !band ? 'unknown' : value < band.low ? 'below' : value > band.high ? 'above' : 'in';
+    const verdict = none ? 'none' : v ?? 'unknown';
     const judged = verdict !== 'none' && verdict !== 'unknown';
-    return { key, label, value, band, verdict, position: judged ? positionOf(value, band) : null, offset: judged ? offsetOf(key, value, band) : null };
+    return { key, label, value, band, verdict, score: judged ? score : null, position: judged ? positionOf(value, band) : null, offset: judged ? offsetOf(key, value, band) : null };
   });
   let arithmetic = null;
   if (model) {
     try {
       arithmetic = lintStatblock(model, { edition: ed }).findings
         .filter((f) => ARITHMETIC_RULES.includes(f.rule))
-        .map((f) => ({ rule: f.rule, message: f.message, location: f.location ?? null }));
+        // a finding keeps its place (the linter's `loc`, { section, entry }) and its corrected number (`expected`), so the
+        // card can show it beside the row and offer a fix (the owner, 2 December)
+        .map((f) => ({ rule: f.rule, message: f.message, loc: f.loc ?? null, expected: f.expected ?? null }));
     } catch { arithmetic = null; }
   }
   const counts = {
@@ -104,6 +114,8 @@ export function balanceCheck(sheet, { edition = null } = {}) {
     arithmetic: arithmetic ? arithmetic.length : null,
   };
   // where typical came from, for the page's one-line source and its "how we arrived at these numbers"
-  const source = entry ? { kind: entry.source, n: entry.n, monsters: entry.monsters, richMin: RICH_MIN, widths: table.widths } : null;
-  return { edition: ed, cr, source, stats, arithmetic, counts };
+  const source = entry ? { kind: entry.source, n: entry.n, monsters: entry.monsters, richMin: RICH_MIN, widths: table.widths, hpFrom: entry.hp_from ?? null, published: table.published } : null;
+  // the rounds that made the damage figure, for the page to show its working when spells or limited abilities count
+  const damageWorking = dmg ? { rounds: dmg.rounds.map((r) => ({ ...r, value: Math.round(r.value) })), spells: dmg.spells } : null;
+  return { edition: ed, cr, source, stats, arithmetic, counts, badges: j.badges, unflagged: j.unflagged ? entry.unflagged : null, damageWorking };
 }

@@ -35,7 +35,15 @@
                 </div>
                 <div :class="propertyLineClass" v-else>
                     <h4>Hit Points: </h4>
-                    <input v-model="editedMonster.hit_points" />
+                    <input v-model="editedMonster.hit_points" data-testid="edit-hp-line" aria-label="Hit Points" />
+                </div>
+                <div v-if="isEditing && hpFinding" class="edit-inline" data-testid="hp-finding">
+                    <p class="edit-inline__msg">{{ hpFinding.message }}</p>
+                    <template v-if="hpFix">
+                        <button v-if="hpFix.dice && hpFix.dice.formula !== hpFix.keep.formula" type="button" class="entry-btn"
+                            data-testid="fix-hp-dice" @click="applyHp(hpFix.dice)">Set dice to {{ hpFix.dice.formula }} ({{ hpFix.dice.hp }} hit points)</button>
+                        <button type="button" class="entry-btn" data-testid="fix-hp-keep" @click="applyHp(hpFix.keep)">Set hit points to {{ hpFix.keep.hp }}</button>
+                    </template>
                 </div>
                 <div :class="propertyLineClass" v-if="!isEditing">
                     <h4>Speed: </h4>
@@ -58,7 +66,8 @@
                             <td v-for="(stat, key) in editedAttributes" :key="key" :class="{ 'editing': isEditing }">
                                 <p v-if="!isEditing">{{ statDisplay(stat.base) }}</p>
                                 <div v-else>
-                                    <input type="number" v-model.number="stat.base" />
+                                    <input type="number" v-model.number="stat.base" min="1" max="30" :data-testid="`edit-${stat.stat}`" :aria-label="stat.stat"
+                                        @change="stat.base = clampScore(stat.base)" />
                                 </div>
                             </td>
                         </tr>
@@ -149,7 +158,21 @@
                             </button>
                             <button class="entry-btn entry-btn--danger" @click="removeAbility(index)">✕</button>
                         </div>
-                        <textarea v-model="ability.description"></textarea>
+                        <textarea v-model="ability.description" :key="ability._link?.flashes ?? 0" :class="{ 'edit-flash': ability._link?.flashes }"></textarea>
+                        <div v-if="ability._link" class="edit-inline" :data-testid="`attack-link-Traits-${index}`">
+                            <label class="edit-inline__label">Built on
+                                <select class="edit-inline__select" :value="ability._link.ability ?? (ability._link.none ? 'none' : '')"
+                                    :data-testid="`attack-ability-Traits-${index}`" @change="setAbility(ability, $event.target.value)">
+                                    <option v-if="!ability._link.ability && !ability._link.none" value="" disabled>pick one</option>
+                                    <option v-for="a in ABILITIES" :key="a" :value="a">{{ a }}</option>
+                                    <option value="none">none</option>
+                                </select>
+                            </label>
+                            <span v-if="ability._link.note" :key="ability._link.flashes" class="edit-inline__note edit-flash" :data-testid="`attack-note-Traits-${index}`">{{ ability._link.note }}</span>
+                        </div>
+                        <p v-for="f in findingsFor('Traits', ability)" :key="f.message" class="edit-inline edit-inline__msg"
+                            :data-testid="`entry-finding-Traits-${index}`">{{ f.message }}
+                            <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="ability.description = fixDamageAverages(ability.description)">Set to {{ f.expected }}</button></p>
                     </li>
                     <button class="add-button" @click="addAbility">+ Add Ability</button>
                 </div>
@@ -187,7 +210,21 @@
                             </button>
                             <button class="entry-btn entry-btn--danger" @click="removeAction(index)">✕</button>
                         </div>
-                        <textarea v-model="action.description"></textarea>
+                        <textarea v-model="action.description" :key="action._link?.flashes ?? 0" :class="{ 'edit-flash': action._link?.flashes }"></textarea>
+                        <div v-if="action._link" class="edit-inline" :data-testid="`attack-link-Actions-${index}`">
+                            <label class="edit-inline__label">Built on
+                                <select class="edit-inline__select" :value="action._link.ability ?? (action._link.none ? 'none' : '')"
+                                    :data-testid="`attack-ability-Actions-${index}`" @change="setAbility(action, $event.target.value)">
+                                    <option v-if="!action._link.ability && !action._link.none" value="" disabled>pick one</option>
+                                    <option v-for="a in ABILITIES" :key="a" :value="a">{{ a }}</option>
+                                    <option value="none">none</option>
+                                </select>
+                            </label>
+                            <span v-if="action._link.note" :key="action._link.flashes" class="edit-inline__note edit-flash" :data-testid="`attack-note-Actions-${index}`">{{ action._link.note }}</span>
+                        </div>
+                        <p v-for="f in findingsFor('Actions', action)" :key="f.message" class="edit-inline edit-inline__msg"
+                            :data-testid="`entry-finding-Actions-${index}`">{{ f.message }}
+                            <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="action.description = fixDamageAverages(action.description)">Set to {{ f.expected }}</button></p>
                     </li>
                 </div>
                 <div v-if="loadingActions">
@@ -232,7 +269,21 @@
                                     <button class="entry-btn entry-btn--danger"
                                         @click="removeLegendaryAction(index)">✕</button>
                                 </div>
-                                <textarea v-model="action.description"></textarea>
+                                <textarea v-model="action.description" :key="action._link?.flashes ?? 0" :class="{ 'edit-flash': action._link?.flashes }"></textarea>
+                                <div v-if="action._link" class="edit-inline" :data-testid="`attack-link-Legendary Actions-${index}`">
+                                    <label class="edit-inline__label">Built on
+                                        <select class="edit-inline__select" :value="action._link.ability ?? (action._link.none ? 'none' : '')"
+                                            :data-testid="`attack-ability-Legendary Actions-${index}`" @change="setAbility(action, $event.target.value)">
+                                            <option v-if="!action._link.ability && !action._link.none" value="" disabled>pick one</option>
+                                            <option v-for="a in ABILITIES" :key="a" :value="a">{{ a }}</option>
+                                            <option value="none">none</option>
+                                        </select>
+                                    </label>
+                                    <span v-if="action._link.note" :key="action._link.flashes" class="edit-inline__note edit-flash" :data-testid="`attack-note-Legendary Actions-${index}`">{{ action._link.note }}</span>
+                                </div>
+                                <p v-for="f in findingsFor('Legendary Actions', action)" :key="f.message" class="edit-inline edit-inline__msg"
+                                    :data-testid="`entry-finding-Legendary Actions-${index}`">{{ f.message }}
+                                    <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="action.description = fixDamageAverages(action.description)">Set to {{ f.expected }}</button></p>
                             </li>
                             <button class="add-button" @click="addLegendaryAction">+ Add Legendary Action</button>
                         </div>
@@ -314,7 +365,9 @@ import { generateGptResponse, isDegradedMode } from "@/util/ai-client.mjs";
 // All edit re-rolls (single-entry and whole-section) run through the engine:
 // budget-constrained skeletons + lint, replacing the template-based
 // statblock-edit-prompts path entirely.
-import { rerollEntry, rerollSection } from "@/tools/statblock-generator/format-2024/generate.mjs";
+import { rerollEntry, rerollSection, fromLegacyModel } from "@/tools/statblock-generator/format-2024/generate.mjs";
+import { balanceCheck } from "@/tools/statblock-generator/format-2024/balance-check.mjs";
+import { hpFixes, inferAbilities, relinkText, parseHpLine, formatHpLine, fixDamageAverages, placeOf2014, clampScore, ABILITIES } from "@/tools/statblock-generator/format-2024/edit-help.mjs";
 import StatblockSkeletonPtOne from './StatblockSkeletonPtOne.vue';
 import StatblockSkeletonPtTwo from './StatblockSkeletonPtTwo.vue';
 import StatblockAbilitiesSkeleton from './skeletons/StatblockAbilitiesSkeleton.vue';
@@ -467,9 +520,76 @@ const clearLegendaryActions = () => {
     editedLegendaryActions.value = []; // Clear all legendary actions
 };
 
+// ---------------------------------------------------------------- edit mode helps (Part E; edit-help.mjs)
+// the edit copy as a 2014 sheet, for the same check the sheet bar runs
+const legacyNow = () => ({
+    ...editedMonster.value,
+    attributes: editedAttributes.value.map((x) => `${x.stat} ${x.base} (${calculateModifier(x.base) >= 0 ? '+' : ''}${calculateModifier(x.base)})`).join(', '),
+    abilities: editedAbilities.value, actions: editedActions.value, legendary_actions: editedLegendaryActions.value,
+});
+const editCheck = computed(() => {
+    if (!isEditing.value) return null;
+    try { return balanceCheck(legacyNow(), { edition: '2014' }); } catch { return null; }
+});
+const scoreOf = (ability) => clampScore(editedAttributes.value.find((x) => x.stat === ability)?.base ?? 10);
+const hpFinding = computed(() => editCheck.value?.arithmetic?.find((f) => f.rule === 'hp-formula') ?? null);
+const hpFix = computed(() => {
+    if (!hpFinding.value) return null;
+    const line = parseHpLine(editedMonster.value.hit_points);
+    return line ? hpFixes({ hp: line.hp, formula: line.formula, conMod: calculateModifier(scoreOf('CON')) }) : null;
+});
+const applyHp = (fix) => { editedMonster.value.hit_points = formatHpLine(fix); };
+const findingsFor = (group, row) => {
+    const at = placeOf2014(group, row);
+    return (editCheck.value?.arithmetic ?? []).filter((f) => f.loc?.section === at.section && f.loc?.entry === at.entry);
+};
+let sheetPb = 2;
+const allEditRows = () => [...editedAbilities.value, ...editedActions.value, ...editedLegendaryActions.value];
+function linkAttackRows() {
+    try { sheetPb = Number(fromLegacyModel(legacyNow()).pb) || 2; } catch { sheetPb = 2; }
+    const scores = Object.fromEntries(editedAttributes.value.map((x) => [x.stat, Number(x.base)]));
+    const rows = allEditRows().map((e) => ({ id: e, text: e.description, recorded: e.ability }));
+    const hasSpellcasting = editedAbilities.value.some((e) => /^Spellcasting/i.test(e.name ?? ''));
+    for (const [e, l] of inferAbilities({ rows, scores, pb: sheetPb, hasSpellcasting })) {
+        e._link = { ability: l.ability, none: !!l.none, mod: l.ability ? calculateModifier(scores[l.ability]) : null, userSet: false, note: '', first: null };
+    }
+}
+function noteFor(link, r) {
+    link.first ??= { atk: r.note.atk[0], avg: r.note.avg?.[0] ?? null };
+    const atk = `+${link.first.atk} to +${r.note.atk[1]}`;
+    return r.note.avg ? `${atk}, ${link.first.avg} to ${r.note.avg[1]}` : atk;
+}
+function relinkRow(e, toMod) {
+    const r = relinkText(e.description, { fromMod: e._link.mod, toMod, pb: sheetPb });
+    if (!r) { e._link.note = "This row isn't in the attack form, so its numbers were left as they are."; return; }
+    e.description = r.text;
+    e._link.mod = toMod;
+    e._link.note = noteFor(e._link, r);
+    e._link.flashes = (e._link.flashes ?? 0) + 1; // re-keys the row's box and note, so the change flashes once
+}
+function setAbility(e, value) {
+    if (value === 'none') { Object.assign(e._link, { ability: null, none: true, mod: null, userSet: true }); return; }
+    e._link.ability = value; e._link.none = false; e._link.userSet = true;
+    relinkRow(e, calculateModifier(scoreOf(value)));
+}
+// a linked row follows its ability score as it changes (Part E3); nothing is saved until Save changes
+watch(() => editedAttributes.value.map((x) => x.base).join(','), () => {
+    if (!isEditing.value) return;
+    for (const e of allEditRows()) {
+        if (!e._link?.ability) continue;
+        const toMod = calculateModifier(scoreOf(e._link.ability));
+        if (toMod !== e._link.mod) relinkRow(e, toMod);
+    }
+});
+
 // the sheet bar's Edit calls this (Release 1, Part C); the card keeps its own edit state
 defineExpose({ startEdit: () => enterEditMode(), saveEdit: () => saveChanges(), isEditing });
 const enterEditMode = () => {
+    // the rows are copied, so a working field (or a cancelled edit) never touches the saved monster's own rows
+    editedAbilities.value = editedAbilities.value.map((e) => ({ ...e }));
+    editedActions.value = editedActions.value.map((e) => ({ ...e }));
+    editedLegendaryActions.value = editedLegendaryActions.value.map((e) => ({ ...e }));
+    linkAttackRows();
     isEditing.value = true;
 };
 
@@ -481,9 +601,16 @@ const saveChanges = () => {
 
     // Convert attributes back to the string format before emitting
     editedMonster.value.attributes = editedAttributes.value.map(stat => {
-        const modifier = calculateModifier(stat.base);
-        return `${stat.stat} ${stat.base} (${modifier >= 0 ? '+' : ''}${modifier})`;
+        const base = clampScore(stat.base); // no score below 1 or above 30 is saved
+        const modifier = calculateModifier(base);
+        return `${stat.stat} ${base} (${modifier >= 0 ? '+' : ''}${modifier})`;
     }).join(', ');
+
+    // the user's own choice of ability is kept on the row (Part E3); an inferred one is not written
+    for (const e of [...filteredAbilities, ...filteredActions, ...filteredLegendaryActions]) {
+        if (e._link?.userSet) e.ability = e._link.ability ?? 'none';
+        delete e._link;
+    }
 
     // Update the monster object with filtered lists
     editedMonster.value.abilities = filteredAbilities;
@@ -498,6 +625,7 @@ const saveChanges = () => {
 const cancelChanges = () => {
     isEditing.value = false;
     editedMonster.value = { ...props.monster };
+    editedAbilities.value = props.monster.abilities ? [...props.monster.abilities] : [];
     editedActions.value = [...props.monster.actions];
     editedLegendaryActions.value = props.monster.legendary_actions ? [...props.monster.legendary_actions] : [];
 };
@@ -793,6 +921,40 @@ textarea {
 .input-type {
     width: 100%;
 }
+
+/* Edit mode helps (Part E): a finding beside the row it is about, the hit point fixes, an attack row's ability. */
+.edit-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    margin: 0.4rem 0 0.6rem;
+    font-size: 1.3rem;
+    list-style: none;
+}
+.edit-inline__msg {
+    margin: 0.2rem 0;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--par-radius-sm);
+    background: var(--par-color-verdict-off-bg);
+    color: var(--par-color-verdict-off-text);
+}
+.edit-inline__label { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--par-color-text-secondary); }
+.edit-inline__select {
+    font: inherit;
+    padding: 0.2rem 0.4rem;
+    border: 1px solid var(--par-color-border-strong);
+    border-radius: var(--par-radius-sm);
+    background: var(--par-color-surface);
+    color: var(--par-color-text);
+}
+.edit-inline__note { font-style: italic; color: var(--par-color-text-secondary); }
+/* a row whose numbers just followed its ability score flashes once (the owner, 2 December) */
+.edit-flash { animation: edit-flash 1.2s ease-out; }
+@keyframes edit-flash { from { background-color: var(--par-color-verdict-off-bg); } to { background-color: transparent; } }
+textarea.edit-flash { animation-name: edit-flash-box; }
+@keyframes edit-flash-box { from { background-color: var(--par-color-verdict-off-bg); } to { background-color: var(--par-color-surface); } }
+@media (prefers-reduced-motion: reduce) { .edit-flash { animation: none; } }
 
 .add-button,
 .entry-btn {
