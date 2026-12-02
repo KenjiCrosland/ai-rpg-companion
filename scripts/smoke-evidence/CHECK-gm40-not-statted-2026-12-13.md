@@ -1,4 +1,4 @@
-# Mechanics check — gm40-2026-12-01T22-34-46
+# Mechanics check — gm40-2026-12-02T01-22-10
 
 ## Gate table
 
@@ -144,6 +144,8 @@
 
 ## Mimic (CR 9)
 - bands · SOFT · band: reads CR 7 (print at 9 reads 3–11.5, n=24)
+- derivation · note · dc-float: Actions/Swallow: DC 15 sits one off the derived DC (the chassis ±1 float)
+- derivation · note · dc-float: Actions/Swallow: DC 15 sits one off the derived DC (the chassis ±1 float)
 - donor · note · print-row-exception: Actions/Swallow rides on: seed keyed on the user's words (whole, swallow, swallows, swallowed)
 - donor · note · print-row-exception: Traits/Acidic Gullet rides on: seed from the fallback library — no word of the user's keyed it
 - read: def 5 / off 9 → 7; sustained 60 (3 × Bite); nova none; dmg 60
@@ -287,13 +289,15 @@
 
 ## Crown-Swallower Toad (CR 5, 2014)
 - clean
+- derivation · note · dc-float: Actions/Swallow: DC 14 sits one off the derived DC (the chassis ±1 float)
+- derivation · note · dc-float: Actions/Swallow: DC 14 sits one off the derived DC (the chassis ±1 float)
 - donor · note · print-row-exception: Traits/Bloodied Fury rides on: seed keyed on the user's words (bloodied)
-- read: def 4 / off 4 → 4; sustained 30 (2 × Bite); nova none; dmg 30
+- read: def 4 / off 5 → 4.5; sustained 32 (2 × Bite); nova none; dmg 32
 
 
 ## The scoreboard, judged by the call
 
-**53 request(s) across 27 sheet(s): 32 yes, 7 part, 14 no.**
+**53 request(s) across 27 sheet(s): 32 yes, 8 part, 13 no.**
 
 Where the judge and the engine's ledger disagree (answered = yes, mismatch = part, open = no): 18
 
@@ -305,7 +309,7 @@ Where the judge and the engine's ledger disagree (answered = yes, mismatch = par
 - Warden Halvek · "a lantern that shows the truth" — engine answered (Aura of Truth), judge part (Aura of Truth) — only prevents deliberate lies in an aura; it does not show or reveal the truth
 - Gorrak Splitjaw · "Has a pet hyena that fights next to him" — engine answered (Snarling Command), judge no — pet hyena that fights next to him
 - Gorrak Splitjaw · "Gets a free bite when he drops someone" — engine mismatch (Free Bite), judge no (Free Bite) — free bite triggered by dropping someone
-- Scroll-Fed Familiar · "but it's been eating spell scrolls for 50 years" — engine answered (Fifty-Year Purging), judge no — does not eat spell scrolls; only name/action title hints at it
+- Scroll-Fed Familiar · "but it's been eating spell scrolls for 50 years" — engine answered (Fifty-Year Purging), judge part (Fifty-Year Purging) — eating spell scrolls
 - Captain Iress Vane · "swings on ropes" — engine answered (Quarterdeck Footing), judge part (Quarterdeck Footing) — actual swinging or rope movement; it only climbs/clings to rigging
 - Bleeding Cuttings Vine · "restrained while grappled" — engine open, judge yes (Thorned Tendril)
 - Oathfallen Reeve · "lance attack does extra 3d8 on a charge" — engine answered (Great Weapon Master), judge part (Lance) — no charge trigger; extra damage is 4d6 always, not 3d8 on a charge

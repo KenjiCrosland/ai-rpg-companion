@@ -1,4 +1,4 @@
-# Mechanics check — sweep-2026-12-01T22-36-57
+# Mechanics check — sweep-2026-12-02T01-24-12
 
 ## Gate table
 
