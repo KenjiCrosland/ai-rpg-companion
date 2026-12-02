@@ -1,0 +1,191 @@
+# Work order: the generator builds to the cards the balance check cites (Fable to Opus, 2 December)
+
+**Do not start until the owner says go.** This changes the numbers every generated monster is built from, so
+both forties are re-recorded. The owner approved the change on 2 December ("good with all 5"); two points
+below are marked as waiting for the owner's answer.
+
+Read first: `scripts/smoke-evidence/MEASURE-balance-expected-values-2026-12-02.md` (what the check compares
+against, and the measurements this order rests on), and the header of
+`src/tools/statblock-generator/reskin/card-budgets.mjs`.
+
+## 1. Why
+
+The balance check on the page now says what is typical at each CR
+(`src/data/expected-values.json`): SRD medians where a CR has 10 or more monsters, Blog of Holding's
+business card for the edition below that. The generator builds every monster from `cardBudget`, and
+`cardBudget` does not match those cards. So a freshly generated monster can read "well under" before
+anyone has edited it.
+
+Measured on the recorded forties, the share of generated sheets inside the band on every stat:
+
+| | Rich CRs | Sparse CRs |
+|---|---|---|
+| 2024 | 17 of 23 | 20 of 23 |
+| 2014 | 16 of 20 | **5 of 14** |
+
+## 2. What is true today (measured 2 December)
+
+**`cardBudget` against the cards:**
+
+| | `cardBudget` today | The card |
+|---|---|---|
+| 2024 damage per round | 7.5 × CR, rounded up to 5 (CR 21+: 150 + 12.5 per CR above 20) | 6 + 6 × CR at CR 2 and up; legendary monsters and young dragons 25% more |
+| 2024 armor class | `floor(15 + CR/4)` at CR 1 and up | 14 + CR/3 |
+| 2024 below CR 2 | AC 14 (15 at CR 1), attack +4, DC 11, damage 2 / 4 / 6 / 8 / 10 | the card's own rows (table in Part A) |
+| 2014 AC, attack, DC | the DMG table (`challengeRatings.json`) | AC 13 + CR/3, attack 4 + CR/2, DC 11 + CR/2 |
+| 2014 damage | the DMG table's band middle | 1 / 3 / 5 / 8 below CR 1; 5 + 5 × CR to CR 7; 5 × CR above |
+| 2014 hit points | print's median (`hpAim2014`) | 3 × damage |
+
+- The 7.5 rate is the 2024 post's first formula, which the post itself marks as replaced in v2. It equals
+  the v2 legendary rate.
+- **The v2 damage matches published monsters where there are enough to say.** `cr-table.json`'s corpus
+  medians (`dpr_target`, source "corpus"):
+
+  | CR | Published median | v2 card | Engine today |
+  |---|---|---|---|
+  | 1 | 12 | 12 | 10 |
+  | 2 | 16 | 18 | 15 |
+  | 3 | 28 | 24 | 25 |
+  | 5 | 34 | 36 | 40 |
+  | 8 | 56 | 54 | 60 |
+
+- **The 2014 attack bonus is the big gap.** The DMG table gives +7 at CR 10 and +10 at CR 20; the 2018 card
+  gives +9 and +14; print's own CR 9 median is +10. Six of the nine 2014 misses at sparse CRs are attack
+  bonus or save DC.
+- **After the switch, the cards agree with the check at every rich CR and stat except one:** save DC at
+  CR 5 (card 13, published median 15, band ±1), in both editions. See Part E.
+
+**The linter's band rules need no change (the brief's step 5 is dropped).** `hp-band`, `ac-band`,
+`attack-band` and `dc-band` compare a sheet with its *own budget* (`chassis` in `lint.mjs`), not with what
+is typical. Pointing them at typical values would "correct" a brute's extra hit points away. The reskin
+pipeline also calls `lintStatblock` without a chassis (`reskin/generate.mjs`, two calls), so those rules
+do not fire there at all.
+
+**Who reads `cardBudget`:** `scale.mjs` (`scaleDonor`), `reskin/generate.mjs` (three places),
+`checker.mjs` (the checker's own aim), `withinBudget`, and comments in `donors.mjs` that quote its numbers.
+
+## 3. Part A: the 2024 budget is the v2 card
+
+In `cardBudget` (no `edition`, or 2024):
+
+- **Damage per round:** 6 + 6 × CR at CR 2 and up, at every CR including 21 and above. No rounding: the
+  values are whole numbers. The boost for `legendary` or `dragon` stays as it is today, applied to the new
+  base: 25% more, or the CR 13 to 17 shape (20% fewer hit points, 45% more damage), rounded up to 5.
+- **Armor class:** `Math.round(14 + CR/3)` at CR 2 and up. This undoes the reviewer's rider that kept CR 20
+  at AC 20; the owner's ruling of 2 December takes the card, so CR 20 is AC 21.
+- **Below CR 2, the card's rows as the owner transcribed them:**
+
+  | CR | AC | HP | Attack | Damage | DC |
+  |---|---|---|---|---|---|
+  | 0 | 13 | 3 | +2 | 1 | 9 |
+  | 1/8 | 13 | 9 | +3 | 3 | 10 |
+  | 1/4 | 13 | 15 | +3 | 6 | 10 |
+  | 1/2 | 14 | 24 | +4 | 9 | 11 |
+  | 1 | 14 | 30 | +4 | 12 | 11 |
+
+- **Hit points, attack bonus and save DC at CR 2 and up do not change.** That includes the engine's own
+  +5 hit points per CR above 17, which tracks print.
+- **One copy of the card.** `format-2024/expected-values.mjs` already holds these formulas as `cardTypical`.
+  `cardBudget` and `cardTypical` must not each keep a private copy: move the 2024 card's rows and formulas
+  to one place both import. Damage is not in `cardTypical` today; add it there.
+- Rewrite the header comment of `card-budgets.mjs` to the v2 card, with the post's link.
+
+## 4. Part B: the 2014 budget is the 2018 card
+
+In `cardBudget(cr, { edition: '2014' })`:
+
+- **Armor class, attack bonus and save DC** from the 2018 card: `Math.round(13 + CR/3)`,
+  `4 + floor(CR/2)`, `11 + floor(CR/2)`.
+- **Damage per round** from the 2018 card: 1, 3, 5 and 8 at CR 0, 1/8, 1/4 and 1/2; 5 + 5 × CR from CR 1 to
+  7; 5 × CR above. The legendary boost applies as today. **This reverses the owner's ruling of 2 October**
+  (the comment above `dmgRow`: the DMG table was chosen because a CR 10 horseman sustained 38 against the
+  DMG's 63 to 68). It waits for the owner's answer; see section 9. Build it behind one switch so either
+  answer is a one-line change, and report both.
+- **Hit points stay print's median** (`hpAim2014`). It is measured print, it equals the check's typical at
+  rich CRs, and the 2018 card's hit points run far below print at high CRs (CR 24: 360 against the Ancient
+  Red Dragon's 546).
+- The same single-copy rule as Part A.
+
+## 5. Part C: re-record both forties
+
+Every prompt that carries a budget number changes, so the tapes will not replay.
+
+- Before touching the code, save the current blocks and checker output of both forties as the "before".
+- Re-record `gm40` and `sweep` whole, and install the tapes under the directory names the specs already
+  read (`gm40-2026-11-25`, `baseline-2026-11-25`), as earlier rounds did.
+- Then both must replay exactly from the new tapes.
+- Launch each recording in its own background call. Do not edit `src/` while one runs.
+
+## 6. Part D: what to measure and report
+
+1. **The budget table, before and after,** for both editions at CR 0, 1/8, 1/4, 1/2, 1, 2, 5, 8, 10, 13,
+   15, 17, 20, 24 and 30: hit points, AC, attack, DC, damage, and the legendary damage.
+2. **The generated sample** (`GENERATED_SAMPLE` in `balance-check.spec.js`), before and after. Expected:
+   2014 sparse rises from 5 of 14 to at least 10 of 14; no other cell falls by more than one sheet.
+3. **The checker's failing sheets** on both forties, before and after, by name. Read "before" off the saved
+   run (the last report had GM forty 8, canary 0).
+4. **2014 sustained damage,** for the Part B switch: each 2014 sheet's sustained damage per round and its
+   summed damage, under the DMG budget and under the card budget, beside its CR.
+5. **Both forties' blocks files and checker files,** committed for the read. Opus reports mechanism
+   numbers; the verdict on whether the sheets are better is Fable's and the owner's.
+
+## 7. Part E: save DC at CR 5 (waiting for the owner)
+
+After Parts A and B, a generated CR 5 monster with a saving throw is built at DC 13. Published CR 5
+monsters sit at 15 in both editions, and the band is ±1, so the page will say "Well under (2)" on every
+such sheet. CR 5 is one of the most used CRs. The owner's choice is in section 9. Until it is answered,
+build nothing here and list the affected sheets in the report.
+
+## 8. Tests
+
+Return values and data, never prompt text or copy.
+
+1. **The card, by value:** `cardBudget` at each CR in Part D's list equals the card's rows and formulas,
+   written out as numbers in the test (not by calling the shared formula).
+2. **One copy:** the check's typical at a sparse CR equals `cardBudget` at that CR for hit points (2024),
+   AC, attack and DC. The one allowed difference: 2024 hit points at CR 18 to 20, where the engine adds 5 per
+   CR above 17 (at most 5% over the card, inside the band).
+3. **What must not move:** 2024 hit points, attack and DC at CR 2 and up equal today's values.
+4. **The legendary boost** on the new base, including the CR 13 to 17 shape.
+5. **Existing pins.** Specs that pin a budget-derived number (donor laws, scale, checker aims) will go red.
+   Update a pin only where the new value follows from the card; list every pin changed and why. A test that
+   fails for another reason is a stop.
+6. **The generated sample and the calibration pins** in `balance-check.spec.js`, re-measured.
+7. Prove each new test by breaking the thing it names.
+
+## 9. Waiting for the owner
+
+1. **Save DC at CR 5.** Either the generator builds DC 15 at CR 5, because the card sits outside the
+   check's band there (generated CR 5 monsters would then have a DC one higher than CR 6's 14), or it is
+   left and the page says "Well under (2)". Fable's suggestion: build to 15.
+2. **2014 damage.** Either the 2018 card (CR 10: 50), reversing the 2 October ruling, or the DMG table
+   (CR 10: 66) as now. The card pairs lower damage with a higher attack bonus. Keeping DMG damage while
+   raising the attack bonus by 2 makes 2014 monsters hit harder than either source intends. Fable's
+   suggestion: the card.
+
+## 10. How it is judged
+
+- `npx jest src/tools/statblock-generator src/util --maxWorkers=2 --silent`, `npm run build`,
+  `npm run test:e2e:mocked`.
+- Both forties replay exactly from the new tapes.
+- Section 6's five reports.
+- The release gate's three questions, read off the new blocks by Fable and the owner: will it wreck a
+  table, does the page tell the truth, did we break anything.
+
+## 11. Stop and report instead of pressing on if
+
+1. A 2024 sheet at CR 2 or above changes its hit points, attack bonus or save DC budget.
+2. The checker's failing count rises by more than two on either forty, or any sheet newly fails as too hot.
+3. More than a handful of existing tests need a judgment call, as opposed to a pin that follows from the card.
+4. A donor's own law (`dprScale`, `hp_scale`, a floor) stops holding under the new budget. Report the donor
+   and the law; do not retune it.
+5. Anything here seems to need a word list.
+
+## 12. Known limits of the check, not in this order
+
+- **CR 0:** 8 of 28 published 2024 monsters and 16 of 48 in 2014 are inside on every stat. A percent band
+  around 3 hit points is 2 to 4.
+- **2014 at CR 21 and up:** 1 of 12 published monsters is inside. The 2018 card runs below print there
+  (save DC is over on 9 of 12).
+- **Across all CRs,** about 6 in 10 published monsters are inside on every stat (2024: 194 of 329).
+- **Not built:** Defense, Offense and Overall; damage per round on the page; "Judged as" (Release 2).

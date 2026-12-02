@@ -238,7 +238,10 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   the page work, Release 1 of the maker brief (report:
   `scripts/smoke-evidence/HANDOFF-relaunch-release-1-report-2026-12-13.md`): the check line against the
   middle 80% of published monsters, the new first screen with its counter, the sheet bar, and loading
-  messages on both editions. No sheet changed. No work order is open.
+  messages on both editions. No sheet changed. The same day the check moved to per-CR expected values (SRD
+  medians at 10 or more monsters, Blog of Holding's cards below;
+  `scripts/smoke-evidence/MEASURE-balance-expected-values-2026-12-02.md`). The open work order moves the
+  generator to those cards: `plans/HANDOFF-generator-to-the-cards-2026-12-02.md`.
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
   name-match deletion (the owner has agreed it goes). The full list is section 6d of the 13 December report.
