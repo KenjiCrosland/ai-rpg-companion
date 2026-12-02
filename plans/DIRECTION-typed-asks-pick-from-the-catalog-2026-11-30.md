@@ -240,10 +240,12 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   middle 80% of published monsters, the new first screen with its counter, the sheet bar, and loading
   messages on both editions. No sheet changed. The same day the check moved to per-CR expected values (SRD
   medians at 10 or more monsters, Blog of Holding's cards below;
-  `scripts/smoke-evidence/MEASURE-balance-expected-values-2026-12-02.md`). Two work orders are open, independent of each other:
-  `plans/HANDOFF-check-badges-and-edit-help-2026-12-02.md` (page only: damage on the check, the three badges,
-  edit-mode help) and `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` (the generator builds to those cards;
-  both forties re-recorded).
+  `scripts/smoke-evidence/MEASURE-balance-expected-values-2026-12-02.md`). The page order that followed is done (report:
+  `scripts/smoke-evidence/HANDOFF-check-badges-and-edit-help-report-2026-12-02.md`): damage per round on the check,
+  Defense / Offense / Overall (on target for 86% of published 2024 monsters and 77% of 2014 ones, with attack bonus
+  and save DC normal within 2 by the owner's ruling), CR 0 unflagged, and edit-mode help on both cards. The open work
+  order moves the generator to those cards: `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` (both forties
+  re-recorded).
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
   name-match deletion (the owner has agreed it goes). The full list is section 6d of the 13 December report.

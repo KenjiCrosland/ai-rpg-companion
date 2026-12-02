@@ -148,16 +148,48 @@ editions (proficiency bonus rises to +3 at CR 5, which the card's straight line 
 
 ## 7b. Part F: the sheet records its attack ability (the owner's question, 2 December)
 
-The page's edit mode will let an attack follow its ability score
-(`HANDOFF-check-badges-and-edit-help-2026-12-02.md`, E3). Today no saved sheet says which ability its
-attacks use (0 of 80 recorded sheets), though the engine sets a striker stat while it builds.
+The page's edit mode lets an attack follow its ability score (built 2 December; report:
+`scripts/smoke-evidence/HANDOFF-check-badges-and-edit-help-report-2026-12-02.md`, E3). Today no saved sheet says
+which ability its attacks use (0 of 80 recorded sheets), though the engine sets a striker stat while it builds. The
+page infers it by arithmetic (116 of 119 rows on the recorded sheets) and reads a recorded one first.
 
-- Save it on the finished sheet, in both editions' saved shapes, as declared data: the ability each attack
-  row was built on. One field, read by the page; agree its name with the page order if that has been built.
+- Save it on the finished sheet, in both editions' saved shapes, as declared data: **`ability` on each attack row**
+  (`'STR'` to `'CHA'`, or `'none'`), the field the page already reads and writes (`format-2024/edit-help.mjs`).
+  On a 2014 sheet it sits on the `actions` / `abilities` / `legendary_actions` row object.
 - It is saved from what the engine decided, never worked out afterwards from the text.
 - This adds a field to every sheet, which is why it rides with this order's re-record.
 - Test: on a generated sheet, each attack row's recorded ability explains its attack bonus and flat damage
   bonus by arithmetic.
+
+## 7c. Also from the page order (2 December)
+
+- **The 2014 spell read.** `reskin/damage-read.mjs` (moved there unchanged from `checker.mjs`) prices a 2024
+  "1/Day: Fireball" line but not a 2014 spell list by slot, so the 2014 Mage reads 4 damage a round off its dagger.
+  The page now says "not enough info yet" for such a caster. Pricing a 2014 slot list is a change to a read that
+  generation shares; if this order touches the 2014 damage budget, consider it here, and replay before and after.
+- **`ATTACK_BONUS_RX`** (`lint.mjs`) now accepts up to two asterisks after "Attack:", for an SRD 5.1 typo. Both forties
+  replayed exactly after it.
+
+## 7d. PARKED FOR THIS ORDER (the owner, 2 December: "I do want us to not forget what to do in the parked todos for generator")
+
+The page moved ahead of the engine on these; each changes what generation reads, so each waits for this order's
+re-record. Do them here, or name in the report why one was left.
+
+1. **One damage read: the best three rounds.** The page reads damage per round as the best three rounds of a fight,
+   spells included (`format-2024/spell-damage.mjs`, `bestThreeRounds`). The engine's offense read (`sustainedOf` in
+   `reskin/damage-read.mjs`, used by the checker during generation) still prices one limited ability and only a 2024
+   "N/Day" spell line. Make `bestThreeRounds` the one read and retire the other, so the checker and the page agree.
+   Two differences to expect, both measured on 2 December:
+   - **Legendary monsters read higher.** Legendary damage is added to a breath or spell round too; the old read let the
+     breath replace it. 2024 adult dragons gain about 15 to 20%.
+   - **2014 casters become readable.** The 2014 Mage reads 61 a round (Cone of Cold and two Fireballs) instead of 4.
+2. **One spell table.** `src/data/spell-damage.json` (35 spells, per edition, from the SRD API corrected by hand) and
+   the engine's `SPELL_DAMAGE_AVG` (20 spells, `reskin/damage-read.mjs`) disagree in two places: Ice Knife (12 against
+   12.5) and 2024 Ice Storm (23 against 25). The engine also uses `SPELL_UPCAST` for picks. Merge to one table the
+   engine and the page both read; replay to see which picks move.
+3. **The sheet records each attack's ability** (Part F, 7b): the field `ability`.
+4. **Known limit to look at:** a 2014 save DC at CR 21 and up reads high on published monsters, because their highest
+   DC is a legendary action's.
 
 ## 8. Tests
 
