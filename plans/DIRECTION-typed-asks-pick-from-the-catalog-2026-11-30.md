@@ -234,9 +234,11 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   note under the card names 26 of the 36 requests the final judge did not pass, and a typed size survives a
   printed body away from print's CR. Then the spot-check fixes (report:
   `scripts/smoke-evidence/HANDOFF-spot-fixes-report-2026-12-13.md`): the note reads "Missing from this sheet",
-  the long-rest disease needs CR 3, no sentence is cut mid-word, and a reaction says who sets it off. The
-  open work order is page work:
-  `plans/HANDOFF-generator-relaunch-release-1-2026-12-13.md` (Release 1 of the maker brief).
+  the long-rest disease needs CR 3, no sentence is cut mid-word, and a reaction says who sets it off. Then
+  the page work, Release 1 of the maker brief (report:
+  `scripts/smoke-evidence/HANDOFF-relaunch-release-1-report-2026-12-13.md`): the check line against the
+  middle 80% of published monsters, the new first screen with its counter, the sheet bar, and loading
+  messages on both editions. No sheet changed. No work order is open.
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
   name-match deletion (the owner has agreed it goes). The full list is section 6d of the 13 December report.
