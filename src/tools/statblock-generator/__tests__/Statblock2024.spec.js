@@ -123,7 +123,9 @@ describe('Statblock2024', () => {
 
     const enterEdit = async (monster, props = {}) => {
       const wrapper = mount(Statblock2024, { props: { monster, premium: true, ...props } });
-      await wrapper.find('[data-testid="edit-statblock"]').trigger('click');
+      // Edit moved to the sheet bar above the card (Release 1); the bar calls the card's exposed `startEdit`
+      wrapper.vm.startEdit();
+      await wrapper.vm.$nextTick();
       return wrapper;
     };
 
@@ -147,17 +149,15 @@ describe('Statblock2024', () => {
       expect(saved.initiative_score).toBe(12);
     });
 
-    test('band hints appear for off-budget numbers and do not block saving', async () => {
+    // THE HINTS READ THE BALANCE CHECK (Release 1, Part A): the official Aboleth sits inside the published middle
+    // 80% at CR 10 on all four stats, so it shows none; an AC no published CR 10 monster has does show, live.
+    test('band hints follow the published check, update as values change, and do not block saving', async () => {
       const wrapper = await enterEdit(engineMonster());
-      // The official Aboleth's Mucus Cloud (DC 14) sits under the controller
-      // CR 10 budget (17) — surfaced by the per-instance dc-band check
-      // (batch 12); the max-only check masked it. Advisory, never blocking.
-      expect(wrapper.find('[data-testid="band-hints"]').text()).toContain('DC');
-      expect(wrapper.find('[data-testid="band-hints"]').text()).not.toContain('AC');
-      await wrapper.find('[data-testid="edit-ac"]').setValue(25); // controller CR 10 budget is 17
-      expect(wrapper.find('[data-testid="band-hints"]').text()).toContain('AC');
+      expect(wrapper.find('[data-testid="band-hints"]').exists()).toBe(false);
+      await wrapper.find('[data-testid="edit-ac"]').setValue(25);
+      expect(wrapper.findAll('[data-testid="band-hints"] .sb24-edit__hint')).toHaveLength(1); // the AC alone
       await wrapper.find('[data-testid="save-edit"]').trigger('click');
-      expect(wrapper.emitted('update-monster')[0][0].ac).toBe(25); // hint, not a block
+      expect(wrapper.emitted('update-monster')[0][0].ac).toBe(25); // a hint, not a block
     });
 
     test('entries can be edited, added, and removed', async () => {

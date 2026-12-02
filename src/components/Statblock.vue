@@ -268,19 +268,12 @@
         </div>
         <div v-else-if="monster && !loadingPart2 && !readonly" class="card-footer-bar">
             <div class="card-footer-bar__actions">
-                <CardFooterAction data-testid="edit-statblock" @click="enterEditMode">
-                    <template #icon>✏️</template>
-                    Edit
-                </CardFooterAction>
+                <!-- Edit, Use in encounter and Export moved to the sheet bar above the card (Release 1, Part C). -->
                 <CardFooterAction @click="$emit('move-to-folder')">
                     <template #icon>📁</template>
                     Move to folder
                 </CardFooterAction>
 
-                <CardFooterAction @click="$emit('use-in-encounter')">
-                    <template #icon>⚔️</template>
-                    Use in Encounter
-                </CardFooterAction>
 
                 <CardFooterAction @click="$emit('create-npc')">
                     <template #icon>👤</template>
@@ -292,10 +285,6 @@
                     Regenerate
                 </CardFooterAction>
 
-                <CardFooterAction @click="$emit('toggle-export')">
-                    <template #icon>📤</template>
-                    Export
-                </CardFooterAction>
             </div>
 
             <CardFooterAction @click="$emit('delete')" variant="danger" data-testid="delete-statblock">
@@ -478,6 +467,8 @@ const clearLegendaryActions = () => {
     editedLegendaryActions.value = []; // Clear all legendary actions
 };
 
+// the sheet bar's Edit calls this (Release 1, Part C); the card keeps its own edit state
+defineExpose({ startEdit: () => enterEditMode(), saveEdit: () => saveChanges(), isEditing });
 const enterEditMode = () => {
     isEditing.value = true;
 };

@@ -1,0 +1,1387 @@
+{
+ "2014": {
+  "monsters": 232,
+  "rich_crs": [
+   "1/4",
+   "1/2",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "widths": {
+   "hp": {
+    "low": 0.6,
+    "high": 1.41,
+    "unit": "ratio",
+    "n": 144
+   },
+   "ac": {
+    "low": -3,
+    "high": 4,
+    "unit": "points",
+    "n": 144
+   },
+   "atk": {
+    "low": -1,
+    "high": 1,
+    "unit": "points",
+    "n": 141
+   },
+   "dc": {
+    "low": -1,
+    "high": 1,
+    "unit": "points",
+    "n": 73
+   }
+  },
+  "by_cr": {
+   "0": {
+    "source": "card",
+    "n": 5,
+    "monsters": [
+     "Awakened Shrub",
+     "Commoner",
+     "Homunculus",
+     "Lemure",
+     "Shrieker"
+    ],
+    "typical": {
+     "ac": 13,
+     "hp": 3,
+     "atk": 4,
+     "dc": 11
+    }
+   },
+   "1": {
+    "source": "srd",
+    "n": 14,
+    "monsters": [
+     "Animated Armor",
+     "Brass Dragon Wyrmling",
+     "Bugbear",
+     "Copper Dragon Wyrmling",
+     "Death Dog",
+     "Dryad",
+     "Duergar",
+     "Ghoul",
+     "Harpy",
+     "Hippogriff",
+     "Imp",
+     "Quasit",
+     "Specter",
+     "Spy"
+    ],
+    "typical": {
+     "hp": 22,
+     "ac": 13,
+     "atk": 4,
+     "dc": 11
+    }
+   },
+   "2": {
+    "source": "srd",
+    "n": 33,
+    "monsters": [
+     "Ankheg",
+     "Awakened Tree",
+     "Azer",
+     "Bandit Captain",
+     "Berserker",
+     "Black Dragon Wyrmling",
+     "Bronze Dragon Wyrmling",
+     "Centaur",
+     "Cult Fanatic",
+     "Druid",
+     "Ettercap",
+     "Gargoyle",
+     "Gelatinous Cube",
+     "Ghast",
+     "Gibbering Mouther",
+     "Green Dragon Wyrmling",
+     "Grick",
+     "Griffon",
+     "Merrow",
+     "Mimic",
+     "Minotaur Skeleton",
+     "Nothic",
+     "Ochre Jelly",
+     "Ogre",
+     "Ogre Zombie",
+     "Pegasus",
+     "Priest",
+     "Rug of Smothering",
+     "Sea Hag",
+     "Silver Dragon Wyrmling",
+     "Wererat",
+     "White Dragon Wyrmling",
+     "Will-o'-Wisp"
+    ],
+    "typical": {
+     "hp": 45,
+     "ac": 13,
+     "atk": 5,
+     "dc": 12
+    }
+   },
+   "3": {
+    "source": "srd",
+    "n": 20,
+    "monsters": [
+     "Basilisk",
+     "Bearded Devil",
+     "Blue Dragon Wyrmling",
+     "Doppelganger",
+     "Gold Dragon Wyrmling",
+     "Green Hag",
+     "Hell Hound",
+     "Knight",
+     "Manticore",
+     "Minotaur",
+     "Mummy",
+     "Nightmare",
+     "Owlbear",
+     "Phase Spider",
+     "Spectator",
+     "Veteran",
+     "Werewolf",
+     "Wight",
+     "Winter Wolf",
+     "Yeti"
+    ],
+    "typical": {
+     "hp": 58,
+     "ac": 14,
+     "atk": 5,
+     "dc": 12
+    }
+   },
+   "4": {
+    "source": "srd",
+    "n": 12,
+    "monsters": [
+     "Banshee",
+     "Black Pudding",
+     "Chuul",
+     "Couatl",
+     "Ettin",
+     "Flameskull",
+     "Ghost",
+     "Lamia",
+     "Red Dragon Wyrmling",
+     "Succubus/Incubus",
+     "Wereboar",
+     "Weretiger"
+    ],
+    "typical": {
+     "hp": 85,
+     "ac": 13,
+     "atk": 5,
+     "dc": 13
+    }
+   },
+   "5": {
+    "source": "srd",
+    "n": 22,
+    "monsters": [
+     "Air Elemental",
+     "Barbed Devil",
+     "Bulette",
+     "Earth Elemental",
+     "Fire Elemental",
+     "Flesh Golem",
+     "Gladiator",
+     "Gorgon",
+     "Half-Red Dragon Veteran",
+     "Hill Giant",
+     "Night Hag",
+     "Otyugh",
+     "Roper",
+     "Salamander",
+     "Shambling Mound",
+     "Troll",
+     "Unicorn",
+     "Vampire Spawn",
+     "Water Elemental",
+     "Werebear",
+     "Wraith",
+     "Xorn"
+    ],
+    "typical": {
+     "hp": 102,
+     "ac": 15,
+     "atk": 7,
+     "dc": 15
+    }
+   },
+   "6": {
+    "source": "srd",
+    "n": 10,
+    "monsters": [
+     "Chimera",
+     "Cyclops",
+     "Drider",
+     "Invisible Stalker",
+     "Mage",
+     "Medusa",
+     "Vrock",
+     "Wyvern",
+     "Young Brass Dragon",
+     "Young White Dragon"
+    ],
+    "typical": {
+     "hp": 114,
+     "ac": 15,
+     "atk": 7,
+     "dc": 15
+    }
+   },
+   "7": {
+    "source": "card",
+    "n": 5,
+    "monsters": [
+     "Oni",
+     "Shield Guardian",
+     "Stone Giant",
+     "Young Black Dragon",
+     "Young Copper Dragon"
+    ],
+    "typical": {
+     "ac": 15,
+     "hp": 120,
+     "atk": 7,
+     "dc": 14
+    }
+   },
+   "8": {
+    "source": "card",
+    "n": 9,
+    "monsters": [
+     "Assassin",
+     "Chain Devil",
+     "Cloaker",
+     "Frost Giant",
+     "Hezrou",
+     "Hydra",
+     "Spirit Naga",
+     "Young Bronze Dragon",
+     "Young Green Dragon"
+    ],
+    "typical": {
+     "ac": 16,
+     "hp": 120,
+     "atk": 8,
+     "dc": 15
+    }
+   },
+   "9": {
+    "source": "card",
+    "n": 8,
+    "monsters": [
+     "Bone Devil",
+     "Clay Golem",
+     "Cloud Giant",
+     "Fire Giant",
+     "Glabrezu",
+     "Treant",
+     "Young Blue Dragon",
+     "Young Silver Dragon"
+    ],
+    "typical": {
+     "ac": 16,
+     "hp": 135,
+     "atk": 8,
+     "dc": 15
+    }
+   },
+   "10": {
+    "source": "card",
+    "n": 6,
+    "monsters": [
+     "Aboleth",
+     "Deva",
+     "Guardian Naga",
+     "Stone Golem",
+     "Young Gold Dragon",
+     "Young Red Dragon"
+    ],
+    "typical": {
+     "ac": 16,
+     "hp": 150,
+     "atk": 9,
+     "dc": 16
+    }
+   },
+   "11": {
+    "source": "card",
+    "n": 7,
+    "monsters": [
+     "Behir",
+     "Djinni",
+     "Efreeti",
+     "Gynosphinx",
+     "Horned Devil",
+     "Remorhaz",
+     "Roc"
+    ],
+    "typical": {
+     "ac": 17,
+     "hp": 165,
+     "atk": 9,
+     "dc": 16
+    }
+   },
+   "12": {
+    "source": "card",
+    "n": 2,
+    "monsters": [
+     "Archmage",
+     "Erinyes"
+    ],
+    "typical": {
+     "ac": 17,
+     "hp": 180,
+     "atk": 10,
+     "dc": 17
+    }
+   },
+   "13": {
+    "source": "card",
+    "n": 6,
+    "monsters": [
+     "Adult Brass Dragon",
+     "Adult White Dragon",
+     "Nalfeshnee",
+     "Rakshasa",
+     "Storm Giant",
+     "Vampire"
+    ],
+    "typical": {
+     "ac": 17,
+     "hp": 195,
+     "atk": 10,
+     "dc": 17
+    }
+   },
+   "14": {
+    "source": "card",
+    "n": 3,
+    "monsters": [
+     "Adult Black Dragon",
+     "Adult Copper Dragon",
+     "Ice Devil"
+    ],
+    "typical": {
+     "ac": 18,
+     "hp": 210,
+     "atk": 11,
+     "dc": 18
+    }
+   },
+   "15": {
+    "source": "card",
+    "n": 4,
+    "monsters": [
+     "Adult Bronze Dragon",
+     "Adult Green Dragon",
+     "Mummy Lord",
+     "Purple Worm"
+    ],
+    "typical": {
+     "ac": 18,
+     "hp": 225,
+     "atk": 11,
+     "dc": 18
+    }
+   },
+   "16": {
+    "source": "card",
+    "n": 5,
+    "monsters": [
+     "Adult Blue Dragon",
+     "Adult Silver Dragon",
+     "Iron Golem",
+     "Marilith",
+     "Planetar"
+    ],
+    "typical": {
+     "ac": 18,
+     "hp": 240,
+     "atk": 12,
+     "dc": 19
+    }
+   },
+   "17": {
+    "source": "card",
+    "n": 4,
+    "monsters": [
+     "Adult Gold Dragon",
+     "Adult Red Dragon",
+     "Androsphinx",
+     "Dragon Turtle"
+    ],
+    "typical": {
+     "ac": 19,
+     "hp": 255,
+     "atk": 12,
+     "dc": 19
+    }
+   },
+   "18": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 19,
+     "hp": 270,
+     "atk": 13,
+     "dc": 20
+    }
+   },
+   "19": {
+    "source": "card",
+    "n": 1,
+    "monsters": [
+     "Balor"
+    ],
+    "typical": {
+     "ac": 19,
+     "hp": 285,
+     "atk": 13,
+     "dc": 20
+    }
+   },
+   "20": {
+    "source": "card",
+    "n": 3,
+    "monsters": [
+     "Ancient Brass Dragon",
+     "Ancient White Dragon",
+     "Pit Fiend"
+    ],
+    "typical": {
+     "ac": 20,
+     "hp": 300,
+     "atk": 14,
+     "dc": 21
+    }
+   },
+   "21": {
+    "source": "card",
+    "n": 4,
+    "monsters": [
+     "Ancient Black Dragon",
+     "Ancient Copper Dragon",
+     "Lich",
+     "Solar"
+    ],
+    "typical": {
+     "ac": 20,
+     "hp": 315,
+     "atk": 14,
+     "dc": 21
+    }
+   },
+   "22": {
+    "source": "card",
+    "n": 2,
+    "monsters": [
+     "Ancient Bronze Dragon",
+     "Ancient Green Dragon"
+    ],
+    "typical": {
+     "ac": 20,
+     "hp": 330,
+     "atk": 15,
+     "dc": 22
+    }
+   },
+   "23": {
+    "source": "card",
+    "n": 3,
+    "monsters": [
+     "Ancient Blue Dragon",
+     "Ancient Silver Dragon",
+     "Kraken"
+    ],
+    "typical": {
+     "ac": 21,
+     "hp": 345,
+     "atk": 15,
+     "dc": 22
+    }
+   },
+   "24": {
+    "source": "card",
+    "n": 2,
+    "monsters": [
+     "Ancient Gold Dragon",
+     "Ancient Red Dragon"
+    ],
+    "typical": {
+     "ac": 21,
+     "hp": 360,
+     "atk": 16,
+     "dc": 23
+    }
+   },
+   "25": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 21,
+     "hp": 375,
+     "atk": 16,
+     "dc": 23
+    }
+   },
+   "26": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 22,
+     "hp": 390,
+     "atk": 17,
+     "dc": 24
+    }
+   },
+   "27": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 22,
+     "hp": 405,
+     "atk": 17,
+     "dc": 24
+    }
+   },
+   "28": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 22,
+     "hp": 420,
+     "atk": 18,
+     "dc": 25
+    }
+   },
+   "29": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 23,
+     "hp": 435,
+     "atk": 18,
+     "dc": 25
+    }
+   },
+   "30": {
+    "source": "card",
+    "n": 1,
+    "monsters": [
+     "Tarrasque"
+    ],
+    "typical": {
+     "ac": 23,
+     "hp": 450,
+     "atk": 19,
+     "dc": 26
+    }
+   },
+   "1/8": {
+    "source": "card",
+    "n": 8,
+    "monsters": [
+     "Bandit",
+     "Cultist",
+     "Guard",
+     "Kobold",
+     "Merfolk",
+     "Noble",
+     "Tribal Warrior",
+     "Twig Blight"
+    ],
+    "typical": {
+     "ac": 13,
+     "hp": 9,
+     "atk": 4,
+     "dc": 11
+    }
+   },
+   "1/4": {
+    "source": "srd",
+    "n": 13,
+    "monsters": [
+     "Acolyte",
+     "Blink Dog",
+     "Dretch",
+     "Drow",
+     "Flying Sword",
+     "Goblin",
+     "Grimlock",
+     "Pseudodragon",
+     "Skeleton",
+     "Sprite",
+     "Steam Mephit",
+     "Violet Fungus",
+     "Zombie"
+    ],
+    "typical": {
+     "hp": 13,
+     "ac": 13,
+     "atk": 3,
+     "dc": 11
+    }
+   },
+   "1/2": {
+    "source": "srd",
+    "n": 20,
+    "monsters": [
+     "Cockatrice",
+     "Darkmantle",
+     "Deep Gnome (Svirfneblin)",
+     "Dust Mephit",
+     "Gnoll",
+     "Gray Ooze",
+     "Hobgoblin",
+     "Ice Mephit",
+     "Lizardfolk",
+     "Magma Mephit",
+     "Magmin",
+     "Orc",
+     "Rust Monster",
+     "Sahuagin",
+     "Satyr",
+     "Scout",
+     "Shadow",
+     "Thug",
+     "Warhorse Skeleton",
+     "Worg"
+    ],
+    "typical": {
+     "hp": 22,
+     "ac": 13,
+     "atk": 4,
+     "dc": 11
+    }
+   }
+  }
+ },
+ "2024": {
+  "monsters": 240,
+  "rich_crs": [
+   "1/8",
+   "1/4",
+   "1/2",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "widths": {
+   "hp": {
+    "low": 0.73,
+    "high": 1.32,
+    "unit": "ratio",
+    "n": 160
+   },
+   "ac": {
+    "low": -3,
+    "high": 3,
+    "unit": "points",
+    "n": 160
+   },
+   "atk": {
+    "low": -1,
+    "high": 1,
+    "unit": "points",
+    "n": 160
+   },
+   "dc": {
+    "low": -1,
+    "high": 1,
+    "unit": "points",
+    "n": 70
+   }
+  },
+  "by_cr": {
+   "0": {
+    "source": "card",
+    "n": 5,
+    "monsters": [
+     "Awakened Shrub",
+     "Commoner",
+     "Homunculus",
+     "Lemure",
+     "Shrieker Fungus"
+    ],
+    "typical": {
+     "ac": 13,
+     "hp": 3,
+     "atk": 2,
+     "dc": 9
+    }
+   },
+   "1": {
+    "source": "srd",
+    "n": 18,
+    "monsters": [
+     "Animated Armor",
+     "Brass Dragon Wyrmling",
+     "Bugbear Warrior",
+     "Copper Dragon Wyrmling",
+     "Death Dog",
+     "Dryad",
+     "Ghoul",
+     "Giant Eagle",
+     "Giant Vulture",
+     "Goblin Boss",
+     "Harpy",
+     "Hippogriff",
+     "Imp",
+     "Pirate",
+     "Quasit",
+     "Specter",
+     "Sphinx of Wonder",
+     "Spy"
+    ],
+    "typical": {
+     "hp": 25,
+     "ac": 13,
+     "atk": 4,
+     "dc": 11
+    }
+   },
+   "2": {
+    "source": "srd",
+    "n": 33,
+    "monsters": [
+     "Animated Rug of Smothering",
+     "Ankheg",
+     "Awakened Tree",
+     "Azer Sentinel",
+     "Bandit Captain",
+     "Berserker",
+     "Black Dragon Wyrmling",
+     "Bronze Dragon Wyrmling",
+     "Centaur Trooper",
+     "Cultist Fanatic",
+     "Druid",
+     "Ettercap",
+     "Gargoyle",
+     "Gelatinous Cube",
+     "Ghast",
+     "Giant Elk",
+     "Gibbering Mouther",
+     "Green Dragon Wyrmling",
+     "Grick",
+     "Griffon",
+     "Merrow",
+     "Mimic",
+     "Minotaur Skeleton",
+     "Ochre Jelly",
+     "Ogre",
+     "Ogre Zombie",
+     "Pegasus",
+     "Priest",
+     "Sea Hag",
+     "Silver Dragon Wyrmling",
+     "Wererat",
+     "White Dragon Wyrmling",
+     "Will-o'-Wisp"
+    ],
+    "typical": {
+     "hp": 45,
+     "ac": 13,
+     "atk": 5,
+     "dc": 12
+    }
+   },
+   "3": {
+    "source": "srd",
+    "n": 22,
+    "monsters": [
+     "Basilisk",
+     "Bearded Devil",
+     "Blue Dragon Wyrmling",
+     "Bugbear Stalker",
+     "Doppelganger",
+     "Gold Dragon Wyrmling",
+     "Green Hag",
+     "Hell Hound",
+     "Hobgoblin Captain",
+     "Knight",
+     "Manticore",
+     "Minotaur of Baphomet",
+     "Mummy",
+     "Nightmare",
+     "Owlbear",
+     "Phase Spider",
+     "Swarm of Crawling Claws",
+     "Vampire Familiar",
+     "Warrior Veteran",
+     "Werewolf",
+     "Wight",
+     "Winter Wolf"
+    ],
+    "typical": {
+     "hp": 65,
+     "ac": 15,
+     "atk": 5,
+     "dc": 12
+    }
+   },
+   "4": {
+    "source": "srd",
+    "n": 13,
+    "monsters": [
+     "Black Pudding",
+     "Chuul",
+     "Couatl",
+     "Ettin",
+     "Ghost",
+     "Guard Captain",
+     "Incubus",
+     "Lamia",
+     "Red Dragon Wyrmling",
+     "Succubus",
+     "Tough Boss",
+     "Wereboar",
+     "Weretiger"
+    ],
+    "typical": {
+     "hp": 75,
+     "ac": 15,
+     "atk": 6,
+     "dc": 13
+    }
+   },
+   "5": {
+    "source": "srd",
+    "n": 22,
+    "monsters": [
+     "Air Elemental",
+     "Barbed Devil",
+     "Bulette",
+     "Earth Elemental",
+     "Fire Elemental",
+     "Flesh Golem",
+     "Gladiator",
+     "Gorgon",
+     "Half-Dragon",
+     "Hill Giant",
+     "Night Hag",
+     "Otyugh",
+     "Roper",
+     "Salamander",
+     "Shambling Mound",
+     "Troll",
+     "Unicorn",
+     "Vampire Spawn",
+     "Water Elemental",
+     "Werebear",
+     "Wraith",
+     "Xorn"
+    ],
+    "typical": {
+     "hp": 105,
+     "ac": 15,
+     "atk": 7,
+     "dc": 15
+    }
+   },
+   "6": {
+    "source": "srd",
+    "n": 10,
+    "monsters": [
+     "Chimera",
+     "Drider",
+     "Invisible Stalker",
+     "Mage",
+     "Medusa",
+     "Pirate Captain",
+     "Vrock",
+     "Wyvern",
+     "Young Brass Dragon",
+     "Young White Dragon"
+    ],
+    "typical": {
+     "hp": 123,
+     "ac": 15,
+     "atk": 7,
+     "dc": 14
+    }
+   },
+   "7": {
+    "source": "card",
+    "n": 5,
+    "monsters": [
+     "Oni",
+     "Shield Guardian",
+     "Stone Giant",
+     "Young Black Dragon",
+     "Young Copper Dragon"
+    ],
+    "typical": {
+     "ac": 16,
+     "hp": 120,
+     "atk": 7,
+     "dc": 14
+    }
+   },
+   "8": {
+    "source": "card",
+    "n": 9,
+    "monsters": [
+     "Assassin",
+     "Chain Devil",
+     "Cloaker",
+     "Frost Giant",
+     "Hezrou",
+     "Hydra",
+     "Spirit Naga",
+     "Young Bronze Dragon",
+     "Young Green Dragon"
+    ],
+    "typical": {
+     "ac": 17,
+     "hp": 135,
+     "atk": 8,
+     "dc": 15
+    }
+   },
+   "9": {
+    "source": "card",
+    "n": 8,
+    "monsters": [
+     "Bone Devil",
+     "Clay Golem",
+     "Cloud Giant",
+     "Fire Giant",
+     "Glabrezu",
+     "Treant",
+     "Young Blue Dragon",
+     "Young Silver Dragon"
+    ],
+    "typical": {
+     "ac": 17,
+     "hp": 150,
+     "atk": 8,
+     "dc": 15
+    }
+   },
+   "10": {
+    "source": "card",
+    "n": 6,
+    "monsters": [
+     "Aboleth",
+     "Deva",
+     "Guardian Naga",
+     "Stone Golem",
+     "Young Gold Dragon",
+     "Young Red Dragon"
+    ],
+    "typical": {
+     "ac": 17,
+     "hp": 165,
+     "atk": 9,
+     "dc": 16
+    }
+   },
+   "11": {
+    "source": "card",
+    "n": 7,
+    "monsters": [
+     "Behir",
+     "Djinni",
+     "Efreeti",
+     "Horned Devil",
+     "Remorhaz",
+     "Roc",
+     "Sphinx of Lore"
+    ],
+    "typical": {
+     "ac": 18,
+     "hp": 180,
+     "atk": 9,
+     "dc": 16
+    }
+   },
+   "12": {
+    "source": "card",
+    "n": 2,
+    "monsters": [
+     "Archmage",
+     "Erinyes"
+    ],
+    "typical": {
+     "ac": 18,
+     "hp": 195,
+     "atk": 10,
+     "dc": 17
+    }
+   },
+   "13": {
+    "source": "card",
+    "n": 6,
+    "monsters": [
+     "Adult Brass Dragon",
+     "Adult White Dragon",
+     "Nalfeshnee",
+     "Rakshasa",
+     "Storm Giant",
+     "Vampire"
+    ],
+    "typical": {
+     "ac": 18,
+     "hp": 210,
+     "atk": 10,
+     "dc": 17
+    }
+   },
+   "14": {
+    "source": "card",
+    "n": 3,
+    "monsters": [
+     "Adult Black Dragon",
+     "Adult Copper Dragon",
+     "Ice Devil"
+    ],
+    "typical": {
+     "ac": 19,
+     "hp": 225,
+     "atk": 11,
+     "dc": 18
+    }
+   },
+   "15": {
+    "source": "card",
+    "n": 4,
+    "monsters": [
+     "Adult Bronze Dragon",
+     "Adult Green Dragon",
+     "Mummy Lord",
+     "Purple Worm"
+    ],
+    "typical": {
+     "ac": 19,
+     "hp": 240,
+     "atk": 11,
+     "dc": 18
+    }
+   },
+   "16": {
+    "source": "card",
+    "n": 5,
+    "monsters": [
+     "Adult Blue Dragon",
+     "Adult Silver Dragon",
+     "Iron Golem",
+     "Marilith",
+     "Planetar"
+    ],
+    "typical": {
+     "ac": 19,
+     "hp": 255,
+     "atk": 12,
+     "dc": 19
+    }
+   },
+   "17": {
+    "source": "card",
+    "n": 4,
+    "monsters": [
+     "Adult Gold Dragon",
+     "Adult Red Dragon",
+     "Dragon Turtle",
+     "Sphinx of Valor"
+    ],
+    "typical": {
+     "ac": 20,
+     "hp": 270,
+     "atk": 12,
+     "dc": 19
+    }
+   },
+   "18": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 20,
+     "hp": 285,
+     "atk": 13,
+     "dc": 20
+    }
+   },
+   "19": {
+    "source": "card",
+    "n": 1,
+    "monsters": [
+     "Balor"
+    ],
+    "typical": {
+     "ac": 20,
+     "hp": 300,
+     "atk": 13,
+     "dc": 20
+    }
+   },
+   "20": {
+    "source": "card",
+    "n": 3,
+    "monsters": [
+     "Ancient Brass Dragon",
+     "Ancient White Dragon",
+     "Pit Fiend"
+    ],
+    "typical": {
+     "ac": 21,
+     "hp": 315,
+     "atk": 14,
+     "dc": 21
+    }
+   },
+   "21": {
+    "source": "card",
+    "n": 4,
+    "monsters": [
+     "Ancient Black Dragon",
+     "Ancient Copper Dragon",
+     "Lich",
+     "Solar"
+    ],
+    "typical": {
+     "ac": 21,
+     "hp": 365,
+     "atk": 14,
+     "dc": 21
+    }
+   },
+   "22": {
+    "source": "card",
+    "n": 2,
+    "monsters": [
+     "Ancient Bronze Dragon",
+     "Ancient Green Dragon"
+    ],
+    "typical": {
+     "ac": 21,
+     "hp": 415,
+     "atk": 15,
+     "dc": 22
+    }
+   },
+   "23": {
+    "source": "card",
+    "n": 3,
+    "monsters": [
+     "Ancient Blue Dragon",
+     "Ancient Silver Dragon",
+     "Kraken"
+    ],
+    "typical": {
+     "ac": 22,
+     "hp": 465,
+     "atk": 15,
+     "dc": 22
+    }
+   },
+   "24": {
+    "source": "card",
+    "n": 2,
+    "monsters": [
+     "Ancient Gold Dragon",
+     "Ancient Red Dragon"
+    ],
+    "typical": {
+     "ac": 22,
+     "hp": 515,
+     "atk": 16,
+     "dc": 23
+    }
+   },
+   "25": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 22,
+     "hp": 565,
+     "atk": 16,
+     "dc": 23
+    }
+   },
+   "26": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 23,
+     "hp": 615,
+     "atk": 17,
+     "dc": 24
+    }
+   },
+   "27": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 23,
+     "hp": 665,
+     "atk": 17,
+     "dc": 24
+    }
+   },
+   "28": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 23,
+     "hp": 715,
+     "atk": 18,
+     "dc": 25
+    }
+   },
+   "29": {
+    "source": "card",
+    "n": 0,
+    "monsters": [],
+    "typical": {
+     "ac": 24,
+     "hp": 765,
+     "atk": 18,
+     "dc": 25
+    }
+   },
+   "30": {
+    "source": "card",
+    "n": 1,
+    "monsters": [
+     "Tarrasque"
+    ],
+    "typical": {
+     "ac": 24,
+     "hp": 815,
+     "atk": 19,
+     "dc": 26
+    }
+   },
+   "1/8": {
+    "source": "srd",
+    "n": 10,
+    "monsters": [
+     "Bandit",
+     "Cultist",
+     "Flying Snake",
+     "Goblin Minion",
+     "Guard",
+     "Kobold Warrior",
+     "Merfolk Skirmisher",
+     "Noble",
+     "Stirge",
+     "Warrior Infantry"
+    ],
+    "typical": {
+     "hp": 9,
+     "ac": 13,
+     "atk": 3,
+     "dc": null
+    }
+   },
+   "1/4": {
+    "source": "srd",
+    "n": 14,
+    "monsters": [
+     "Animated Flying Sword",
+     "Axe Beak",
+     "Blink Dog",
+     "Dretch",
+     "Giant Owl",
+     "Goblin Warrior",
+     "Grimlock",
+     "Priest Acolyte",
+     "Pseudodragon",
+     "Skeleton",
+     "Sprite",
+     "Steam Mephit",
+     "Violet Fungus",
+     "Zombie"
+    ],
+    "typical": {
+     "hp": 15,
+     "ac": 13,
+     "atk": 4,
+     "dc": 11
+    }
+   },
+   "1/2": {
+    "source": "srd",
+    "n": 18,
+    "monsters": [
+     "Cockatrice",
+     "Darkmantle",
+     "Dust Mephit",
+     "Gnoll Warrior",
+     "Gray Ooze",
+     "Hobgoblin Warrior",
+     "Ice Mephit",
+     "Magma Mephit",
+     "Magmin",
+     "Rust Monster",
+     "Sahuagin Warrior",
+     "Satyr",
+     "Scout",
+     "Shadow",
+     "Tough",
+     "Troll Limb",
+     "Warhorse Skeleton",
+     "Worg"
+    ],
+    "typical": {
+     "hp": 22,
+     "ac": 13,
+     "atk": 4,
+     "dc": 11
+    }
+   }
+  }
+ },
+ "_meta": {
+  "purpose": "Frozen numbers for the balance check: what is typical at each CR, where it came from, and how wide the band is. The page reads this and never parses SRD text.",
+  "rule": "A CR with 10 or more SRD monsters (beasts left out) takes their median; a CR with fewer takes the edition's Blog of Holding business card. No CR borrows from its neighbours (the owner, 2 December).",
+  "widths": "Measured once per edition at the rich CRs: every monster against its own CR's median, the 10th and 90th percentile of the gaps. Hit points as a ratio of typical, the rest in points. Applied at every CR.",
+  "sources": {
+   "2014": {
+    "srd": "SRD 5.1 by Wizards of the Coast LLC (CC BY 4.0)",
+    "card": {
+     "title": "5e Monster Manual on a Business Card",
+     "by": "Blog of Holding",
+     "url": "https://www.blogofholding.com/?p=7338",
+     "license": null
+    }
+   },
+   "2024": {
+    "srd": "SRD 5.2.1 by Wizards of the Coast LLC (CC BY 4.0)",
+    "card": {
+     "title": "2024 Monster Manual on a Business Card (v2)",
+     "by": "Blog of Holding",
+     "url": "https://www.blogofholding.com/?p=8469",
+     "license": "CC BY 4.0"
+    }
+   }
+  },
+  "built_by": "scripts/build-expected-values.mjs (src/tools/statblock-generator/format-2024/expected-values.mjs)"
+ }
+}

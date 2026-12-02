@@ -555,10 +555,12 @@ function rpg_statblock_footer() {
       </div>
       <div class="rpg-footer-ogl">
         Includes material from the D&amp;D System Reference Documents (SRD 5.1
-        and SRD 5.2.1) by Wizards of the Coast LLC, and monster design analysis
-        by <a href="https://blogofholding.com/?p=8130" target="_blank">Blog of Holding</a>,
-        used under the
-        <a href="https://cros.land/ogl" target="_blank">Creative Commons Attribution 4.0 License</a>
+        and SRD 5.2.1) by Wizards of the Coast LLC, used under the
+        <a href="https://cros.land/ogl" target="_blank">Creative Commons Attribution 4.0 License</a>.
+        Monster design numbers from Blog of Holding's
+        <a href="https://www.blogofholding.com/?p=8469" target="_blank" rel="noopener">2024 Monster Manual on a Business Card</a>
+        (CC BY 4.0) and
+        <a href="https://www.blogofholding.com/?p=7338" target="_blank" rel="noopener">5e Monster Manual on a Business Card</a>
       </div>
     </div>
     <?php

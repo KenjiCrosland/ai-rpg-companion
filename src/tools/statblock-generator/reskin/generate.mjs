@@ -4429,6 +4429,10 @@ export async function generateReskin(options, callLLM) {
     }
   }
   const reskinPrompt = buildReskinPrompt(scaled, { concept, userTyped: options.userConcept ?? concept, removed, takenNames: options.takenNames ?? [], signatureElements: (options.signatureElements ?? []).map((x) => (typeof x === 'string' ? readPhrases(x) : x && typeof x.text === 'string' ? { ...x, text: readPhrases(x.text) } : x)), /* the concept call's elements carry the raw "fire at will" — rewritten before the naming pass sees them (2026-10-01) */ energy: options.energy ?? null, mix: options.mix ?? null, mind: options.mind ?? null, resolvedType: options.resolvedType ?? null, fixedName });
+  // THE PAGE SAYS WHICH STEP IS RUNNING (Release 1, Part D). Display-only: `progress` swallows its own errors and
+  // changes no prompt and no row. Only the old generator sent "writing", so a reskin run sat on "Locking the
+  // numbers…" for most of its minute.
+  progress('status', { stage: 'writing' });
   const rawP = callLLM(reskinPrompt, validateReskinResponse);
   // WHICH OF PRINT'S OWN ROWS THE GM'S WORDS CHANGE (ruling 3, Part A of the 29 November work order).
   // Asked beside the naming call, so it adds no wait, and issued AFTER it so a stand-in that answers
@@ -9536,6 +9540,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   const owedUnanswered = []; // 1e: owed clauses the repair could not answer — the checker fails on these
   const repairProse = []; // 1e: clauses the repair call judged flavour, not rules — they reach the description instead of a row
   let sortRecord = null; // the sort's verdicts (work order of 1 December), for the ledger and the report
+  let askedStageSent = false; // "Checking it against what you asked for…" is sent once, by whichever of the two checks runs first
   let creditRecord = null; // the credit check's verdicts, with the rows tied at the time, for the "not fully statted" line (13 December)
   const repairCredited = []; // 1e: clauses the repair call credited to a row already on the sheet — recorded so a credit to a generic print row stays auditable
   if (!printExact) { // AUTHORING IS THE REPAIR CALL (step 7): after the template path, one call for a mechanical clause that no part row, template row or seed claimed; never on an exact print body (a borrow takes it — step 8)
@@ -9570,6 +9575,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     if (toSort.length) {
       const rowsS = rowsForSort(sections);
       try {
+        if (!askedStageSent) { progress('status', { stage: 'asks' }); askedStageSent = true; }
         const rawS = await callLLM(buildSortPrompt({ name: p.name, cr, typed: String(options.userConcept ?? concept ?? ''), rows: rowsS, requests: toSort.map((c) => c.text) }), validateSortResponse);
         verdicts = validateSort(rawS, { rows: rowsS, requests: toSort.map((c) => c.text) });
       } catch (eS) { trace('sort call failed —', `${eS?.message ?? eS}; every unsorted request is handed on, as before the sort existed`); }
@@ -9613,6 +9619,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         const inputJ = judgeInputFrom(monster, sections, judgeAsks.map((c) => ({ text: c.text })), String(options.userConcept ?? concept ?? ''));
         let judgedJ = null;
         try {
+          if (!askedStageSent) { progress('status', { stage: 'asks' }); askedStageSent = true; }
           const rawJ = await callLLM(buildJudgePrompt(inputJ), validateJudgeResponse);
           judgedJ = validateJudge(rawJ, { requests: inputJ.requests, rowNames: inputJ.rows.map((r) => r.name) });
         } catch (eJ) { trace('credit check failed —', `${eJ?.message ?? eJ}; every credit stands, as before the check existed`); }

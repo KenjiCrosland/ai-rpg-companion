@@ -66,6 +66,13 @@
      used in feature descriptions so the callout reads as primary
      content (just sitting in a different surface), not de-emphasized. */
   --par-color-callout-bg:      #f3ebda;
+  /* Balance-check verdicts (Release 1, 13 December). A neutral, an in-band and an off-band tint, from the encounter
+     difficulty palette (easy and medium), with the text darkened so each pair reaches 4.5:1. Verdicts also carry
+     words, never colour alone. */
+  --par-color-verdict-in-text:     #4d6a3c;
+  --par-color-verdict-off-bg:      #efe6c6;
+  --par-color-verdict-off-text:    #6e5418;
+  --par-color-verdict-neutral-bg:  #e8e2d4;
   /* Color: callout (light) — a softer tint between the lifted surface and
      the full callout tan. For chrome "content metadata" surfaces that
      need more containment than a lifted card but should stay quieter than

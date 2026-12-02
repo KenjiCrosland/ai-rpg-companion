@@ -2,8 +2,25 @@ import { detectIncognito } from 'detectincognitojs';
 import { useToast } from '../composables/useToast';
 import { readQuota, writeQuota, ensureQuotaSeeded } from './quota-storage.mjs';
 
-const MAX_GENERATIONS = 5;
-const RESET_WINDOW_MS = 86400000; // 24h
+export const MAX_GENERATIONS = 5;
+export const RESET_WINDOW_MS = 86400000; // 24h
+
+/**
+ * WHAT THE PAGE SAYS UNDER THE GENERATE BUTTON (Release 1, Part B; the brief: "show a limit before the visitor hits
+ * it"). A pure read of the same quota this gate spends, so the line and the gate cannot disagree. Generations and
+ * edition conversions both spend it (`canGenerateStatblock` is called for each).
+ *
+ * @returns {{ kind: premium|private|unreadable|left|zero, left?: number, cap?: number, resetsAt?: number }}
+ */
+export function quotaLine({ premium = false, isPrivate = false, quota = null, now = Date.now(), cap = MAX_GENERATIONS, windowMs = RESET_WINDOW_MS } = {}) {
+  if (premium) return { kind: 'premium' };
+  if (isPrivate) return { kind: 'private' };
+  if (!quota || quota.valid === false) return { kind: 'unreadable' };
+  const elapsed = !quota.firstGenTime || now - quota.firstGenTime >= windowMs;
+  const left = elapsed ? cap : Math.max(0, cap - (quota.count || 0));
+  if (left > 0) return { kind: 'left', left, cap };
+  return { kind: 'zero', left: 0, cap, resetsAt: quota.firstGenTime + windowMs };
+}
 
 export async function canGenerateStatblock(isPremium) {
   if (isPremium) {

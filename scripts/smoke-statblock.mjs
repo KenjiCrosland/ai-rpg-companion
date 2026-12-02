@@ -466,6 +466,10 @@ const run = async () => {
     // FORM-SHAPED entries (2026-10-01): `name` goes to the name field even when empty,
     // `description` to the textarea; the older concept-only shape still types the
     // concept into the name field (and into the textarea when a name is given too)
+    // The description and spellcaster fields sit behind "Add details" (Release 1, 2026-12-13): open
+    // it when it is closed so the textarea can be filled.
+    const details = page.locator('[data-testid="add-details"]');
+    if (await details.count() && (await details.getAttribute('aria-expanded')) !== 'true') await details.click();
     if ('description' in entry || 'name' in entry) {
       await page.fill('#monsterName', String(entry.name ?? ''));
       if (entry.description) await page.fill('textarea', String(entry.description));

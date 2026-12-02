@@ -433,3 +433,30 @@ describe('canGenerateStatblock — rate limit & premium gate', () => {
     });
   });
 });
+
+// THE COUNTER UNDER THE GENERATE BUTTON (Release 1 of the maker brief, Part B): one state per quota situation.
+// Return values only; the words are the page's and are reviewed by hand.
+import { quotaLine, MAX_GENERATIONS, RESET_WINDOW_MS } from './can-generate-statblock.mjs';
+
+describe('quotaLine', () => {
+  const now = 1_800_000_000_000;
+  test('generations left in the window', () => {
+    expect(quotaLine({ quota: { valid: true, count: 1, firstGenTime: now - 1000 }, now })).toEqual({ kind: 'left', left: MAX_GENERATIONS - 1, cap: MAX_GENERATIONS });
+  });
+  test('none used yet', () => {
+    expect(quotaLine({ quota: { valid: true, count: 0, firstGenTime: null }, now })).toEqual({ kind: 'left', left: MAX_GENERATIONS, cap: MAX_GENERATIONS });
+  });
+  test('all used: zero, with the time the window resets', () => {
+    const first = now - 1000;
+    expect(quotaLine({ quota: { valid: true, count: MAX_GENERATIONS, firstGenTime: first }, now })).toEqual({ kind: 'zero', left: 0, cap: MAX_GENERATIONS, resetsAt: first + RESET_WINDOW_MS });
+  });
+  test('all used, but the window has passed: the full count is back', () => {
+    expect(quotaLine({ quota: { valid: true, count: MAX_GENERATIONS, firstGenTime: now - RESET_WINDOW_MS - 1 }, now }).left).toBe(MAX_GENERATIONS);
+  });
+  test('a private window, an unreadable quota, and premium each have their own state', () => {
+    expect(quotaLine({ isPrivate: true, quota: { valid: true, count: 0 }, now }).kind).toBe('private');
+    expect(quotaLine({ quota: { valid: false }, now }).kind).toBe('unreadable');
+    expect(quotaLine({ quota: null, now }).kind).toBe('unreadable');
+    expect(quotaLine({ premium: true, isPrivate: true, now }).kind).toBe('premium');
+  });
+});

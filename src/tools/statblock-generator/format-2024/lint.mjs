@@ -333,6 +333,23 @@ function entriesOf(monster) {
   return out;
 }
 
+/**
+ * THE TWO STAT READERS THE BALANCE CHECK SHARES (Release 1, 13 December). The attack bonus is the largest
+ * "Attack Roll: +N" (2024) or "Weapon Attack: +N" (2014) on the sheet; the save DCs are every "Saving Throw: DC N"
+ * or "DC N … saving throw", never a check DC or an escape DC. One owner each: the linter's band rules, the
+ * page's balance check and the published-bands script all read with these.
+ */
+export const ATTACK_BONUS_RX = /Attack(?: Roll)?:\*?\s*\+(\d+)/g;
+// BOTH SPELLINGS OF THE LABEL (13 December): print writes "*Wisdom Saving Throw*: DC 15"; the engine also writes "*Wisdom Saving
+// Throw:* DC 15" (21 of the forties' save rows). The old pattern read only the first, so those DCs were invisible to
+// the dc-band rule as well as to the balance check.
+export const SAVE_DC_RXS = [/Saving Throw\*?:?\*?\s*DC\s+(\d+)/gi, /DC\s+(\d+)\s+\w+ saving throw/gi];
+export const maxAttackBonusOf = (monster) => maxExtracted(monster, ATTACK_BONUS_RX);
+export const saveDcsOf = (monster) => {
+  const out = [];
+  for (const re of SAVE_DC_RXS) for (const { entry } of entriesOf(monster)) for (const m of String(entry.text ?? '').matchAll(re)) out.push(Number(m[1]));
+  return out;
+};
 function maxExtracted(monster, re) {
   let max = null;
   for (const { entry } of entriesOf(monster)) {
@@ -1873,7 +1890,7 @@ export function lintStatblock(monster, { chassis, plan, edition = '2024', seedTo
         monster.speed.replace(/\s*\((Burrow|Climb|Swim|Fly)(\s+\d+\s*ft\.?[^)]*)\)/gi, ', $1$2'), { field: 'speed' });
     }
     // Matches both editions: "Melee Attack Roll: +9" and "Melee Weapon Attack: +7 to hit".
-    const maxAttack = maxExtracted(monster, /Attack(?: Roll)?:\*?\s*\+(\d+)/g);
+    const maxAttack = maxAttackBonusOf(monster);
     if (maxAttack != null && Math.abs(maxAttack - chassis.attack_bonus) > 1) {
       push('attack-band', 'correctable', `Attack bonus +${maxAttack} outside ±1 of budget +${chassis.attack_bonus}`, chassis.attack_bonus);
     }
@@ -1885,14 +1902,7 @@ export function lintStatblock(monster, { chassis, plan, edition = '2024', seedTo
     // at DC 15 under a DC 17 chassis — the max check passed clean). Escape
     // DCs are exempt by construction: "(escape DC 15)" matches neither
     // save-context regex, and they sit at save_dc−2 by design.
-    const dcOut = new Set();
-    for (const re of [/Saving Throw\*?:?\s*DC\s+(\d+)/gi, /DC\s+(\d+)\s+\w+ saving throw/gi]) {
-      for (const { entry } of entriesOf(monster)) {
-        for (const m of entry.text.matchAll(re)) {
-          if (Math.abs(Number(m[1]) - chassis.save_dc) > 1) dcOut.add(Number(m[1]));
-        }
-      }
-    }
+    const dcOut = new Set(saveDcsOf(monster).filter((dc) => Math.abs(dc - chassis.save_dc) > 1));
     if (dcOut.size) {
       push('dc-band', 'correctable', `Save DC${dcOut.size > 1 ? 's' : ''} ${[...dcOut].join(', ')} outside ±1 of budget ${chassis.save_dc}`, chassis.save_dc);
     }

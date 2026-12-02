@@ -68,9 +68,14 @@
             <span class="brand-name">Kenji's Statblock Generator</span>
             <VersionBadge :premium="premium" />
           </div>
-          <h1 class="page-heading__title">Build custom D&D 5e monsters in seconds</h1>
-          <p class="page-heading__tagline">Create balanced, export-ready statblocks in 2024 or 2014 rules — every number computed and CR-checked for you.</p>
-          <p class="page-heading__tagline">Edit anything in place, re-roll any ability, and convert between editions with one click.</p>
+          <!-- Release 1 of the maker brief: say what happens, and who does what, as two strengths. A generation
+               takes about a minute, so "in seconds" is gone. -->
+          <h1 class="page-heading__title">Describe a monster. Get a finished statblock.</h1>
+          <p class="page-heading__tagline">Balanced, export-ready D&D 5e statblocks in 2024 or 2014 rules, from one sentence or none.</p>
+          <p class="page-heading__split" data-testid="who-does-what">
+            <span class="page-heading__split-item"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" /><path d="M14 6l3 3" /></svg><strong>AI writes the monster.</strong></span>
+            <span class="page-heading__split-item"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 12h2M12 12h4M8 16h2M12 16h4" /></svg><strong>A rules engine does the math.</strong></span>
+          </p>
           <p class="page-heading__formats">Exports to Roll20, Homebrewery, Foundry VTT, and Improved Initiative</p>
         </div>
 
@@ -97,37 +102,40 @@
             </div>
             <p class="archetype-help">{{ archetypeHelp }}</p>
 
-            <ParField label="Description / special instructions" :optional="true">
-              <ParTextarea v-model="monsterDescription" :rows="4"
-                placeholder='E.g. "Flying speed of 60ft", "Can turn invisible once per day", "Output statblock in German"' />
-            </ParField>
+            <!-- ADD DETAILS (Release 1, Part B): the two optional fields fold away so the Generate button is on the
+                 first screen. A sheet opened with a description or as a caster opens it (see `selectMonster`), so
+                 Regenerate never hides what it will send. -->
+            <button type="button" class="monster-form__details-toggle" data-testid="add-details"
+              :aria-expanded="showDetails ? 'true' : 'false'" aria-controls="monster-form-details" @click="showDetails = !showDetails">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path v-if="!showDetails" d="M12 5v14M5 12h14" /><path v-else d="M5 12h14" /></svg>
+              {{ showDetails ? 'Hide details' : 'Add details' }} <span class="monster-form__details-hint">special instructions, spellcaster</span>
+            </button>
+            <div v-show="showDetails" id="monster-form-details" class="monster-form__details">
+              <ParField label="Description / special instructions" :optional="true">
+                <ParTextarea v-model="monsterDescription" :rows="4"
+                  placeholder='E.g. "Flying speed of 60ft", "Can turn invisible once per day", "Output statblock in German"' />
+              </ParField>
 
-            <ParCheckbox v-model="caster" class="monster-form__caster">Creature is a spellcaster</ParCheckbox>
+              <ParCheckbox v-model="caster" class="monster-form__caster">Creature is a spellcaster</ParCheckbox>
+            </div>
 
             <ParButton class="generate-button" type="submit" :full-width="true"
               :disabled="loadingPart1 || loadingPart2">
               {{ activeMonsterIndex !== null ? 'Regenerate monster' : 'Generate monster' }}
             </ParButton>
+            <!-- SHOW A LIMIT BEFORE IT IS HIT (Release 1, Part B). The same quota the gate spends; see `quotaLine`. -->
+            <p class="monster-form__quota" data-testid="quota-line">
+              <template v-if="quota.kind === 'left'">
+                <span class="monster-form__quota-count" :title="QUOTA_WHAT_COUNTS"><strong>{{ quota.left }} of {{ quota.cap }}</strong> free generations left today</span>
+                <span class="monster-form__quota-time"> · Takes about a minute</span>
+              </template>
+              <template v-else-if="quota.kind === 'zero'">No free generations left today. Resets at {{ quotaResetText }}. Premium is $5 a month for unlimited generations.</template>
+              <template v-else-if="quota.kind === 'private'">Free generation needs a standard browser window.</template>
+              <template v-else>Takes about a minute</template>
+            </p>
           </form>
         </div>
 
-        <!-- ZONE 3: Secondary info (below the card, low-key). Free users see
-             the upsell; premium users no longer need a save/load callout —
-             the sidebar footer's Data options covers backup/restore. -->
-        <div class="footer-meta" v-if="!premium">
-          <PatreonCallout location="statblock-footer">
-            <template #body>
-              <p class="patreon-callout__body">Your work is saved to this browser only. Premium syncs across devices and unlocks unlimited statblock generation.</p>
-            </template>
-            <template #features>
-              <li>Cross-device save and load — your statblocks sync between browsers and devices.</li>
-              <li>Unlimited statblock generation — no daily cap.</li>
-              <li>
-                <a :href="patreonTiersUrl" target="_blank" rel="noopener">See all premium tiers and benefits on Patreon</a><span aria-hidden="true"> →</span>
-              </li>
-            </template>
-          </PatreonCallout>
-        </div>
       </div>
 
       <div class="statblock-area" v-if="!errorMessage && (monster || loadingPart1 || loadingPart2)">
@@ -175,6 +183,9 @@
           </div>
         </div>
         <template v-else-if="displayFormat === '2014' && (loadingPart1 || loadingPart2 || monster)">
+          <div v-if="loadingPart1 && generationStage" class="sb24-stage-note" data-testid="generation-stage">
+            {{ generationStage }}
+          </div>
           <div v-if="!loadingPart1 && !loadingPart2 && monster && piAliasNote" class="sb24-stage-note" data-testid="pi-alias-note">
             “{{ piAliasNote }}” isn’t in the free D&D rules, so this is an original creature in its spirit.
           </div>
@@ -182,8 +193,10 @@
             <template v-if="languageState === 'translated'">Translated into {{ languageNote }} by one extra generation; the block was built and checked in English first.</template>
             <template v-else>The {{ languageNote }} translation didn't go through this time, so this one is in English.</template>
           </div>
+          <SheetBar v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
+            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @how-to-import="openImportHelp" />
           <p v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
-          <Statblock :loadingPart1="loadingPart1"
+          <Statblock ref="cardRef" :loadingPart1="loadingPart1"
             :width="850" :loadingPart2="loadingPart2" :monster="monster" :columns="userColumnsPreference" :premium="premium"
             :linked-npcs-count="linkedNPCs.length" @update-monster="updateMonster"
             @move-to-folder="showFolderMover = !showFolderMover" @use-in-encounter="useInEncounter" @create-npc="createNPC"
@@ -200,6 +213,8 @@
           <div v-if="!loadingPart1 && monster && languageNote" class="sb24-stage-note" data-testid="language-note">
             Translation is available on 2024-format blocks only, so this 2014 block is in English.
           </div>
+          <SheetBar v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
+            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @how-to-import="openImportHelp" />
           <p v-if="!loadingPart1 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
           <!-- Staged loading (owner ask, 2026-07-30): the assembled draft
                renders read-only while the audit/fix ladder polishes it;
@@ -207,7 +222,7 @@
           <div v-if="loadingPart1 && generationDraft" class="sb24-draft-revising">
             <Statblock2024 :monster="generationDraft" :readonly="true" :columns="userColumnsPreference" :width="850" />
           </div>
-          <Statblock2024 v-else
+          <Statblock2024 v-else ref="cardRef"
             :monster="monster" :columns="userColumnsPreference" :width="850" :loading="loadingPart1"
             :chassis-preview="generationChassis"
             :premium="premium" @update-monster="updateMonster"
@@ -281,16 +296,14 @@
       <StatblockExports v-if="showExports && monster && !loadingPart2" :monster="monster"
         :loading="loadingPart1 || loadingPart2" :columns="userColumnsPreference" />
 
-      <!-- Footer below monster content (free users only — premium's
-           backup/restore lives in the sidebar footer's Data options). -->
-      <div class="footer-meta" v-if="monster && !loadingPart2 && !premium">
+      <!-- ONE PREMIUM CALLOUT, WITH THE PRICE (Release 1, Part B). It was two copies (the landing page and under a
+           finished sheet); this one shows in both states, free users only. -->
+      <div class="footer-meta" v-if="!premium && !loadingPart1 && !loadingPart2">
         <PatreonCallout location="statblock-footer">
           <template #body>
-            <p class="patreon-callout__body">Your work is saved to this browser only. Premium syncs across devices and unlocks unlimited statblock generation.</p>
+            <p class="patreon-callout__body">Premium is $5 a month: unlimited generations, library backup, and sync across devices.</p>
           </template>
           <template #features>
-            <li>Cross-device save and load — your statblocks sync between browsers and devices.</li>
-            <li>Unlimited statblock generation — no daily cap.</li>
             <li>
               <a :href="patreonTiersUrl" target="_blank" rel="noopener">See all premium tiers and benefits on Patreon</a><span aria-hidden="true"> →</span>
             </li>
@@ -319,7 +332,7 @@
 <script setup>
 import { ParButton, ParAccordion, ParAccordionGroup, ParToggleGroup, ParToggleButton, ParField, ParInput, ParSelect, ParTextarea, ParCheckbox, ParConfirm, ParSwitch, ParTabToggle } from "@/parchment";
 import { logger } from "@/util/logger.mjs";
-import { ref, onMounted, onUnmounted, computed, reactive, watch } from 'vue';
+import { ref, onMounted, onUnmounted, computed, reactive, watch, nextTick } from 'vue';
 import Statblock from '@/components/Statblock.vue';
 import Statblock2024 from '@/components/Statblock2024.vue';
 import {
@@ -335,6 +348,7 @@ import GeneratorLayout from '@/components/GeneratorLayout.vue';
 import SidebarFooter from '@/components/SidebarFooter.vue';
 import VersionBadge from '@/components/VersionBadge.vue';
 import PatreonCallout from '@/components/PatreonCallout.vue';
+import SheetBar from './components/SheetBar.vue';
 import { patreonTiersUrl } from '@/util/patreon-urls.mjs';
 import { generateGptResponse, isDegradedMode } from "@/util/ai-client.mjs";
 import { CdrLink, CdrList, IconDownload, IconUpload } from "@rei/cedar";
@@ -344,7 +358,9 @@ import DataManagerModal from '@/components/DataManagerModal.vue';
 import { sweepOrphanReferences } from '@/util/sweep-orphan-references.mjs';
 import challengeRatingData from '@/data/challengeRatings.json';
 import { createStatblockPrompts } from "@/prompts/monster-prompts.mjs";
-import { canGenerateStatblock } from "@/util/can-generate-statblock.mjs";
+import { canGenerateStatblock, quotaLine, MAX_GENERATIONS } from "@/util/can-generate-statblock.mjs";
+import { readQuota } from '@/util/quota-storage.mjs';
+import { detectIncognito } from 'detectincognitojs';
 import { filterVerdicts, rejectedCanon } from './reskin/lexicon.mjs';
 import { buildRoutePrompt, validateRouteResponse, chooseLine, routeCreatureType } from './reskin/route.mjs';
 import { buildPathPrompt, validatePathResponse, readPath, dispatch as dispatchPath, pathLine, settleVariantBody } from './reskin/path.mjs';
@@ -376,8 +392,14 @@ const loadingPart2 = ref(false);
 const generationChassis = ref(null);
 const generationDraft = ref(null);
 const generationStage = ref('');
+// THE STEPS A GENERATION REALLY TAKES (Release 1, Part D; the owner: "currently 2014 does nothing"). Each message
+// shows when its step starts and stays until the next; a step the run skips shows nothing. No timed or rotating
+// filler: the page claims only what the code does.
 const STAGE_COPY = {
+  reading: 'Reading your idea…',
   writing: 'Writing abilities…',
+  asks: 'Checking it against what you asked for…',
+  converting: 'Rewording for the 2014 rules…',
   rebuilding: 'Structure was off — rebuilding…',
   audit: 'Checking our work…',
   // The draft card already shows the provisional name — "finalizing"
@@ -449,6 +471,26 @@ const monsterDescription = ref('');
 // one line under the result when a Product Identity name was rewritten to a description (PI alias spec 2026-10-01)
 const piAliasNote = ref(''); // the name the user typed (e.g. "mind flayer"), or '' when no alias fired
 const languageNote = ref(''); // the output language the user asked for, or ''
+// RELEASE 1 (the maker brief): the form's details fold, the counter under the button, and the sheet bar's hooks.
+const showDetails = ref(false);
+const QUOTA_WHAT_COUNTS = 'Generations and edition conversions count. Editing, checking and exporting don\'t.';
+const quota = ref({ kind: 'unknown' });
+const quotaResetText = computed(() => (quota.value.resetsAt
+  ? new Date(quota.value.resetsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''));
+let privateWindow = null;
+async function refreshQuota() {
+  try {
+    if (!props.premium && privateWindow === null) privateWindow = !!(await detectIncognito()).isPrivate;
+    const q = props.premium || privateWindow ? null : await readQuota('statblock', { recoverAtCount: MAX_GENERATIONS });
+    quota.value = quotaLine({ premium: props.premium, isPrivate: !!privateWindow, quota: q });
+  } catch { quota.value = { kind: 'unknown' }; }
+}
+const cardRef = ref(null);
+const cardEditing = computed(() => !!cardRef.value?.isEditing);
+function openImportHelp() {
+  showExports.value = true;
+  nextTick(() => document.getElementById('statblock-export-help')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
 // WHAT IS MISSING FROM THIS SHEET (13 December): the engine's own list, saved on the sheet, so a sheet opened
 // from the library shows it too. The card quotes the GM's own words only, never the model's, and shows only
 // what no ability answers (`open`, `lack`). The check's "partly done" verdicts (`part`) stay in the record:
@@ -575,6 +617,7 @@ const linkedNPCs = computed(() => {
 
 
 onMounted(() => {
+  refreshQuota(); // the counter under the button (Release 1): read once on load, again after each spend
   const savedMonsters = localStorage.getItem('monsters');
   if (savedMonsters) {
     let allData = JSON.parse(savedMonsters);
@@ -763,6 +806,8 @@ function selectMonster(folderName = 'Uncategorized', index, { fillForm = true } 
   monsterDescription.value = monster.value.monsterDescription || '';
   selectedChallengeRating.value = monster.value.selectedChallengeRating || getFirstNumber(monster.value.challenge_rating);
   caster.value = monster.value.caster;
+  // the folded details open when the sheet has something in them, so Regenerate never hides what it sends
+  if (monster.value.monsterDescription || monster.value.caster) showDetails.value = true;
   // Follow the selected monster's rules version so Regenerate re-rolls in the
   // same format; restore its archetype choice ('auto' when it was auto-picked).
   format.value = monster.value.format === '2024' ? '2024' : '2014';
@@ -975,6 +1020,7 @@ async function generateStatblock() {
   monster.value = null;
   errorMessage.value = '';
   const canGenerate = await canGenerateStatblock(props.premium);
+  refreshQuota();
 
   if (!canGenerate) {
     return;
@@ -1056,6 +1102,7 @@ const conceptResolutionCache = new Map();
 
 async function generateStatblockEngine(edition) {
   loadingPart1.value = true;
+  generationStage.value = STAGE_COPY.reading;
   // Statblock.vue renders one skeleton block per loading flag — the old
   // two-call flow set both, which is what filled both columns. The engine
   // is a single call, but the 2014 display still wants both halves ghosted.
@@ -1775,6 +1822,7 @@ async function generateStatblockEngine(edition) {
         // 2014 row itself below — which is also why `ribbonTextFor2014` exists.
         const ribbonRow = takeRibbonOut(source);
         try {
+          generationStage.value = STAGE_COPY.converting;
           const converted = await convertEdition(source, (p, v) => generateGptResponse(p, v, 3), { degraded: isDegradedMode() });
           delete converted._conversionNotes;
           // PROVENANCE SURVIVES THE EDITION (critic's gate-4 read, 2026-10-16).
@@ -1993,6 +2041,7 @@ async function convertMonsterEdition() {
   // no premium gate; free users spend one of the daily five, premium is
   // unlimited). canGenerateStatblock also owns the incognito + limit toasts.
   const canConvert = await canGenerateStatblock(props.premium);
+  refreshQuota();
   if (!canConvert) return;
   const target = previewEdition.value;
   converting.value = true;
@@ -2442,6 +2491,52 @@ async function saveGeneratedMonster(finalMonster) {
   margin: 0 0 0.8rem;
 }
 
+
+/* RELEASE 1 (the maker brief): who does what, the folded details, the counter, the library note. Tokens only. */
+.page-heading__split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 2.4rem;
+  margin: 0.8rem auto;
+  padding: 0.8rem 1.8rem;
+  max-width: fit-content;
+  background: var(--par-color-surface-card);
+  border: 0.5px solid var(--par-color-border-strong);
+  border-radius: var(--par-radius-md);
+  font-size: 1.5rem;
+  color: var(--par-color-text);
+}
+.page-heading__split-item { display: inline-flex; align-items: center; gap: 0.8rem; }
+.page-heading__split-item strong { font-weight: 600; }
+.page-heading__split-item:first-child svg { color: var(--par-color-title); }
+.page-heading__split-item:last-child svg { color: var(--color-action-hover); }
+.monster-form__details-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.5rem;
+  color: var(--color-action-hover);
+}
+.monster-form__details-toggle:hover { color: var(--color-action-active); }
+.monster-form__details-hint { font-style: italic; color: var(--par-color-text-secondary); }
+.monster-form__details { display: flex; flex-direction: column; gap: 1.2rem; }
+.monster-form__quota {
+  margin: 0.8rem 0 0;
+  text-align: center;
+  font-size: 1.5rem;
+  color: var(--par-color-text);
+}
+.monster-form__quota-count { cursor: help; }
+.monster-form__quota-count strong { font-weight: 600; }
+.monster-form__quota-time { color: var(--par-color-text-secondary); }
 
 .monster-form__caster {
   margin: 0.25rem 0 0.5rem;

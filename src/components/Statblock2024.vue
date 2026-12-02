@@ -93,7 +93,7 @@
         </div>
 
         <div v-if="isEditing && bandHints.length" class="sb24-edit__hints" data-testid="band-hints">
-          <p class="sb24-edit__hints-title">Off-budget for its CR and role (saved anyway — your call):</p>
+          <p class="sb24-edit__hints-title">Compared with what is typical at this CR. Advisory only; your sheet saves either way:</p>
           <p v-for="hint in bandHints" :key="hint" class="sb24-edit__hint">{{ hint }}</p>
         </div>
 
@@ -162,17 +162,11 @@
       </div>
       <div v-else-if="!readonly" class="card-footer-bar sb24-footer">
       <div class="card-footer-bar__actions">
-        <CardFooterAction data-testid="edit-statblock" @click="startEdit">
-          <template #icon>✏️</template>
-          Edit
-        </CardFooterAction>
+        <!-- Edit, Use in encounter and Export moved to the sheet bar above the card (Release 1, Part C; the owner's
+             mockup keeps only these four here). The card still owns its edit state; the bar calls `startEdit`. -->
         <CardFooterAction @click="$emit('move-to-folder')">
           <template #icon>📁</template>
           Move to folder
-        </CardFooterAction>
-        <CardFooterAction @click="$emit('use-in-encounter')">
-          <template #icon>⚔️</template>
-          Use in Encounter
         </CardFooterAction>
         <CardFooterAction @click="$emit('create-npc')">
           <template #icon>👤</template>
@@ -181,10 +175,6 @@
         <CardFooterAction @click="$emit('toggle-regenerate')">
           <template #icon>🔄</template>
           Regenerate
-        </CardFooterAction>
-        <CardFooterAction @click="$emit('toggle-export')">
-          <template #icon>📤</template>
-          Export
         </CardFooterAction>
       </div>
       <CardFooterAction @click="$emit('delete')" variant="danger" data-testid="delete-statblock">
@@ -204,8 +194,8 @@ import Statblock2024Skeleton from './skeletons/Statblock2024Skeleton.vue';
 import { logger } from '@/util/logger.mjs';
 import { labelsFor } from './statblock-labels.mjs';
 import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
-import { rerollEntry, rerollSection, buildContext, chassisRoleOf } from '@/tools/statblock-generator/format-2024/generate.mjs';
-import { lintStatblock } from '@/tools/statblock-generator/format-2024/lint.mjs';
+import { rerollEntry, rerollSection } from '@/tools/statblock-generator/format-2024/generate.mjs';
+import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
 
 // A ROW NAME THAT ENDS IN ITS OWN PUNCTUATION TAKES NO FULL STOP (forty #4, #33).
 // The card hard-coded `{{ name }}.` and shipped "Who Swings?." — `render.mjs` has
@@ -359,15 +349,18 @@ function saveEdit() {
 }
 
 // Engine band hints on the live edit copy — advisory only.
+// THE EDIT-MODE HINTS READ THE SAME CHECK AS THE SHEET BAR (Release 1, Part A, point 6). The linter's own bands
+// flag 194 of 329 official monsters, so the page shows one verdict: the published middle 80% for this CR, live as
+// values change, plus any arithmetic error. Advisory only.
 const bandHints = computed(() => {
   const m = edited.value;
   if (!isEditing.value || !m || m.cr == null) return [];
   try {
-    // the band hints compare the sheet to its BODY's card, not to the role label
-    // the user picked (2026-11-13)
-    const { chassis } = buildContext(m.cr, chassisRoleOf(m) ?? 'balanced');
-    return lintStatblock(m, { chassis, edition: '2024' })
-      .findings.filter((f) => f.severity === 'correctable').map((f) => f.message);
+    const r = balanceCheck(m, { edition: '2024' });
+    const show = (st, v) => (st.key === 'atk' ? `+${v}` : String(v));
+    const off = r.stats.filter((st) => st.verdict === 'above' || st.verdict === 'below')
+      .map((st) => `${st.label} ${show(st, st.value)} is well ${st.verdict === 'above' ? 'over' : 'under'} typical (${show(st, st.band.typical)})`);
+    return [...off, ...(r.arithmetic ?? []).map((x) => x.message)];
   } catch {
     return [];
   }
@@ -471,6 +464,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (resizeObserver) resizeObserver.disconnect();
 });
+
+// the sheet bar's Edit calls this; the card keeps its own edit state (Release 1, Part C). Declared last, after
+// `isEditing` and `startEdit` exist.
+defineExpose({ startEdit, saveEdit, isEditing });
 </script>
 
 <style scoped lang="scss">

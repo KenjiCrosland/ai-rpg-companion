@@ -27,7 +27,7 @@
       — your monsters sync automatically.
     </div>
 
-    <ParAccordionGroup class="export-help">
+    <ParAccordionGroup class="export-help" id="statblock-export-help">
       <ParAccordion variant="understated" :level="4" id="export-help-markdown" label="How to use with Homebrewery"
         :opened="openAccordion === 'markdown'" @accordion-toggle="toggleAccordion('markdown')">
         <ol class="export-help__steps">
@@ -76,13 +76,8 @@
 <script setup>
 import { ParButton, ParAccordion, ParAccordionGroup } from "@/parchment";
 import { ref, computed } from 'vue';
-import { statblockToMarkdown } from '@/util/convertToMarkdown.mjs';
-import { renderStatblock2024Homebrewery } from '../format-2024/render.mjs';
-import { convertToImprovedInitiative } from '@/util/convertToImprovedInitiative.mjs';
-import { convertToFoundryVTT } from '@/util/convertToFoundryVTT.mjs';
-import { useToast } from '@/composables/useToast';
+import { useStatblockExport } from './useStatblockExport.mjs';
 
-const toast = useToast();
 
 const props = defineProps({
   monster: Object,
@@ -101,26 +96,8 @@ const toggleAccordion = (id) => {
   openAccordion.value = openAccordion.value === id ? null : id;
 };
 
-const copyAsMarkdown = () => {
-  const markdown = is2024.value
-    ? renderStatblock2024Homebrewery(props.monster)
-    : statblockToMarkdown(props.monster, props.columns);
-  navigator.clipboard.writeText(markdown)
-    .then(() => toast.success('Copied as markdown — paste into Homebrewery to format.'))
-    .catch(() => toast.error('Failed to copy content.'));
-};
-
-const copyAsVTT = () => {
-  navigator.clipboard.writeText(convertToFoundryVTT(props.monster))
-    .then(() => toast.success('Copied for Foundry VTT.'))
-    .catch(() => toast.error('Failed to copy content.'));
-};
-
-const copyAsImprovedInitiative = () => {
-  navigator.clipboard.writeText(JSON.stringify(convertToImprovedInitiative(props.monster)))
-    .then(() => toast.success('Copied for Improved Initiative.'))
-    .catch(() => toast.error('Failed to copy content.'));
-};
+// the copy actions have one owner, shared with the sheet bar's Export menu (Release 1, Part C)
+const { copyAsMarkdown, copyAsVTT, copyAsImprovedInitiative } = useStatblockExport(() => props.monster, () => props.columns);
 </script>
 
 <style scoped lang="scss">
