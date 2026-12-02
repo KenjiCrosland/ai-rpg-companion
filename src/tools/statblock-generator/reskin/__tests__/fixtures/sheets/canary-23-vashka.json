@@ -1,0 +1,231 @@
+{
+ "pinned_from": "baseline-2026-11-25/23-vashka-the-red.json as committed at 86ccdc59",
+ "sheet": {
+  "name": "Vashka the Red",
+  "inline": "Vashka",
+  "format": "2024",
+  "cr": 6,
+  "cr_str": "6",
+  "xp": 2300,
+  "challenge_rating": "6 (XP 2,300; PB +3)",
+  "type": "Humanoid",
+  "size": "Medium",
+  "alignment": "Lawful Evil",
+  "ac": 19,
+  "hp": 93,
+  "hp_formula": "17d8 + 17",
+  "pb": 3,
+  "speed": "30 ft.",
+  "stats": {
+   "STR": 18,
+   "DEX": 12,
+   "CON": 12,
+   "INT": 10,
+   "WIS": 10,
+   "CHA": 9
+  },
+  "saves": {
+   "STR": 7,
+   "DEX": 1,
+   "CON": 4,
+   "INT": 0,
+   "WIS": 0,
+   "CHA": -1
+  },
+  "skills": "Athletics +7, Perception +3",
+  "senses": "Passive Perception 13",
+  "languages": "Common, Goblin",
+  "initiative_bonus": 1,
+  "initiative_score": 11,
+  "sections": {
+   "Traits": [
+    {
+     "name": "Pack Tactics",
+     "text": "Vashka has Advantage on an attack roll against a creature if at least one of Vashka's allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition.",
+     "rules": true,
+     "print": true
+    }
+   ],
+   "Actions": [
+    {
+     "name": "Multiattack",
+     "text": "Vashka makes two attacks, using Longsword or Longbow in any combination."
+    },
+    {
+     "name": "Longsword",
+     "text": "*Melee Attack Roll:* +7, reach 5 ft. 22 (4d8 + 4) Slashing damage.",
+     "weldedRiders": [],
+     "print": true,
+     "printNamed": true,
+     "weapon": "longsword",
+     "attacksPerRound": 2
+    },
+    {
+     "name": "Longbow",
+     "text": "*Ranged Attack Roll:* +7, range 150/600 ft. 21 (5d6 + 4) Piercing damage.",
+     "weapon": "longbow",
+     "print": true,
+     "printNamed": true,
+     "attacksPerRound": 2
+    }
+   ],
+   "Reactions": [
+    {
+     "name": "The Red Wall",
+     "text": "*Trigger:* A creature moves into Vashka's space or the space of an ally within his reach, or tries to move through Vashka's space. *Response—Strength Saving Throw:* DC 15, the triggering creature. *Failure:* The target is pushed up to 5 feet straight away from Vashka. *Success:* The creature can move through as normal.",
+     "authored": true,
+     "clause": "Vashka fights shoulder-to-shoulder and behind his shield: any creature that enters the space of Vashka or an ally within",
+     "conditionRelation": "none",
+     "authoredSeat": true,
+     "freeRow": true,
+     "expresses": "lacquered plate shield wall",
+     "clauseId": "cl_1k8w91l",
+     "bound": false,
+     "boundKeys": [],
+     "expressedQuote": "A creature moves into Vashka's space or the space of an ally within his reach"
+    },
+    {
+     "name": "Riposte",
+     "text": "*Trigger:* A creature within 5 feet of Vashka misses it with a melee attack roll. *Response:* Vashka makes one Longsword attack against that creature.",
+     "kit": "fighter",
+     "clause": "warlord",
+     "free": true,
+     "template": "riposte",
+     "clauseId": "cl_zvh3r1"
+    }
+   ]
+  },
+  "lore": "Forged into a warlord by a hobgoblin legion, Vashka the Red wants nothing more than to hold one perfect shield line until every enemy that tested it lies dead at its foot.",
+  "inline_kind": "person",
+  "generation": {
+   "path": "reskin",
+   "hold_shape": "none",
+   "pipeline": {
+    "path": "class_npc",
+    "print_body": "Hobgoblin Warrior",
+    "relation": "is",
+    "class": "fighter",
+    "species": null,
+    "by": "call"
+   },
+   "donor": "defender-5",
+   "archetype": "defender",
+   "class_kit": {
+    "key": "fighter",
+    "clause": "warlord",
+    "landed": 1,
+    "yielded": 0,
+    "stood_down": null
+   },
+   "holds": false,
+   "creatureOnly": false,
+   "unplaced": [
+    {
+     "clause": "never breaks ranks",
+     "where": "description",
+     "bySort": true
+    }
+   ],
+   "userConcept": "Vashka the Red — A hobgoblin warlord in lacquered plate who fights from a shield wall and never breaks ranks.",
+   "clauses": [
+    {
+     "id": "cl_zvh3r1",
+     "text": "Vashka the Red — A hobgoblin warlord in lacquered plate",
+     "kind": "descriptive",
+     "head": true
+    },
+    {
+     "id": "cl_1k8w91l",
+     "text": "fights from a shield wall",
+     "kind": "mechanical",
+     "askShape": "attack",
+     "askMechanic": "command",
+     "askMechanicWhy": "shield wall"
+    },
+    {
+     "id": "cl_nv0t8v",
+     "text": "never breaks ranks",
+     "kind": "mechanical",
+     "askShape": "movement",
+     "askMechanic": "zone",
+     "askMechanicWhy": "never breaks ranks"
+    }
+   ],
+   "cite": "composition after Guard Captain (CR 4) — the hybrid javelin twin, scaled into the band",
+   "free_rows": 1,
+   "free_row_templates": [
+    "unknown"
+   ],
+   "decoration_rows": 0,
+   "expressed_rows": 1,
+   "audit_dismissed_on_print": [],
+   "signature_rows": 1,
+   "seed_rows": 0,
+   "gap_vetoed": "1 of 1",
+   "gap_missing_unstated": 0,
+   "gap_death_sites": "1x the call named no template for the pick",
+   "answered_in_prose": [
+    "never breaks ranks"
+   ],
+   "sorted": {
+    "on_sheet": [],
+    "not_a_row": [
+     "never breaks ranks"
+    ],
+    "handed": [],
+    "not_reached": []
+   },
+   "credit_check": [
+    {
+     "request": "fights from a shield wall",
+     "verdict": "part",
+     "missing": "Only a reaction pushing creatures back; no shield wall stance, shield wall allies, or defensive formation bonus",
+     "rows": [
+      "The Red Wall"
+     ]
+    }
+   ],
+   "signature": "dropped",
+   "ledger": [
+    {
+     "clause": "Vashka the Red — A hobgoblin warlord in lacquered plate",
+     "status": "header"
+    },
+    {
+     "clause": "fights from a shield wall",
+     "status": "answered",
+     "asked": {
+      "when": null,
+      "often": null,
+      "mechanic": "command"
+     },
+     "row": "The Red Wall",
+     "boundBy": "handed"
+    },
+    {
+     "clause": "never breaks ranks",
+     "status": "not_a_row",
+     "asked": {
+      "when": null,
+      "often": null,
+      "mechanic": "zone"
+     }
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "fights from a shield wall",
+     "from": "part",
+     "missing": "Only a reaction pushing creatures back; no shield wall stance, shield wall allies, or defensive formation bonus"
+    }
+   ]
+  },
+  "archetype": "defender",
+  "archetype_source": "auto",
+  "lint_findings": [],
+  "monsterDescription": "A hobgoblin warlord in lacquered plate who fights from a shield wall and never breaks ranks.",
+  "selectedChallengeRating": "6",
+  "monsterName": "Vashka the Red",
+  "caster": false
+ }
+}

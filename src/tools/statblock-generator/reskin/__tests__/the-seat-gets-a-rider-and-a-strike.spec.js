@@ -271,7 +271,7 @@ describe('fault 4 — the fields shown are the fields accepted', () => {
   });
 
   test("the one list holds no damage, and holds the movement the gate accepts", () => {
-    expect(REACTION_SAVE_FIELDS).toEqual(['stat', 'target', 'condition', 'movement', 'success']);
+    expect(REACTION_SAVE_FIELDS).toEqual(['stat', 'trigger_by', 'target', 'condition', 'movement', 'success']); // who sets it off (13 December)
     expect(REACTION_SAVE_FIELDS).not.toContain('damage');
     expect(REACTION_SAVE_FIELDS).not.toContain('type');
     expect(reactionSaveSpec()).toMatch(/deals NO damage/);

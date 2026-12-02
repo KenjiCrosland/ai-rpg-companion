@@ -873,7 +873,8 @@ describe('form-ten template reads (2026-10-01)', () => {
   test('"carries plague" is the contagion rider\'s verb — a disease, not a wound (the swarm shipped unbound, then bound to the bleed card)', () => {
     const ranked = rankByVerb(templatesFor({ archetype: 'brute', cr: 6, sections: {}, section: 'rider' }), 'a swarm of rats that carries plague');
     expect(ranked[0].t.id).toBe('contagion');
-    expect(rankByVerb(templatesFor({ archetype: 'brute', cr: 1, sections: {}, section: 'rider' }), 'a swarm of rats that carries plague')[0].t.id).toBe('contagion'); // at the rat swarm's own CR too
+    // below CR 3 the long-rest disease is not offered (the owner, 13 December: "minimum cr 3… matches the mummy")
+    expect(templatesFor({ archetype: 'brute', cr: 1, sections: {}, section: 'rider' }).map((t) => t.id)).not.toContain('contagion');
   });
 });
 

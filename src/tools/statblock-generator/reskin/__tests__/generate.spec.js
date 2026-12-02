@@ -5743,7 +5743,9 @@ describe('form-ten (2026-10-01): the form\'s own words ride over print', () => {
     const concept = 'a swarm of rats that carries plague';
     const lines = []; const orig = console.log; console.log = (...a) => lines.push(a.join(' '));
     try { await generateReskin({ archetype: 'brute', concept, userConcept: concept, cr: 0.25, mechanics: [] }, async () => answer({ name: 'Plague Rats', type: 'Beast', size: 'Medium' })); } catch (e) { /* the mock cannot name a brute's rows; the gate line is what this pins */ } finally { console.log = orig; }
-    expect(lines.join('\n')).toMatch(/claim gate: CR 0\.25 but the words ask for a rider \(contagion\)/);
+    // the long-rest disease needs CR 3 since 13 December, so it is not the rider here; what this pins is that the
+    // gate does not close the sheet and the idea path runs
+    expect(lines.join('\n')).toMatch(/claim gate: CR 0\.25 but /);
     expect(lines.join('\n')).not.toMatch(/the wildcard slot drops/);
   });
   test('a kinship title is a title: "Grandmother Ashwick" reads as Ashwick on the rows, never "the grandmother ashwick"', async () => {

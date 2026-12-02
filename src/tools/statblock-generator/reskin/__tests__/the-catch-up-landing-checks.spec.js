@@ -57,10 +57,9 @@ describe('a promised list the row does not write, at the catch-up landing', () =
   // reader knows, and widening it is a word rule. Reported for the owner; this test records the gap
   // so a later fix shows up here.
   test('the recorded Card Sharp row is NOT caught by this reader (a known gap, reported)', () => {
-    const r = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'fixtures/recordings/gm40-2026-11-25/28-madame-zolga.json'), 'utf8'));
-    const call = r.calls.find((c) => c.prompt.startsWith('You are repairing') && /Card Sharp/.test(c.response));
-    let body = call.response; try { body = JSON.parse(body).choices[0].message.content; } catch { /* bare */ }
-    const t = JSON.parse(/\{[\s\S]*\}/.exec(body)[0]).traits.find((x) => x.name === 'Card Sharp');
+    // the writer's answer, quoted exactly from the tape as committed at 86ccdc59: the forty was re-recorded on 13 December
+    // when the writers' reply form changed, and the re-roll no longer writes Card Sharp
+    const t = {"clause":"legendary actions: 3","name":"Card Sharp","trigger":null,"effect":"Madame Zolga can take 3 legendary actions, choosing from the options she has available; only one legendary action can be used at a time, and only at the end of another creature's turn, and she regains spent legendary actions at the start of her turn.","imposes":null,"condition_relation":"none","acts":null,"heals":false,"heal_when":"none","mechanics":1,"quantities":0,"passive_effect":"bonus"};
     expect(t.effect).toMatch(/legendary actions/i);
     expect(promisesUnwrittenList(`${t.trigger ?? ''} ${t.effect}`)).toBeNull();
   });

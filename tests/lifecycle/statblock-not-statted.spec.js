@@ -26,17 +26,18 @@ test.describe('Statblock Generator — the "not statted" note', () => {
     await gotoTool(page, 'statblock-generator', { premium: true });
   });
 
-  test('a sheet with requests it could not stat shows them, each kind on its own line, and keeps them after a reload', async ({ page }) => {
+  test('a sheet with requests it could not stat names them, and only those no ability answers; it keeps them after a reload', async ({ page }) => {
     await open(page, withNote.name);
     const missing = withNote.generation.not_statted.filter((x) => x.from !== 'part').map((x) => x.request);
     const partial = withNote.generation.not_statted.filter((x) => x.from === 'part').map((x) => x.request);
     expect(missing.length).toBeGreaterThan(0);
     expect(partial.length).toBeGreaterThan(0);
-    for (const r of missing) await expect(page.getByTestId('not-statted-missing')).toContainText(r);
-    for (const r of partial) await expect(page.getByTestId('not-statted-partial')).toContainText(r);
+    for (const r of missing) await expect(page.getByTestId('not-statted')).toContainText(r);
+    // a "partly done" verdict stays in the record and is never shown (the closing critic read, 13 December)
+    for (const r of partial) await expect(page.locator('body')).not.toContainText(r);
     await page.reload();
     await open(page, withNote.name);
-    for (const r of missing) await expect(page.getByTestId('not-statted-missing')).toContainText(r);
+    for (const r of missing) await expect(page.getByTestId('not-statted')).toContainText(r);
   });
 
   test('a sheet that answered everything shows no note', async ({ page }) => {

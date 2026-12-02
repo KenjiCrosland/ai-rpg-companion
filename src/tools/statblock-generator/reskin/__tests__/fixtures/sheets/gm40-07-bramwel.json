@@ -1,0 +1,160 @@
+{
+ "pinned_from": "gm40-2026-11-25/07-bramwel-coalspur.json as committed at 86ccdc59",
+ "sheet": {
+  "name": "Bramwel Coalspur",
+  "inline": "Bramwel",
+  "format": "2024",
+  "cr": 4,
+  "cr_str": "4",
+  "xp": 1100,
+  "challenge_rating": "4 (XP 1,100; PB +2)",
+  "type": "Construct",
+  "size": "Medium",
+  "alignment": "Neutral",
+  "ac": 16,
+  "hp": 75,
+  "hp_formula": "10d8 + 30",
+  "pb": 2,
+  "speed": "50 ft.",
+  "stats": {
+   "STR": 18,
+   "DEX": 18,
+   "CON": 16,
+   "INT": 15,
+   "WIS": 14,
+   "CHA": 10
+  },
+  "saves": {
+   "STR": 4,
+   "DEX": 6,
+   "CON": 3,
+   "INT": 2,
+   "WIS": 4,
+   "CHA": 0
+  },
+  "skills": "Perception +4, Stealth +6",
+  "senses": "darkvision 60 ft.; Passive Perception 14",
+  "languages": "Common",
+  "initiative_bonus": 4,
+  "initiative_score": 14,
+  "sections": {
+   "Traits": [
+    {
+     "name": "Servitor Arm Detachment",
+     "text": "When Bramwel is reduced to half its Hit Points or fewer, Bramwel's clockwork servitor arm detaches and burrows into the nearest loose earth or rubble, venting searing steam in a 5-foot Emanation; until the end of Bramwel's next turn, its attacks deal an extra 5 (1d10) Fire damage and it can use Cinder Grenade even if it is recharging.",
+     "authored": true,
+     "clause": "When Bramwel is reduced to half its hit points or fewer, its clockwork servitor arm detaches and burrows into the neares",
+     "conditionRelation": "none",
+     "authoredSeat": true,
+     "freeRow": true,
+     "expresses": null,
+     "bound": false,
+     "boundKeys": []
+    },
+    {
+     "name": "Rammed Earth Gait",
+     "text": "Bramwel ignores Difficult Terrain, and Opportunity Attacks against it are made with Disadvantage."
+    }
+   ],
+   "Actions": [
+    {
+     "name": "Multiattack",
+     "text": "Bramwel makes two attacks, using Clockwork Arm or Alchemical Hammer in any combination."
+    },
+    {
+     "name": "Clockwork Arm",
+     "text": "*Melee Attack Roll:* +6, reach 5 ft. 7 (1d6 + 4) Bludgeoning damage plus 4 (1d8) Fire damage.",
+     "weapon": null,
+     "attacksPerRound": 2
+    },
+    {
+     "name": "Alchemical Hammer",
+     "text": "*Ranged Attack Roll:* +6, range 20/60 ft. 8 (1d8 + 4) Bludgeoning damage. *Hit or Miss:* Immediately after the attack, its alchemical hammer returns to Bramwel's grasp.",
+     "weapon": "warhammer",
+     "attacksPerRound": 2
+    },
+    {
+     "name": "Cinder Grenade (Recharge 5-6)",
+     "imposes": "Prone",
+     "text": "Bramwel hurls its alchemical hammer at a point it can see within 90 feet. *Dexterity Saving Throw*: DC 13, each creature in a 5-foot-radius Sphere centered on that point. *Failure:* 24 (7d6) Fire damage. If the target is Large or smaller, it has the Prone condition. *Success:* Half damage.",
+     "gate": "Recharge 5-6"
+    }
+   ],
+   "Bonus Actions": [
+    {
+     "name": "Fleet Agility",
+     "text": "Bramwel takes the Dash or Disengage action.",
+     "rules": true
+    }
+   ]
+  },
+  "lore": "An exile from a fallen forge-citadel, Bramwel wanders the under-road trading repairs for scrap, hoarding every component that might one day rebuild the engine and relight his city's furnaces.",
+  "inline_kind": "person",
+  "generation": {
+   "path": "reskin",
+   "mind_tiers": {
+    "tiers": {
+     "INT": "capable",
+     "WIS": "capable",
+     "CHA": "ordinary"
+    },
+    "moved": {
+     "INT": 15
+    },
+    "held": [
+     "WIS: the card's 14 is already capable",
+     "CHA: the card's 10 is already ordinary"
+    ]
+   },
+   "hold_shape": "none",
+   "pipeline": {
+    "path": "homebrew",
+    "print_body": null,
+    "relation": null,
+    "class": null,
+    "species": null,
+    "by": "call"
+   },
+   "donor": "skirmisher-8-hurler",
+   "archetype": "skirmisher",
+   "holds": false,
+   "creatureOnly": true,
+   "unplaced": [],
+   "userConcept": "dwarf artificer",
+   "clauses": [
+    {
+     "id": "cl_1qt5q2x",
+     "text": "dwarf artificer",
+     "kind": "descriptive",
+     "head": true
+    }
+   ],
+   "invented": true,
+   "free_rows": 1,
+   "free_row_templates": [
+    "unknown"
+   ],
+   "decoration_rows": 0,
+   "expressed_rows": 1,
+   "audit_dismissed_on_print": [],
+   "signature_rows": 0,
+   "seed_rows": 0,
+   "signature": "library",
+   "ledger": [
+    {
+     "clause": "dwarf artificer",
+     "status": "header"
+    }
+   ],
+   "not_statted": []
+  },
+  "archetype": "skirmisher",
+  "archetype_source": "auto",
+  "immunities": "Fire, Poison; Charmed, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned",
+  "lint_findings": [],
+  "monsterDescription": "dwarf artificer",
+  "selectedChallengeRating": "4",
+  "monsterName": "Bramwel Coalspur",
+  "caster": false
+ }
+}

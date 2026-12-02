@@ -13,15 +13,21 @@ import { lintStatblock } from '../../format-2024/lint.mjs';
 import { partRows } from '../generate.mjs';
 
 const tape = (dir, prefix) => { const d = path.resolve(__dirname, 'fixtures/recordings', dir); return JSON.parse(fs.readFileSync(path.join(d, fs.readdirSync(d).find((f) => f.startsWith(prefix))), 'utf8')).sheet; };
+// PINNED SHEETS (13 December): the forty was re-recorded when the writers' reply form changed, and the re-roll
+// replaced the rows these tests are about (Vashka's "The Red Wall", Bramwel's "Servitor Arm Detachment"). The
+// sheets as committed before that re-record are kept in fixtures/sheets, and the tests read them.
+const pinned = (name) => JSON.parse(fs.readFileSync(path.resolve(__dirname, 'fixtures/sheets', name), 'utf8')).sheet;
+const PINNED = { 'baseline-2026-11-25/11': 'canary-11-vampire.json', 'baseline-2026-11-25/17': 'canary-17-pit-fiend.json', 'baseline-2026-11-25/23': 'canary-23-vashka.json', 'gm40-2026-11-25/07': 'gm40-07-bramwel.json' };
+const sheetOf = (dir, n) => (PINNED[`${dir}/${n}`] ? pinned(PINNED[`${dir}/${n}`]) : tape(dir, n));
 const rules = (sheet) => Object.values(checkBlock(sheet).gates).flatMap((g) => g.findings ?? []).filter((f) => f.severity === 'fail').map((f) => f.rule);
 const as2024 = (sheet) => (sheet.sections ? sheet : sheet.other_edition);
 
 describe('a save aimed at "the triggering creature" in a row with a trigger has a target', () => {
   test.each([['baseline-2026-11-25', '11', 'Briar Blood'], ['baseline-2026-11-25', '17', 'Sulfurous Reek'], ['baseline-2026-11-25', '23', 'The Red Wall']])('canary %s/%s: %s', (dir, n) => {
-    expect(rules(tape(dir, n))).not.toContain('adjudicable-target');
+    expect(rules(sheetOf(dir, n))).not.toContain('adjudicable-target');
   });
   test('the same sentence with no trigger still has no target', () => {
-    const sheet = JSON.parse(JSON.stringify(tape('baseline-2026-11-25', '23')));
+    const sheet = JSON.parse(JSON.stringify(sheetOf('baseline-2026-11-25', '23')));
     const s = as2024(sheet);
     const r = s.sections.Reactions.find((e) => e.name === 'The Red Wall');
     s.sections.Traits = [...(s.sections.Traits ?? []), { name: 'Loose Wall', text: '*Strength Saving Throw:* DC 15, the triggering creature. *Failure:* The target is pushed up to 5 feet straight away from Vashka.' }];
@@ -38,12 +44,12 @@ describe('a cited row name may carry punctuation', () => {
 
 describe('a citation that runs past a real row name cites that row', () => {
   test('Bramwel: "it can use Cinder Grenade even if it is recharging" cites "Cinder Grenade (Recharge 5-6)"', () => {
-    const s = as2024(tape('gm40-2026-11-25', '07'));
+    const s = as2024(sheetOf('gm40-2026-11-25', '07'));
     const found = lintStatblock(s, { edition: '2024' }).findings;
     expect(JSON.stringify(found)).not.toMatch(/dangling-use-ref|undefined-attack-ref/);
   });
   test('a citation of a row the sheet does not have still dangles', () => {
-    const s = JSON.parse(JSON.stringify(as2024(tape('gm40-2026-11-25', '07'))));
+    const s = JSON.parse(JSON.stringify(as2024(sheetOf('gm40-2026-11-25', '07'))));
     const t = s.sections.Traits.find((e) => /Servitor Arm/.test(e.name));
     t.text = t.text.replace('Cinder Grenade', 'Ember Mortar');
     expect(JSON.stringify(lintStatblock(s, { edition: '2024' }).findings)).toMatch(/undefined-attack-ref|dangling-use-ref/);

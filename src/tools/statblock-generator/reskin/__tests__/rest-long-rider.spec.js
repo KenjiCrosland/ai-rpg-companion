@@ -61,7 +61,9 @@ describe('our rider shapes obey it', () => {
 
   it('contagion is the frame this was built for, and it carries the guard', () => {
     const c = SHAPES.find((s) => s.id === 'contagion');
-    expect(Object.keys(c.frames).length).toBeGreaterThanOrEqual(5);
+    // four bands since 13 December: the CR 0-2 frame went with the CR 3 minimum (the owner: "matches the mummy")
+    expect(Object.keys(c.frames).length).toBeGreaterThanOrEqual(4);
+    expect(c.cr_range[0]).toBe(3);
     for (const t of Object.values(c.frames)) {
       expect(outlasts(t)).toBe(true);
       expect(t).toMatch(IDEMPOTENT);

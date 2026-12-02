@@ -74,9 +74,13 @@ const recorded = (prefix) => {
 };
 
 describe('the sheets the critic read', () => {
-  test('s06, the pixie thief: "steals one thing and runs" is named', () => {
+  // RE-ROLLED ON 13 DECEMBER: the check said "no" ("no theft or object-stealing ability"), and the catalog then placed
+  // "Light Fingers", which steals. A request answered after the check is not named.
+  test('s06, the pixie thief: answered after the check by "Light Fingers", so it is not named', () => {
     const { built, g } = recorded('06-');
-    expect(built.map((x) => x.request)).toContain('steals one thing and runs');
+    expect((g.credit_check ?? []).find((x) => x.request === 'steals one thing and runs')?.verdict).toBe('no');
+    expect((g.ledger ?? []).find((x) => x.clause === 'steals one thing and runs')?.row).toBe('Light Fingers');
+    expect(built.map((x) => x.request)).not.toContain('steals one thing and runs');
     expect(g.not_statted).toEqual(built); // what was saved is what the builder makes from the records
   });
   test('s31, the invisible hunter: its request is named', () => {

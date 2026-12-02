@@ -22,7 +22,7 @@
  * The prompt and both redirects read this, so the three cannot drift again. Same cure as the
  * skeleton's.
  */
-export const REACTION_SAVE_FIELDS = ['stat', 'target', 'condition', 'movement', 'success'];
+export const REACTION_SAVE_FIELDS = ['stat', 'trigger_by', 'target', 'condition', 'movement', 'success'];
 export const reactionSaveSpec = () => `${REACTION_SAVE_FIELDS.join(', ')} — a Reaction's save hands out a condition or a forced movement and deals NO damage`;
 /**
  * THE SAVE BOX ITSELF, written once (fix C, owner 2026-11-20). The first ask offered a Reaction
@@ -36,10 +36,29 @@ export const reactionSaveSpec = () => `${REACTION_SAVE_FIELDS.join(', ')} — a 
  */
 const REACTION_SAVE_FIELD_SPEC = {
   stat: () => `one of ${STATS.join('/')}`,
-  target: () => 'as a save row writes it, usually "the triggering creature"',
+  // WHO SETS THE REACTION OFF (the owner's spot check, 13 December). The Headless Horseman's "The Quarry
+  // Remembers" fired "when the headless horseman hits a creature" and aimed its save at "the triggering
+  // creature" — the horseman. The hint below said the target is "usually" that, and the writer followed it
+  // 37 times in 60 recorded reaction saves. A reaction answers ANOTHER creature's act; print has 19 reactions
+  // with a trigger and none set off by the monster's own act. The call says which, and the engine acts on it.
+  trigger_by: () => '"another" if another creature\'s act sets this reaction off, "itself" if this creature\'s own act does (its hit, its kill, its move)',
+  target: () => 'as a save row writes it: "the triggering creature" is the creature whose act set the reaction off',
   condition: () => `one of ${CONDITIONS.join('/')} or null`,
   movement: () => '"pushed up to N feet" | "pulled up to N feet" | null',
-  success: () => 'one line or null',
+  success: () => 'one sentence or null',
+};
+/**
+ * THE WHOLE SENTENCES OF A TEXT THAT FIT ITS CAP (13 December). Text within the cap is kept as written; past it,
+ * the sentences that fit are kept and the rest dropped; if not even the first fits, the field is empty. Never a
+ * cut mid-word: "…until it finishes a Lon." shipped on a reaction when its Success text met a hard 120.
+ */
+export const wholeSentences = (v, max) => {
+  const t = typeof v === 'string' ? v.trim() : '';
+  if (t.length <= max) return t;
+  const parts = t.match(/[^.!?]+[.!?]+(?:["”’)]+)?\s*/g) ?? [];
+  let out = '';
+  for (const p of parts) { if ((out + p).trim().length > max) break; out += p; }
+  return out.trim();
 };
 export const reactionSaveObject = () => `{ ${REACTION_SAVE_FIELDS.map((f) => `"${f}": ${REACTION_SAVE_FIELD_SPEC[f]()}`).join(', ')} }`;
 export const AURA_CONDITIONS = ['Poisoned', 'Frightened', 'Charmed', 'Prone'];
@@ -553,6 +572,10 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
   let p; try { p = JSON.parse(String(raw).replace(/^```json\s*|```\s*$/g, '').trim()); } catch { return null; }
   if (!p || typeof p !== 'object') return null;
   const str = (v, max = 80) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  // TEXT A GM READS IS NEVER CUT MID-WORD (the owner's spot check, 13 December). The Headless Horseman's reaction
+  // shipped "…until it finishes a Lon." because `str` cut its Success sentence at exactly 120 characters. A field
+  // a GM reads keeps the whole sentences that fit its cap, or is empty; names and the internal `clause` keep `str`.
+  const sentences = (v, max) => wholeSentences(v, max);
   // RULES TEXT IS NEVER AMPUTATED (forty #2, 2026-11-02). This sliced at 240
   // characters MID-WORD and the renderer then put a full stop on the stump: the
   // Chalk-Hound's Daubing Cling came out "…a creature pulled into an o." — 288
@@ -568,7 +591,7 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
   const clean = (s) => String(typeof s === 'string' ? s.trim() : '').replace(/\d+ \(\d+d\d+(?: [+-] \d+)?\)/g, '{dmg}').replace(/\bDC \d+\b/g, 'DC {dc}');
   const attacks = (Array.isArray(p.attacks) ? p.attacks : []).map((a) => ({
     key: attackKeys.includes(a?.key) ? a.key : null, clause: str(a?.clause, 120), name: str(a?.name, 40), mode: ['melee', 'ranged', 'both'].includes(a?.mode) ? a.mode : 'melee',
-    type: DAMAGE_TYPES.includes(a?.type) ? a.type : null, rider: CONDITIONS.includes(a?.rider) ? a.rider : null, flavor: str(a?.flavor, 160) || null,
+    type: DAMAGE_TYPES.includes(a?.type) ? a.type : null, rider: CONDITIONS.includes(a?.rider) ? a.rider : null, flavor: sentences(a?.flavor, 160) || null,
   })).filter((a) => a.name && a.type && !HAS_NUMBER.test(a.name));
   // a noun that does not strike is not an attack row (the hermit's "Glass-Cut Stare" as a melee weapon attack — check-in 2026-10-11): it leaves the forms and its clause goes to the description
   const NON_STRIKING = /\b(?:stare|gaze|glare|look|eyes?|voice|aura|presence|scent|stench|smell|whisper|song|shadow|breath)\b/i;
@@ -618,7 +641,7 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
   // a trait is a RULE: it names a DC, damage, a number, a condition, or a rule verb — a sentence with none is flavor and goes to the description (the archlich's "Bound Dead of the Kingdom", check-in 2026-10-11)
   const scrubDmg = stripUnplacedDmg; // ONE rule, shared with the landing in generate.mjs
   const MECHANIC = /\{dc\}|\{dmg\}|\d|\b(?:Advantage|Disadvantage|Resistance|Immun\w*|Vulnerab\w*|condition|saving throw|attack roll|Hit Points|Temporary|Speed|reach|range|can't|cannot|ignores?|regains?|takes? (?:no|half|extra|double|additional)|deals? (?:extra|double|additional)|Blinded|Charmed|Deafened|Frightened|Grappled|Paralyzed|Poisoned|Prone|Restrained|Stunned|Incapacitated|Invisible|Difficult Terrain|indistinguishable|motionless|rather than|counts as)\b/i;
-  const traitsAll = (Array.isArray(p.traits) ? p.traits : []).map((t) => ({ clause: str(t?.clause, 120), name: str(t?.name, 40), imposes: imposesFromRelation(t?.imposes, t?.condition_relation), requiresConditionNamed: requiredConditionFrom(t?.imposes, t?.condition_relation), acts: str(t?.acts, 60) || null, heals: t?.heals === true, heal_when: HEAL_WHEN.includes(t?.heal_when) ? t.heal_when : null, mechanics: Number.isFinite(Number(t?.mechanics)) ? Number(t.mechanics) : null, quantities: Number.isFinite(Number(t?.quantities)) ? Number(t.quantities) : null, condition_relation: CONDITION_RELATIONS.includes(t?.condition_relation) ? t.condition_relation : null, trigger: fillBonusDmg(perTurn(clean(t?.trigger) || null, clean(t?.effect))), effect: scrubDmg(fillBonusDmg(clean(t?.effect))), rawEffect: fillBonusDmg(clean(t?.effect)), /* the answer BEFORE the strip — the bonus refusal has to see a token the strip would remove (2026-11-17) */ flavor: str(t?.flavor, 160) || null,
+  const traitsAll = (Array.isArray(p.traits) ? p.traits : []).map((t) => ({ clause: str(t?.clause, 120), name: str(t?.name, 40), imposes: imposesFromRelation(t?.imposes, t?.condition_relation), requiresConditionNamed: requiredConditionFrom(t?.imposes, t?.condition_relation), acts: str(t?.acts, 60) || null, heals: t?.heals === true, heal_when: HEAL_WHEN.includes(t?.heal_when) ? t.heal_when : null, mechanics: Number.isFinite(Number(t?.mechanics)) ? Number(t.mechanics) : null, quantities: Number.isFinite(Number(t?.quantities)) ? Number(t.quantities) : null, condition_relation: CONDITION_RELATIONS.includes(t?.condition_relation) ? t.condition_relation : null, trigger: fillBonusDmg(perTurn(clean(t?.trigger) || null, clean(t?.effect))), effect: scrubDmg(fillBonusDmg(clean(t?.effect))), rawEffect: fillBonusDmg(clean(t?.effect)), /* the answer BEFORE the strip — the bonus refusal has to see a token the strip would remove (2026-11-17) */ flavor: sentences(t?.flavor, 160) || null,
     // AN EXPLICIT "none" DROPS THE ROW; A MISSING ANSWER DOES NOT. The call saying
     // "this only describes the creature" is an answer and we act on it. The field
     // absent means the call failed or is an older shape, and a failed call never
@@ -883,6 +906,7 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
       // then turned the ram-golem's whole breach into one creature saving. Silently narrowing an
       // area is worse than keeping a phrasing the pattern does not list, so an area keeps the
       // model's own words and only a non-area target falls back.
+      trigger_by: ['another', 'itself'].includes(r.save.trigger_by) ? r.save.trigger_by : null,
       target: TARGET_OK.test(str(r.save.target, 80)) ? str(r.save.target, 80)
         : manyTargets(str(r.save.target, 80)) ? str(r.save.target, 80)
           : 'the triggering creature',
@@ -894,7 +918,7 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
       // "dragged along in the elemental's wake", and the row reached the sheet as "*Failure:*" with
       // nothing after it and was cut at ship. Same validator as the save form's, one line over.
       movement: moveForm(r.save.movement),
-      success: str(r.save.success, 120) || null,
+      success: sentences(r.save.success, 160) || null, // print's longest Success clause is 151 characters (the Gelatinous Cube's Engulf)
     } } : {}),
     // A DEFENSIVE RESPONSE FROM A CLOSED LIST (Box 2, 18 November evening). Measured on
     // srd52-monsters.json: print writes PARRY four times — the Bandit Captain, the Warrior Veteran,
@@ -934,6 +958,12 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
       : !quantitiesOk(r) ? `the call counts ${r.quantities} number(s) the row promises and only ${quantitiesStated(r)} are written — a promised amount, area or bonus with no number cannot be run`
       : firstTimeEachTurn(r) ? 'it fires "the first time each turn", which print never writes (0 of 329)'
       : damagesAndHeals(r) ? 'it deals damage and heals in one row, which no printed block does (0 of 329)'
+      // A REACTION SET OFF BY THIS CREATURE'S OWN ACT, SAVED BY ONE CREATURE (13 December). The horseman's "The
+      // Quarry Remembers" fired on his own hit and aimed its save at "the triggering creature" — himself. Print has
+      // no reaction set off by the monster's own act (0 of 19); an effect on the creature it hit is a strike or a
+      // rider on that attack. An area save on its own act (a roar when it kills) is kept. Unanswered: kept.
+      : r.save && r.save.trigger_by === 'itself' && !manyTargets(r.save.target)
+        ? "a Reaction answers another creature's act, and this one is set off by the creature's own act — write it as a strike (\"strikes\") or a rider on that attack (\"riders\"), which is how print writes an effect on the creature it hits"
       : healWhenWhy(r) ? healWhenWhy(r)
       : overCap(r) ? `the trigger or response runs past ${RULES_TEXT_CAP} characters, longer than any reaction print writes — it is refused rather than cut mid-word`
       // A SAVE WRITTEN AS PROSE IN A RESPONSE IS REFUSED (2026-11-17). `reactionWhy` had no save
@@ -948,7 +978,7 @@ export function parseAuthorResponse(raw, { attackKeys = [], attackCap = 3, rider
   const reactions = reactionsAll.filter((r) => reactionWhy(r) === null).slice(0, 1);
   const crossRef = p.crossRef && typeof p.crossRef === 'object' && CONDITIONS.includes(p.crossRef.condition) ? { riderRow: str(p.crossRef.riderRow, 40), payoffRow: str(p.crossRef.payoffRow, 40), condition: p.crossRef.condition } : null;
   const answered = (Array.isArray(p.answered) ? p.answered : []).map((a) => ({ clause: str(a?.clause, 120), row: str(a?.row, 60) })).filter((a) => a.clause && a.row); // the engine checks the row is really on the sheet
-  const unplaced = (Array.isArray(p.unplaced) ? p.unplaced : []).map((u) => ({ clause: str(u?.clause, 120), where: u?.where === 'languages' ? 'languages' : 'description', text: str(u?.text, 160) })).filter((u) => u.clause);
+  const unplaced = (Array.isArray(p.unplaced) ? p.unplaced : []).map((u) => ({ clause: str(u?.clause, 120), where: u?.where === 'languages' ? 'languages' : 'description', text: sentences(u?.text, 160) })).filter((u) => u.clause);
   for (const a of refusedAttacks) if (a.clause) unplaced.push({ clause: a.clause, where: 'description', text: a.flavor ?? a.name });
   for (const t of refusedTraits) if (t.clause) unplaced.push({ clause: t.clause, where: 'description', text: t.effect });
   // A DECLINE MUST SAY WHY (2026-10-25): a refused trait folded silently into
