@@ -232,7 +232,10 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   carried-forward list are section 6 of that report. The last generator round is done too (report:
   `scripts/smoke-evidence/HANDOFF-not-statted-report-2026-12-13.md`): a "Not statted" / "May not fully match"
   note under the card names 26 of the 36 requests the final judge did not pass, and a typed size survives a
-  printed body away from print's CR. The open work order is page work:
+  printed body away from print's CR. Then the spot-check fixes (report:
+  `scripts/smoke-evidence/HANDOFF-spot-fixes-report-2026-12-13.md`): the note reads "Missing from this sheet",
+  the long-rest disease needs CR 3, no sentence is cut mid-word, and a reaction says who sets it off. The
+  open work order is page work:
   `plans/HANDOFF-generator-relaunch-release-1-2026-12-13.md` (Release 1 of the maker brief).
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
