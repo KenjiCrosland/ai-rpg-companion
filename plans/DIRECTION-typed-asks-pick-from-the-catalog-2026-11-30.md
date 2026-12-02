@@ -229,7 +229,10 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   Eruption"), otherwise renamed; ruling R narrows the word guard for confirmed renames; print's rows away
   from print's CR are priced with the round (the Mimic and the Assassin clear). GM forty failing 9 to 8.
   The order's deferred parts (alignment and languages, Bramwel's hammer, the dragon's trait) and its
-  carried-forward list are section 6 of that report. **No work order is open.**
+  carried-forward list are section 6 of that report. Two orders are open, in this order:
+  `plans/HANDOFF-say-what-was-not-statted-and-size-2026-12-13.md` (the last generator round: say what was not statted;
+  a typed size survives a printed body), then
+  `plans/HANDOFF-generator-relaunch-release-1-2026-12-13.md` (page work, Release 1 of the maker brief).
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
   name-match deletion (the owner has agreed it goes). The full list is section 6d of the 13 December report.
