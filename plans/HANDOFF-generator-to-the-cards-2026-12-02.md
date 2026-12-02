@@ -146,6 +146,19 @@ editions (proficiency bonus rises to +3 at CR 5, which the card's straight line 
 - Test: the budget's save DC at CR 4 to 8 is 13, 15, 15, 15, 15 in both editions, and never falls from one
   CR to the next anywhere on the scale.
 
+## 7b. Part F: the sheet records its attack ability (the owner's question, 2 December)
+
+The page's edit mode will let an attack follow its ability score
+(`HANDOFF-check-badges-and-edit-help-2026-12-02.md`, E3). Today no saved sheet says which ability its
+attacks use (0 of 80 recorded sheets), though the engine sets a striker stat while it builds.
+
+- Save it on the finished sheet, in both editions' saved shapes, as declared data: the ability each attack
+  row was built on. One field, read by the page; agree its name with the page order if that has been built.
+- It is saved from what the engine decided, never worked out afterwards from the text.
+- This adds a field to every sheet, which is why it rides with this order's re-record.
+- Test: on a generated sheet, each attack row's recorded ability explains its attack bonus and flat damage
+  bonus by arithmetic.
+
 ## 8. Tests
 
 Return values and data, never prompt text or copy.

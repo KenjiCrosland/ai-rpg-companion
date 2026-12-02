@@ -41,6 +41,8 @@ Read first: `scripts/smoke-evidence/MEASURE-balance-expected-values-2026-12-02.m
 - **A finding's place is lost.** The linter stores an entry-scoped finding's place as `loc`
   (`{ section, entry }`) and its corrected number as `expected`. `balanceCheck` reads `f.location`, which
   never exists, and drops `expected`.
+- **The 2014 card's edit mode** (`Statblock.vue`) is the older component: hit points and dice share one
+  text field, and nothing there shows a warning while editing.
 - **The 2024 card's edit mode** holds hit points and the dice formula as two separate fields
   (`edited.hp`, `edited.hp_formula`). Its ability scores recompute MOD and SAVE live. Entry text is a
   free textarea. Its hint box lists arithmetic messages together under the header.
@@ -117,11 +119,11 @@ Build:
   published monsters there. Everything else stays the 2018 card. Save DC is left as it is; list it under
   known limits in the report.
 
-## 6. Part E: edit mode helps (the 2024 card, plus the bar's fixes on both editions)
+## 6. Part E: edit mode helps, on both cards
 
 **E1. Arithmetic beside the thing it is about.**
 - Fix `balanceCheck` to carry each finding's `loc` and `expected`.
-- In the 2024 card's edit mode, a finding with a place shows under that entry, live as the user types. A
+- In a card's edit mode (both cards, E4), a finding with a place shows under that entry, live as the user types. A
   hit point finding shows under the hit point line. The hint box under the header keeps only what has no
   place of its own.
 - The sheet bar's Details keeps the full list.
@@ -140,24 +142,50 @@ Build:
   `expected` number. Report what a fix for the other six would take; do not build them.
 
 **E3. An attack follows its ability score.**
-- In edit mode each attack row shows which ability it is built on, as a small control on the row
-  (STR / DEX / CON / INT / WIS / CHA / none).
-- **Where the link comes from, in this order:** what the saved sheet already records (the engine sets a
-  striker stat during generation: check whether it reaches the saved sheet, and use it if it does); else
-  arithmetic: the one ability whose modifier explains both the attack bonus (modifier + proficiency bonus)
-  and the flat damage bonus. If two abilities explain it equally, the row is unlinked until the user picks.
-  Never guess from the attack's name or words.
-- **When a linked ability's score changes,** the row's attack bonus, flat damage bonus and printed average
-  update with it, and a short note under the row says what changed ("+6 to +7, 16 to 17"). Nothing is
-  saved until Save changes, and Cancel undoes it.
-- An unlinked or "none" row is never rewritten.
+
+Measured on the 80 recorded sheets (119 attack rows), 2 December:
+- **No sheet records which ability an attack uses** (0 of 80). The engine knows a striker stat while it
+  builds, and does not save it. The generator order now saves it on new sheets; this order must work
+  without it for every sheet already in a visitor's library.
+- **Arithmetic explains every row:** exactly one ability explains 86 of 119 rows (attack bonus = modifier +
+  proficiency bonus, and the flat damage bonus = the same modifier); 33 tie; none is unexplained.
+- **One ability per sheet settles most ties,** because the engine builds a monster's attacks on one
+  ability:
+
+  | Step | Sheets settled (of 80) |
+  |---|---|
+  | One ability explains every attack row | 54 |
+  | Then drop Constitution (never an attack ability) | +11 |
+  | Then Strength against Dexterity: any melee row means Strength, all ranged means Dexterity | +3 |
+  | Then a physical ability against a mental one, on a sheet with no Spellcasting entry: the physical one | +7 |
+  | Left for the user to pick (Brother Halric: STR or WIS, with a Spellcasting entry) | 1 |
+  | Rows on different abilities (decided row by row) | 4 |
+
+Build:
+- **A dropdown on each attack row in edit mode:** STR / DEX / CON / INT / WIS / CHA / none, prefilled.
+- **Prefilled from, in this order:** the ability the saved sheet records, when it does; else the ladder
+  above, sheet first and then row by row for a mixed sheet. A row still tied shows "pick one" and is not
+  linked until the user picks. Every step reads numbers, the attack form's own "Melee" or "Ranged", or
+  whether the sheet has a Spellcasting entry. None reads the attack's name or wording.
+- **When a linked ability's score changes, or the user changes the dropdown,** the row's attack bonus, flat
+  damage bonus and printed average update, and a short note under the row says what changed
+  ("+6 to +7, 16 to 17"). Nothing is saved until Save changes, and Cancel undoes it.
+- A "none" or unpicked row is never rewritten.
 - Only the numbers move: the attack bonus, the flat bonus inside the damage parentheses, and the average in
-  front of them, in print's own attack form. If a row's text does not have that form, leave it and say so
-  under the row.
+  front of them, in the edition's own attack form. If a row's text does not have that form, leave it and
+  say so under the row.
+- Save the user's choice on the sheet (the same field the generator order writes), so it is there next time.
 - Save DCs are not linked in this order. Report how often a DC is explained by exactly one ability on the
   recorded sheets, so the owner can decide.
 
-**Not on the 2014 card.** Its edit mode is the older component. Report what E1 to E3 would take there.
+**E4. Both cards (the owner, 2 December: "inline for both 2014 and 2024").**
+- E1 to E3 are built on both the 2024 card (`Statblock2024.vue`) and the 2014 card (`Statblock.vue`).
+- The reading, the fixes and the inference are shared pure functions over the 2024-shaped model (a 2014
+  sheet is read through `fromLegacyModel`, as the check already does). Each card only places the messages
+  and writes a fix back into its own fields.
+- The 2014 card keeps hit points and dice in one text field ("110 (15d8 + 45)") and its ability scores in
+  its own form. Write a fix back in that field's own format. If a 2014 field cannot carry a fix without a
+  rewrite of the component, build the message there, leave the fix on the sheet bar, and report it.
 
 ## 7. Tests: the categories, for the owner's approval
 
@@ -176,12 +204,14 @@ Return values and data; copy and layout are reviewed by hand; no test reads a st
 6. **The hit point fixes, as pure functions:** given hit points, a die and a Constitution modifier, the
    dice fix returns the nearest formula and its average; the other returns the formula's average. After
    either fix the sheet has no `hp-formula` finding.
-7. **The attack link, as pure functions:** inference picks the one explaining ability, and none when two
-   tie; after a score change a linked row's three numbers match the new modifier and the row has no
-   arithmetic finding; an unlinked row is byte-identical.
-8. **End to end (Playwright, mocked or seeded):** edit hit points on a seeded 2024 sheet, click the dice
-   fix, save, and the stored sheet has matching hit points and dice; raise an ability score and the stored
-   attack row carries the new bonus.
+7. **The attack link, as pure functions:** each step of the ladder on a sheet built for it (one ability;
+   Constitution dropped; melee against ranged; physical against mental without and with a Spellcasting entry;
+   a mixed sheet row by row); a recorded ability wins over inference; the measured counts on the 80 recorded
+   sheets, pinned. After a score change or a dropdown change a linked row's three numbers match the new
+   modifier and the row has no arithmetic finding; an unlinked row is byte-identical. The same on a 2014 row.
+8. **End to end (Playwright, mocked or seeded), on a 2024 sheet and on a 2014 sheet:** edit hit points, click
+   the dice fix, save, and the stored sheet has matching hit points and dice; raise an ability score and the
+   stored attack row carries the new bonus; change a row's dropdown and it carries that ability's bonus.
 9. Prove each new test by breaking the thing it names.
 
 ## 8. How it is judged
@@ -201,10 +231,11 @@ Return values and data; copy and layout are reviewed by hand; no test reads a st
    at the rich CRs.
 3. Overall is on target for fewer than 7 in 10 published monsters in either edition.
 4. The attack link would need to read an attack's name or wording to decide its ability.
+6. The 2014 card needs more than its own placement and write-back to carry E1 to E3.
 5. Importing `dmgRead` into the page pulls in something that changes generation or adds noticeably to the
    bundle. Report the size before and after.
 
 ## 10. Not in this order
 
 "Judged as" a role; a CR control in edit mode; jump-to-row; fixes for the other six arithmetic rules; save
-DCs linked to an ability; the 2014 card's edit mode; the maker page.
+DCs linked to an ability; the maker page.
