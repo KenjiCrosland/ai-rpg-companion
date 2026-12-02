@@ -267,6 +267,16 @@
     "handed": [],
     "not_reached": []
    },
+   "credit_check": [
+    {
+     "request": "fights from a shield wall",
+     "verdict": "part",
+     "missing": "Only a reaction pushing creatures back; no shield wall stance, shield wall allies, or defensive formation bonus",
+     "rows": [
+      "The Red Wall"
+     ]
+    }
+   ],
    "signature": "dropped",
    "ledger": [
     {
@@ -292,6 +302,13 @@
       "often": null,
       "mechanic": "zone"
      }
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "fights from a shield wall",
+     "from": "part",
+     "missing": "Only a reaction pushing creatures back; no shield wall stance, shield wall allies, or defensive formation bonus"
     }
    ]
   },

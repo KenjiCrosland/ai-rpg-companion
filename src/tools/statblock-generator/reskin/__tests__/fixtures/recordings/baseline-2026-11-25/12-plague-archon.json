@@ -246,6 +246,16 @@
     "handed": [],
     "not_reached": []
    },
+   "credit_check": [
+    {
+     "request": "commands lesser swarms",
+     "verdict": "part",
+     "missing": "It has no ability to command or summon lesser swarms; it only attacks with its own swarm attack.",
+     "rows": [
+      "Vermin Vicar's Edict"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -267,6 +277,13 @@
      },
      "row": "Vermin Vicar's Edict",
      "boundBy": "anchor"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "commands lesser swarms",
+     "from": "part",
+     "missing": "It has no ability to command or summon lesser swarms; it only attacks with its own swarm attack."
     }
    ]
   },

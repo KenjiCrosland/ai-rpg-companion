@@ -186,7 +186,8 @@
      "boundBy": "anchor",
      "detail": "limit: asked at_will, row reads recharge"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Hydra",
@@ -358,7 +359,8 @@
       "boundBy": "anchor",
       "detail": "limit: asked at_will, row reads recharge"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "brute",
    "archetype_source": "auto",

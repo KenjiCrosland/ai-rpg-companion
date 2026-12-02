@@ -337,6 +337,42 @@
     "handed": [],
     "not_reached": []
    },
+   "credit_check": [
+    {
+     "request": "Has a pet hyena that fights next to him",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Snarling Command",
+      "Gathering Ruin"
+     ]
+    },
+    {
+     "request": "Uses a flail and a longbow",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Flail",
+      "Longbow"
+     ]
+    },
+    {
+     "request": "Gets a free bite when he drops someone",
+     "verdict": "part",
+     "missing": "Bite is available anytime as a Multiattack option, not a free bite triggered when he drops someone",
+     "rows": [
+      "Free Bite"
+     ]
+    },
+    {
+     "request": "I want him to feel scary when he's low on health",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Snarling Command"
+     ]
+    }
+   ],
    "answered_by_existing": [
     "I want him to feel scary when he's low on health -> Snarling Command",
     "like he fights harder -> Snarling Command"
@@ -391,6 +427,13 @@
      },
      "row": "Snarling Command",
      "boundBy": "sort"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "Gets a free bite when he drops someone",
+     "from": "part",
+     "missing": "Bite is available anytime as a Multiattack option, not a free bite triggered when he drops someone"
     }
    ]
   },

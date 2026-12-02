@@ -193,7 +193,8 @@
      "row": "Sight Weakness",
      "boundBy": "anchor"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Adult Red Dragon",
@@ -371,7 +372,8 @@
       "row": "Sight Weakness",
       "boundBy": "anchor"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "dragon",
    "archetype_source": "auto",

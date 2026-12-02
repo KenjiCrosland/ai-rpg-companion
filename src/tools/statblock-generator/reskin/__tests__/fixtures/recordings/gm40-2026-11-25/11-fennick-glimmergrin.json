@@ -161,7 +161,8 @@
      "clause": "gnome illusionist",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Fennick Glimmergrin",
@@ -308,7 +309,8 @@
       "clause": "gnome illusionist",
       "status": "header"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "caster",
    "archetype_source": "auto",

@@ -167,6 +167,9 @@
    "gap_missing_unstated": 0,
    "gap_death_sites": "1x the call named no template for the pick",
    "signature": "library",
+   "lacks_took_nothing": [
+    "understands no Common"
+   ],
    "ledger": [
     {
      "clause": "a stone giant exile",
@@ -182,7 +185,8 @@
      },
      "reason": "never-written"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Grumalk the Exile",
@@ -325,6 +329,9 @@
     "gap_missing_unstated": 0,
     "gap_death_sites": "1x the call named no template for the pick",
     "signature": "library",
+    "lacks_took_nothing": [
+     "understands no Common"
+    ],
     "ledger": [
      {
       "clause": "a stone giant exile",
@@ -340,7 +347,8 @@
       },
       "reason": "never-written"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "brute",
    "archetype_source": "auto",

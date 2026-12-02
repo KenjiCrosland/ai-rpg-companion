@@ -182,7 +182,8 @@
      "clause": "Vampire —",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Vampire",
@@ -375,7 +376,8 @@
       "clause": "Vampire —",
       "status": "header"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "lurker",
    "archetype_source": "auto",

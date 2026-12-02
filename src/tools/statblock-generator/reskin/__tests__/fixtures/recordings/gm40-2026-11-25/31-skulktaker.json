@@ -260,6 +260,16 @@
     "handed": [],
     "not_reached": []
    },
+   "credit_check": [
+    {
+     "request": "invisible hunter with a shoulder cannon",
+     "verdict": "part",
+     "missing": "invisibility; Umbral Step only lets it Hide in dim light or darkness, and it has a Force Cannon rather than a shoulder-mounted one",
+     "rows": [
+      "Force Cannon"
+     ]
+    }
+   ],
    "answered_by_existing": [
     "invisible hunter with a shoulder cannon -> Force Cannon"
    ],
@@ -288,6 +298,13 @@
       "often": null,
       "mechanic": "harvest"
      }
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "invisible hunter with a shoulder cannon",
+     "from": "part",
+     "missing": "invisibility; Umbral Step only lets it Hide in dim light or darkness, and it has a Force Cannon rather than a shoulder-mounted one"
     }
    ]
   },

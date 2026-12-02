@@ -185,6 +185,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 0,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "buries what it catches",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Entomb"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -203,7 +213,8 @@
      "boundBy": "anchor",
      "detail": "trigger: asked on_hit, row reads at_will"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Spoilheap Lurker",
@@ -376,6 +387,16 @@
     "audit_dismissed_on_print": [],
     "signature_rows": 0,
     "seed_rows": 0,
+    "credit_check": [
+     {
+      "request": "buries what it catches",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Entomb"
+      ]
+     }
+    ],
     "signature": "library",
     "ledger": [
      {
@@ -394,7 +415,8 @@
       "boundBy": "anchor",
       "detail": "trigger: asked on_hit, row reads at_will"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "brute",
    "archetype_source": "auto",

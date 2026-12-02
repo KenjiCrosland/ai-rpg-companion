@@ -213,6 +213,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 0,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "only moves when nobody is looking at it",
+     "verdict": "part",
+     "missing": "movement is Hidden/stealth-based rather than simply 'unwatched'; no rule that it cannot move while observed",
+     "rows": [
+      "Petrifying Stillness"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -229,6 +239,13 @@
      },
      "row": "Petrifying Stillness",
      "boundBy": "anchor"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "only moves when nobody is looking at it",
+     "from": "part",
+     "missing": "movement is Hidden/stealth-based rather than simply 'unwatched'; no rule that it cannot move while observed"
     }
    ]
   },

@@ -220,6 +220,17 @@
      "should not kill them"
     ]
    },
+   "credit_check": [
+    {
+     "request": "should not kill them",
+     "verdict": "no",
+     "missing": "nothing stops the monster from killing level 1 players; its damage and attacks are lethal",
+     "rows": [
+      "Driving Bellow",
+      "Shield Brother's Deflection"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -238,7 +249,8 @@
      "boundBy": "anchor",
      "detail": "trigger: asked when_bloodied, row reads at_will; limit: asked once_per_fight, row reads at_will"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Scarred Rook",
@@ -431,6 +443,17 @@
       "should not kill them"
      ]
     },
+    "credit_check": [
+     {
+      "request": "should not kill them",
+      "verdict": "no",
+      "missing": "nothing stops the monster from killing level 1 players; its damage and attacks are lethal",
+      "rows": [
+       "Driving Bellow",
+       "Shield Brother's Deflection"
+      ]
+     }
+    ],
     "signature": "library",
     "ledger": [
      {
@@ -449,7 +472,8 @@
       "boundBy": "anchor",
       "detail": "trigger: asked when_bloodied, row reads at_will; limit: asked once_per_fight, row reads at_will"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "defender",
    "archetype_source": "auto",

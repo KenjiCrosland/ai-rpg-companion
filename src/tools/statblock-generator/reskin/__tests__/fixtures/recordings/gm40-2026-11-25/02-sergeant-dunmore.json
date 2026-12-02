@@ -186,6 +186,17 @@
    "gap_vetoed": "1 of 1",
    "gap_missing_unstated": 0,
    "gap_death_sites": "1x the call named no template for the pick",
+   "credit_check": [
+    {
+     "request": "halberd",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Great Weapon Master",
+      "Halberd"
+     ]
+    }
+   ],
    "signature": "dropped",
    "ledger": [
     {
@@ -204,7 +215,8 @@
      "boundBy": "anchor",
      "detail": "trigger: asked at_will, row reads on_hit"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Sergeant Dunmore",
@@ -379,6 +391,17 @@
     "gap_vetoed": "1 of 1",
     "gap_missing_unstated": 0,
     "gap_death_sites": "1x the call named no template for the pick",
+    "credit_check": [
+     {
+      "request": "halberd",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Great Weapon Master",
+       "Halberd"
+      ]
+     }
+    ],
     "signature": "dropped",
     "ledger": [
      {
@@ -397,7 +420,8 @@
       "boundBy": "anchor",
       "detail": "trigger: asked at_will, row reads on_hit"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "defender",
    "archetype_source": "user",

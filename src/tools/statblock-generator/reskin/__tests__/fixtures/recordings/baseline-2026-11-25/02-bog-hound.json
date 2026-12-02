@@ -169,6 +169,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 0,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "drags fishermen under",
+     "verdict": "part",
+     "missing": "does not drag the target underwater or pull it down; only knocks it prone",
+     "rows": [
+      "Bite"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -186,6 +196,13 @@
      "row": "Bite",
      "boundBy": "anchor",
      "detail": "trigger: asked on_hit, row reads at_will"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "drags fishermen under",
+     "from": "part",
+     "missing": "does not drag the target underwater or pull it down; only knocks it prone"
     }
    ]
   },
@@ -342,6 +359,16 @@
     "audit_dismissed_on_print": [],
     "signature_rows": 0,
     "seed_rows": 0,
+    "credit_check": [
+     {
+      "request": "drags fishermen under",
+      "verdict": "part",
+      "missing": "does not drag the target underwater or pull it down; only knocks it prone",
+      "rows": [
+       "Bite"
+      ]
+     }
+    ],
     "signature": "library",
     "ledger": [
      {
@@ -359,6 +386,13 @@
       "row": "Bite",
       "boundBy": "anchor",
       "detail": "trigger: asked on_hit, row reads at_will"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "drags fishermen under",
+      "from": "part",
+      "missing": "does not drag the target underwater or pull it down; only knocks it prone"
      }
     ]
    },

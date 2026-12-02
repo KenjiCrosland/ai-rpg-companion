@@ -210,6 +210,22 @@
     ],
     "not_reached": []
    },
+   "credit_check": [
+    {
+     "request": "jaws",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Jaws"
+     ]
+    },
+    {
+     "request": "the shark is a ghost",
+     "verdict": "part",
+     "missing": "it's an undead thing, not an incorporeal ghost; no ghostly traits like incorporeality or resistance to physical harm",
+     "rows": []
+    }
+   ],
    "answered_by_existing": [
     "the shark is a ghost -> Still Water Lies"
    ],
@@ -246,7 +262,8 @@
      "row": "Ghost in the Current",
      "boundBy": "anchor"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Drowned Shade",
@@ -426,6 +443,22 @@
      ],
      "not_reached": []
     },
+    "credit_check": [
+     {
+      "request": "jaws",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Jaws"
+      ]
+     },
+     {
+      "request": "the shark is a ghost",
+      "verdict": "part",
+      "missing": "it's an undead thing, not an incorporeal ghost; no ghostly traits like incorporeality or resistance to physical harm",
+      "rows": []
+     }
+    ],
     "answered_by_existing": [
      "the shark is a ghost -> Still Water Lies"
     ],
@@ -462,7 +495,8 @@
       "row": "Ghost in the Current",
       "boundBy": "anchor"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "lurker",
    "archetype_source": "auto",

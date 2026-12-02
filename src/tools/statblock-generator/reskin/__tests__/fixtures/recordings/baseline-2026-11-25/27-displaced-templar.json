@@ -245,7 +245,26 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 0,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "a templar priest with a mace",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Mace"
+     ]
+    },
+    {
+     "request": "no magic at all",
+     "verdict": "no",
+     "missing": "none",
+     "rows": []
+    }
+   ],
    "signature": "dropped",
+   "lacks_took_nothing": [
+    "no magic at all"
+   ],
    "ledger": [
     {
      "clause": "a templar priest with a mace",
@@ -268,7 +287,8 @@
      },
      "reason": "never-written"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "defender",
   "archetype_source": "auto",

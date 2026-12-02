@@ -166,7 +166,8 @@
      "row": "Spider Climb",
      "boundBy": "pick"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Owlbear",
@@ -316,7 +317,8 @@
       "row": "Spider Climb",
       "boundBy": "pick"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "skirmisher",
    "archetype_source": "auto",

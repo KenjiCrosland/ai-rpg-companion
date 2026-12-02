@@ -358,7 +358,8 @@
      "row": "Bloodied Burst",
      "boundBy": "pick-partial"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "artillery",
   "archetype_source": "auto",

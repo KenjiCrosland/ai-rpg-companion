@@ -244,6 +244,33 @@
    "gap_vetoed": "2 of 2",
    "gap_missing_unstated": 0,
    "gap_death_sites": "2x the call named no template for the pick",
+   "credit_check": [
+    {
+     "request": "mounted",
+     "verdict": "part",
+     "missing": "no separate mount presented; rider and wyvern merged into one creature",
+     "rows": [
+      "Mounted Agility"
+     ]
+    },
+    {
+     "request": "lance and shield",
+     "verdict": "part",
+     "missing": "lance present, but no shield/AC gear shown",
+     "rows": [
+      "Great Weapon Master",
+      "Lance"
+     ]
+    },
+    {
+     "request": "wyvern has the stinger",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Stinger"
+     ]
+    }
+   ],
    "signature": "dropped",
    "ledger": [
     {
@@ -281,6 +308,18 @@
      },
      "row": "Stinger",
      "boundBy": "anchor"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "mounted",
+     "from": "open",
+     "missing": "no separate mount presented; rider and wyvern merged into one creature"
+    },
+    {
+     "request": "lance and shield",
+     "from": "part",
+     "missing": "lance present, but no shield/AC gear shown"
     }
    ]
   },

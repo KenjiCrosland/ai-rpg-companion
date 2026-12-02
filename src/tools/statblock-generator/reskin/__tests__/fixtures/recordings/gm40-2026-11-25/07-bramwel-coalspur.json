@@ -204,7 +204,8 @@
      "clause": "dwarf artificer",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "skirmisher",
   "archetype_source": "auto",

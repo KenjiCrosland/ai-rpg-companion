@@ -226,6 +226,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 0,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "steals one thing and runs",
+     "verdict": "part",
+     "missing": "Filch only makes a Needle attack and frightens the target; nothing steals an object, and nothing describes fleeing with it",
+     "rows": [
+      "Filch"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -242,6 +252,13 @@
      },
      "row": "Filch",
      "boundBy": "anchor"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "steals one thing and runs",
+     "from": "part",
+     "missing": "Filch only makes a Needle attack and frightens the target; nothing steals an object, and nothing describes fleeing with it"
     }
    ]
   },

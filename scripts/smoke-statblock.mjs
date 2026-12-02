@@ -559,8 +559,12 @@ const run = async () => {
     // the 2014 card is TWO .statblock divs (part-1 stats, part-2 actions) —
     // .first() captured only the stat column and silently dropped every
     // action row from the .md
-    const card = await page.locator('.sb24-container, .statblock')
+    const cardOnly = await page.locator('.sb24-container, .statblock')
       .allInnerTexts().then((t) => t.join('\n\n')).catch(() => '(card did not render)');
+    // THE NOTE UNDER THE CARD IS PART OF WHAT A VISITOR READS (13 December): "Not statted: …" is captured with
+    // the card, so a blocks file and a critic see it too
+    const notStattedNote = await page.locator('[data-testid="not-statted"]').allInnerTexts().then((t) => t.join('\n').trim()).catch(() => '');
+    const card = notStattedNote ? `${cardOnly}\n\n${notStattedNote}` : cardOnly;
     // the tool SORTS saved monsters by CR within a folder, so the newest is
     // NOT last — taking the tail silently returned the highest-CR block for
     // three of five entries on the first 2014 run. Diff against the names

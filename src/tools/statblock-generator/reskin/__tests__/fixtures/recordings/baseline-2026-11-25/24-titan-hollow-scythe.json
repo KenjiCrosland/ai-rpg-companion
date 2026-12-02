@@ -300,6 +300,44 @@
      "a shell that sheds acid"
     ]
    },
+   "credit_check": [
+    {
+     "request": "It has four scythe-arms",
+     "verdict": "no",
+     "missing": "four scythe-arms; only a single Scythe-Arms attack is described",
+     "rows": [
+      "Scythe-Arms"
+     ]
+    },
+    {
+     "request": "a spitting maw",
+     "verdict": "no",
+     "missing": "a spitting maw that spits; Spitting Maw is a melee attack with no ranged spit",
+     "rows": [
+      "Spitting Maw"
+     ]
+    },
+    {
+     "request": "a shell that sheds acid",
+     "verdict": "part",
+     "missing": "a shell that sheds acid; acid only poisons creatures in a nearby emanation, no shell",
+     "rows": []
+    },
+    {
+     "request": "It fights by pinning prey with two arms",
+     "verdict": "part",
+     "missing": "pinning with two arms specifically; grapple comes from the same arm that carves and only one attack",
+     "rows": [
+      "Scythe-Arms"
+     ]
+    },
+    {
+     "request": "carving with the others",
+     "verdict": "part",
+     "missing": "carving with the other arms while prey is pinned; no separate arms or attack against grappled foes",
+     "rows": []
+    }
+   ],
    "answered_by_existing": [
     "carving with the others -> Scythe-Arms"
    ],
@@ -367,6 +405,23 @@
       "mechanic": null
      },
      "reason": "claimed"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "a spitting maw",
+     "from": "open",
+     "missing": "a spitting maw that spits; Spitting Maw is a melee attack with no ranged spit"
+    },
+    {
+     "request": "carving with the others",
+     "from": "open",
+     "missing": "carving with the other arms while prey is pinned; no separate arms or attack against grappled foes"
+    },
+    {
+     "request": "It fights by pinning prey with two arms",
+     "from": "part",
+     "missing": "pinning with two arms specifically; grapple comes from the same arm that carves and only one attack"
     }
    ]
   },

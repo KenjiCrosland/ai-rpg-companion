@@ -226,6 +226,16 @@
      "digests reliquaries"
     ]
    },
+   "credit_check": [
+    {
+     "request": "digests reliquaries",
+     "verdict": "no",
+     "missing": "nothing digests or destroys reliquaries; the ooze only senses consecrated relics and hurls acid, with no ability to consume or digest them",
+     "rows": [
+      "Flung Reliquary"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -241,6 +251,13 @@
       "mechanic": null
      },
      "reason": "judged-not-done"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "digests reliquaries",
+     "from": "open",
+     "missing": "nothing digests or destroys reliquaries; the ooze only senses consecrated relics and hurls acid, with no ability to consume or digest them"
     }
    ]
   },
@@ -419,6 +436,16 @@
       "digests reliquaries"
      ]
     },
+    "credit_check": [
+     {
+      "request": "digests reliquaries",
+      "verdict": "no",
+      "missing": "nothing digests or destroys reliquaries; the ooze only senses consecrated relics and hurls acid, with no ability to consume or digest them",
+      "rows": [
+       "Flung Reliquary"
+      ]
+     }
+    ],
     "signature": "library",
     "ledger": [
      {
@@ -434,6 +461,13 @@
        "mechanic": null
       },
       "reason": "judged-not-done"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "digests reliquaries",
+      "from": "open",
+      "missing": "nothing digests or destroys reliquaries; the ooze only senses consecrated relics and hurls acid, with no ability to consume or digest them"
      }
     ]
    },

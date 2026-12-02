@@ -185,7 +185,8 @@
      "clause": "Dire Wolf — with a frost-rimed hide",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "skirmisher",
   "archetype_source": "auto",

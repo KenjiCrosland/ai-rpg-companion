@@ -182,6 +182,10 @@
             <template v-if="languageState === 'translated'">Translated into {{ languageNote }} by one extra generation; the block was built and checked in English first.</template>
             <template v-else>The {{ languageNote }} translation didn't go through this time, so this one is in English.</template>
           </div>
+          <div v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.missing.length + notStatted.partial.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">
+            <p v-if="notStatted.missing.length" data-testid="not-statted-missing">Not statted: <template v-for="(r, i) in notStatted.missing" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
+            <p v-if="notStatted.partial.length" data-testid="not-statted-partial">May not fully match: <template v-for="(r, i) in notStatted.partial" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
+          </div>
           <Statblock :loadingPart1="loadingPart1"
             :width="850" :loadingPart2="loadingPart2" :monster="monster" :columns="userColumnsPreference" :premium="premium"
             :linked-npcs-count="linkedNPCs.length" @update-monster="updateMonster"
@@ -198,6 +202,10 @@
           </div>
           <div v-if="!loadingPart1 && monster && languageNote" class="sb24-stage-note" data-testid="language-note">
             Translation is available on 2024-format blocks only, so this 2014 block is in English.
+          </div>
+          <div v-if="!loadingPart1 && monster && notStatted.missing.length + notStatted.partial.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">
+            <p v-if="notStatted.missing.length" data-testid="not-statted-missing">Not statted: <template v-for="(r, i) in notStatted.missing" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
+            <p v-if="notStatted.partial.length" data-testid="not-statted-partial">May not fully match: <template v-for="(r, i) in notStatted.partial" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
           </div>
           <!-- Staged loading (owner ask, 2026-07-30): the assembled draft
                renders read-only while the audit/fix ladder polishes it;
@@ -447,6 +455,15 @@ const monsterDescription = ref('');
 // one line under the result when a Product Identity name was rewritten to a description (PI alias spec 2026-10-01)
 const piAliasNote = ref(''); // the name the user typed (e.g. "mind flayer"), or '' when no alias fired
 const languageNote = ref(''); // the output language the user asked for, or ''
+// WHAT WAS NOT STATTED (work order of 13 December, Part 1): the engine's own list, saved on the sheet, so a
+// sheet opened from the library shows it too. The card quotes the GM's own words only; never the model's.
+const notStatted = computed(() => {
+  const list = monster.value?.generation?.not_statted ?? monster.value?.other_edition?.generation?.not_statted ?? [];
+  return {
+    missing: list.filter((x) => x.from === 'open' || x.from === 'lack').map((x) => x.request),
+    partial: list.filter((x) => x.from === 'part').map((x) => x.request),
+  };
+});
 const languageState = ref(''); // 'translated' | 'failed' | ''
 const selectedChallengeRating = ref(null);
 const monster = ref(null);
@@ -2430,6 +2447,10 @@ async function saveGeneratedMonster(finalMonster) {
   font-size: 1.4rem;
   color: #58180D;
   margin: 0 0 0.8rem;
+}
+
+.sb24-not-statted p {
+  margin: 0 0 0.2rem;
 }
 
 .monster-form__caster {

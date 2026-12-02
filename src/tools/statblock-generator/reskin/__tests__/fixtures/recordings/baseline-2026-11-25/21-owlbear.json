@@ -149,7 +149,8 @@
      "clause": "Owlbear",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "brute",
   "archetype_source": "auto",

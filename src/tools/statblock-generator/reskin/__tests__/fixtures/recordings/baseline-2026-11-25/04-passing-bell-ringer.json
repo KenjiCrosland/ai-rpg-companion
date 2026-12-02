@@ -229,6 +229,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 1,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "tolls for the dying",
+     "verdict": "part",
+     "missing": "Tolls as an area attack, not a bell toll that marks or foreshadows the dying; no dying/death trigger",
+     "rows": [
+      "Toll of Passage"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -245,6 +255,13 @@
      },
      "row": "Toll of Passage",
      "boundBy": "anchor"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "tolls for the dying",
+     "from": "part",
+     "missing": "Tolls as an area attack, not a bell toll that marks or foreshadows the dying; no dying/death trigger"
     }
    ]
   },

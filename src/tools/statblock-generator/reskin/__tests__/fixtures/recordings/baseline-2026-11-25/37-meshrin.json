@@ -271,6 +271,39 @@
     ],
     "not_reached": []
    },
+   "credit_check": [
+    {
+     "request": "Wields a greataxe two-handed",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Great Weapon Master",
+      "Greataxe"
+     ]
+    },
+    {
+     "request": "a javelin for the throw",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Javelin"
+     ]
+    },
+    {
+     "request": "He is a barbarian who rages",
+     "verdict": "part",
+     "missing": "no rage mechanic, only a Bloodied bonus",
+     "rows": []
+    },
+    {
+     "request": "Give him a frightening roar",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Frightening Roar"
+     ]
+    }
+   ],
    "answered_by_existing": [
     "He is a barbarian who rages -> Bloodied Frenzy"
    ],
@@ -357,7 +390,8 @@
      "onSheet": 120,
      "status": "answered"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Meshrin",
@@ -596,6 +630,39 @@
      ],
      "not_reached": []
     },
+    "credit_check": [
+     {
+      "request": "Wields a greataxe two-handed",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Great Weapon Master",
+       "Greataxe"
+      ]
+     },
+     {
+      "request": "a javelin for the throw",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Javelin"
+      ]
+     },
+     {
+      "request": "He is a barbarian who rages",
+      "verdict": "part",
+      "missing": "no rage mechanic, only a Bloodied bonus",
+      "rows": []
+     },
+     {
+      "request": "Give him a frightening roar",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Frightening Roar"
+      ]
+     }
+    ],
     "answered_by_existing": [
      "He is a barbarian who rages -> Bloodied Frenzy"
     ],
@@ -682,7 +749,8 @@
       "onSheet": 120,
       "status": "answered"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "skirmisher",
    "archetype_source": "auto",

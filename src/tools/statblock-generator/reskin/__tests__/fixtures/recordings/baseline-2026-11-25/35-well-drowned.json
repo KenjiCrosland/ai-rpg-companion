@@ -169,7 +169,8 @@
      "clause": "the thing in the well",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "brute",
   "archetype_source": "auto",

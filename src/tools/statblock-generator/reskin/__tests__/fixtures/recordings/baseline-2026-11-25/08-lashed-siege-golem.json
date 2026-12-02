@@ -225,6 +225,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 0,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "shoulders through walls",
+     "verdict": "part",
+     "missing": "Lets it move through creature spaces, not break or pass through walls; no wall-breaking or object-damage row",
+     "rows": [
+      "Breaching Lurch"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -242,6 +252,13 @@
      "row": "Breaching Lurch",
      "boundBy": "anchor",
      "detail": "limit: asked at_will, row reads recharge"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "shoulders through walls",
+     "from": "part",
+     "missing": "Lets it move through creature spaces, not break or pass through walls; no wall-breaking or object-damage row"
     }
    ]
   },

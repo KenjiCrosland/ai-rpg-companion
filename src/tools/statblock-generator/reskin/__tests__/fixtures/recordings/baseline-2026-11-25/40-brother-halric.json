@@ -191,7 +191,8 @@
      "clause": "Brother Halric",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Brother Halric",
@@ -335,7 +336,8 @@
       "clause": "Brother Halric",
       "status": "header"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "brute",
    "archetype_source": "auto",

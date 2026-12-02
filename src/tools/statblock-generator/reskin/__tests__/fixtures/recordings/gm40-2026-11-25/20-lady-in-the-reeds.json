@@ -309,11 +309,50 @@
     ],
     "not_reached": []
    },
+   "credit_check": [
+    {
+     "request": "Lures people into the water",
+     "verdict": "part",
+     "missing": "draws victims toward her, not into the water",
+     "rows": []
+    },
+    {
+     "request": "Can't leave the river",
+     "verdict": "no",
+     "missing": "no restriction against leaving the river; it has a 60 ft. fly speed",
+     "rows": []
+    },
+    {
+     "request": "Charm",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Beloved's Face"
+     ]
+    },
+    {
+     "request": "drowning",
+     "verdict": "no",
+     "missing": "no drowning or suffocation effect",
+     "rows": []
+    },
+    {
+     "request": "turns to mist when hurt",
+     "verdict": "part",
+     "missing": "reaction triggered by any damage, only 2/day, and the mist cannot pass through liquid",
+     "rows": [
+      "Mist Form"
+     ]
+    }
+   ],
    "answered_by_existing": [
     "Charm -> Beloved's Face",
     "Lures people into the water -> Beloved's Face"
    ],
    "signature": "library",
+   "lacks_took_nothing": [
+    "Can't leave the river"
+   ],
    "ledger": [
     {
      "clause": "The Lady in the Reeds — River spirit",
@@ -380,6 +419,23 @@
      },
      "row": "Mist Form",
      "boundBy": "pick"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "drowning",
+     "from": "open",
+     "missing": "no drowning or suffocation effect"
+    },
+    {
+     "request": "Can't leave the river",
+     "from": "lack",
+     "missing": "no restriction against leaving the river; it has a 60 ft. fly speed"
+    },
+    {
+     "request": "turns to mist when hurt",
+     "from": "part",
+     "missing": "reaction triggered by any damage, only 2/day, and the mist cannot pass through liquid"
     }
    ]
   },
@@ -666,11 +722,50 @@
      ],
      "not_reached": []
     },
+    "credit_check": [
+     {
+      "request": "Lures people into the water",
+      "verdict": "part",
+      "missing": "draws victims toward her, not into the water",
+      "rows": []
+     },
+     {
+      "request": "Can't leave the river",
+      "verdict": "no",
+      "missing": "no restriction against leaving the river; it has a 60 ft. fly speed",
+      "rows": []
+     },
+     {
+      "request": "Charm",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Beloved's Face"
+      ]
+     },
+     {
+      "request": "drowning",
+      "verdict": "no",
+      "missing": "no drowning or suffocation effect",
+      "rows": []
+     },
+     {
+      "request": "turns to mist when hurt",
+      "verdict": "part",
+      "missing": "reaction triggered by any damage, only 2/day, and the mist cannot pass through liquid",
+      "rows": [
+       "Mist Form"
+      ]
+     }
+    ],
     "answered_by_existing": [
      "Charm -> Beloved's Face",
      "Lures people into the water -> Beloved's Face"
     ],
     "signature": "library",
+    "lacks_took_nothing": [
+     "Can't leave the river"
+    ],
     "ledger": [
      {
       "clause": "The Lady in the Reeds — River spirit",
@@ -737,6 +832,23 @@
       },
       "row": "Mist Form",
       "boundBy": "pick"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "drowning",
+      "from": "open",
+      "missing": "no drowning or suffocation effect"
+     },
+     {
+      "request": "Can't leave the river",
+      "from": "lack",
+      "missing": "no restriction against leaving the river; it has a 60 ft. fly speed"
+     },
+     {
+      "request": "turns to mist when hurt",
+      "from": "part",
+      "missing": "reaction triggered by any damage, only 2/day, and the mist cannot pass through liquid"
      }
     ]
    },

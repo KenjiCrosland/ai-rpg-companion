@@ -251,6 +251,30 @@
      "can reroll one attack against her per round"
     ]
    },
+   "credit_check": [
+    {
+     "request": "legendary actions: 3",
+     "verdict": "no",
+     "missing": "no legendary actions at all",
+     "rows": []
+    },
+    {
+     "request": "can reroll one attack against her per round",
+     "verdict": "no",
+     "missing": "no reroll of attacks against her",
+     "rows": [
+      "Face-Down Card"
+     ]
+    },
+    {
+     "request": "casts hold person and mirror image",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Spellcasting"
+     ]
+    }
+   ],
    "answered_by_existing": [
     "casts hold person and mirror image -> Spellcasting"
    ],
@@ -299,6 +323,13 @@
      "typed": "Charmed",
      "onSheet": "Charmed",
      "status": "answered"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "can reroll one attack against her per round",
+     "from": "open",
+     "missing": "no reroll of attacks against her"
     }
    ]
   },
@@ -509,6 +540,30 @@
       "can reroll one attack against her per round"
      ]
     },
+    "credit_check": [
+     {
+      "request": "legendary actions: 3",
+      "verdict": "no",
+      "missing": "no legendary actions at all",
+      "rows": []
+     },
+     {
+      "request": "can reroll one attack against her per round",
+      "verdict": "no",
+      "missing": "no reroll of attacks against her",
+      "rows": [
+       "Face-Down Card"
+      ]
+     },
+     {
+      "request": "casts hold person and mirror image",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Spellcasting"
+      ]
+     }
+    ],
     "answered_by_existing": [
      "casts hold person and mirror image -> Spellcasting"
     ],
@@ -557,6 +612,13 @@
       "typed": "Charmed",
       "onSheet": "Charmed",
       "status": "answered"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "can reroll one attack against her per round",
+      "from": "open",
+      "missing": "no reroll of attacks against her"
      }
     ]
    },

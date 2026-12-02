@@ -196,7 +196,8 @@
      "clause": "skelton archer capt",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "defender",
   "archetype_source": "auto",

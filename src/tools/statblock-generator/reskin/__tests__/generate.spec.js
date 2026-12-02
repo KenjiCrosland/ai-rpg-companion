@@ -5277,7 +5277,9 @@ describe('the new lines\' first read (critic, new-lines 2026-09-28)', () => {
     const brute = scaleDonor(pickDonor(13, null, 'brute'), 13, { mechanics: [] });
     const u = await run({ archetype: 'brute', style: null, cr: 13, concept: 'a unicorn gone mad from grief', userConcept: 'a unicorn gone mad from grief', resolvedType: 'Celestial', mind: 'sapient' },
       Object.assign(fullAnswer(brute, 'Grieving Horn', { 'Melee Attack': 'Hoof' }), { type: 'Celestial', size: 'Huge' }));
-    expect(u.m.size).toBe('Large'); expect(u.m.speed).toMatch(/^50 ft\./);
+    // CR 13 on print's CR 5 Unicorn: away from print's CR the identity call's size stands (work order of 13 December,
+    // Part 2, "a typed size survives a printed body"); print's speed and header still ride
+    expect(u.m.size).toBe('Huge'); expect(u.m.speed).toMatch(/^50 ft\./);
     expect(u.m.type).toBe('Celestial'); expect(u.m.languages).toMatch(/Celestial, Elvish, Sylvan; telepathy 120 ft\./); // the header is print's too (2026-10-01)
     expect(u.rows.some((e) => /Ranged Attack Roll/.test(e.text ?? '') && !/Melee or Ranged/.test(e.text ?? ''))).toBe(false); // the brute's ranged row leaves a Unicorn
     expect(u.rows.some((e) => /\(Recharge [\d–-]+\)/.test(e.name ?? '') && !e.library)).toBe(false); // and so does its chassis nova

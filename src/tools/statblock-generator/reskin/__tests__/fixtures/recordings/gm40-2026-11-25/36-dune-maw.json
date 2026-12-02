@@ -201,7 +201,8 @@
      "clause": "something for a desert",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "brute",
   "archetype_source": "auto",

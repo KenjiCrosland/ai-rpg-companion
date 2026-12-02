@@ -204,7 +204,8 @@
      "onSheet": 18,
      "status": "answered"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "brute",
   "archetype_source": "auto",

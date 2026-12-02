@@ -196,7 +196,8 @@
      "clause": "Stone Golem — carved as a weeping saint",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "brute",
   "archetype_source": "auto",

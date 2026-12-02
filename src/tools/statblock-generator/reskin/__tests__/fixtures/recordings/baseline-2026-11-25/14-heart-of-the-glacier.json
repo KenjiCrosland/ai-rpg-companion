@@ -202,6 +202,16 @@
     "handed": [],
     "not_reached": []
    },
+   "credit_check": [
+    {
+     "request": "trailing a wake of killing cold",
+     "verdict": "part",
+     "missing": "The wake is only a 5-foot emanation at the end of its turn, not a trail left behind as it moves.",
+     "rows": [
+      "Grinding Wake"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -223,6 +233,13 @@
      },
      "row": "Grinding Wake",
      "boundBy": "anchor"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "trailing a wake of killing cold",
+     "from": "part",
+     "missing": "The wake is only a 5-foot emanation at the end of its turn, not a trail left behind as it moves."
     }
    ]
   },
@@ -401,6 +418,16 @@
      "handed": [],
      "not_reached": []
     },
+    "credit_check": [
+     {
+      "request": "trailing a wake of killing cold",
+      "verdict": "part",
+      "missing": "The wake is only a 5-foot emanation at the end of its turn, not a trail left behind as it moves.",
+      "rows": [
+       "Grinding Wake"
+      ]
+     }
+    ],
     "signature": "library",
     "ledger": [
      {
@@ -422,6 +449,13 @@
       },
       "row": "Grinding Wake",
       "boundBy": "anchor"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "trailing a wake of killing cold",
+      "from": "part",
+      "missing": "The wake is only a 5-foot emanation at the end of its turn, not a trail left behind as it moves."
      }
     ]
    },

@@ -239,6 +239,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 0,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "ring themselves over the dying",
+     "verdict": "part",
+     "missing": "no link to dying creatures; it's a ranged fear attack on any creature, not ringing over the dying",
+     "rows": [
+      "Gravewatch Toll"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -255,6 +265,13 @@
      },
      "row": "Gravewatch Toll",
      "boundBy": "anchor"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "ring themselves over the dying",
+     "from": "part",
+     "missing": "no link to dying creatures; it's a ranged fear attack on any creature, not ringing over the dying"
     }
    ]
   },

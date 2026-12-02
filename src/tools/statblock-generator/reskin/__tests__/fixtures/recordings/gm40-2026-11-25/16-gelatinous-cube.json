@@ -233,6 +233,13 @@
      },
      "reason": "claimed"
     }
+   ],
+   "not_statted": [
+    {
+     "request": "they fight for it",
+     "from": "open",
+     "missing": null
+    }
    ]
   },
   "other_edition": {
@@ -424,6 +431,13 @@
        "mechanic": null
       },
       "reason": "claimed"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "they fight for it",
+      "from": "open",
+      "missing": null
      }
     ]
    },

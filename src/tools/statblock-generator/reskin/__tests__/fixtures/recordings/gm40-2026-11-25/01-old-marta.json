@@ -215,6 +215,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 0,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "keeps a crossbow under the bar",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Crossbow"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -232,7 +242,8 @@
      "row": "Crossbow",
      "boundBy": "anchor"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "skirmisher",
   "archetype_source": "auto",

@@ -187,7 +187,8 @@
      "row": "Bloody Repast",
      "boundBy": "pick"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Butcher of Karrow",
@@ -357,7 +358,8 @@
       "row": "Bloody Repast",
       "boundBy": "pick"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "brute",
    "archetype_source": "user",

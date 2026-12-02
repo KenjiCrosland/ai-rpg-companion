@@ -168,6 +168,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 1,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "knife guys",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Knife"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -185,7 +195,8 @@
      "row": "Knife",
      "boundBy": "anchor"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Oathtaker Initiate",
@@ -346,6 +357,16 @@
     "audit_dismissed_on_print": [],
     "signature_rows": 1,
     "seed_rows": 0,
+    "credit_check": [
+     {
+      "request": "knife guys",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Knife"
+      ]
+     }
+    ],
     "signature": "library",
     "ledger": [
      {
@@ -363,7 +384,8 @@
       "row": "Knife",
       "boundBy": "anchor"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "skirmisher",
    "archetype_source": "auto",

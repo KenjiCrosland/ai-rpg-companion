@@ -230,6 +230,16 @@
    "gap_vetoed": "1 of 1",
    "gap_missing_unstated": 0,
    "gap_death_sites": "1x the call named no template for the pick",
+   "credit_check": [
+    {
+     "request": "breath is necrotic",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Necrotic Breath"
+     ]
+    }
+   ],
    "signature": "dropped",
    "ledger": [
     {
@@ -247,7 +257,8 @@
      "row": "Necrotic Breath",
      "boundBy": "receipt"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "dragon",
   "archetype_source": "auto",

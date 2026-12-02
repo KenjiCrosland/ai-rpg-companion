@@ -9536,6 +9536,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   const owedUnanswered = []; // 1e: owed clauses the repair could not answer — the checker fails on these
   const repairProse = []; // 1e: clauses the repair call judged flavour, not rules — they reach the description instead of a row
   let sortRecord = null; // the sort's verdicts (work order of 1 December), for the ledger and the report
+  let creditRecord = null; // the credit check's verdicts, with the rows tied at the time, for the "not fully statted" line (13 December)
   const repairCredited = []; // 1e: clauses the repair call credited to a row already on the sheet — recorded so a credit to a generic print row stays auditable
   if (!printExact) { // AUTHORING IS THE REPAIR CALL (step 7): after the template path, one call for a mechanical clause that no part row, template row or seed claimed; never on an exact print body (a borrow takes it — step 8)
     // WHICH TYPED REQUESTS STILL NEED A ROW IS SORTED BY A CALL (work order of 1 December). It
@@ -9616,6 +9617,10 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           judgedJ = validateJudge(rawJ, { requests: inputJ.requests, rowNames: inputJ.rows.map((r) => r.name) });
         } catch (eJ) { trace('credit check failed —', `${eJ?.message ?? eJ}; every credit stands, as before the check existed`); }
         if (judgedJ) {
+          // KEPT TO THE END (work order of 13 December, Part 1): each request's verdict and what the call says
+          // is missing, with the rows tied to it now, so a row written later for it can be told apart.
+          creditRecord = judgedJ.map((j) => ({ request: j.request, verdict: j.verdict, missing: j.missing,
+            rows: Object.values(sections).flat().filter((e) => rowTiesRequest(e, { text: j.request, id: judgeAsks.find((c) => c.text === j.request)?.id })).map((e) => String(e.name ?? '').replace(/ \(.*\)$/, '')) }));
           const cJ = judgedCounts(judgedJ);
           trace('credit check:', `${judgedJ.length} request(s) — ${cJ.yes} yes, ${cJ.part} part, ${cJ.no} no${cJ.none ? `, ${cJ.none} no verdict` : ''}`);
           for (const d of creditsToReopen({ asks: judgeAsks, judged: judgedJ, rows: Object.values(sections).flat() })) {
@@ -10175,7 +10180,17 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         const meleeRows = Object.values(monster.sections).flat().filter((e) => (printHasHybrid && /Melee or Ranged Attack Roll/.test(e.text ?? '')) || (/Melee Attack Roll/.test(e.text ?? '') && !/Melee or Ranged/.test(e.text ?? '')));
         // the print BODY brings its size and base speed (a Medium Wight came out Large at 40 ft., critic 2026-09-30)
         if (printBody) {
-          if (pc.size && /^(?:Tiny|Small|Medium|Large|Huge|Gargantuan)$/.test(pc.size) && !/^Humanoid\b/i.test(pc.type ?? '') && !/swarm/i.test(monster.size ?? '') && String(monster.size ?? '') !== pc.size) { /* a single print size, and never for a print Humanoid: the scrape clipped "Small or Medium" to "Small" on every NPC block (the Mage, 2026-10-01) */ trace('print canon size:', `${monster.size} -> ${pc.size} — the ${pc.name}'s`); monster.size = pc.size; { const conM = Math.floor(((monster.stats?.CON ?? 10) - 10) / 2); const fromHp = Number(scaled.hp ?? monster.hp); /* the intended HP — rebuilding from an already-rounded formula compounded two roundings (127 → 123 → 119, the brass gate-golem) */ monster.hp_formula = scaled.print_hp_formula ?? hpFormulaForSize(fromHp, pc.size, conM); /* print's own dice stand where print's HP does — the clipped Small re-rolled the Mummy's 9d8 + 18 into 11d6 + 22 (2026-10-18) */ const dmS = /(\d+)d(\d+)(?:\s*([+-])\s*(\d+))?/.exec(monster.hp_formula ?? ''); if (dmS) monster.hp = Math.floor(Number(dmS[1]) * (Number(dmS[2]) + 1) / 2) + (dmS[3] === '-' ? -1 : 1) * Number(dmS[4] ?? 0); } /* the hit die follows the size (15d20 on a Huge Treant, checker 2026-10-02) */ }
+          // PRINT'S SIZE STANDS ONLY NEAR PRINT'S CR (work order of 13 December, Part 2). It overruled the size the
+          // identity call gave on every printed body, which is right where the sheet IS print's creature (the
+          // Dire Wolf at CR 1, the Troll at 5, an archlich at 20 on the Lich) and wrong where the GM grew it: "Mimic
+          // — but it's a whole house" at CR 9 on the CR 2 Mimic (Huge -> Medium), "a cat… now it's the size of a
+          // horse" at CR 6 on the CR 0 Cat (Large -> Small). Away from print's CR the call's size stands. A
+          // mounted body keeps print's size, because the body is the mount (the wyvern rider on the Wyvern).
+          // All 8 saved cases read right by this rule against 4 or 5 before. The test is `nearPrintCr`, the one
+          // the final price pass uses for print's numbers.
+          const printSizeHolds = nearPrintCr(cr, pc.cr) || scaled.style === 'mounted';
+          if (!printSizeHolds && pc.size && String(monster.size ?? '') !== pc.size) trace('print canon size:', `${monster.size} stays — the ${pc.name} is ${pc.size} at print's CR ${pc.cr}, and this sheet stands at CR ${cr}`);
+          if (printSizeHolds && pc.size && /^(?:Tiny|Small|Medium|Large|Huge|Gargantuan)$/.test(pc.size) && !/^Humanoid\b/i.test(pc.type ?? '') && !/swarm/i.test(monster.size ?? '') && String(monster.size ?? '') !== pc.size) { /* a single print size, and never for a print Humanoid: the scrape clipped "Small or Medium" to "Small" on every NPC block (the Mage, 2026-10-01) */ trace('print canon size:', `${monster.size} -> ${pc.size} — the ${pc.name}'s`); monster.size = pc.size; { const conM = Math.floor(((monster.stats?.CON ?? 10) - 10) / 2); const fromHp = Number(scaled.hp ?? monster.hp); /* the intended HP — rebuilding from an already-rounded formula compounded two roundings (127 → 123 → 119, the brass gate-golem) */ monster.hp_formula = scaled.print_hp_formula ?? hpFormulaForSize(fromHp, pc.size, conM); /* print's own dice stand where print's HP does — the clipped Small re-rolled the Mummy's 9d8 + 18 into 11d6 + 22 (2026-10-18) */ const dmS = /(\d+)d(\d+)(?:\s*([+-])\s*(\d+))?/.exec(monster.hp_formula ?? ''); if (dmS) monster.hp = Math.floor(Number(dmS[1]) * (Number(dmS[2]) + 1) / 2) + (dmS[3] === '-' ? -1 : 1) * Number(dmS[4] ?? 0); } /* the hit die follows the size (15d20 on a Huge Treant, checker 2026-10-02) */ }
           // THE CALL'S CLAIM IS VALIDATED, NOT TRUSTED (2026-11-10). "goblin boss" shipped
           // Humanoid on 4 of 5 rolls: the identity call answers `type_source: user` where the GM
           // named no type at all, and a GM-named type rightly outranks print — so print's own Fey
@@ -13433,6 +13448,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
   // never reaches this pass, and a second copy of the rule is how a shared guard rots.
   if (repairProse.length && monster.generation) monster.generation.answered_in_prose = repairProse.map((u) => u.clause);
   if (sortRecord && monster.generation) monster.generation.sorted = sortRecord;
+  if (creditRecord && monster.generation) monster.generation.credit_check = creditRecord;
   if (repairCredited.length && monster.generation) monster.generation.answered_by_existing = repairCredited;
   if (owedUnanswered.length) {
     monster.generation.owed_unanswered = [...new Set(owedUnanswered)];
@@ -14140,6 +14156,8 @@ Return ONLY JSON with EXACTLY these corrected pieces:
       const after = i + 1 < flawCandidates.length ? flawCandidates[i + 1].before : fingerprint();
       if (before !== after) continue;
       const test = FLAW_TEST[c.costs ?? ''] ?? null;
+      // RECORDED, NOT ONLY TRACED (13 December, Fable's amendment 4): the "not statted" line lists it
+      if (!test) { monster.generation = monster.generation ?? {}; (monster.generation.lacks_took_nothing ??= []).push(c.text); }
       if (!test) { trace('lack took nothing:', `"${c.text}" removed no row and the call named no roll it spoils (costs: ${c.costs ?? '(unanswered)'}) — no flaw row, and the gap list carries it`); continue; }
       const nm = FLAW_NAME_BY_COST[c.costs] ?? null;
       if (!nm || Object.values(monster.sections ?? {}).flat().some((e) => String(e.name ?? '').toLowerCase() === nm.toLowerCase())) continue;
@@ -14375,5 +14393,74 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     sheet: monster,
     trace,
   });
+  // WHAT WAS NOT FULLY STATTED, SAID ON THE CARD (work order of 13 December, Part 1; the owner's ruling of
+  // 13 November). Built from answers the engine already holds — the ledger and the credit check — and no call.
+  monster.generation.not_statted = notStattedFrom({
+    ledger: monster.generation.ledger,
+    credit: monster.generation.credit_check ?? [],
+    clauses: monster.generation.clauses ?? [],
+    lacks: monster.generation.lacks_took_nothing ?? [],
+  });
+  trace('not statted:', monster.generation.not_statted.length
+    ? `${monster.generation.not_statted.length} listed — ${monster.generation.not_statted.map((x) => `"${x.request}" (${x.from})`).join(', ')}`
+    : 'nothing listed');
   return monster;
 }
+
+/**
+ * THE "NOT STATTED" LIST (work order of 13 December, Part 1, as amended by Fable after the first replay).
+ *
+ * The critic's cold read of the GM forty: on 12 of 39 sheets the thing the GM asked for is not on the sheet
+ * as a rule, and a name often makes it look as if it is. The engine already knew most of it — its own credit
+ * check (8 December) says, per request, whether the finished sheet does it — but it acted only on "no" and
+ * showed the GM nothing.
+ *
+ * Three kinds, by what the engine knows:
+ *   - `open`: no ability is tied to the request at the end (the ledger holds it open). The engine's own fact.
+ *   - `lack`: a "can't…" or "no…" request that removed nothing and cost the creature nothing
+ *     (`lacks_took_nothing`, recorded where the flaw row is decided) AND that the credit check judged not done,
+ *     with a reason. "Took nothing" alone is not enough: on the canary forty "no magic at all" (a templar with no
+ *     magic) and "understands no Common" took nothing because the sheet already honoured them. A reason that is
+ *     blank, "none" or "null" is no answer (the templar's check said "no" with the reason "none").
+ *   - `part`: the credit check judged it only partly done, and no ability was written for it afterwards.
+ * The first two print as "Not statted", the third as "May not fully match". Never listed: the head, a
+ * descriptive clause, a request the sort judged "not something a row can do", one the check passed.
+ *
+ * THE CARD SHOWS THE GM'S OWN WORDS ONLY. The check's `missing` sentence is kept here for our own reading and
+ * never shown: on the first replay one said a tabaxi had no climbing on a sheet reading "Climb 30 ft.". Open and
+ * absent first; four at most. The engine reads no meaning here: every verdict is a call's.
+ */
+export const NOT_STATTED_MAX = 4;
+export function notStattedFrom({ ledger = [], credit = [], clauses = [], lacks = [] } = {}) {
+  const clauseOf = (text) => clauses.find((c) => c.text === text) ?? null;
+  const creditOf = (text) => credit.find((x) => x.request === text) ?? null;
+  const eligible = (text) => { const c = clauseOf(text); return !!c && !c.head && !c.polarity && c.kind === 'mechanical'; };
+  const out = [];
+  const seen = new Set();
+  for (const e of ledger) {
+    if (e?.status !== 'open' || e.kind === 'fact' || !eligible(e.clause) || seen.has(e.clause)) continue;
+    const cr = creditOf(e.clause);
+    if (cr?.verdict === 'yes') continue;
+    seen.add(e.clause);
+    out.push({ request: e.clause, from: 'open', missing: cr?.missing || null });
+  }
+  const hasReason = (m) => !!String(m ?? '').trim() && !/^(?:none|null|n\/a|-)\.?$/i.test(String(m).trim());
+  for (const text of lacks) {
+    if (!text || seen.has(text)) continue;
+    const cr = creditOf(text);
+    if (!(cr?.verdict === 'no' || cr?.verdict === 'part') || !hasReason(cr.missing)) continue;
+    seen.add(text);
+    out.push({ request: text, from: 'lack', missing: cr.missing });
+  }
+  for (const e of ledger) {
+    if ((e?.status !== 'answered' && e?.status !== 'mismatch') || e.kind === 'fact' || !eligible(e.clause) || seen.has(e.clause)) continue;
+    const cr = creditOf(e.clause);
+    if (cr?.verdict !== 'part') continue;
+    // an ability written for it after the check answers it on its own terms: not listed
+    if (e.row && !(cr.rows ?? []).includes(e.row)) continue;
+    seen.add(e.clause);
+    out.push({ request: e.clause, from: 'part', missing: cr.missing || null });
+  }
+  return out.slice(0, NOT_STATTED_MAX);
+}
+

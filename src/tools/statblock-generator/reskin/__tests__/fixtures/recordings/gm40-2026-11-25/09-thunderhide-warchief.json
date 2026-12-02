@@ -216,7 +216,8 @@
      "clause": "bugbear barbarian chief",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "defender",
   "archetype_source": "auto",

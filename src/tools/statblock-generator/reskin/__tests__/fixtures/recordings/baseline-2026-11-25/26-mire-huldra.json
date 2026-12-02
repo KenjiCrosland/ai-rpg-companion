@@ -220,6 +220,17 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 2,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "curses trespassers",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Fen Curse",
+      "Cursed Wake"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -237,7 +248,8 @@
      "row": "Fen Curse",
      "boundBy": "handed"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "controller",
   "archetype_source": "auto",

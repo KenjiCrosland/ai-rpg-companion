@@ -237,6 +237,16 @@
      "carries stolen voices"
     ]
    },
+   "credit_check": [
+    {
+     "request": "carries stolen voices",
+     "verdict": "no",
+     "missing": "The statblock has no stolen voices: nothing captures, stores, or replays voices; Cage of Last Breaths only heals and boosts damage on nearby deaths.",
+     "rows": [
+      "Howling Engulfment"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -252,6 +262,13 @@
       "mechanic": "dazzle"
      },
      "reason": "judged-not-done"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "carries stolen voices",
+     "from": "open",
+     "missing": "The statblock has no stolen voices: nothing captures, stores, or replays voices; Cage of Last Breaths only heals and boosts damage on nearby deaths."
     }
    ]
   },

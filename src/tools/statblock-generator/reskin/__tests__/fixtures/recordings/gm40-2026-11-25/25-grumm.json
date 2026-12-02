@@ -250,6 +250,16 @@
      "totem that gives allies +2 to hit within 30 ft. spear"
     ]
    },
+   "credit_check": [
+    {
+     "request": "totem that gives allies +2 to hit within 30 ft. spear",
+     "verdict": "no",
+     "missing": "no totem grants allies +2 to hit within 30 ft.; Totem of Striking only heals Grumm, and the totem buff is absent",
+     "rows": [
+      "Spear"
+     ]
+    }
+   ],
    "answered_by_existing": [
     "3/day he can heal another troll 2d8 -> Totem of Striking"
    ],
@@ -270,7 +280,8 @@
      "row": "Totem of the Spear-Warden",
      "boundBy": "anchor"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Grumm",
@@ -480,6 +491,16 @@
       "totem that gives allies +2 to hit within 30 ft. spear"
      ]
     },
+    "credit_check": [
+     {
+      "request": "totem that gives allies +2 to hit within 30 ft. spear",
+      "verdict": "no",
+      "missing": "no totem grants allies +2 to hit within 30 ft.; Totem of Striking only heals Grumm, and the totem buff is absent",
+      "rows": [
+       "Spear"
+      ]
+     }
+    ],
     "answered_by_existing": [
      "3/day he can heal another troll 2d8 -> Totem of Striking"
     ],
@@ -500,7 +521,8 @@
       "row": "Totem of the Spear-Warden",
       "boundBy": "anchor"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "artillery",
    "archetype_source": "auto",

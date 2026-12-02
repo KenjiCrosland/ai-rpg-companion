@@ -319,6 +319,32 @@
      "kicks barrels"
     ]
    },
+   "credit_check": [
+    {
+     "request": "Rapier and pistol",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Rapier"
+     ]
+    },
+    {
+     "request": "swings on ropes",
+     "verdict": "part",
+     "missing": "climbing rigging, not swinging on ropes",
+     "rows": [
+      "Quarterdeck Footing"
+     ]
+    },
+    {
+     "request": "kicks barrels",
+     "verdict": "no",
+     "missing": "has no kick-a-barrel or terrain-use action",
+     "rows": [
+      "Kick"
+     ]
+    }
+   ],
    "answered_by_existing": [
     "swings on ropes -> Quarterdeck Footing"
    ],
@@ -396,6 +422,18 @@
      "typed": 3,
      "onSheet": 3,
      "status": "answered"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "kicks barrels",
+     "from": "open",
+     "missing": "has no kick-a-barrel or terrain-use action"
+    },
+    {
+     "request": "swings on ropes",
+     "from": "part",
+     "missing": "climbing rigging, not swinging on ropes"
     }
    ]
   },
@@ -672,6 +710,32 @@
       "kicks barrels"
      ]
     },
+    "credit_check": [
+     {
+      "request": "Rapier and pistol",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Rapier"
+      ]
+     },
+     {
+      "request": "swings on ropes",
+      "verdict": "part",
+      "missing": "climbing rigging, not swinging on ropes",
+      "rows": [
+       "Quarterdeck Footing"
+      ]
+     },
+     {
+      "request": "kicks barrels",
+      "verdict": "no",
+      "missing": "has no kick-a-barrel or terrain-use action",
+      "rows": [
+       "Kick"
+      ]
+     }
+    ],
     "answered_by_existing": [
      "swings on ropes -> Quarterdeck Footing"
     ],
@@ -749,6 +813,18 @@
       "typed": 3,
       "onSheet": 3,
       "status": "answered"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "kicks barrels",
+      "from": "open",
+      "missing": "has no kick-a-barrel or terrain-use action"
+     },
+     {
+      "request": "swings on ropes",
+      "from": "part",
+      "missing": "climbing rigging, not swinging on ropes"
      }
     ]
    },

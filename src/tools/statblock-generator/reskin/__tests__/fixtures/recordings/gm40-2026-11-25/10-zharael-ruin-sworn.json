@@ -210,7 +210,8 @@
      "clause": "fallen aasimar paladin",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "defender",
   "archetype_source": "auto",

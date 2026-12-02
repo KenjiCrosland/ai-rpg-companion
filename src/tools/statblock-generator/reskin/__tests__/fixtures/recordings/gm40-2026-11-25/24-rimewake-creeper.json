@@ -285,6 +285,30 @@
      "slows on hit"
     ]
    },
+   "credit_check": [
+    {
+     "request": "cone of cold breath recharge 5-6",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Cone of Cold"
+     ]
+    },
+    {
+     "request": "leaves difficult terrain",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Black Rime Wake"
+     ]
+    },
+    {
+     "request": "slows on hit",
+     "verdict": "no",
+     "missing": "no slow effect on hit; Slam only deals cold damage",
+     "rows": []
+    }
+   ],
    "answered_by_existing": [
     "leaves difficult terrain -> Black Rime Wake"
    ],
@@ -327,7 +351,8 @@
      "row": "Slam",
      "boundBy": "pick"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "dragon",
   "archetype_source": "auto",

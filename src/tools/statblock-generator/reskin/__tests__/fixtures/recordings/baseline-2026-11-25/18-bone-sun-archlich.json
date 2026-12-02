@@ -197,7 +197,8 @@
      "clause": "an archlich enthroned on a sun of bone",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Bone-Sun Archlich",
@@ -374,7 +375,8 @@
       "clause": "an archlich enthroned on a sun of bone",
       "status": "header"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "artillery",
    "archetype_source": "auto",

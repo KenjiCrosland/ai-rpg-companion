@@ -226,7 +226,8 @@
      "row": "One Voice",
      "boundBy": "anchor"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Drowned Antiphon",
@@ -405,7 +406,8 @@
       "row": "One Voice",
       "boundBy": "anchor"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "lurker",
    "archetype_source": "auto",

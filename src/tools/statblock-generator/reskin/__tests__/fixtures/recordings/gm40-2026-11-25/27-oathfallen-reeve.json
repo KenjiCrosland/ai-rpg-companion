@@ -269,6 +269,33 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 1,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "lance attack does extra 3d8 on a charge",
+     "verdict": "part",
+     "missing": "extra 3d8 only on a charge, not triggered by charging",
+     "rows": [
+      "Great Weapon Master",
+      "Lance"
+     ]
+    },
+    {
+     "request": "reaction to parry",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Parry"
+     ]
+    },
+    {
+     "request": "frightens with a look",
+     "verdict": "part",
+     "missing": "frightens with a look as a bonus action save, not a gaze",
+     "rows": [
+      "Verdict of the Drowned Charge"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -331,6 +358,13 @@
      },
      "row": "Verdict of the Drowned Glare",
      "boundBy": "anchor"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "lance attack does extra 3d8 on a charge",
+     "from": "part",
+     "missing": "extra 3d8 only on a charge, not triggered by charging"
     }
    ]
   },

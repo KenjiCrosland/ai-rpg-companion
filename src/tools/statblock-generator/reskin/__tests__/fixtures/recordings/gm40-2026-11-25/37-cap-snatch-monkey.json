@@ -261,7 +261,8 @@
      "boundBy": "pick-partial",
      "detail": "limit: asked at_will, row reads once_per_turn"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "skirmisher",
   "archetype_source": "auto",

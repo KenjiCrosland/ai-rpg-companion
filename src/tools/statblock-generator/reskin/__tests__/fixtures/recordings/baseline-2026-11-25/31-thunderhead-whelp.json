@@ -221,7 +221,8 @@
       "mechanic": "breath"
      }
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "dragon",
   "archetype_source": "auto",

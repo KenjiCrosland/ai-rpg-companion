@@ -266,6 +266,16 @@
      "collects the oaths of dying knights"
     ]
    },
+   "credit_check": [
+    {
+     "request": "collects the oaths of dying knights",
+     "verdict": "no",
+     "missing": "No oath-collecting flavor or mechanic; nothing about dying knights or oaths.",
+     "rows": [
+      "Sulfurous Reek"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -283,7 +293,8 @@
      "row": "Abyssal Ash Brand",
      "boundBy": "receipt"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "defender",
   "archetype_source": "auto",

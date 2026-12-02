@@ -156,6 +156,17 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 2,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "tabaxi assassin",
+     "verdict": "part",
+     "missing": "tabaxi traits (claws, climbing, cat's talents) not present",
+     "rows": [
+      "Surprise Attack",
+      "Sneak Attack"
+     ]
+    }
+   ],
    "signature": "dropped",
    "ledger": [
     {
@@ -169,6 +180,13 @@
      "row": "Surprise Attack",
      "boundBy": "anchor",
      "detail": "trigger: asked at_will, row reads on_hit"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "tabaxi assassin",
+     "from": "part",
+     "missing": "tabaxi traits (claws, climbing, cat's talents) not present"
     }
    ]
   },
@@ -316,6 +334,17 @@
     "audit_dismissed_on_print": [],
     "signature_rows": 2,
     "seed_rows": 0,
+    "credit_check": [
+     {
+      "request": "tabaxi assassin",
+      "verdict": "part",
+      "missing": "tabaxi traits (claws, climbing, cat's talents) not present",
+      "rows": [
+       "Surprise Attack",
+       "Sneak Attack"
+      ]
+     }
+    ],
     "signature": "dropped",
     "ledger": [
      {
@@ -329,6 +358,13 @@
       "row": "Surprise Attack",
       "boundBy": "anchor",
       "detail": "trigger: asked at_will, row reads on_hit"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "tabaxi assassin",
+      "from": "part",
+      "missing": "tabaxi traits (claws, climbing, cat's talents) not present"
      }
     ]
    },

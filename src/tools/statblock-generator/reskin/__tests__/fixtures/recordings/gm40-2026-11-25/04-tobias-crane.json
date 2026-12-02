@@ -271,6 +271,17 @@
     ],
     "not_reached": []
    },
+   "credit_check": [
+    {
+     "request": "nets and a hand crossbow",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Hand Crossbow",
+      "Net"
+     ]
+    }
+   ],
    "signature": "dropped",
    "ledger": [
     {
@@ -288,7 +299,8 @@
      "row": "Hand Crossbow",
      "boundBy": "anchor"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "skirmisher",
   "archetype_source": "auto",

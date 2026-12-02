@@ -376,6 +376,38 @@
      "a lantern that shows the truth"
     ]
    },
+   "credit_check": [
+    {
+     "request": "Now he's bound to the place and can't leave",
+     "verdict": "part",
+     "missing": "only restricts movement to 120 feet from the prison; doesn't actually prevent him from leaving the area",
+     "rows": [
+      "Bound"
+     ]
+    },
+    {
+     "request": "Fights with a ring of keys",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Key-Ring"
+     ]
+    },
+    {
+     "request": "a lantern that shows the truth",
+     "verdict": "no",
+     "missing": "lantern reveals nothing; it only frightens creatures in a cone",
+     "rows": [
+      "Lantern of True Names"
+     ]
+    },
+    {
+     "request": "If the lantern goes out he gets weaker",
+     "verdict": "no",
+     "missing": "no rule makes him weaker when the lantern goes out",
+     "rows": []
+    }
+   ],
    "answered_by_existing": [
     "Fights with a ring of keys -> Key-Ring"
    ],
@@ -437,6 +469,13 @@
       "often": null,
       "mechanic": "relic"
      }
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "Now he's bound to the place and can't leave",
+     "from": "part",
+     "missing": "only restricts movement to 120 feet from the prison; doesn't actually prevent him from leaving the area"
     }
    ]
   },

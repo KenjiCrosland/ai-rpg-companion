@@ -172,6 +172,17 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 0,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "a skeleton with a greatsword",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Greatsword",
+      "Great Weapon Master"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -185,7 +196,8 @@
      "row": "Greatsword",
      "boundBy": "anchor"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "brute",
   "archetype_source": "auto",

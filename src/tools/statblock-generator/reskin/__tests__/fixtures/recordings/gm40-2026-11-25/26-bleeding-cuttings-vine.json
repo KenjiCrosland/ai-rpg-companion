@@ -308,6 +308,36 @@
      "2d6 poison at start of turn"
     ]
    },
+   "credit_check": [
+    {
+     "request": "grapples on hit",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Thorned Tendril"
+     ]
+    },
+    {
+     "request": "pulls 10 ft",
+     "verdict": "part",
+     "missing": "pull is a separate save action, 20 ft not 10 ft",
+     "rows": []
+    },
+    {
+     "request": "restrained while grappled",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Thorned Tendril"
+     ]
+    },
+    {
+     "request": "2d6 poison at start of turn",
+     "verdict": "no",
+     "missing": "no 2d6 poison at start of turn; poison only on attacks",
+     "rows": []
+    }
+   ],
    "answered_by_existing": [
     "pulls 10 ft -> Hooked Tendril"
    ],
@@ -361,7 +391,8 @@
      "row": "Thorned Tendril",
      "boundBy": "pick-partial"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "archetype": "brute",
   "archetype_source": "auto",

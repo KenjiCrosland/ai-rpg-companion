@@ -230,7 +230,8 @@
      "onSheet": "20",
      "status": "answered"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Oathbound Bulwark",
@@ -434,7 +435,8 @@
       "onSheet": "20",
       "status": "answered"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "defender",
    "archetype_source": "auto",

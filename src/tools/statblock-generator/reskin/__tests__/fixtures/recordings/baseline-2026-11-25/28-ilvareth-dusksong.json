@@ -198,6 +198,16 @@
    "audit_dismissed_on_print": [],
    "signature_rows": 1,
    "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "bends shadow and steps between places",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Misty Step"
+     ]
+    }
+   ],
    "signature": "library",
    "ledger": [
     {
@@ -216,7 +226,8 @@
      "boundBy": "anchor",
      "detail": "limit: asked at_will, row reads per_day"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Ilvareth Dusksong",
@@ -393,6 +404,16 @@
     "audit_dismissed_on_print": [],
     "signature_rows": 1,
     "seed_rows": 0,
+    "credit_check": [
+     {
+      "request": "bends shadow and steps between places",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Misty Step"
+      ]
+     }
+    ],
     "signature": "library",
     "ledger": [
      {
@@ -411,7 +432,8 @@
       "boundBy": "anchor",
       "detail": "limit: asked at_will, row reads per_day"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "artillery",
    "archetype_source": "auto",

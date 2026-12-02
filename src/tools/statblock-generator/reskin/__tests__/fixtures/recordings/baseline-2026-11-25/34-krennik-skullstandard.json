@@ -167,7 +167,8 @@
      "clause": "Krennik Skullstandard — riding a worg",
      "status": "header"
     }
-   ]
+   ],
+   "not_statted": []
   },
   "other_edition": {
    "name": "Krennik Skullstandard",
@@ -324,7 +325,8 @@
       "clause": "Krennik Skullstandard — riding a worg",
       "status": "header"
      }
-    ]
+    ],
+    "not_statted": []
    },
    "archetype": "skirmisher",
    "archetype_source": "auto",
