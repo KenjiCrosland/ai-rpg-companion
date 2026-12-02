@@ -1,8 +1,8 @@
 # Work order: the generator builds to the cards the balance check cites (Fable to Opus, 2 December)
 
 **Do not start until the owner says go.** This changes the numbers every generated monster is built from, so
-both forties are re-recorded. The owner approved the change on 2 December ("good with all 5"); two points
-below are marked as waiting for the owner's answer.
+both forties are re-recorded. The owner approved the change on 2 December ("good with all 5") and answered
+the two open points the same day (section 9).
 
 Read first: `scripts/smoke-evidence/MEASURE-balance-expected-values-2026-12-02.md` (what the check compares
 against, and the measurements this order rests on), and the header of
@@ -99,8 +99,9 @@ In `cardBudget(cr, { edition: '2014' })`:
 - **Damage per round** from the 2018 card: 1, 3, 5 and 8 at CR 0, 1/8, 1/4 and 1/2; 5 + 5 × CR from CR 1 to
   7; 5 × CR above. The legendary boost applies as today. **This reverses the owner's ruling of 2 October**
   (the comment above `dmgRow`: the DMG table was chosen because a CR 10 horseman sustained 38 against the
-  DMG's 63 to 68). It waits for the owner's answer; see section 9. Build it behind one switch so either
-  answer is a one-line change, and report both.
+  DMG's 63 to 68). The owner ruled for the card on 2 December ("go with the card"): the card pairs lower
+  damage with a higher attack bonus, and keeping the DMG's damage with the card's attack bonus would hit
+  harder than either source intends. Replace the comment above `dmgRow` with this ruling.
 - **Hit points stay print's median** (`hpAim2014`). It is measured print, it equals the check's typical at
   rich CRs, and the 2018 card's hit points run far below print at high CRs (CR 24: 360 against the Ancient
   Red Dragon's 546).
@@ -124,17 +125,26 @@ Every prompt that carries a budget number changes, so the tapes will not replay.
    2014 sparse rises from 5 of 14 to at least 10 of 14; no other cell falls by more than one sheet.
 3. **The checker's failing sheets** on both forties, before and after, by name. Read "before" off the saved
    run (the last report had GM forty 8, canary 0).
-4. **2014 sustained damage,** for the Part B switch: each 2014 sheet's sustained damage per round and its
-   summed damage, under the DMG budget and under the card budget, beside its CR.
+4. **2014 sustained damage:** each 2014 sheet's sustained damage per round and its summed damage, before and
+   after, beside its CR. The owner's 2 October complaint was a CR 10 horseman sustaining 38; show what the
+   same kind of sheet sustains now.
 5. **Both forties' blocks files and checker files,** committed for the read. Opus reports mechanism
    numbers; the verdict on whether the sheets are better is Fable's and the owner's.
 
-## 7. Part E: save DC at CR 5 (waiting for the owner)
+## 7. Part E: save DC 15 at CR 5, 6 and 7 (the owner, 2 December)
 
-After Parts A and B, a generated CR 5 monster with a saving throw is built at DC 13. Published CR 5
-monsters sit at 15 in both editions, and the band is ±1, so the page will say "Well under (2)" on every
-such sheet. CR 5 is one of the most used CRs. The owner's choice is in section 9. Until it is answered,
-build nothing here and list the affected sheets in the report.
+The card's save DC is 11 + CR/2: 13 at CR 5, 14 at CR 6 and 7. Published CR 5 monsters sit at 15 in both
+editions (proficiency bonus rises to +3 at CR 5, which the card's straight line misses), and the band is
+±1, so a card-built CR 5 monster would read "Well under (2)" on the page.
+
+- **The generator builds save DC 15 at CR 5, 6 and 7, in both editions.** The owner ruled the exception for
+  CR 5 and 6. Fable added CR 7 so the DC never falls as CR rises (the card is 15 again at CR 8); say so in
+  the report, so the owner can take CR 7 back out.
+- Every one of the three reads inside the check's band (on typical or 1 over).
+- Keep it as one named exception beside the card's formula, with this reason in its comment. It is not a
+  general "follow the check" rule.
+- Test: the budget's save DC at CR 4 to 8 is 13, 15, 15, 15, 15 in both editions, and never falls from one
+  CR to the next anywhere on the scale.
 
 ## 8. Tests
 
@@ -153,15 +163,10 @@ Return values and data, never prompt text or copy.
 6. **The generated sample and the calibration pins** in `balance-check.spec.js`, re-measured.
 7. Prove each new test by breaking the thing it names.
 
-## 9. Waiting for the owner
+## 9. The owner's answers (2 December)
 
-1. **Save DC at CR 5.** Either the generator builds DC 15 at CR 5, because the card sits outside the
-   check's band there (generated CR 5 monsters would then have a DC one higher than CR 6's 14), or it is
-   left and the page says "Well under (2)". Fable's suggestion: build to 15.
-2. **2014 damage.** Either the 2018 card (CR 10: 50), reversing the 2 October ruling, or the DMG table
-   (CR 10: 66) as now. The card pairs lower damage with a higher attack bonus. Keeping DMG damage while
-   raising the attack bonus by 2 makes 2014 monsters hit harder than either source intends. Fable's
-   suggestion: the card.
+1. **Save DC at CR 5:** make the exception ("for five and six"). Built as Part E.
+2. **2014 damage:** "go with the card". Built in Part B, with no switch.
 
 ## 10. How it is judged
 
