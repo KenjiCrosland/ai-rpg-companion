@@ -35,8 +35,9 @@
             <!-- {{ ' ' }} defeats Vue's whitespace condensing between the
                  label element and the value (same trick as the entries). -->
             <span><strong>{{ L.ac }}</strong>{{ ' ' }}<template v-if="!isEditing">{{ monster.ac }}</template>
-              <input v-else ref="acInput" v-model.number="edited.ac" type="number"
-                class="sb24-edit__input sb24-edit__input--num" data-testid="edit-ac" aria-label="Armor Class" />
+              <input v-else ref="acInput" v-model.number="edited.ac" type="number" :min="FLOOR.ac"
+                class="sb24-edit__input sb24-edit__input--num" data-testid="edit-ac" aria-label="Armor Class"
+                @keydown="blockSignKeys" @change="edited.ac = holdFloor(edited.ac, FLOOR.ac)" />
               <span v-if="isEditing && editStat('ac')" class="sb24-edit__fieldline" :class="`sb24-edit__fieldline--${toneOf(editStat('ac'), !!editCheck?.unflagged)}`"
                 :data-testid="`field-line-ac`" :data-verdict="editStat('ac').verdict"><ParTooltip v-if="isOut(editStat('ac'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="sb24-edit__fieldline-term">{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</template></span>
             </span>
@@ -44,8 +45,9 @@
           </p>
           <p class="sb24-line"><strong>{{ L.hp }}</strong>{{ ' ' }}<template v-if="!isEditing">{{ monster.hp }}<template v-if="monster.hp_formula"> ({{ monster.hp_formula }})</template></template>
             <template v-else>
-              <input ref="hpInput" v-model.number="edited.hp" type="number"
-                class="sb24-edit__input sb24-edit__input--num" aria-label="Hit Points" />
+              <input ref="hpInput" v-model.number="edited.hp" type="number" :min="FLOOR.hp"
+                class="sb24-edit__input sb24-edit__input--num" data-testid="edit-hp" aria-label="Hit Points"
+                @keydown="blockSignKeys" @change="edited.hp = holdFloor(edited.hp, FLOOR.hp)" />
               (<input v-model="edited.hp_formula" class="sb24-edit__input sb24-edit__input--short" aria-label="HP formula" />)
               <span v-if="isEditing && editStat('hp')" class="sb24-edit__fieldline" :class="`sb24-edit__fieldline--${toneOf(editStat('hp'), !!editCheck?.unflagged)}`"
                 :data-testid="`field-line-hp`" :data-verdict="editStat('hp').verdict"><ParTooltip v-if="isOut(editStat('hp'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="sb24-edit__fieldline-term">{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</template></span>
@@ -78,7 +80,7 @@
               <span v-if="!isEditing" class="sb24-ability-score">{{ monster.stats[stat] }}</span>
               <input v-else v-model.number="edited.stats[stat]" type="number" min="1" max="30"
                 class="sb24-edit__input sb24-edit__input--score" :data-testid="`edit-${stat}`" :aria-label="stat"
-                @change="edited.stats[stat] = clampScore(edited.stats[stat])" />
+                @keydown="blockSignKeys" @change="edited.stats[stat] = clampScore(edited.stats[stat])" />
               <span class="sb24-ability-mod">{{ signed(modOf(displayStat(stat))) }}</span>
               <span class="sb24-ability-save">{{ signed(displaySave(stat)) }}</span>
             </div>
@@ -99,8 +101,14 @@
               <strong>{{ label }}</strong>
               <input v-model="edited[field]" class="sb24-edit__input sb24-edit__input--line" :aria-label="label" />
             </p>
-            <p class="sb24-line"><strong>{{ L.cr }}</strong> {{ crText }}
-              <span class="sb24-edit__note">CR, PB, and initiative are engine-owned; use Regenerate to change them.</span>
+            <!-- CR while editing (3 December): a new CR moves proficiency, XP, proficient saves, skills, attack bonuses and
+                 save DCs (format-2024/cr-change.mjs), never hit points, armor class or damage; the page says what moved -->
+            <p class="sb24-line"><strong>{{ L.cr }}</strong>{{ ' ' }}
+              <select class="sb24-edit__input sb24-edit__input--cr" :value="crKeyOf(edited.cr_str ?? edited.cr)" data-testid="edit-cr" aria-label="Challenge rating"
+                @change="onCrChange($event.target.value)">
+                <option v-for="k in CR_KEYS" :key="k" :value="k">{{ k }} ({{ xpAt(k).toLocaleString('en-US') }} XP)</option>
+              </select>
+              <span class="sb24-edit__note" data-testid="edit-pb">{{ L.pb }} {{ signed(edited.pb ?? 2) }}</span>
             </p>
           </template>
         </div>
@@ -242,7 +250,8 @@ import { labelsFor } from './statblock-labels.mjs';
 import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
 import { rerollEntry, rerollSection } from '@/tools/statblock-generator/format-2024/generate.mjs';
 import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
-import { hpFixes, inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES } from '@/tools/statblock-generator/format-2024/edit-help.mjs';
+import { changeCr2024, CR_KEYS, xpAt, crKeyOf } from '@/tools/statblock-generator/format-2024/cr-change.mjs';
+import { hpFixes, inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES, FLOOR, holdFloor, blockSignKeys } from '@/tools/statblock-generator/format-2024/edit-help.mjs';
 import { ParTooltip } from '@/parchment';
 import { show, isOut, toneOf, fieldLine, tagText, tagsAt } from '@/tools/statblock-generator/components/balance-words.mjs';
 
@@ -265,7 +274,7 @@ const L = computed(() => labelsFor(props.monster?.language));
 
 const emit = defineEmits([
   'update-monster', 'move-to-folder', 'use-in-encounter', 'create-npc', 'delete',
-  'can-switch-columns', 'toggle-export', 'toggle-regenerate', 'live-check',
+  'can-switch-columns', 'toggle-export', 'toggle-regenerate', 'live-check', 'cr-change',
 ]);
 
 const SECTION_ORDER = ['Traits', 'Actions', 'Bonus Actions', 'Reactions', 'Legendary Actions'];
@@ -370,7 +379,17 @@ function startEdit() {
     (s) => (m.saves?.[s] ?? modOf(m.stats[s])) > modOf(m.stats[s])
   ));
   linkAttackRows(edited.value);
+  crMemo = {};
   isEditing.value = true;
+}
+
+// A CR CHANGE (Part C): the numbers that follow from proficiency move, the check re-judges at the new CR, and the page
+// says what moved. `crMemo` holds each skill's multiple of proficiency for this edit, so changing back is exact.
+let crMemo = {};
+function onCrChange(key) {
+  const { sheet, summary } = changeCr2024(edited.value, key, crMemo);
+  edited.value = sheet;
+  emit('cr-change', summary);
 }
 
 function cancelEdit() {
@@ -379,8 +398,11 @@ function cancelEdit() {
 }
 
 // THE NUMBERS SAVE DERIVES FROM THE SCORES (saves, initiative), in one place: Save writes them, and the live check reads
-// a copy with them applied, so editing a score never shows a stale "save is not mod or mod+PB" while typing.
+// a copy with them applied, so editing a score never shows a stale "save is not mod or mod+PB" while typing. The floors
+// apply here too, so the live check never judges a value Save would not keep (no armor class or hit points below 1).
 function deriveFromScores(m) {
+  m.ac = Math.max(FLOOR.ac, Math.round(Number(m.ac) || 10));
+  m.hp = Math.max(FLOOR.hp, Math.round(Number(m.hp) || 1));
   for (const s of STAT_KEYS) {
     m.stats[s] = Math.min(30, Math.max(1, Math.round(Number(m.stats[s]) || 10)));
     m.saves = m.saves ?? {};
@@ -393,8 +415,6 @@ function deriveFromScores(m) {
 const liveSheet = () => deriveFromScores(JSON.parse(JSON.stringify(edited.value)));
 function saveEdit() {
   const m = deriveFromScores(edited.value);
-  m.ac = Math.max(1, Math.round(Number(m.ac) || 10));
-  m.hp = Math.max(1, Math.round(Number(m.hp) || 1));
   for (const s of SECTION_ORDER) {
     m.sections[s] = (m.sections[s] ?? []).filter((e) => e.name?.trim() && e.text?.trim());
     for (const e of m.sections[s]) {
@@ -816,6 +836,7 @@ defineExpose({ startEdit, saveEdit, isEditing, focusStat });
 }
 
 .sb24-edit__input--num { width: 6.4rem; }
+.sb24-edit__input--cr { width: auto; margin-right: 0.8rem; }
 .sb24-edit__input--short { width: 12rem; }
 .sb24-edit__input--line { width: 100%; max-width: 32rem; }
 .sb24-edit__input--entry-name { flex: 1; font-weight: 700; min-width: 0; }

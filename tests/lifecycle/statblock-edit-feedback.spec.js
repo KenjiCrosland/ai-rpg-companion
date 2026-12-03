@@ -84,3 +84,120 @@ test.describe('Statblock Generator — balance feedback while editing', () => {
     await expect(page.getByTestId('strip-details')).toBeFocused();
   });
 });
+
+/**
+ * ROUND TWO (plans/HANDOFF-edit-mode-round-two-2026-12-03.md, test categories 1, 3, 6 and 7): the full check fits the
+ * side panel without scrolling, no number field takes a negative, a CR change re-judges the sheet and changes back
+ * exactly, and the strip is one row. Values, verdicts and layout only.
+ */
+const dragon = JSON.parse(fs.readFileSync(path.join(REC, fs.readdirSync(REC).find((f) => f.startsWith('17-'))), 'utf8')).sheet; // 2024 CR 9, a breath weapon in its best three
+const stored = (page, name) => page.evaluate((n) => Object.values(JSON.parse(localStorage.getItem('monsters') || '{}')).flat().find((m) => m.name === n), name);
+// the CR dropdown's option for a CR: its value is the CR on the 2024 card and "9 (5,000 XP)" on the 2014 card
+const pickCr = (page, cr) => page.getByTestId('edit-cr').evaluate((sel, c) => {
+  sel.value = [...sel.options].find((o) => o.value === c || o.value.startsWith(`${c} (`)).value;
+  sel.dispatchEvent(new Event('change'));
+}, cr);
+const rect = (loc) => loc.evaluate((el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, height: b.height }; });
+
+test.describe('Statblock Generator — edit mode, round two', () => {
+  for (const [w, h] of [[1440, 900], [1280, 720]]) {
+    test(`the full check fits the side panel at ${w} × ${h}: three verdicts, five rows, an arithmetic error and the damage working`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, dragon);
+      await page.getByTestId('edit-statblock').click();
+      await page.getByLabel('Hit Points', { exact: true }).fill('20'); // an arithmetic error, and a far-out row with its note
+      const panel = page.getByTestId('sidebar-check');
+      await expect(panel.getByTestId('check-arithmetic')).toHaveCount(1);
+      await expect(panel.getByTestId('damage-working')).toBeVisible();
+      const scroll = await panel.locator('.sidebar-check__body').evaluate((el) => el.scrollHeight - el.clientHeight);
+      expect(scroll).toBeLessThanOrEqual(0);
+      for (const id of ['badge-overall', 'badge-defense', 'badge-offense', 'check-hp', 'check-ac', 'check-atk', 'check-dc', 'check-dpr', 'damage-working', 'check-arithmetic']) {
+        expect([id, (await rect(panel.getByTestId(id))).bottom <= h]).toEqual([id, true]);
+      }
+    });
+  }
+
+  test('2024: a negative armor class or hit points never reaches the live check or the saved sheet, and a minus is refused at the keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, tobias);
+    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-ac').fill('-5');
+    await expect(page.getByTestId('sidebar-check').getByTestId('check-ac')).toHaveAttribute('data-value', '1');
+    await page.getByTestId('edit-ac').blur();
+    await expect(page.getByTestId('edit-ac')).toHaveValue('1');
+    await page.getByTestId('edit-ac').fill('');
+    await page.getByTestId('edit-ac').pressSequentially('-7');
+    await expect(page.getByTestId('edit-ac')).toHaveValue('7');
+    await page.getByTestId('edit-hp').fill('-20');
+    await expect(page.getByTestId('sidebar-check').getByTestId('check-hp')).toHaveAttribute('data-value', '1');
+    await page.getByTestId('bar-save-edit').click();
+    const m = await stored(page, tobias.name);
+    expect([m.ac, m.hp]).toEqual([7, 1]);
+  });
+
+  test('2014: the leading number of armor class and hit points holds at 1; a minus inside the dice is the GM\'s', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, iress);
+    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-ac').fill('-5 (splint)');
+    await expect(page.getByTestId('edit-ac')).toHaveValue('1 (splint)');
+    await page.getByTestId('edit-hp-line').fill('-3 (15d8 - 3)');
+    await expect(page.getByTestId('edit-hp-line')).toHaveValue('1 (15d8 - 3)');
+    await expect(page.getByTestId('sidebar-check').getByTestId('check-hp')).toHaveAttribute('data-value', '1');
+    await page.getByTestId('bar-save-edit').click();
+    const m = await stored(page, iress.name);
+    expect([m.armor_class, m.hit_points]).toEqual(['1 (splint)', '1 (15d8 - 3)']);
+  });
+
+  for (const [ed, sheet, from, to] of [['2024', tobias, '5', '13'], ['2014', iress, '9', '1/2']]) {
+    test(`${ed}: a CR change re-judges the sheet at once, says what moved, and changing back returns every row as it was`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open(page, sheet);
+      await page.getByTestId('edit-statblock').click();
+      const rows = () => page.locator('textarea').evaluateAll((els) => els.map((e) => e.value));
+      const before = await rows();
+      const typical = await page.getByTestId('sidebar-check').getByTestId('check-hp').getAttribute('data-typical');
+      await expect(page.getByTestId('strip-verdict')).toHaveAttribute('data-cr', from);
+      await pickCr(page, to);
+      await expect(page.getByTestId('strip-verdict')).toHaveAttribute('data-cr', to);
+      await expect(page.getByTestId('sidebar-check').getByTestId('check-hp')).not.toHaveAttribute('data-typical', typical);
+      await expect(page.locator('.toast')).toHaveCount(1);
+      expect(await rows()).not.toEqual(before);
+      await pickCr(page, from);
+      await expect(page.getByTestId('strip-verdict')).toHaveAttribute('data-cr', from);
+      await expect(page.locator('.toast')).toHaveCount(1); // one toast at a time while the GM flips CR
+      expect(await rows()).toEqual(before);
+    });
+  }
+
+  for (const w of [1440, 1280]) {
+    test(`the strip is one row at ${w} px with the side panel open: Save on its line, six cells side by side`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 800 });
+      await open(page, tobias);
+      await page.getByTestId('edit-statblock').click();
+      await expect(page.getByTestId('sidebar-check')).toBeVisible();
+      await page.getByLabel('Hit Points', { exact: true }).fill('20');
+      await expect(page.getByTestId('strip-hp')).toHaveAttribute('data-verdict', 'far-below');
+      const strip = await rect(page.getByTestId('check-strip'));
+      const save = await rect(page.getByTestId('bar-save-edit'));
+      expect(save.top >= strip.top && save.bottom <= strip.bottom).toBe(true);
+      expect((await rect(page.getByTestId('sheet-bar'))).height).toBeLessThan(80);
+      await expect(page.getByTestId('bar-use-in-encounter')).toHaveCount(0);
+      await expect(page.getByTestId('bar-export')).toHaveCount(0);
+      const cells = [];
+      for (const id of ['strip-verdict', 'strip-hp', 'strip-ac', 'strip-atk', 'strip-dc', 'strip-dpr']) cells.push(await rect(page.getByTestId(id)));
+      for (let i = 1; i < cells.length; i += 1) expect(cells[i].left).toBeGreaterThanOrEqual(cells[i - 1].right - 1);
+      for (const c of cells) expect(Math.abs(c.top - cells[0].top)).toBeLessThan(2);
+    });
+  }
+
+  test('phone: the strip holds its height before and after an edit', async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 860 });
+    await open(page, tobias, { phone: true });
+    await page.getByTestId('edit-statblock').click();
+    const before = (await rect(page.getByTestId('check-strip'))).height;
+    await page.getByLabel('Hit Points', { exact: true }).fill('20');
+    await expect(page.getByTestId('strip-hp')).toHaveAttribute('data-verdict', 'far-below');
+    expect((await rect(page.getByTestId('check-strip'))).height).toBe(before);
+  });
+});

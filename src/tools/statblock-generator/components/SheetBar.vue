@@ -10,20 +10,30 @@
         <button type="button" class="sheet-bar__link" :aria-expanded="detailsOpen ? 'true' : 'false'"
           aria-controls="sheet-bar-details" data-testid="check-details-toggle" @click="detailsOpen = !detailsOpen">Details</button>
       </div>
-      <!-- THE STRIP (edit mode, 3 December): the live verdict and the five offsets in one line, pinned while the GM edits.
-           Each offset jumps to its field or section. Only what is outside the band is tinted. -->
+      <!-- THE STRIP (edit mode; one row of labelled cells, the owner's read of 3 December): the live verdict, then one
+           cell a stat, each a jump to its field or section, then Details and Save. Only a cell outside the band is
+           tinted. "Use in encounter" and Export hide while editing: they act on the saved sheet, not the one on screen. -->
       <div v-else class="sheet-bar__strip" data-testid="check-strip">
-        <span class="sheet-bar__strip-verdict" :class="`sheet-bar__strip-verdict--${overallTone}`" data-testid="strip-verdict"
-          :data-level="result.badges?.overall?.level ?? 'unknown'" :title="`CR ${result.cr ?? '?'} · ${stripVerdict}`">CR {{ result.cr ?? '?' }} · {{ stripVerdict }}</span>
-        <span class="sheet-bar__strip-offsets" data-testid="strip-offsets">
-          <button v-for="st in result.stats" :key="st.key" type="button" class="sheet-bar__strip-item"
-            :class="`sheet-bar__strip-item--${toneOf(st, !!result.unflagged)}`" :data-testid="`strip-${st.key}`" :data-verdict="st.verdict"
-            @click="$emit('jump', st.key)">{{ stripText(st, !!result.unflagged) }}</button>
+        <span class="sheet-bar__cell sheet-bar__cell--verdict" :class="`sheet-bar__cell--${overallTone}`" data-testid="strip-verdict"
+          :data-level="result.badges?.overall?.level ?? 'unknown'" :data-cr="result.cr ?? ''" :title="`CR ${result.cr ?? '?'} · ${stripVerdict}`">
+          <span class="sheet-bar__cell-label">CR {{ result.cr ?? '?' }}</span>
+          <span class="sheet-bar__cell-reading">{{ verdictShort }}</span>
         </span>
-        <button type="button" class="sheet-bar__link sheet-bar__strip-details" data-testid="strip-details" @click="$emit('details')">Details</button>
+        <span class="sheet-bar__strip-offsets" data-testid="strip-offsets">
+          <button v-for="st in result.stats" :key="st.key" type="button" class="sheet-bar__cell sheet-bar__cell--stat"
+            :class="`sheet-bar__cell--${toneOf(st, !!result.unflagged)}`" :data-testid="`strip-${st.key}`" :data-verdict="st.verdict"
+            @click="$emit('jump', st.key)">
+            <span class="sheet-bar__cell-label">{{ STRIP_LABEL[st.key] }}</span>
+            <span class="sheet-bar__cell-reading">{{ stripText(st, !!result.unflagged) }}</span>
+          </button>
+        </span>
+        <span class="sheet-bar__strip-end">
+          <button type="button" class="sheet-bar__link sheet-bar__strip-details" data-testid="strip-details" @click="$emit('details')">Details</button>
+          <ParButton variant="secondary-filled" size="small" data-testid="bar-save-edit" @click="$emit('save')">Save changes</ParButton>
+        </span>
         <span class="sheet-bar__sr" aria-live="polite">{{ stripVerdict }}</span>
       </div>
-      <div class="sheet-bar__actions">
+      <div v-if="!editing" class="sheet-bar__actions">
         <ParButton variant="primary" size="small" data-testid="bar-use-in-encounter" @click="$emit('use-in-encounter')">Use in encounter</ParButton>
         <div class="sheet-bar__menu-wrap" @keydown.esc="menuOpen = false" @focusout="onMenuFocusOut">
           <ParButton variant="secondary-filled" size="small" data-testid="bar-export" aria-haspopup="true"
@@ -42,8 +52,7 @@
               @click="menuOpen = false; $emit('how-to-import')">How to import</button>
           </div>
         </div>
-        <ParButton variant="secondary-filled" size="small" :data-testid="editing ? 'bar-save-edit' : 'edit-statblock'"
-          @click="$emit(editing ? 'save' : 'edit')">{{ editing ? 'Save changes' : 'Edit' }}</ParButton>
+        <ParButton variant="secondary-filled" size="small" data-testid="edit-statblock" @click="$emit('edit')">Edit</ParButton>
       </div>
     </div>
     <div v-if="detailsOpen && !editing" id="sheet-bar-details" class="sheet-bar__details">
@@ -58,7 +67,7 @@ import { ParButton } from '@/parchment';
 import { balanceCheck } from '../format-2024/balance-check.mjs';
 import { useStatblockExport, ROLL20_EXTENSION_URL } from './useStatblockExport.mjs';
 import BalanceDetails from './BalanceDetails.vue';
-import { toneOf, stripText, overallWord } from './balance-words.mjs';
+import { toneOf, stripText, overallWord, overallShort, STRIP_LABEL } from './balance-words.mjs';
 
 const props = defineProps({
   /** the sheet as saved: the 2024 shape, or the 2014 legacy shape on the 2014 tab */
@@ -94,6 +103,13 @@ const stripVerdict = computed(() => {
   if (!r.source) return 'not checked';
   if (r.unflagged) return 'not flagged at CR 0';
   return overallWord(r.badges.overall).toLowerCase();
+});
+// the verdict cell's word: the level alone, "Unbalanced"; the stat behind it is its tinted cell
+const verdictShort = computed(() => {
+  const r = result.value;
+  if (!r.source) return 'Not checked';
+  if (r.unflagged) return 'Not flagged';
+  return overallShort(r.badges.overall);
 });
 const overallTone = computed(() => {
   const l = result.value.badges?.overall?.level;
@@ -163,38 +179,49 @@ a.sheet-bar__menu-item { color: var(--color-action-hover); }
 .sheet-bar__details { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--par-color-divider); }
 /* THE STRIP: pinned to the top of the sheet column while editing; fixed height, values change in place */
 .sheet-bar--editing { position: sticky; top: 0; z-index: 20; box-shadow: 0 4px 12px rgba(60, 40, 20, 0.08); }
-/* its own full-width row above the buttons, held at a fixed height whatever the words say. The verdict and Details
-   always show; the five offsets have a lane between them that scrolls sideways when it runs out of room (a far-out
-   verdict is long), so nothing is ever hidden behind the buttons. */
-.sheet-bar__strip {
-  display: flex; align-items: center; gap: 0.4rem; min-width: 0; flex: 1 1 100%; height: 4.4rem;
-}
-.sheet-bar__strip-verdict { flex: none; font-weight: 600; margin-right: 0.4rem; white-space: nowrap; font-size: 1.4rem; }
+/* ONE ROW (the owner, 3 December: "too much trapped white space, no differentiation between the various indicators").
+   The verdict cell, the five stat cells, then Details and Save, on one line at a fixed height. Each cell is a small
+   label over its reading, with a thin divider between cells; only a cell outside the band is tinted. The stat cells'
+   lane scrolls sideways if a long reading runs out of room, so nothing is ever hidden. */
+.sheet-bar--editing { padding-block: 0.8rem; }
+.sheet-bar__strip { display: flex; align-items: stretch; gap: 0; min-width: 0; flex: 1 1 100%; height: 4.8rem; }
 .sheet-bar__strip-offsets {
-  display: flex; align-items: center; gap: 0.2rem; flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: stretch; flex: 1 1 auto; min-width: 0;
   overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
 }
-.sheet-bar__strip-details { flex: none; }
-.sheet-bar--editing .sheet-bar__actions { margin-left: auto; }
-.sheet-bar__strip-verdict--off { color: var(--par-color-verdict-off-text); }
-.sheet-bar__strip-verdict--far { color: var(--par-color-verdict-far-text); }
-.sheet-bar__strip-item {
-  min-height: 3.2rem; padding: 0.2rem 0.6rem; border: 0; border-radius: var(--par-radius-md); cursor: pointer;
-  font: inherit; font-size: 1.3rem; white-space: nowrap; background: none; color: var(--par-color-text-secondary);
+.sheet-bar__cell {
+  display: flex; flex-direction: column; justify-content: center; gap: 0.1rem; flex: none;
+  padding: 0 1.2rem; border: 0; border-left: 1px solid var(--par-color-divider); border-radius: 0;
+  background: none; font: inherit; text-align: left; white-space: nowrap; color: var(--par-color-text);
 }
-.sheet-bar__strip-item:hover, .sheet-bar__strip-item:focus-visible { text-decoration: underline; }
-.sheet-bar__strip-item--off { background: var(--par-color-verdict-off-bg); color: var(--par-color-verdict-off-text); font-weight: 600; }
-.sheet-bar__strip-item--far { background: var(--par-color-verdict-far-bg); color: var(--par-color-verdict-far-text); font-weight: 600; }
+.sheet-bar__cell--verdict { padding-left: 0; border-left: 0; }
+.sheet-bar__cell--stat { cursor: pointer; }
+.sheet-bar__cell--stat:hover .sheet-bar__cell-reading, .sheet-bar__cell--stat:focus-visible .sheet-bar__cell-reading { text-decoration: underline; }
+.sheet-bar__cell-label {
+  font-size: 1.1rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.3;
+  color: var(--color-action-hover);
+}
+.sheet-bar__cell-reading { font-size: 1.4rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.sheet-bar__cell--verdict .sheet-bar__cell-reading { font-size: 1.5rem; font-weight: 600; }
+.sheet-bar__cell--verdict.sheet-bar__cell--off .sheet-bar__cell-reading { color: var(--par-color-verdict-off-text); }
+.sheet-bar__cell--verdict.sheet-bar__cell--far .sheet-bar__cell-reading { color: var(--par-color-verdict-far-text); }
+/* a stat outside the band: the whole cell tinted, its reading in the verdict ink */
+.sheet-bar__cell--stat.sheet-bar__cell--off { background: var(--par-color-verdict-off-bg); }
+.sheet-bar__cell--stat.sheet-bar__cell--far { background: var(--par-color-verdict-far-bg); }
+.sheet-bar__cell--stat.sheet-bar__cell--off .sheet-bar__cell-reading { color: var(--par-color-verdict-off-text); font-weight: 600; }
+.sheet-bar__cell--stat.sheet-bar__cell--far .sheet-bar__cell-reading { color: var(--par-color-verdict-far-text); font-weight: 600; }
+.sheet-bar__strip-end { display: flex; align-items: center; gap: 0.8rem; flex: none; padding-left: 1.2rem; border-left: 1px solid var(--par-color-divider); }
 .sheet-bar__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 700px) {
-  /* a narrow screen: two lines held at that height. The verdict and Details on the first (a long verdict ends in an
-     ellipsis; its full text is the tooltip, the announcement and the layer's Overall), the offsets' lane on the second */
+  /* a narrow screen: two rows held at that height. The verdict cell, Details and Save on the first; the stat cells'
+     lane on the second, scrolling sideways */
   .sheet-bar__strip {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 4.4rem 4rem;
-    height: 8.6rem; row-gap: 0.2rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 4.4rem 4.8rem;
+    height: 9.4rem; row-gap: 0.2rem;
   }
-  .sheet-bar__strip-verdict { overflow: hidden; text-overflow: ellipsis; margin-right: 0; }
-  .sheet-bar__strip-offsets { grid-column: 1 / -1; grid-row: 2; height: 4rem; }
-  .sheet-bar__strip-details { grid-column: 2; grid-row: 1; }
+  .sheet-bar__cell--verdict { overflow: hidden; }
+  .sheet-bar__strip-offsets { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--par-color-divider); }
+  .sheet-bar__strip-offsets .sheet-bar__cell:first-child { padding-left: 0; border-left: 0; }
+  .sheet-bar__strip-end { grid-column: 2; grid-row: 1; border-left: 0; }
 }
 </style>

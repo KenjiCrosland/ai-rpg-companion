@@ -27,7 +27,8 @@
                 </div>
                 <div :class="propertyLineClass" v-else>
                     <h4>Armor Class</h4>
-                    <input ref="acInput" v-model="editedMonster.armor_class" aria-label="Armor Class" />
+                    <input ref="acInput" v-model="editedMonster.armor_class" aria-label="Armor Class" data-testid="edit-ac"
+                        @input="editedMonster.armor_class = floorLeading(editedMonster.armor_class, FLOOR.ac)" />
                     <span v-if="editStat('ac')" class="edit-fieldline" :class="`edit-fieldline--${toneOf(editStat('ac'), !!editCheck?.unflagged)}`"
                         :data-testid="`field-line-ac`" :data-verdict="editStat('ac').verdict"><ParTooltip v-if="isOut(editStat('ac'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="edit-fieldline__term">{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</template></span>
                 </div>
@@ -37,7 +38,8 @@
                 </div>
                 <div :class="propertyLineClass" v-else>
                     <h4>Hit Points: </h4>
-                    <input ref="hpInput" v-model="editedMonster.hit_points" data-testid="edit-hp-line" aria-label="Hit Points" />
+                    <input ref="hpInput" v-model="editedMonster.hit_points" data-testid="edit-hp-line" aria-label="Hit Points"
+                        @input="editedMonster.hit_points = floorLeading(editedMonster.hit_points, FLOOR.hp)" />
                     <span v-if="editStat('hp')" class="edit-fieldline" :class="`edit-fieldline--${toneOf(editStat('hp'), !!editCheck?.unflagged)}`"
                         :data-testid="`field-line-hp`" :data-verdict="editStat('hp').verdict"><ParTooltip v-if="isOut(editStat('hp'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="edit-fieldline__term">{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</template></span>
                 </div>
@@ -71,7 +73,7 @@
                                 <p v-if="!isEditing">{{ statDisplay(stat.base) }}</p>
                                 <div v-else>
                                     <input type="number" v-model.number="stat.base" min="1" max="30" :data-testid="`edit-${stat.stat}`" :aria-label="stat.stat"
-                                        @change="stat.base = clampScore(stat.base)" />
+                                        @keydown="blockSignKeys" @change="stat.base = clampScore(stat.base)" />
                                 </div>
                             </td>
                         </tr>
@@ -126,14 +128,17 @@
                 <div :class="propertyLineClass">
                     <h4>Challenge</h4>
                     <p v-if="!isEditing">{{ monster.challenge_rating }}</p>
-                    <select style="flex-grow: 1;" v-if="isEditing" v-model="editedMonster.challenge_rating">
+                    <!-- a new CR moves proficiency, saves, skills, attack bonuses and save DCs (format-2024/cr-change.mjs) -->
+                    <select style="flex-grow: 1;" v-if="isEditing" :value="crOptionNow" data-testid="edit-cr" aria-label="Challenge rating"
+                        @change="onCrChange($event.target.value)">
                         <option v-for="cr in formattedArray" :key="cr" :value="cr">{{ cr }}</option>
                     </select>
                 </div>
                 <div :class="propertyLineClass">
                     <h4>Proficiency Bonus:</h4>
+                    <!-- derived from CR while editing, never typed (3 December) -->
                     <p v-if="!isEditing">{{ monster.proficiency_bonus }}</p>
-                    <input v-else v-model="editedMonster.proficiency_bonus" />
+                    <p v-else data-testid="edit-pb">{{ editedMonster.proficiency_bonus }}</p>
                 </div>
             </div>
 
@@ -400,7 +405,8 @@ import { generateGptResponse, isDegradedMode } from "@/util/ai-client.mjs";
 // statblock-edit-prompts path entirely.
 import { rerollEntry, rerollSection, fromLegacyModel } from "@/tools/statblock-generator/format-2024/generate.mjs";
 import { balanceCheck } from "@/tools/statblock-generator/format-2024/balance-check.mjs";
-import { hpFixes, inferAbilities, relinkText, parseHpLine, formatHpLine, fixDamageAverages, placeOf2014, clampScore, ABILITIES } from "@/tools/statblock-generator/format-2024/edit-help.mjs";
+import { changeCr2014, crKeyOf, crOption2014 } from "@/tools/statblock-generator/format-2024/cr-change.mjs";
+import { hpFixes, inferAbilities, relinkText, parseHpLine, formatHpLine, fixDamageAverages, placeOf2014, clampScore, ABILITIES, FLOOR, floorLeading, blockSignKeys } from "@/tools/statblock-generator/format-2024/edit-help.mjs";
 import { show, isOut, toneOf, fieldLine, tagText, tagsAt } from "@/tools/statblock-generator/components/balance-words.mjs";
 import StatblockSkeletonPtOne from './StatblockSkeletonPtOne.vue';
 import StatblockSkeletonPtTwo from './StatblockSkeletonPtTwo.vue';
@@ -452,7 +458,7 @@ const props = defineProps({
 
 const widthStyle = computed(() => props.width === 0 ? 'width: auto' : `max-width: ${props.width}px; width: 100%`);
 const createNpcButtonText = computed(() => props.linkedNpcsCount > 0 ? 'Create another NPC' : 'Create NPC');
-const emit = defineEmits(['update-monster', 'move-to-folder', 'use-in-encounter', 'create-npc', 'delete', 'can-switch-columns', 'toggle-export', 'toggle-regenerate', 'live-check']);
+const emit = defineEmits(['update-monster', 'move-to-folder', 'use-in-encounter', 'create-npc', 'delete', 'can-switch-columns', 'toggle-export', 'toggle-regenerate', 'live-check', 'cr-change']);
 
 const containerRef = ref(null);
 const containerWidth = ref(850);
@@ -480,12 +486,8 @@ function parseCR(cr) {
 }
 
 // Sorting the CR values
-const formattedArray = Object.entries(CRtoXP)
-    .sort((a, b) => parseCR(a[0]) - parseCR(b[0]))
-    .map(([cr, xp]) => {
-        const formattedXp = xp.toLocaleString();
-        return `${cr} (${formattedXp} XP)`;
-    });
+// the CR dropdown's options, "9 (5,000 XP)": one writer (crOption2014), so a CR change always matches an option
+const formattedArray = Object.keys(CRtoXP).sort((a, b) => parseCR(a) - parseCR(b)).map(crOption2014);
 
 // Helper function to calculate modifier
 const calculateModifier = (stat) => Math.floor((stat - 10) / 2);
@@ -558,6 +560,9 @@ const clearLegendaryActions = () => {
 // the edit copy as a 2014 sheet, for the same check the sheet bar runs
 const legacyNow = () => ({
     ...editedMonster.value,
+    // the floors, as Save keeps them: the check never judges armor class or hit points below 1
+    armor_class: floorLeading(editedMonster.value.armor_class, FLOOR.ac),
+    hit_points: floorLeading(editedMonster.value.hit_points, FLOOR.hp),
     attributes: editedAttributes.value.map((x) => `${x.stat} ${x.base} (${calculateModifier(x.base) >= 0 ? '+' : ''}${calculateModifier(x.base)})`).join(', '),
     abilities: editedAbilities.value, actions: editedActions.value, legendary_actions: editedLegendaryActions.value,
 });
@@ -647,8 +652,24 @@ const enterEditMode = () => {
     editedActions.value = editedActions.value.map((e) => ({ ...e }));
     editedLegendaryActions.value = editedLegendaryActions.value.map((e) => ({ ...e }));
     linkAttackRows();
+    crMemo = {};
     isEditing.value = true;
 };
+
+// A CR CHANGE (Part C, 3 December): the numbers that follow from proficiency move on the rows, the saving throw and
+// skill lines, and proficiency itself; the check re-judges at the new CR; the page says what moved. `crMemo` keeps each
+// save's and skill's multiple of proficiency for this edit, so changing back is exact.
+let crMemo = {};
+const crOptionNow = computed(() => { const k = crKeyOf(editedMonster.value.challenge_rating); return k ? crOption2014(k) : editedMonster.value.challenge_rating; });
+function onCrChange(option) {
+    const key = crKeyOf(option);
+    if (!key) return;
+    const scores = Object.fromEntries(editedAttributes.value.map((x) => [x.stat, clampScore(x.base)]));
+    const { sheet, summary } = changeCr2014({ ...editedMonster.value, abilities: editedAbilities.value, actions: editedActions.value, legendary_actions: editedLegendaryActions.value }, key, crMemo, scores);
+    for (const f of ['challenge_rating', 'proficiency_bonus', 'saving_throws', 'skills']) if (sheet[f] !== undefined) editedMonster.value[f] = sheet[f];
+    editedAbilities.value = sheet.abilities; editedActions.value = sheet.actions; editedLegendaryActions.value = sheet.legendary_actions;
+    emit('cr-change', summary);
+}
 
 const saveChanges = () => {
     // Filter out abilities, actions, and legendary actions with blank names or descriptions
@@ -668,6 +689,10 @@ const saveChanges = () => {
         if (e._link?.userSet) e.ability = e._link.ability ?? 'none';
         delete e._link;
     }
+
+    // the floors (no armor class or hit points below 1)
+    editedMonster.value.armor_class = floorLeading(editedMonster.value.armor_class, FLOOR.ac);
+    editedMonster.value.hit_points = floorLeading(editedMonster.value.hit_points, FLOOR.hp);
 
     // Update the monster object with filtered lists
     editedMonster.value.abilities = filteredAbilities;

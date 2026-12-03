@@ -1,0 +1,64 @@
+/**
+ * THE FULL CHECK AS A TABLE (3 December, plans/HANDOFF-edit-mode-round-two-2026-12-03.md, test category 2). Each row
+ * carries its stat's value, typical and verdict from the one result; inside, outside, beyond the books, none on the
+ * sheet and unreadable each come through. Values and verdicts only; the wording is reviewed by hand.
+ */
+import { mount } from '@vue/test-utils';
+import monsters from '@/data/srd52-monsters.json';
+import BalanceDetails from '../components/BalanceDetails.vue';
+import { balanceCheck } from '../format-2024/balance-check.mjs';
+
+
+const print2024 = (Array.isArray(monsters) ? monsters : (monsters.monsters ?? Object.values(monsters))).filter((m) => m.sections);
+const veteran = print2024.find((m) => m.name === 'Gladiator'); // 2024 CR 5: attacks, no save DC
+const mage = print2024.find((m) => m.name === 'Mage'); // a caster with a save DC
+const rowsOf = (w) => Object.fromEntries(['hp', 'ac', 'atk', 'dc', 'dpr'].map((k) => {
+  const tr = w.find(`[data-testid="check-${k}"]`);
+  const [valueTd, typicalTd] = tr.findAll('td');
+  const shown = valueTd.text();
+  const typicalShown = typicalTd.find('button').exists() ? typicalTd.find('button').text() : typicalTd.text(); // the number, not its tooltip
+  return [k, { value: tr.attributes('data-value'), typical: tr.attributes('data-typical'), verdict: tr.find('[data-verdict]').attributes('data-verdict'), shown, typicalShown }];
+}));
+// the numbers as the page prints them: a bonus with its sign, the rest whole; a stat the sheet lacks is a dash
+const printed = (s, v) => (v == null ? '—' : s.key === 'atk' ? `+${v}` : String(Math.round(v)));
+const expected = (r) => Object.fromEntries(r.stats.map((s) => [s.key, {
+  value: String(s.value ?? ''), typical: String(s.band?.typical ?? ''), verdict: s.verdict,
+  shown: s.verdict === 'none' ? '—' : printed(s, s.value), typicalShown: printed(s, s.band?.typical),
+}]));
+
+describe('2. the table carries the result', () => {
+  test.each([
+    ['a published monster as printed', () => veteran],
+    ['hit points outside the band', () => ({ ...veteran, hp: Math.round(veteran.hp * 0.6) })],
+    ['hit points beyond the books', () => ({ ...veteran, hp: 10 })],
+    ['a caster with a save DC', () => mage],
+  ])('%s: every row shows the result\'s value, typical and verdict', (label, sheet) => {
+    const r = balanceCheck(sheet(), { edition: '2024' });
+    for (const narrow of [false, true]) {
+      const w = mount(BalanceDetails, { props: { result: r, narrow } });
+      expect(rowsOf(w)).toEqual(expected(r));
+    }
+  });
+  test('the verdicts the table must show are all reached by these sheets: inside, outside, beyond the books, none on the sheet', () => {
+    const seen = new Set();
+    for (const s of [veteran, { ...veteran, hp: Math.round(veteran.hp * 0.6) }, { ...veteran, hp: 10 }, mage]) for (const st of balanceCheck(s, { edition: '2024' }).stats) seen.add(st.verdict);
+    expect([...seen].filter((v) => ['in', 'below', 'far-below', 'none'].includes(v)).sort()).toEqual(['below', 'far-below', 'in', 'none']);
+  });
+  test('a sheet whose CR cannot be read: no verdicts, every row unknown, and the table still renders', () => {
+    const r = balanceCheck({ ...veteran, cr: 'banana', cr_str: 'banana' }, { edition: '2024' });
+    const w = mount(BalanceDetails, { props: { result: r } });
+    expect(w.find('[data-testid="check-badges"]').exists()).toBe(false);
+    expect(Object.values(rowsOf(w)).map((x) => x.verdict)).toEqual(r.stats.map((s) => s.verdict));
+    expect(r.stats.every((s) => s.verdict === 'unknown' || s.verdict === 'none')).toBe(true);
+  });
+  test('the verdict tiles carry the result\'s levels, and an arithmetic error shows above the table', () => {
+    const r = balanceCheck({ ...veteran, hp: 10 }, { edition: '2024' });
+    const w = mount(BalanceDetails, { props: { result: r } });
+    for (const k of ['overall', 'defense', 'offense']) expect(w.find(`[data-testid="badge-${k}"]`).attributes('data-level')).toBe(r.badges[k]?.level ?? 'unknown');
+    const facts = w.findAll('[data-testid="check-arithmetic"]');
+    expect(facts).toHaveLength(r.arithmetic.length);
+    expect(r.arithmetic.length).toBeGreaterThan(0);
+    const html = w.html();
+    expect(html.indexOf('data-testid="check-arithmetic"')).toBeLessThan(html.indexOf('data-testid="check-hp"'));
+  });
+});

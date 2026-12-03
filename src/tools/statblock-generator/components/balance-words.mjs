@@ -30,16 +30,20 @@ export function fieldLine(s, unflagged = false) {
   if (s.verdict === 'none' || !s.offset) return offsetText(s, unflagged).toLowerCase();
   return `typical ${show(s, s.band.typical)} · ${offsetText(s, unflagged).toLowerCase()}`;
 }
-/** a strip item: "HP 15% under", "DC on typical", "Damage not enough info" */
+/** a strip cell's reading, under its label: "15% under", "on typical", "far 81% under", "none", "not enough info" */
 export function stripText(s, unflagged = false) {
-  if (s.verdict === 'none') return `${STAT_SHORT[s.key]} none`;
-  if (!s.offset) return `${STAT_SHORT[s.key]} not enough info`;
+  if (s.verdict === 'none') return 'none';
+  if (!s.offset) return 'not enough info';
   const { amount, unit, direction } = s.offset;
-  if (direction === 'at') return `${STAT_SHORT[s.key]} on typical`;
-  return `${STAT_SHORT[s.key]} ${isFar(s) && !unflagged ? 'far ' : ''}${amount}${unit === 'percent' ? '%' : ''} ${direction}`;
+  if (direction === 'at') return 'on typical';
+  return `${isFar(s) && !unflagged ? 'far ' : ''}${amount}${unit === 'percent' ? '%' : ''} ${direction}`;
 }
+/** a strip cell's label: the stat's short name, "Save DC" in full (a lone "DC" reads as a typo) */
+export const STRIP_LABEL = { ...STAT_SHORT, dc: 'Save DC' };
 /** Overall: "Unbalanced: hit points far under" names the stat beyond the books */
 export const overallWord = (b) => (!b ? 'Not enough info yet' : b.level === 'unbalanced' ? `Unbalanced: ${STAT_WORDS[b.stat]} far ${b.direction}` : OVERALL_WORDS[b.level]);
+/** the strip's verdict cell: the level alone ("Unbalanced"); the stat it names is the tinted cell beside it */
+export const overallShort = (b) => (!b ? 'Not enough info' : OVERALL_WORDS[b.level]);
 export const sideWord = (b) => (b ? SIDE_WORDS[b.level] : 'Not enough info yet');
 
 const rounds = (n) => (n >= 3 ? 'every round of three' : n === 1 ? 'one round of three' : 'two rounds of three');
@@ -70,6 +74,18 @@ export function tagText(tag) {
     };
     default: return { text: '' };
   }
+}
+const several = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+/**
+ * THE TOAST AFTER A CR CHANGE (3 December, the owner: "yes, with a toast"): the new CR, proficiency from and to, and
+ * how many attack bonuses and save DCs moved. When proficiency stays, nothing on the sheet moved; only typical did.
+ */
+export function crChangeText(s) {
+  if (s.pbFrom === s.pbTo) return `CR ${s.cr}: proficiency stays +${s.pbTo}, so nothing on the sheet moved. The check now compares against CR ${s.cr}.`;
+  const moved = [several(s.attacks, 'attack bonus', 'attack bonuses'), several(s.dcs, 'save DC', 'save DCs')];
+  if (s.skills) moved.push(several(s.skills, 'skill', 'skills'));
+  if (s.saves) moved.push(several(s.saves, 'saving throw', 'saving throws'));
+  return `CR ${s.cr}: proficiency +${s.pbFrom} to +${s.pbTo}. Moved ${moved.slice(0, -1).join(', ')}${moved.length > 1 ? ' and ' : ''}${moved[moved.length - 1]}. Hit points, armor class and damage are unchanged.`;
 }
 /** the tags for one row of a result, by its place */
 export const tagsAt = (result, loc) => (result?.rowTags ?? []).find((x) => x.loc.section === loc.section && x.loc.entry === loc.entry)?.tags ?? [];

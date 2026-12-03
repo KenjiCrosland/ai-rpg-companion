@@ -60,7 +60,7 @@ export const ARCHETYPE_NAMES = Object.keys(spec.archetypes).filter((n) => !n.sta
 const STAT_ORDER = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 
 
-const SKILL_ABILITY = {
+export const SKILL_ABILITY = {
   Athletics: 'STR',
   Acrobatics: 'DEX', 'Sleight of Hand': 'DEX', Stealth: 'DEX',
   Arcana: 'INT', History: 'INT', Investigation: 'INT', Nature: 'INT', Religion: 'INT',

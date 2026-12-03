@@ -217,7 +217,7 @@
             @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
             :live="liveCheck" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
-          <Statblock ref="cardRef" :loadingPart1="loadingPart1" @live-check="liveCheck = $event"
+          <Statblock ref="cardRef" :loadingPart1="loadingPart1" @live-check="liveCheck = $event" @cr-change="onCrChanged"
             :width="850" :loadingPart2="loadingPart2" :monster="monster" :columns="userColumnsPreference" :premium="premium"
             :linked-npcs-count="linkedNPCs.length" @update-monster="updateMonster"
             @move-to-folder="showFolderMover = !showFolderMover" @use-in-encounter="useInEncounter" @create-npc="createNPC"
@@ -244,7 +244,7 @@
           <div v-if="loadingPart1 && generationDraft" class="sb24-draft-revising">
             <Statblock2024 :monster="generationDraft" :readonly="true" :columns="userColumnsPreference" :width="850" />
           </div>
-          <Statblock2024 v-else ref="cardRef" @live-check="liveCheck = $event"
+          <Statblock2024 v-else ref="cardRef" @live-check="liveCheck = $event" @cr-change="onCrChanged"
             :monster="monster" :columns="userColumnsPreference" :width="850" :loading="loadingPart1"
             :chassis-preview="generationChassis"
             :premium="premium" @update-monster="updateMonster"
@@ -372,6 +372,7 @@ import VersionBadge from '@/components/VersionBadge.vue';
 import PatreonCallout from '@/components/PatreonCallout.vue';
 import SheetBar from './components/SheetBar.vue';
 import BalanceDetails from './components/BalanceDetails.vue';
+import { crChangeText } from './components/balance-words.mjs';
 import { patreonTiersUrl } from '@/util/patreon-urls.mjs';
 import { generateGptResponse, isDegradedMode } from "@/util/ai-client.mjs";
 import { CdrLink, CdrList, IconDownload, IconUpload } from "@rei/cedar";
@@ -540,6 +541,8 @@ function closeLayer() {
   const back = layerReturn; layerReturn = null;
   nextTick(() => { if (sheetColumn.value && back) sheetColumn.value.scrollTop = back.scroll; back?.focus?.focus?.(); });
 }
+// a CR change while editing (3 December): say what moved, one toast at a time (a GM flips CR up and down to compare)
+const onCrChanged = (summary) => toast.info(crChangeText(summary), 5000, 'cr-change');
 // a stat in the strip or the full check: scroll to its field or section and put focus there
 function jumpTo(key) {
   if (layerOpen.value) { layerOpen.value = false; layerReturn = null; }
@@ -2206,7 +2209,7 @@ async function saveGeneratedMonster(finalMonster) {
   min-height: 44px; padding: 0 0.8rem; background: none; border: 0; cursor: pointer;
   font: inherit; font-size: 1.4rem; color: var(--color-action-hover); text-decoration: underline;
 }
-.sidebar-check__body { padding: 1.2rem 1.6rem; }
+.sidebar-check__body { padding: 1.2rem 1.4rem; }
 .check-layer {
   position: fixed; left: 0; right: 0; bottom: 0; top: 14rem; z-index: 1002; overflow-y: auto;
   padding: 1.2rem 1.6rem; background: var(--par-color-surface-card); border-top: 1px solid var(--par-color-border-strong);

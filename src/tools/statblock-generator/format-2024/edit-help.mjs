@@ -19,6 +19,18 @@ const PHYSICAL = ['STR', 'DEX'];
 export const modOf = (score) => Math.floor((Number(score) - 10) / 2);
 /** an ability score as the rules allow it: a whole number from 1 to 30 (the owner, 2 December: no negative scores) */
 export const clampScore = (v) => Math.min(30, Math.max(1, Math.round(Number(v)) || 1));
+/**
+ * THE FLOORS OF THE NUMBER FIELDS (3 December, the owner: "there should be no negative values in number fields"). Armor
+ * class and hit points are at least 1; ability scores are `clampScore`; proficiency bonus is derived from CR, never typed.
+ */
+export const FLOOR = { ac: 1, hp: 1 };
+/** a number field's value held at its floor; an empty field stays empty while the GM types (Save fills it) */
+export const holdFloor = (v, floor) => (v === '' || v == null || !Number.isFinite(Number(v)) ? v : Math.max(floor, Math.round(Number(v))));
+/** a 2014 text line's leading number held at its floor: "-5 (splint)" → "1 (splint)". The rest of the line is the GM's
+ *  (a minus inside the dice, "3d8 - 3", is legal). */
+export const floorLeading = (line, floor) => String(line ?? '').replace(/^(\s*)([-−]\s*)?(\d+)/, (m, sp, minus, n) => `${sp}${Math.max(floor, minus ? -Number(n) : Number(n))}`);
+/** a number input refuses a sign or an exponent at the keyboard, so a negative is never typed */
+export const blockSignKeys = (ev) => { if (['-', '+', 'e', 'E'].includes(ev.key)) ev.preventDefault(); };
 const signed = (n) => (n < 0 ? ` - ${-n}` : n > 0 ? ` + ${n}` : '');
 
 // ---------------------------------------------------------------- hit points and their dice
