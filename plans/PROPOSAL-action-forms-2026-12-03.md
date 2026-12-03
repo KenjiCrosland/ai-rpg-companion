@@ -144,19 +144,20 @@ Two things follow from choosing a modal:
 > "we just need to know what a filled statblock looks like. should it still have those buttons? probably not also
 > you can only add a multiattack once but you can edit it."
 
-**The four buttons are for an empty section. A filled sheet does not show them.**
+He corrected this the same day: "you should always be able to add an attack or save. spell lists or multiattack can
+be edited or removed once added."
+
+**Add attack and Add save always show. Add multiattack and Add spell block show only while the sheet has none.**
 
 - **A row made from a form** shows its sentence, as it prints, with Edit, Re-roll and ✕ beside it. Edit opens the
   form. There is no text box for it.
 - **A freehand row** keeps its name and text box, as today.
-- **Adding to a filled section:** the one "+ Add to Actions" control each section has today stays, and opens a short
-  menu of what can be added there: Attack, Save, Other (freehand).
+- **Always there, on a filled sheet and an empty one:** Add attack, Add save, and Other (freehand), at the foot of
+  each section they can go in (today's "+ Add to Actions" becomes these).
 - **Once only** (measured: no sheet in either SRD or the forties has two):
-  - **Multiattack** is in the Actions menu only while the sheet has none. Once it exists it is edited, or removed
-    and added again. All 399 Multiattacks measured sit under Actions.
-  - **Spell block** the same.
-- **An empty section** (a blank sheet in the maker) shows the buttons outright, because there is nothing else to
-  show: Add attack, Add save, Add multiattack, Add spell block, Other.
+  - **Add multiattack** shows under Actions only while the sheet has none. Once added, the Multiattack is edited or
+    removed; removing it brings the button back. All 399 Multiattacks measured sit under Actions.
+  - **Add spell block** the same.
 - **Rows already on a sheet** (generated, or saved before this) are read into their form the first time the GM
   presses Edit, with today's readers, and say "read from the text, please check" until saved. A row the readers
   cannot place stays freehand.
@@ -182,8 +183,8 @@ Each stage is one order, shippable on its own.
 
 ## 8. The owner's decisions
 
-0. **Ruled 3 December:** this is part of the maker; a filled statblock does not show the four buttons (section 6b);
-   a Multiattack is added once and then edited. Deployment is the owner's call, "when things feel good and smooth
+0. **Ruled 3 December:** this is part of the maker; Add attack and Add save always show; a Multiattack and a spell
+   block are added once, then edited or removed (section 6b). Deployment is the owner's call, "when things feel good and smooth
    and provide a good bridge to the maker"; it is not a step in this plan.
 1. **Where the form opens:** a modal that carries the sentence and a live balance line (Fable's recommendation), the
    left panel, or in place.
