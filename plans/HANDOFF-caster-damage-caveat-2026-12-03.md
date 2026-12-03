@@ -1,4 +1,4 @@
-# Work order: a caster's damage reads under, with a caveat (Fable to Opus, 3 December)
+# Work order: a caster's damage reads under, with a caveat; two style fixes in edit mode (Fable to Opus, 3 December)
 
 **The owner said go ("Go with a", 3 December).** Small, page only: no generation number changes, and both forties must
 replay exactly. Do this before `HANDOFF-generator-to-the-cards-2026-12-02.md`.
@@ -44,6 +44,31 @@ reads below its band says not enough info").
 - **Comments and "How we arrived":** the comment above `damageOf` (line 113) describes the old rule; rewrite it.
   Add one sentence to the damage line in "How we arrived" (`BalanceDetails.vue`): a spell the table has no damage for
   counts as nothing, and the row says so.
+
+## 2b. Two style fixes in edit mode (the owner, 3 December, with screenshots)
+
+> "the inline text on ac/hp seems like it's floating and adds clutter. generally isn't inline info below a form
+> field? The 'counted 54 a round' is pretty dark and the info almost looks like a button."
+
+Both are in the same places this order already touches. Read `parchment.md` first; tokens only.
+
+- **The line for armor class and hit points goes under its field,** not beside it. Today it is an inline italic run
+  to the right of the input (`sb24-edit__fieldline`, `Statblock2024.vue`; `edit-fieldline`, `Statblock.vue`), and
+  next to the hit point formula it reads as part of the row. Make it the system's form hint: a block under the
+  input, left edge on the input's left edge (not the label's), small italic serif in the secondary ink, as
+  `ParField`'s hint is. An outside-the-band line keeps its tone and its tooltip.
+  - 2024: armor class shares its line with Initiative; the hint sits under the armor class input, inside its half.
+    Under hit points the order is: the hint, then an arithmetic finding and its fix buttons.
+  - 2014: the same, under the Armor Class and Hit Points inputs (today it sits in a column to their right).
+- **A row's tags are a note, not chips.** Today each tag is a filled, rounded box in full-strength ink
+  (`sb24-edit__tag`, `edit-tag`), which reads as a button. Make them one plain line under the row in the same hint
+  style: no fill, no radius, secondary ink, several tags joined with " · ". "Not counted" keeps its dotted underline,
+  because it has a tooltip; nothing else on the line looks pressable.
+- The two then share one look, "a note under the thing it describes". The new caster caveat on the Actions line
+  uses it too.
+- No test reads a style. One layout check, end to end, on both cards: the armor class and hit point lines sit below
+  their inputs (the line's top is at or under the input's bottom) and start at the input's left edge. Screenshots of
+  both cards in the report.
 
 ## 3. What Fable measured (3 December, at `7247ddcd`)
 
