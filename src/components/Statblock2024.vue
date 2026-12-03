@@ -262,6 +262,9 @@ import { show, isOut, toneOf, fieldLine, tagText, tagsAt } from '@/tools/statblo
 const nameWithStop = (n) => { const s = String(n ?? '').trim(); return /[.!?]$/.test(s) ? s : `${s}.`; };
 const props = defineProps({
   monster: { type: Object, default: null },
+  /** which saved sheet this is (the page's folder and position): an edit copy belongs to one sheet, so if the key
+   *  changes while editing, edit mode ends rather than keep one sheet's edit beside another (3 December) */
+  editKey: { type: String, default: null },
   columns: { type: String, default: 'two_columns' },
   width: { type: Number, default: 850 },
   loading: { type: Boolean, default: false },
@@ -380,8 +383,22 @@ function startEdit() {
   ));
   linkAttackRows(edited.value);
   crMemo = {};
+  editSnapshot = editSig(edited.value);
   isEditing.value = true;
 }
+
+// UNSAVED CHANGES (3 December, scripts/smoke-evidence/HANDOFF-unsaved-edit-guard-report-2026-12-03.md): the edit copy against a snapshot taken
+// when edit mode began, after the card's own working fields were added. An emptied field counts as never filled, so
+// typing something and taking it out again, or a CR change and back, is not a change.
+let editSnapshot = '';
+// an attack row's `_link` is working state (notes, flashes, the last modifier); Save keeps only the GM's own choice of
+// ability, so that is all it counts here
+const sigValue = (k, x) => (k === '_link' ? (x?.userSet ? (x.ability ?? 'none') : undefined) : x === '' ? undefined : x);
+const editSig = (v) => JSON.stringify(v, sigValue);
+const hasUnsavedChanges = computed(() => isEditing.value && !!edited.value && editSig(edited.value) !== editSnapshot);
+// THE BACKSTOP: the page guards every way out of a sheet being edited; if one is ever missed, the edit ends here
+// instead of being saved onto the sheet now shown
+watch(() => props.editKey, (key, was) => { if (isEditing.value && key !== was) cancelEdit(); });
 
 // A CR CHANGE (Part C): the numbers that follow from proficiency move, the check re-judges at the new CR, and the page
 // says what moved. `crMemo` holds each skill's multiple of proficiency for this edit, so changing back is exact.
@@ -610,7 +627,7 @@ onBeforeUnmount(() => {
 
 // the sheet bar's Edit calls this; the card keeps its own edit state (Release 1, Part C). Declared last, after
 // `isEditing` and `startEdit` exist.
-defineExpose({ startEdit, saveEdit, isEditing, focusStat });
+defineExpose({ startEdit, saveEdit, cancelEdit, isEditing, hasUnsavedChanges, focusStat });
 </script>
 
 <style scoped lang="scss">

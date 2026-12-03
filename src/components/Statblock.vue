@@ -422,6 +422,8 @@ const props = defineProps({
         type: Object,
         default: () => ({})
     },
+    /** which saved sheet this is (the page's folder and position): if it changes while editing, edit mode ends (3 December) */
+    editKey: { type: String, default: null },
     columns: {
         type: String,
         default: 'two_columns'
@@ -502,7 +504,8 @@ const statDisplay = (base) => {
 const editedAttributes = ref([]);
 
 // Watch for changes to the monster prop and update editedAttributes accordingly
-watch(() => props.monster, (newMonster) => {
+// THE EDIT COPY, LOADED FROM A SHEET: on a new sheet, and on Cancel (which used to leave the ability scores behind)
+function loadFrom(newMonster) {
     if (newMonster && newMonster.attributes) {
         editedMonster.value = { ...newMonster };
         editedActions.value = newMonster.actions ? [...newMonster.actions] : [];
@@ -526,7 +529,11 @@ watch(() => props.monster, (newMonster) => {
         editedLegendaryActions.value = [];
         editedAttributes.value = [];
     }
-}, { immediate: true });
+}
+// while editing, a change to the sheet object never replaces the edit copy: the page guards a switch to another
+// sheet, and the backstop below ends edit mode if one gets through (3 December)
+watch(() => props.monster, (newMonster) => { if (!isEditing.value) loadFrom(newMonster); }, { immediate: true });
+watch(() => props.editKey, (key, was) => { if (isEditing.value && key !== was) cancelChanges(); });
 
 const removeAbility = (index) => {
     editedAbilities.value.splice(index, 1);
@@ -645,7 +652,6 @@ watch(() => editedAttributes.value.map((x) => x.base).join(','), () => {
 });
 
 // the sheet bar's Edit calls this (Release 1, Part C); the card keeps its own edit state
-defineExpose({ startEdit: () => enterEditMode(), saveEdit: () => saveChanges(), isEditing, focusStat: (key) => focusStat(key) });
 const enterEditMode = () => {
     // the rows are copied, so a working field (or a cancelled edit) never touches the saved monster's own rows
     editedAbilities.value = editedAbilities.value.map((e) => ({ ...e }));
@@ -653,8 +659,19 @@ const enterEditMode = () => {
     editedLegendaryActions.value = editedLegendaryActions.value.map((e) => ({ ...e }));
     linkAttackRows();
     crMemo = {};
+    editSnapshot = editSig();
     isEditing.value = true;
 };
+
+// UNSAVED CHANGES (3 December): the whole edit state against a snapshot taken when edit mode began. An emptied field
+// counts as never filled, so typing something and taking it out again, or a CR change and back, is not a change.
+let editSnapshot = '';
+// an attack row's `_link` is working state; Save keeps only the GM's own choice of ability, so that is all it counts
+const editSig = () => JSON.stringify({ m: editedMonster.value, a: editedAbilities.value, x: editedActions.value, l: editedLegendaryActions.value, s: editedAttributes.value },
+    (k, v) => (k === '_link' ? (v?.userSet ? (v.ability ?? 'none') : undefined) : v === '' ? undefined : v));
+const hasUnsavedChanges = computed(() => isEditing.value && editSig() !== editSnapshot);
+// exposed after everything it names is declared (a setup-time reference to a later `const` throws)
+defineExpose({ startEdit: () => enterEditMode(), saveEdit: () => saveChanges(), cancelEdit: () => cancelChanges(), isEditing, hasUnsavedChanges, focusStat: (key) => focusStat(key) });
 
 // A CR CHANGE (Part C, 3 December): the numbers that follow from proficiency move on the rows, the saving throw and
 // skill lines, and proficiency itself; the check re-judges at the new CR; the page says what moved. `crMemo` keeps each
@@ -706,10 +723,7 @@ const saveChanges = () => {
 
 const cancelChanges = () => {
     isEditing.value = false;
-    editedMonster.value = { ...props.monster };
-    editedAbilities.value = props.monster.abilities ? [...props.monster.abilities] : [];
-    editedActions.value = [...props.monster.actions];
-    editedLegendaryActions.value = props.monster.legendary_actions ? [...props.monster.legendary_actions] : [];
+    loadFrom(props.monster);
 };
 async function generateLegendaryActions() {
     if (!props.premium) {

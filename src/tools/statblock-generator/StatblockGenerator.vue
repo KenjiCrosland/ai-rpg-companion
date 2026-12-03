@@ -33,7 +33,7 @@
                   class="statblock-row"
                   :class="{ 'statblock-row--active': activeMonsterIndex === index && activeFolder === folderName }"
                 >
-                  <button class="statblock-row__button" @click="selectMonster(folderName, index)">
+                  <button class="statblock-row__button" @click="selectSheet(folderName, index)">
                     <span class="statblock-row__name">{{ monsterItem.name }}</span>
                     <span class="statblock-row__cr">
                       <span class="statblock-row__cr-label">CR</span> {{ getFirstNumber(monsterItem.challenge_rating) }}
@@ -44,7 +44,7 @@
                   <button
                     class="statblock-row__button statblock-row__new"
                     :class="{ 'statblock-row__new--active': activeMonsterIndex === null && activeFolder === folderName }"
-                    @click="newMonster(folderName)"
+                    @click="leaveEditThen(() => newMonster(folderName))"
                   >
                     + New monster statblock
                   </button>
@@ -63,9 +63,9 @@
           confirm-body="This will permanently delete every saved statblock in your library. This action cannot be undone."
           confirm-suggestion="Consider backing up your library first if you might want to restore these later."
           confirm-cta="Delete all statblocks"
-          @new="newMonster(activeFolder)"
-          @open-data-manager="showDataManagerModal = true"
-          @delete-all="deleteAllMonsters"
+          @new="leaveEditThen(() => newMonster(activeFolder))"
+          @open-data-manager="leaveEditThen(openDataManager)"
+          @delete-all="leaveEditThen(deleteAllMonsters)"
         />
       </div>
     </template>
@@ -106,7 +106,7 @@
             <ParSwitch v-model="formatIs2024" data-testid="rules-switch"
               off-label="2014 rules" on-label="2024 rules" aria-label="Use 2024 rules" />
           </div>
-          <form @submit.prevent="generateStatblock" class="monster-form">
+          <form @submit.prevent="leaveEditThen(generateStatblock)" class="monster-form">
             <ParField label="Name or concept" :optional="true">
               <ParInput id="monsterName" v-model="monsterName"
                 placeholder="Headless Horseman, feywild mud monster — or blank for a random monster" />
@@ -214,14 +214,14 @@
             <template v-else>The {{ languageNote }} translation didn't go through this time, so this one is in English.</template>
           </div>
           <SheetBar v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
-            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
+            @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
             :live="liveCheck" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
-          <Statblock ref="cardRef" :loadingPart1="loadingPart1" @live-check="liveCheck = $event" @cr-change="onCrChanged"
+          <Statblock ref="cardRef" :edit-key="sheetKey" :loadingPart1="loadingPart1" @live-check="liveCheck = $event" @cr-change="onCrChanged"
             :width="850" :loadingPart2="loadingPart2" :monster="monster" :columns="userColumnsPreference" :premium="premium"
             :linked-npcs-count="linkedNPCs.length" @update-monster="updateMonster"
-            @move-to-folder="showFolderMover = !showFolderMover" @use-in-encounter="useInEncounter" @create-npc="createNPC"
-            @delete="deleteStatblock" @can-switch-columns="canSwitchColumns = $event"
+            @move-to-folder="leaveEditThen(toggleFolderMover)" @use-in-encounter="leaveEditThen(useInEncounter)" @create-npc="leaveEditThen(createNPC)"
+            @delete="leaveEditThen(deleteStatblock)" @can-switch-columns="canSwitchColumns = $event"
             @toggle-export="showExports = !showExports" @toggle-regenerate="showRegenerate = !showRegenerate" />
         </template>
         <template v-else-if="displayFormat === '2024' && (loadingPart1 || monster)">
@@ -235,7 +235,7 @@
             Translation is available on 2024-format blocks only, so this 2014 block is in English.
           </div>
           <SheetBar v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
-            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
+            @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
             :live="liveCheck" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
           <!-- Staged loading (owner ask, 2026-07-30): the assembled draft
@@ -244,12 +244,12 @@
           <div v-if="loadingPart1 && generationDraft" class="sb24-draft-revising">
             <Statblock2024 :monster="generationDraft" :readonly="true" :columns="userColumnsPreference" :width="850" />
           </div>
-          <Statblock2024 v-else ref="cardRef" @live-check="liveCheck = $event" @cr-change="onCrChanged"
+          <Statblock2024 v-else ref="cardRef" :edit-key="sheetKey" @live-check="liveCheck = $event" @cr-change="onCrChanged"
             :monster="monster" :columns="userColumnsPreference" :width="850" :loading="loadingPart1"
             :chassis-preview="generationChassis"
             :premium="premium" @update-monster="updateMonster"
-            @move-to-folder="showFolderMover = !showFolderMover" @use-in-encounter="useInEncounter" @create-npc="createNPC"
-            @delete="deleteStatblock" @can-switch-columns="canSwitchColumns = $event"
+            @move-to-folder="leaveEditThen(toggleFolderMover)" @use-in-encounter="leaveEditThen(useInEncounter)" @create-npc="leaveEditThen(createNPC)"
+            @delete="leaveEditThen(deleteStatblock)" @can-switch-columns="canSwitchColumns = $event"
             @toggle-export="showExports = !showExports" @toggle-regenerate="showRegenerate = !showRegenerate" />
         </template>
       </div>
@@ -285,7 +285,7 @@
           Auto picked "{{ monster.archetype }}" for this monster — choose a role above to override it.
         </p>
         <ParButton class="regenerate-bar__button" variant="primary" :full-width="true"
-          :disabled="loadingPart1 || loadingPart2" @click="generateStatblock">
+          :disabled="loadingPart1 || loadingPart2" @click="leaveEditThen(generateStatblock)">
           ↻ Regenerate
         </ParButton>
       </div>
@@ -294,7 +294,7 @@
       <div v-if="linkedNPCs.length > 0 && monster && !loadingPart2" class="linked-npcs">
         Linked NPCs:
         <span v-for="(npc, index) in linkedNPCs" :key="npc.npc_id">
-          <a href="#" @click.prevent="navigateToLinkedNPC(npc.folder, npc.name)" class="linked-npc-link">{{ npc.name
+          <a href="#" @click.prevent="leaveEditThen(() => navigateToLinkedNPC(npc.folder, npc.name))" class="linked-npc-link">{{ npc.name
           }}</a><span v-if="index < linkedNPCs.length - 1">, </span>
         </span>
       </div>
@@ -337,6 +337,20 @@
     <DataManagerModal :opened="showDataManagerModal" @update:opened="showDataManagerModal = $event" :premium="premium"
       currentApp="monsters" />
 
+    <!-- leaving a sheet with unsaved edits (3 December): Keep editing is the safe answer (Escape, a click outside) -->
+    <ParConfirm
+      :opened="!!leaving"
+      title="Save your changes?"
+      confirm-label="Save and continue"
+      alt-label="Discard changes"
+      cancel-label="Keep editing"
+      @confirm="onLeaveAnswer('save')"
+      @alt="onLeaveAnswer('discard')"
+      @cancel="onLeaveAnswer('keep')"
+    >
+      You have unsaved changes to <strong>{{ monster?.name }}</strong>.
+    </ParConfirm>
+
     <ParConfirm
       :opened="pendingStatblockDelete !== null"
       title="Delete this statblock?"
@@ -354,7 +368,7 @@
 <script setup>
 import { ParButton, ParAccordion, ParAccordionGroup, ParToggleGroup, ParToggleButton, ParField, ParInput, ParSelect, ParTextarea, ParCheckbox, ParConfirm, ParSwitch, ParTabToggle } from "@/parchment";
 import { logger } from "@/util/logger.mjs";
-import { ref, onMounted, onUnmounted, computed, reactive, watch, nextTick } from 'vue';
+import { ref, shallowRef, onMounted, onUnmounted, computed, reactive, watch, nextTick } from 'vue';
 import Statblock from '@/components/Statblock.vue';
 import Statblock2024 from '@/components/Statblock2024.vue';
 import {
@@ -511,6 +525,44 @@ async function refreshQuota() {
 }
 const cardRef = ref(null);
 const cardEditing = computed(() => !!cardRef.value?.isEditing);
+
+// LEAVING A SHEET WHILE EDITING IT (3 December, scripts/smoke-evidence/HANDOFF-unsaved-edit-guard-report-2026-12-03.md). The cards keep their
+// own edit copy, so a switch the card did not hear about let Save write one sheet's edit over another. Every way out
+// of the sheet being edited goes through `leaveEditThen`: not editing, go on; editing with nothing changed, leave edit
+// mode and go on; editing with changes, ask (Save and continue / Discard changes / Keep editing). The cards also end
+// edit mode themselves if the selected sheet changes under them (`editKey`), in case a way out is ever missed.
+const sheetKey = computed(() => (activeMonsterIndex.value == null ? null : `${activeFolder.value}__${activeMonsterIndex.value}`));
+const leaving = shallowRef(null); // the action waiting on the GM's answer
+function leaveEditThen(run) {
+  const card = cardRef.value;
+  if (!card?.isEditing) return run();
+  if (!card.hasUnsavedChanges) { card.cancelEdit(); return run(); }
+  leaving.value = run;
+  return undefined;
+}
+function onLeaveAnswer(answer) {
+  const run = leaving.value;
+  leaving.value = null;
+  if (!run || answer === 'keep') return;
+  // the card's own Save, so its floors and derived numbers apply, and it saves to the sheet it was editing
+  if (answer === 'save') cardRef.value?.saveEdit(); else cardRef.value?.cancelEdit();
+  run();
+}
+// a click on the sheet already being edited is not a way out
+function selectSheet(folderName, index) {
+  if (cardEditing.value && activeFolder.value === folderName && activeMonsterIndex.value === index) return;
+  leaveEditThen(() => selectMonster(folderName, index));
+}
+const openDataManager = () => { showDataManagerModal.value = true; };
+const toggleFolderMover = () => { showFolderMover.value = !showFolderMover.value; };
+// closing or reloading the tab with unsaved changes: the browser's own prompt
+const cardDirty = computed(() => !!cardRef.value?.hasUnsavedChanges);
+const onBeforeUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
+watch(cardDirty, (dirty) => {
+  if (dirty) window.addEventListener('beforeunload', onBeforeUnload);
+  else window.removeEventListener('beforeunload', onBeforeUnload);
+});
+onUnmounted(() => window.removeEventListener('beforeunload', onBeforeUnload));
 // ONE LIVE RESULT WHILE EDITING (3 December): the card computes the check on its edit copy and hands it here; the strip,
 // the side panel and the card's own lines all read it, so the bar never shows the saved sheet's verdict mid-edit.
 const liveCheck = ref(null);
@@ -2049,7 +2101,7 @@ const EDITION_TAB_OPTIONS = [
 const cardEdition = computed({
   get: () => previewEdition.value ?? activeEdition.value,
   set: (v) => {
-    if (v !== (previewEdition.value ?? activeEdition.value)) toggleEdition();
+    if (v !== (previewEdition.value ?? activeEdition.value)) leaveEditThen(toggleEdition);
   },
 });
 

@@ -111,7 +111,9 @@ function onCancel() {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  z-index: 1000;
+  /* above every page drawer and overlay (the generator layout's phone drawer and its menu are 1001-1002, so a dialog
+     opened from the drawer was hidden behind it, 3 December); below the toast (9999) */
+  z-index: 2000;
 }
 
 /* Parchment surface with lapis chrome accents — cream bg matches the

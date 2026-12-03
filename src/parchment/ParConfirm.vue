@@ -10,11 +10,15 @@
     </p>
 
     <template #footer>
-      <ParCardButton variant="muted" @click="$emit('cancel')">
+      <ParCardButton variant="muted" data-testid="confirm-cancel" @click="$emit('cancel')">
         {{ cancelLabel }}
+      </ParCardButton>
+      <ParCardButton v-if="altLabel" variant="danger" data-testid="confirm-alt" @click="$emit('alt')">
+        {{ altLabel }}
       </ParCardButton>
       <ParCardButton
         :variant="destructive ? 'danger' : 'primary'"
+        data-testid="confirm-ok"
         @click="$emit('confirm')"
       >
         {{ confirmLabel }}
@@ -44,8 +48,11 @@
  *   confirmLabel — confirm button label (default "Confirm")
  *   cancelLabel  — cancel button label (default "Cancel")
  *   destructive  — style confirm as danger; disable backdrop dismiss
+ *   altLabel     — an optional third action between the two, styled as danger (e.g. "Discard changes" beside
+ *                  "Keep editing" and "Save and continue"); emits `alt`. Cancel stays the safe answer: Escape and a
+ *                  click outside mean it.
  *
- * Emits: confirm, cancel
+ * Emits: confirm, cancel, alt
  */
 import ParModal from './ParModal.vue';
 import ParCardButton from './ParCardButton.vue';
@@ -57,9 +64,10 @@ defineProps({
   confirmLabel: { type: String, default: 'Confirm' },
   cancelLabel: { type: String, default: 'Cancel' },
   destructive: { type: Boolean, default: false },
+  altLabel: { type: String, default: '' },
 });
 
-defineEmits(['confirm', 'cancel']);
+defineEmits(['confirm', 'cancel', 'alt']);
 </script>
 
 <style scoped>
