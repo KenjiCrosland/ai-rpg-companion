@@ -1,0 +1,175 @@
+# Proposal: action rows built from forms (Fable, 3 December)
+
+**Not a work order.** The owner's idea, measured and shaped, with five decisions for him in section 8. Once he
+answers, this becomes orders for Opus, one stage at a time.
+
+The owner:
+
+> "I'm thinking more about structuring actions and our action forms in a way that can be readable by our cr rater.
+> What do you think about buttons that say (add attack, add multiattack, add save) so we can clamp down forms that can
+> be parsed. I suppose there can be a freehand too."
+
+> "I'm interested about how we fit in a multiattack (this will be most complex but can add filler attacks to be edited
+> later? Or we create the attacks first and if there's a multiattack it links. The question is where all this goes? a
+> modal or drawer? I'm leaning toward modal just because of how big a subform could get."
+
+> "We should probably have a spell picker too." / "Add spell block"
+
+Measurements: `scripts/smoke-evidence/MEASURE-action-forms-2026-12-03.md`.
+
+## 1. Why
+
+The balance check reads sentences. That works for one attack with a count and fails where the sentence has structure:
+a Multiattack that mixes attacks is priced wrong on 22 of 178 SRD 2024 monsters and 86 of 146 in 2014. A caster's
+spells are named in a paragraph, and 69 of the 99 spells SRD 2024 monsters cast are unknown to the spell table, which
+is where "spells not counted" comes from. The house rule already says what to do: meaning is a field, never a word
+list.
+
+## 2. What the measurement says
+
+- Attack, save and Multiattack forms hold about 80% of all action rows and 99% of the rows that carry damage.
+- 16% of rows carry nothing the check reads (Teleport, Parry, Leadership). They stay freehand and need no parsing.
+- 1% are damage outside the three forms (Swallow, the Lich's Deathly Teleport, healing written with dice).
+- So: four buttons (Add attack, Add save, Add multiattack, Add spell block) and a freehand row, with **no new
+  pattern matching for freehand**.
+
+## 3. The rule the whole thing rests on
+
+**The fields are the truth; the sentence is written from them.**
+
+- A row made from a form stores its fields. The page writes the sentence from the fields in print's wording for the
+  sheet's edition, and writes it again when a field changes.
+- The balance check reads the fields. It reads a sentence only on a row that has no fields.
+- Exports and the other edition's printing use the written sentence, so nothing downstream changes.
+- A freehand row may declare one thing for the check: "counts as N damage", with how often (every round, on a
+  recharge, N a day). The GM says it; nothing guesses it.
+
+## 4. The four forms
+
+Each field below is there because print uses it; the shares are from the measurement.
+
+**Attack**
+- Name. Melee, ranged or either (84% / 11% / 5% in 2024). Reach or range.
+- Built on an ability (the dropdown that exists today) plus an optional bonus (a +1 weapon). The attack bonus is
+  worked out, as it is now.
+- Damage: dice and type. "Add damage" for a second line (a quarter to a third of attacks have two; three is 8 rows
+  in both SRDs together). The flat bonus follows the ability. Damage is optional (4% are a net or a grab).
+- On a hit, also: free text (a third of attacks have one). Two common cases get their own controls: "the target is
+  Grappled" with its escape DC (7%), and "save or …" (3% in 2024, 13% in 2014).
+- Later, if wanted: an alternative damage ("or 9 if used with two hands", 2 to 5%).
+
+**Save**
+- Name. Which section it goes in (action, bonus action, reaction, legendary action) and how often: at will,
+  Recharge 4–6 / 5–6 / 6, or N a day. Recharge and at will are four in five.
+- Who: one target, or a shape with its size (cone and line are nearly half; then emanation or "each creature
+  within"; sphere, cube and cylinder are rare but in the list).
+- The saving throw's ability. The DC is worked out from one of the monster's abilities, or typed.
+- On a failure: damage (dice and type), a condition from the rules' list with how it ends, or both. Half damage on a
+  success as a tick (two in five).
+- Extra text: free.
+
+**Multiattack** (section 5).
+
+**Spell block**
+- The casting ability; the save DC and spell attack bonus are worked out.
+- Groups of spells: "At will" and "N a day each" on a 2024 sheet; spell slots by level on a 2014 sheet.
+- **A spell picker** over the SRD's spell list. The list is a data file to write once from the SRD: each spell's
+  name, level, and its damage (average, area or one target) or "no damage". With it every picked spell is known to
+  the check, and "spells not counted" is left for a spell name the GM types by hand.
+
+## 5. The Multiattack: attacks first, and a quick attack when there are none
+
+The owner asked which way round. **Both, and they are the same thing underneath: the Multiattack never holds an
+attack, it points at attack rows on the sheet.**
+
+- **A routine is a list of lines.** Each line is a count and what it counts:
+  - a fixed attack: "2 × Claw";
+  - a choice: "2 × any of Scimitar, Pistol" (print's "in any combination").
+- **Picking:** each line's attacks come from a dropdown of the sheet's attack rows. This is "create the attacks
+  first, then link".
+- **A quick attack:** the dropdown's last entry is "New attack…". It asks for a name and damage dice, and makes a
+  real attack row on the sheet with everything else filled from the monster (melee, its best of Strength and
+  Dexterity, reach 5 ft.). The row is marked "finish this attack" on the card until the GM opens it. This is the
+  "filler attack", except it is a working attack from the first moment, so the damage figure is right straight away.
+- **Linked by the row, not by its name.** Renaming Claw renames it in the Multiattack's sentence. Deleting an attack
+  a routine uses asks first, and takes its line out.
+- **The extras print uses:**
+  - "It can replace one attack with a use of X" (a quarter of SRD 2024 Multiattacks, half of our generated ones):
+    one optional pick from the sheet's other rows;
+  - "…and uses X" (11% in 2024, 22% in 2014): one optional pick;
+  - a second routine ("…or it makes two Hurl Flame attacks", 5 monsters in both SRDs) and a condition ("three if it
+    used Hasten", 10 monsters): not in the first version; such a row can stay freehand.
+- **How it is priced:** a fixed line is its count times that attack's damage; a choice is its count times the best
+  attack in it; the routine is the sum. This fixes both errors measured in the sentence reader (the dragons' three
+  Bites, and the Balor's single attack).
+
+## 6. Where the form opens
+
+The owner leans to a modal. **Fable agrees, with one condition: the modal shows what the change does to the
+balance check while the GM types.**
+
+This week's work put the feedback where the GM edits. A plain modal would hide it again: it covers the strip and
+the side panel. So the modal carries two lines of its own:
+
+```
+ ┌─ Attack ───────────────────────────────────────────────── ✕ ─┐
+ │ Name  [ Claw              ]    ( ) Melee  ( ) Ranged  ( ) Either │
+ │ Built on [ STR ▾ ]  bonus [ 0 ]         Reach [ 5 ] ft.          │
+ │ Damage  [ 2 ] d [ 6 ▾ ]  + STR   [ Slashing ▾ ]     + Add damage │
+ │ On a hit, also  [ ] Grappled (escape DC 14)   [ ] Save or …      │
+ │ [ free text                                                     ]│
+ │──────────────────────────────────────────────────────────────────│
+ │ Melee Attack Roll: +6, reach 5 ft. 10 (2d6 + 3) Slashing damage. │  ← the sentence, as it will print
+ │ Damage per round 34 → 41 · typical 33 · 24% over                 │  ← the check, live
+ │                                        Cancel   [ Save attack ]  │
+ └──────────────────────────────────────────────────────────────────┘
+```
+
+Why a modal over the alternatives:
+
+| | For | Against |
+|---|---|---|
+| **A modal** (recommended) | room for the biggest form; the same on a phone; one thing to build; clear Save and Cancel | covers the sheet, so it must carry its own live line and sentence |
+| The left panel, where the balance check sits | the sheet and the strip stay in view | 340 px wide on a laptop, tight for a save form; a third thing in one panel (library, check, form) |
+| In place on the card | matches today's edit mode | the card's two columns re-flow when a row grows, so the page jumps; the narrowest of the three |
+
+Two things follow from choosing a modal:
+- It reverses, for these rows, the standing rule that edit mode has "no separate form-style edit body". The row on
+  the card shows its sentence and an Edit button; the text box goes.
+- The form is built as its own component, with no knowledge of the modal around it, so the maker page can use the
+  same forms in whatever layout it has.
+
+## 7. Stages
+
+Each stage is one order, shippable on its own.
+
+0. **The ground.** A row can carry fields; a row gets an id that does not change; the page writes a sentence from
+   fields for both editions; the check reads fields first. No new screen. **The test that decides whether to go on:**
+   read every SRD attack, save and Multiattack into the fields with today's readers, write the sentence back, and
+   count how many come back as print wrote them. If a form cannot say what print says, we learn it here.
+1. **Multiattack.** The smallest form and the biggest error. Old rows are read once into lines (by the attack names
+   they use) and marked "read from the text, please check".
+2. **Attack.**
+3. **Save.**
+4. **Spell block,** with the SRD spell list written as a data file.
+5. **Freehand's declared damage,** and "read from the text" for old saved sheets.
+6. **The generator fills the same fields** when it builds a row from a template, so a generated sheet needs no
+   reading at all. This belongs with the generator order.
+
+## 8. The owner's decisions
+
+1. **Where the form opens:** a modal that carries the sentence and a live balance line (Fable's recommendation), the
+   left panel, or in place.
+2. **Can the sentence be edited by hand after the form writes it?** Fable's recommendation: no. The form has a free
+   "also" text field for anything it has no control for, and a one-way "make this freehand" for a row that will not
+   fit (the check then stops reading it). Two copies of the truth that can drift is the bug this proposal removes.
+3. **The Multiattack points at attack rows, with a quick attack for one that does not exist yet** (section 5).
+4. **Stage order:** Multiattack first; and whether stages 0 and 1 go before or after the generator order. Fable's
+   recommendation: after the caster caveat, before the generator order, because the generator order's parked item on
+   the Multiattack (7d, item 5) becomes "fill the fields" once the fields exist.
+5. **The SRD spell list as a data file** (about 340 spells per edition, names and numbers from the SRD only).
+
+## 9. Not in this proposal
+
+Traits (a damaging aura is a trait; it can take freehand's declared damage); lair and mythic actions; a second
+Multiattack routine or a condition on one; rescaling a row when CR changes; the maker page's own layout.
