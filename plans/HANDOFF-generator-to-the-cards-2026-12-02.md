@@ -196,6 +196,12 @@ re-record. Do them here, or name in the report why one was left.
    the Multiattack: counted at Bite's damage" (the `named` part in `damagePartsOf`, `format-2024/spell-damage.mjs`;
    `scripts/smoke-evidence/HANDOFF-edit-mode-feedback-report-2026-12-03.md`). When it lands, give each named attack
    its own amount on the round's rows and retire the `named` part.
+   **Measured 3 December** (`scripts/smoke-evidence/HANDOFF-edit-mode-round-two-report-2026-12-03.md`, section 8): the
+   shortcut is wrong in BOTH directions. 2014's "makes three attacks: one with its bite and two with its claws" reads
+   as three Bites (over in 63 of 86 fixed mixes, median 1.2×); 2024's "makes one Flame Whip attack and one Lightning
+   Blade attack" reads "one" as the whole count (under in 16 of 22, about half; the Balor 43 against 78). Three counts
+   are not read at all: "as many … as it has heads", "uses Fire Ray twice", "seven". The owner asked (3 December)
+   whether a GM's hand-written Multiattack can be priced, and suggested "a set form". Fable to plan.
 6. **The FAQ** (`wordpress/rpg-companion-statblock-generator.php`, about line 358) says damage per round "comes from
    the Dungeon Master's Guide's damage bands". Make it say what this order makes true.
 
