@@ -243,10 +243,10 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   `scripts/smoke-evidence/MEASURE-balance-expected-values-2026-12-02.md`). The page order that followed is done (report:
   `scripts/smoke-evidence/HANDOFF-check-badges-and-edit-help-report-2026-12-02.md`): damage per round on the check,
   Defense / Offense / Overall (on target for 86% of published 2024 monsters and 77% of 2014 ones, with attack bonus
-  and save DC normal within 2 by the owner's ruling), CR 0 unflagged, and edit-mode help on both cards. Two work orders are open: first
-  `plans/HANDOFF-check-three-zones-2026-12-02.md` (page only, small: a third zone, "Unbalanced", for a stat
-  further out than any published monster), then `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` (the generator
-  builds to those cards; both forties re-recorded).
+  and save DC normal within 2 by the owner's ruling), CR 0 unflagged, and edit-mode help on both cards. The three-zone order is done too (report:
+  `scripts/smoke-evidence/HANDOFF-check-three-zones-report-2026-12-02.md`): a stat further out than any published
+  monster reads "Unbalanced". The open work order is `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` (the generator
+  builds to those cards; both forties re-recorded; section 7d holds the parked items).
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
   name-match deletion (the owner has agreed it goes). The full list is section 6d of the 13 December report.
