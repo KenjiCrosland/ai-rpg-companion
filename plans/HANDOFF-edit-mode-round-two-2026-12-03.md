@@ -1,6 +1,7 @@
-# Work order: a compact balance check, no negative numbers, a CR control in edit mode (Fable to Opus, 3 December)
+# Work order: a compact balance check, the edit strip, no negative numbers, a CR control (Fable to Opus, 3 December)
 
-**Do not start until the owner says go; section 6 has four decisions for him.** Page work only: no generation number
+**The owner answered the four decisions on 3 December (section 6). One question is still open there, about two
+buttons; do not start until he says go.** Page work only: no generation number
 changes, and both forties must replay exactly. Do this before `HANDOFF-generator-to-the-cards-2026-12-02.md`.
 
 From the owner's read of the edit-mode round (3 December, with a screenshot of the side panel at CR 12):
@@ -9,7 +10,13 @@ From the owner's read of the edit-mode round (3 December, with a screenshot of t
 > shouldn't have to scroll to see all the attributes. Also there is a readability piece here where everything looks
 > jumbled and messy. Open to other displaymodes that don't require a sliding bar"
 
-and his yes to a CR control in edit mode ("we can't change CR in the edit? that seems odd").
+and his yes to a CR control in edit mode ("we can't change CR in the edit? that seems odd"). Then, on the strip above
+the sheet while editing (a screenshot at CR 12):
+
+> "I don't like the layout here: too much trapped white space. no differentiation between the various indicators."
+
+and on the CR control: "yes, with a toast. sometimes we are lowering or increasing cr to see if the numbers match that
+different cr".
 
 Read first: `components/BalanceDetails.vue`, `components/balance-words.mjs`, the edit-mode sections of
 `src/components/Statblock2024.vue` and `src/components/Statblock.vue`, `format-2024/edit-help.mjs`,
@@ -30,7 +37,12 @@ Read first: `components/BalanceDetails.vue`, `components/balance-words.mjs`, the
    - 2024: locked, with the note "CR, PB, and initiative are engine-owned; use Regenerate to change them."
    - 2014: CR is already a dropdown and proficiency bonus is a free text box, and nothing follows either. A GM can
      save CR 12 with proficiency +2 and every attack bonus unchanged.
-5. **What already exists to build on:** `pbFor` (`chassis/chassis.mjs`); `src/data/cr-to-xp.json`; `inferAbilities`
+5. **The strip while editing is two rows with a hole in it.** Row one is the verdict, five offsets and Details; row two
+   is three buttons pushed right, so the bottom left of the bar is empty. The five offsets are the same grey text in a
+   line, with nothing to tell one from the next. "Use in encounter" and "Export" act on the **saved** sheet
+   (`props.monster`), so while editing they export something other than what is on screen.
+6. **A toast exists:** `useToast` in `StatblockGenerator.vue`.
+7. **What already exists to build on:** `pbFor` (`chassis/chassis.mjs`); `src/data/cr-to-xp.json`; `inferAbilities`
    and `relinkText` (`edit-help.mjs`), which move an attack row when its ability score changes; the 2024 card's saves,
    which are already derived from scores, proficiencies and `pb` (`Statblock2024.vue`, line 387); `SAVE_DC_RXS`
    (`lint.mjs`), the two forms a save DC is written in.
@@ -82,7 +94,8 @@ CR 9; the Defense and Offense words are illustrative):
 
 **The bar it must clear:** in the side panel at 1,440 × 900 and at 1,280 × 720, with "How we arrived" closed, the
 whole check shows without scrolling: three verdicts, five rows, one arithmetic finding with its fix, and the damage
-working. Where it shows is the owner's decision 1.
+working. It shows everywhere the full check shows: the side panel, the phone layer, and under the bar in read mode
+(the owner's answer 1).
 
 ## 3. Part B: no number field takes a negative
 
@@ -112,8 +125,11 @@ working. Where it shows is the owner's decision 1.
 - **What does not follow:** hit points, armor class, damage dice, ability scores. Those are the GM's. The live check
   then judges the sheet at the new CR, which is the point: the strip and the panel answer "what would this need at
   CR 9?"
-- **Say what moved.** One line by the CR control after a change, in the style of the attack rows' note: proficiency
-  from and to, and how many attack bonuses and save DCs moved.
+- **Say what moved, in a toast** (the owner's answer; use the page's `useToast`): the new CR, proficiency from and
+  to, and how many attack bonuses and save DCs moved. When proficiency does not change (CR 5 to 6), the toast says
+  nothing on the sheet moved and the check now compares against the new CR.
+- **Why it matters to him:** he changes CR up or down to see whether the sheet's numbers suit a different CR. So the
+  change must be cheap to try and to undo, and the strip and the panel must re-judge at once.
 - **Round trip.** Changing CR and changing it back returns the edit copy exactly as it was.
 - **Saved fields.** 2024: `cr`, `cr_str`, `xp`, `pb`, `saves`, and the rows' text. 2014: `challenge_rating` (it
   carries the XP), `proficiency_bonus`, the saving throw and skill lines, and the rows' text. The cached other edition
@@ -121,25 +137,41 @@ working. Where it shows is the owner's decision 1.
 - **A row the readers cannot place** (an "escape DC", a DC in prose) is left alone and not counted in the note. Do not
   add forms to find more.
 
-## 5. Part D: a note for resistance to weapons (only if decision 3 is yes)
+## 5. Part D: the strip while editing
 
-`scripts/smoke-evidence/MEASURE-effective-defense-2026-12-03.md`: judging on the DMG's effective hit points would
-call ordinary SRD monsters too tough, so the verdict stays on printed numbers. In its place, one note under the hit
-points row of the full check when the sheet's own resistance or immunity field names bludgeoning, piercing and
-slashing: it lasts longer against weapons than its hit points suggest, and SRD monsters with that resistance carry
-about 10 to 20 percent fewer hit points than others at their CR. Matched against the three damage type names in the
-sheet's declared field, nothing else. No verdict, score or tone changes.
+One row, and each indicator its own cell (the numbers are the owner's screenshot):
 
-## 6. The owner's decisions
+```
+ CR 12      │ HP        │ AC       │ ATTACK   │ SAVE DC     │ DAMAGE     │
+ On target  │ 4% under  │ 2 under  │ 2 under  │ on typical  │ 10% under  │  Details      [ Save changes ]
+```
 
-1. **Where the compact table shows.** Fable's recommendation: everywhere the full check shows (the side panel, the
-   phone layer, and under the bar in read mode), so the check reads one way and there is one layout to keep. The
-   alternative is the side panel only, keeping the sliders in read mode.
-2. **What a CR change moves:** proficiency, XP, proficient saves, skills, attack bonuses and save DCs; never hit
-   points, armor class or damage. Fable's recommendation: yes as written.
-3. **Effective armor class and hit points:** no verdict change, and the Part D note. Fable's recommendation: yes. The
-   measurement is in the file named in section 5.
-4. **The test categories** in section 7.
+- **One row.** The verdict, the five indicators, Details, then the buttons at the right, on the same line. No second
+  row and no empty corner at 1,280 px and up with the side panel open.
+- **Each indicator is a cell:** a small label on top (HP, AC, Attack, Save DC, Damage), the reading under it, a thin
+  divider between cells. The whole cell is the jump button it is today.
+- **Only a cell outside the band is tinted** (the existing off and far tones). Inside the band the reading is plain
+  text; the label and the dividers are what tell the cells apart.
+- **The verdict is its own leading cell:** "CR 12" as the label, the overall word under it, heavier, in its tone.
+- **The buttons:** see the open question in section 6. If "Use in encounter" and "Export" hide while editing, the row
+  ends in Save changes. If they stay, all three sit at the right of the same row where it fits, and wrap to a second
+  row only where it does not.
+- **Fixed height,** two lines of text. On a phone: the verdict cell, Details and Save on the first line; the five
+  cells in the sideways-scrolling lane on the second, as now.
+- Read mode's bar is not part of this.
+- Test ids stay (`check-strip`, `strip-verdict` with `data-level`, `strip-${key}` with `data-verdict`,
+  `strip-details`, `strip-offsets`).
+
+## 6. The owner's answers (3 December), and one open question
+
+1. **Where the compact table shows:** yes, everywhere the full check shows.
+2. **What a CR change moves:** yes as written, **with a toast** saying what moved.
+3. **Effective armor class and hit points:** "ok let's leave it." No verdict change and no note; nothing is built.
+   The measurement stays on file (`scripts/smoke-evidence/MEASURE-effective-defense-2026-12-03.md`).
+4. **The test categories:** yes.
+
+**Open:** while editing, hide "Use in encounter" and "Export"? Fable's recommendation: yes. They act on the saved
+sheet, not the one on screen, and without them the strip is one clean row at every laptop width.
 
 ## 7. Tests: the categories, for the owner's yes
 
@@ -158,12 +190,14 @@ Return values, data and layout measurements, never the wording of a string.
    forties.
 6. **The check follows.** End to end: changing CR while editing changes the strip's verdict and the typical values in
    the panel.
-7. **Part D, if built:** the note shows exactly on the sheets whose field names all three types, over both SRDs
-   (2024: 14 monsters at CR 1 and up; 2014: 57), and no verdict or score differs with it.
+7. **The strip is one row.** End to end at 1,440 and 1,280 px wide with the side panel open: Save changes sits on the
+   strip's own line, the bar is one row tall, and the six cells do not overlap. A cell outside the band carries its
+   verdict; the phone strip holds its height before and after an edit.
 8. Prove each new test by breaking the thing it names.
 
 By hand, with screenshots in the report: the panel on a rich CR, a sparse CR and CR 0; a far-out stat; the phone
-layer; the read-mode Details; a CR change on each card.
+layer; the read-mode Details; the strip at 1,280, 1,440 and phone width, with one cell outside the band; a CR change
+on each card with its toast.
 
 ## 8. How it is judged
 
@@ -179,10 +213,12 @@ layer; the read-mode Details; a CR change on each card.
 3. Moving a number on a CR change would need reading a row's wording beyond the forms `readAttack` and
    `SAVE_DC_RXS` already parse.
 4. The 2014 card needs a rewrite to carry Part C (ship 2024 and report).
+5. The strip cannot be one row at 1,280 px with the side panel open. Report the width it needs.
 
-Order of work: A, B, C, then D if the owner says yes.
+Order of work: D (the strip), A, B, C.
 
 ## 10. Not in this order
 
 Changing hit points, armor class or damage to suit a new CR (a "rescale" button); "Judged as" a role; the maker page;
-zone 3 for damage per round; anything in the generator order.
+zone 3 for damage per round; judging on effective armor class or hit points, or a note about resistance (the owner:
+"let's leave it"); the read-mode bar's layout; anything in the generator order.
