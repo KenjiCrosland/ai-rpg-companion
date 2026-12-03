@@ -139,6 +139,30 @@ Two things follow from choosing a modal:
 - The form is built as its own component, with no knowledge of the modal around it, so the maker page can use the
   same forms in whatever layout it has.
 
+## 6b. What a filled statblock looks like (the owner, 3 December)
+
+> "we just need to know what a filled statblock looks like. should it still have those buttons? probably not also
+> you can only add a multiattack once but you can edit it."
+
+**The four buttons are for an empty section. A filled sheet does not show them.**
+
+- **A row made from a form** shows its sentence, as it prints, with Edit, Re-roll and ✕ beside it. Edit opens the
+  form. There is no text box for it.
+- **A freehand row** keeps its name and text box, as today.
+- **Adding to a filled section:** the one "+ Add to Actions" control each section has today stays, and opens a short
+  menu of what can be added there: Attack, Save, Other (freehand).
+- **Once only** (measured: no sheet in either SRD or the forties has two):
+  - **Multiattack** is in the Actions menu only while the sheet has none. Once it exists it is edited, or removed
+    and added again. All 399 Multiattacks measured sit under Actions.
+  - **Spell block** the same.
+- **An empty section** (a blank sheet in the maker) shows the buttons outright, because there is nothing else to
+  show: Add attack, Add save, Add multiattack, Add spell block, Other.
+- **Rows already on a sheet** (generated, or saved before this) are read into their form the first time the GM
+  presses Edit, with today's readers, and say "read from the text, please check" until saved. A row the readers
+  cannot place stays freehand.
+- A filled sheet in edit mode gets shorter: about four in five action rows become one sentence with an Edit button
+  instead of a text box. Sheets carry a median of 2 to 4 action rows and at most 12.
+
 ## 7. Stages
 
 Each stage is one order, shippable on its own.
@@ -158,6 +182,9 @@ Each stage is one order, shippable on its own.
 
 ## 8. The owner's decisions
 
+0. **Ruled 3 December:** this is part of the maker; a filled statblock does not show the four buttons (section 6b);
+   a Multiattack is added once and then edited. Deployment is the owner's call, "when things feel good and smooth
+   and provide a good bridge to the maker"; it is not a step in this plan.
 1. **Where the form opens:** a modal that carries the sentence and a live balance line (Fable's recommendation), the
    left panel, or in place.
 2. **Can the sentence be edited by hand after the form writes it?** Fable's recommendation: no. The form has a free
