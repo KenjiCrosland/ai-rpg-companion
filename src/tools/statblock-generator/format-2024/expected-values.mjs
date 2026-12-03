@@ -36,6 +36,21 @@ export const STATS = ['hp', 'ac', 'atk', 'dc', 'dpr'];
 /** hit points and damage are judged as a ratio of typical; the rest in points */
 export const RATIO_STATS = new Set(['hp', 'dpr']);
 export const LEGENDARY_DAMAGE = 1.25;
+/**
+ * ZONE 3, "BEYOND THE BOOKS" (the owner, 2 December: "the rating of under vs over seems too linear? 75 hp is probably
+ * doable but 22 is broken in the wrong way"). Past these lines a stat is further from typical than any published monster
+ * at CR 1 and up; averaging stops and Overall reads "unbalanced". Ruled from the measured extremes (stored beside them in
+ * the data file). Never for damage per round (the read still misreads a few published monsters), never below CR 1.
+ */
+export const BEYOND = { hp: { low: 1 / 3, high: 2.5, unit: 'ratio' }, ac: { points: 8 }, atk: { points: 4 }, dc: { points: 4 } };
+export const BEYOND_MIN_CR = 1;
+/** a stat's zone 3 direction against its typical, or null */
+export function beyondOf(key, value, typical) {
+  const line = BEYOND[key];
+  if (!line || value == null || typical == null) return null;
+  if (line.unit === 'ratio') return value < typical * line.low ? 'far-below' : value > typical * line.high ? 'far-above' : null;
+  return value - typical < -line.points ? 'far-below' : value - typical > line.points ? 'far-above' : null;
+}
 /** the widths the owner ruled instead of the measured ones (2 December) */
 export const RULED_WIDTH = { atk: { low: -2, high: 2 }, dc: { low: -2, high: 2 } };
 export const crValue = (k) => (k.includes('/') ? Number(k.split('/')[0]) / Number(k.split('/')[1]) : Number(k));
@@ -139,7 +154,14 @@ function editionTable(edition, monsters) {
     // both; the DMG counts 2 points of attack bonus as one step of CR. The measured width stays in the file, named.
     if (RULED_WIDTH[s]) widths[s] = { ...RULED_WIDTH[s], unit: 'points', ruled: true, measured: { low: lo, high: hi, n: gaps[s].length } };
   }
-  const table = { monsters: kept.length, rich_crs: rich, widths, by_cr };
+  // ZONE 3: the ruled lines, with the measured published extremes at CR 1 and up beside them as a record
+  const atLeast1 = monsters.filter((m) => m.cr && crValue(m.cr) >= BEYOND_MIN_CR);
+  const extremes = {};
+  for (const s of Object.keys(BEYOND)) {
+    const xs = atLeast1.map((m) => { const t = by_cr[m.cr]?.typical?.[s]; return m[s] != null && t != null ? (BEYOND[s].unit === 'ratio' ? m[s] / t : m[s] - t) : null; }).filter((x) => x != null);
+    extremes[s] = BEYOND[s].unit === 'ratio' ? { low: Math.round(Math.min(...xs) * 100) / 100, high: Math.round(Math.max(...xs) * 100) / 100, unit: 'ratio' } : { low: Math.min(...xs), high: Math.max(...xs), unit: 'points' };
+  }
+  const table = { monsters: kept.length, rich_crs: rich, widths, beyond: { lines: BEYOND, ruled: true, min_cr: BEYOND_MIN_CR, measured_extremes: extremes }, by_cr };
   // OUTSIDE IS NOT WRONG (the owner, 2 December): every published monster (beasts included) through the same judge the
   // page uses, for the line under the badges
   const scored = monsters.filter((m) => m.cr && m.cr !== '0').map((m) => judge(m, table, m.cr));
@@ -151,6 +173,8 @@ function editionTable(edition, monsters) {
     overall: tally(scored.map((j) => j.badges.overall?.level ?? 'unknown')),
     defense: tally(scored.map((j) => j.badges.defense?.level ?? 'unknown')),
     offense: tally(scored.map((j) => j.badges.offense?.level ?? 'unknown')),
+    unbalanced: monsters.filter((m) => m.cr && m.cr !== '0').map((m) => ({ m, j: judge(m, table, m.cr) })).filter(({ j }) => j.badges.overall?.level === 'unbalanced')
+      .map(({ m, j }) => `${m.name} (${j.badges.overall.stat} far ${j.badges.overall.direction})`).sort(),
   };
   return table;
 }
@@ -194,7 +218,10 @@ export function scoreOf(value, band) {
   return value >= t ? (value - t) / (high - t) : (value - t) / (t - low);
 }
 const mean = (xs) => { const ys = xs.filter((x) => x != null); return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : null; };
-/** the closed list the page words: up to 0.5 on target; under 1 slightly; 1 and beyond (the top of every band) under or over */
+/**
+ * the closed list the page words: up to 0.5 on target; under 1 slightly; 1 and beyond (the top of every band) under or
+ * over. Zone 3 adds 'far-under' / 'far-over' for a side and 'unbalanced' for Overall (`judge`), never from a score.
+ */
 export const levelOf = (score) => (score == null ? null : Math.abs(score) <= 0.5 ? 'on' : Math.abs(score) < 1 ? (score < 0 ? 'slightly-under' : 'slightly-over') : (score < 0 ? 'under' : 'over'));
 const badge = (score) => (score == null ? null : { score, level: levelOf(score) });
 /**
@@ -229,6 +256,7 @@ export function judge(values, table, crKey) {
     const band = entry ? bandFor(key, typical, table.widths[key]) : null;
     const value = values[key] ?? null;
     let verdict = value == null || !band ? null : unflagged ? 'in' : value < band.low ? 'below' : value > band.high ? 'above' : 'in';
+    if (verdict && !unflagged && crValue(crKey) >= BEYOND_MIN_CR) verdict = beyondOf(key, value, typical) ?? verdict;
     // A CASTER NONE OF WHOSE SPELLS DEAL DAMAGE, READING UNDER, IS NOT ENOUGH INFO (Part A, the order's own words;
     // narrowed 2 December once spells were priced): its spells may be control, or a damage spell the table lacks.
     if (key === 'dpr' && verdict === 'below' && values.spellcaster) verdict = null;
@@ -240,5 +268,15 @@ export function judge(values, table, crKey) {
   const offense = z.dpr != null && accuracy != null ? sideOf([z.dpr, accuracy]) : null;
   const overall = defense != null && offense != null ? mean([defense, offense]) : null;
   const badges = unflagged || !entry ? { defense: null, offense: null, overall: null } : { defense: badge(defense), offense: badge(offense), overall: badge(overall) };
+  // ZONE 3 OVERRIDES: a side with a stat beyond the books reads far under or far over; Overall reads unbalanced and names
+  // the stat furthest out (in band widths). It is a level, not a score on the soft-to-hot line.
+  if (!unflagged && entry) {
+    const beyond = stats.filter((x) => x.verdict === 'far-below' || x.verdict === 'far-above').sort((a, b) => Math.abs(b.score) - Math.abs(a.score));
+    const far = (keys) => beyond.find((x) => keys.includes(x.key));
+    const mark = (b, x) => (x ? { ...(b ?? { score: x.score }), level: x.verdict === 'far-below' ? 'far-under' : 'far-over', stat: x.key } : b);
+    badges.defense = mark(badges.defense, far(['hp', 'ac']));
+    badges.offense = mark(badges.offense, far(['atk', 'dc']));
+    if (beyond.length) badges.overall = { ...(badges.overall ?? { score: beyond[0].score }), level: 'unbalanced', stat: beyond[0].key, direction: beyond[0].verdict === 'far-below' ? 'under' : 'over' };
+  }
   return { entry, unflagged, stats, badges };
 }

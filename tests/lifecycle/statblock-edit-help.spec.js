@@ -62,6 +62,17 @@ test.describe('Statblock Generator — edit mode helps', () => {
     expect(crossbow.ability).toBe('STR'); // the user's choice is kept
   });
 
+  test('a stat beyond the books: hit points under a third of typical read unbalanced, and saving still works', async ({ page }) => {
+    await openForEdit(page, tobias); // CR 5: typical 105 hit points; a third is 35
+    await page.getByLabel('Hit Points').fill('30');
+    await page.getByTestId('save-edit').click();
+    expect((await stored(page, tobias.name)).hp).toBe(30);
+    await page.getByTestId('check-details-toggle').click();
+    await expect(page.getByTestId('badge-overall')).toHaveAttribute('data-level', 'unbalanced');
+    await expect(page.getByTestId('badge-defense')).toHaveAttribute('data-level', 'far-under');
+    await expect(page.getByTestId('check-hp').locator('[data-verdict]')).toHaveAttribute('data-verdict', 'far-below');
+  });
+
   test('2014: hit point fix, an attack following its score, and an attack moved to another ability', async ({ page }) => {
     await openForEdit(page, iress);
     await page.getByTestId('edit-hp-line').fill('50 (15d8 + 45)');

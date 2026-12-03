@@ -53,6 +53,48 @@
     "n": 144
    }
   },
+  "beyond": {
+   "lines": {
+    "hp": {
+     "low": 0.3333333333333333,
+     "high": 2.5,
+     "unit": "ratio"
+    },
+    "ac": {
+     "points": 8
+    },
+    "atk": {
+     "points": 4
+    },
+    "dc": {
+     "points": 4
+    }
+   },
+   "ruled": true,
+   "min_cr": 1,
+   "measured_extremes": {
+    "hp": {
+     "low": 0.32,
+     "high": 2.36,
+     "unit": "ratio"
+    },
+    "ac": {
+     "low": -7,
+     "high": 6,
+     "unit": "points"
+    },
+    "atk": {
+     "low": -4,
+     "high": 4,
+     "unit": "points"
+    },
+    "dc": {
+     "low": -6,
+     "high": 3,
+     "unit": "points"
+    }
+   }
+  },
   "by_cr": {
    "0": {
     "source": "card",
@@ -746,31 +788,38 @@
   },
   "published": {
    "scored": 298,
-   "with_outside": 144,
-   "with_outside_on_target": 77,
+   "with_outside": 142,
+   "with_outside_on_target": 75,
    "overall": {
-    "on": 219,
+    "on": 217,
     "slightly-under": 22,
     "slightly-over": 30,
     "under": 7,
     "over": 18,
-    "unknown": 2
+    "unknown": 2,
+    "unbalanced": 2
    },
    "defense": {
     "on": 224,
-    "slightly-under": 35,
+    "slightly-under": 34,
     "over": 6,
     "under": 8,
-    "slightly-over": 25
+    "slightly-over": 25,
+    "far-under": 1
    },
    "offense": {
     "on": 189,
     "slightly-over": 43,
-    "slightly-under": 32,
+    "slightly-under": 31,
     "over": 25,
     "under": 7,
-    "unknown": 2
-   }
+    "unknown": 2,
+    "far-under": 1
+   },
+   "unbalanced": [
+    "Quasit (hp far under)",
+    "Tarrasque (dc far under)"
+   ]
   }
  },
  "2024": {
@@ -826,6 +875,48 @@
     "high": 1.43,
     "unit": "ratio",
     "n": 160
+   }
+  },
+  "beyond": {
+   "lines": {
+    "hp": {
+     "low": 0.3333333333333333,
+     "high": 2.5,
+     "unit": "ratio"
+    },
+    "ac": {
+     "points": 8
+    },
+    "atk": {
+     "points": 4
+    },
+    "dc": {
+     "points": 4
+    }
+   },
+   "ruled": true,
+   "min_cr": 1,
+   "measured_extremes": {
+    "hp": {
+     "low": 0.6,
+     "high": 1.89,
+     "unit": "ratio"
+    },
+    "ac": {
+     "low": -8,
+     "high": 6,
+     "unit": "points"
+    },
+    "atk": {
+     "low": -3,
+     "high": 4,
+     "unit": "points"
+    },
+    "dc": {
+     "low": -2,
+     "high": 4,
+     "unit": "points"
+    }
    }
   },
   "by_cr": {
@@ -1543,7 +1634,8 @@
     "under": 4,
     "unknown": 2,
     "over": 3
-   }
+   },
+   "unbalanced": []
   }
  },
  "_meta": {

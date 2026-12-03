@@ -395,8 +395,8 @@ const bandHints = computed(() => {
   try {
     const r = balanceCheck(liveSheet(), { edition: '2024' });
     const show = (st, v) => (st.key === 'atk' ? `+${v}` : String(Math.round(v)));
-    const off = r.stats.filter((st) => st.verdict === 'above' || st.verdict === 'below')
-      .map((st) => `${st.label} ${show(st, st.value)} is well ${st.verdict === 'above' ? 'over' : 'under'} typical (${show(st, st.band.typical)})`);
+    const off = r.stats.filter((st) => /^(far-)?(above|below)$/.test(st.verdict))
+      .map((st) => `${st.label} ${show(st, st.value)} is ${/^far-/.test(st.verdict) ? 'far' : 'well'} ${/above$/.test(st.verdict) ? 'over' : 'under'} typical (${show(st, st.band.typical)})`);
     // an arithmetic finding with a place shows beside it (Part E1); the box keeps only the rest
     return [...off, ...(r.arithmetic ?? []).filter((x) => !x.loc && x.rule !== 'hp-formula').map((x) => x.message)];
   } catch {

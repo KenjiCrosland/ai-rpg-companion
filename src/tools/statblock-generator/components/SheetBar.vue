@@ -72,6 +72,7 @@
           <li v-if="result.source.hpFrom">Hit points: the 2024 card's formula ({{ cardHp }} at CR {{ result.cr }}), because the 2018 card's runs about a third below the published monsters at CR 21 and up.</li>
           <li>How the bar's ends were set: {{ widthText }} That is how far eight in ten published monsters sit from their own CR's typical value, measured across every CR with {{ result.source.richMin }} or more SRD monsters. Attack bonus and save DC count as normal within 2 points. The same ends are used at every CR.</li>
           <li>Damage per round: the best three rounds of a fight, divided by three. Each round is the creature's attacks, a limited ability (a Recharge, a once-a-day breath) or one use of a spell; each use counts once, legendary damage is added to every round, and an area spell or ability counts two targets. Spell damage is each spell's average at its own level, from the SRD; a cantrip grows with the caster's level.</li>
+          <li v-if="result.source.kind && beyondText">Beyond the books: {{ beyondText }}. No published monster at CR 1 or higher is that far from typical, so a sheet past one of these lines reads unbalanced, whatever its other stats. Damage per round is not judged this way yet.</li>
           <li v-if="published">Outside is not wrong: {{ published.with_outside }} of {{ published.scored }} published monsters in this edition have a stat outside typical, and {{ published.with_outside_on_target }} of those read on target overall.</li>
           <li>Advisory only. Your sheet saves either way.</li>
         </ol>
@@ -85,17 +86,18 @@
             <span class="sheet-bar__track" aria-hidden="true">
               <template v-if="st.position != null">
                 <span class="sheet-bar__tick" />
-                <span class="sheet-bar__dot" :class="{ 'sheet-bar__dot--out': isOut(st) }" :style="{ left: `${st.position * 100}%` }" />
+                <span class="sheet-bar__dot" :class="{ 'sheet-bar__dot--out': isOut(st), 'sheet-bar__dot--far': isFar(st) }" :style="{ left: `${st.position * 100}%` }" />
               </template>
             </span>
-            <span class="sheet-bar__offset" :class="{ 'sheet-bar__offset--out': isOut(st), 'sheet-bar__offset--neutral': !st.offset }">{{ offsetText(st) }}</span>
+            <span class="sheet-bar__offset" :class="{ 'sheet-bar__offset--out': isOut(st), 'sheet-bar__offset--far': isFar(st), 'sheet-bar__offset--neutral': !st.offset }"
+              :data-verdict="st.verdict">{{ offsetText(st) }}<span v-if="isFar(st)" class="sheet-bar__offset-note">beyond any published monster at CR 1 or higher</span></span>
             <p v-if="st.key === 'dpr' && damageRounds" class="sheet-bar__working" data-testid="damage-working">
               Best three rounds: {{ damageRounds }}
             </p>
           </li>
         </ul>
         <ul v-if="showBadges" class="sheet-bar__tiles" data-testid="check-badges">
-          <li v-for="b in BADGES" :key="b.key" class="sheet-bar__tile" :class="{ 'sheet-bar__tile--off': b.key === 'overall' && result.badges.overall && result.badges.overall.level !== 'on' }"
+          <li v-for="b in BADGES" :key="b.key" class="sheet-bar__tile" :class="{ 'sheet-bar__tile--off': b.key === 'overall' && result.badges.overall && result.badges.overall.level !== 'on', 'sheet-bar__tile--far': /^far-|^unbalanced$/.test(result.badges[b.key]?.level ?? '') }"
             :data-testid="`badge-${b.key}`" :data-level="result.badges[b.key]?.level ?? 'unknown'">
             <span class="sheet-bar__tile-label">{{ b.label }}</span>
             <span class="sheet-bar__tile-word">{{ badgeWord(b.key) }}</span>
@@ -159,14 +161,21 @@ const damageRounds = computed(() => {
   if (!w || w.rounds.every((r) => r.kind === 'attacks')) return '';
   return w.rounds.map((r) => (r.kind === 'attacks' ? `attacks ${r.value}` : `${r.label} ${r.value}${r.area ? ' (two targets)' : ''}`)).join(' · ');
 });
+const beyondText = computed(() => {
+  const l = result.value.source?.beyond?.lines; if (!l) return '';
+  return `hit points under a third of typical or over ${l.hp.high} times, armor class more than ${l.ac.points} points off, attack bonus or save DC more than ${l.atk.points} off`;
+});
 const cardHp = computed(() => (result.value.cr ? cardTypical('2024', result.value.cr).hp : null));
 const published = computed(() => result.value.source?.published ?? null);
 
 // DEFENSE, OFFENSE, OVERALL (Part B): balanceCheck gives each a level from a closed list; the page only words them
 const BADGES = [{ key: 'defense', label: 'Defense' }, { key: 'offense', label: 'Offense' }, { key: 'overall', label: 'Overall' }];
-const SIDE_WORDS = { on: 'On target', 'slightly-under': 'Slightly under', 'slightly-over': 'Slightly over', under: 'Under', over: 'Over' };
-const OVERALL_WORDS = { on: 'On target', 'slightly-under': 'Runs a little soft', 'slightly-over': 'Runs a little hot', under: 'Runs soft', over: 'Runs hot' };
-const badgeWord = (key) => { const b = result.value.badges?.[key]; return b ? (key === 'overall' ? OVERALL_WORDS : SIDE_WORDS)[b.level] : 'Not enough info yet'; };
+const SIDE_WORDS = { on: 'On target', 'slightly-under': 'Slightly under', 'slightly-over': 'Slightly over', under: 'Under', over: 'Over', 'far-under': 'Far under', 'far-over': 'Far over' };
+const OVERALL_WORDS = { on: 'On target', 'slightly-under': 'Runs a little soft', 'slightly-over': 'Runs a little hot', under: 'Runs soft', over: 'Runs hot', unbalanced: 'Unbalanced' };
+const STAT_WORDS = { hp: 'hit points', ac: 'armor class', atk: 'attack bonus', dc: 'save DC' };
+// zone 3 (2 December): Overall says unbalanced and names the stat furthest out ("Unbalanced: hit points far under")
+const overallWord = (b) => (b.level === 'unbalanced' ? `Unbalanced: ${STAT_WORDS[b.stat]} far ${b.direction}` : OVERALL_WORDS[b.level]);
+const badgeWord = (key) => { const b = result.value.badges?.[key]; return b ? (key === 'overall' ? overallWord(b) : SIDE_WORDS[b.level]) : 'Not enough info yet'; };
 const showBadges = computed(() => !!result.value.source && !result.value.unflagged);
 const anyOut = computed(() => result.value.stats.some((st) => isOut(st)));
 
@@ -199,13 +208,14 @@ const checkLine = computed(() => {
   const parts = [];
   if (r.counts.arithmetic > 0) parts.push(plural(r.counts.arithmetic, 'arithmetic error', 'arithmetic errors'));
   if (r.unflagged) parts.push('not flagged at CR 0');
-  else parts.push(r.badges.overall ? OVERALL_WORDS[r.badges.overall.level].toLowerCase() : 'not enough info yet');
+  else parts.push(r.badges.overall ? overallWord(r.badges.overall).toLowerCase() : 'not enough info yet');
   return `Balance at CR ${r.cr}: ${parts.join('; ')}`;
 });
 
 const show = (s, v) => (s.key === 'atk' ? `+${v}` : String(Math.round(v))); // a median of three-round averages is not a whole number
 const valueText = (s) => (s.verdict === 'none' || s.value == null ? '—' : show(s, s.value));
-const isOut = (s) => !result.value.unflagged && (s.verdict === 'above' || s.verdict === 'below');
+const isFar = (s) => s.verdict === 'far-below' || s.verdict === 'far-above';
+const isOut = (s) => !result.value.unflagged && (s.verdict === 'above' || s.verdict === 'below' || isFar(s));
 // the brief's words: "4% under", "1 over", "on typical"; outside the band, "well under (38%)"
 const offsetText = (s) => {
   if (s.verdict === 'none') return 'None on this sheet';
@@ -213,7 +223,7 @@ const offsetText = (s) => {
   const { amount, unit, direction } = s.offset;
   if (direction === 'at') return 'On typical';
   const gap = `${amount}${unit === 'percent' ? '%' : ''}`;
-  return isOut(s) ? `Well ${direction} (${gap})` : `${gap} ${direction}`;
+  return isFar(s) ? `Far ${direction} (${gap})` : isOut(s) ? `Well ${direction} (${gap})` : `${gap} ${direction}`;
 };
 // The arithmetic rules by what they check (closed: the eight rule ids balanceCheck reports).
 const FACT_LABEL = { 'hp-formula': 'Hit points', 'damage-dice': 'Damage', pb: 'Proficiency bonus', xp: 'XP', saves: 'Saving throws', initiative: 'Initiative', 'spell-dc-ability': 'Spell save DC', 'save-dc-unsupported': 'Save DC' };
@@ -290,6 +300,7 @@ a.sheet-bar__menu-item { color: var(--color-action-hover); }
 .sheet-bar__tiles { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .sheet-bar__tile { display: flex; flex-direction: column; gap: 0.2rem; padding: 1rem 1.4rem; border-radius: var(--par-radius-md); background: var(--par-color-verdict-neutral-bg); }
 .sheet-bar__tile--off { background: var(--par-color-verdict-off-bg); color: var(--par-color-verdict-off-text); }
+.sheet-bar__tile--far { background: var(--par-color-verdict-far-bg); color: var(--par-color-verdict-far-text); }
 .sheet-bar__tile-label { font-size: 1.3rem; color: inherit; opacity: 0.85; }
 .sheet-bar__tile-word { font-size: 1.7rem; font-weight: 600; }
 @media (max-width: 600px) { .sheet-bar__tiles { grid-template-columns: 1fr; } }
@@ -317,8 +328,11 @@ a.sheet-bar__menu-item { color: var(--color-action-hover); }
   background: var(--color-action-rest); box-shadow: 0 0 0 2px var(--par-color-surface-card);
 }
 .sheet-bar__dot--out { background: var(--par-color-verdict-off-text); }
+.sheet-bar__dot--far { background: var(--par-color-verdict-far-text); }
 .sheet-bar__offset { line-height: 1.3; }
 .sheet-bar__offset--out { color: var(--par-color-verdict-off-text); font-weight: 600; }
+.sheet-bar__offset--far { color: var(--par-color-verdict-far-text); }
+.sheet-bar__offset-note { display: block; font-size: 1.25rem; font-weight: 400; font-style: italic; }
 .sheet-bar__offset--neutral { color: var(--par-color-text-secondary); }
 .sheet-bar__typical { color: var(--par-color-text-secondary); white-space: nowrap; }
 .sheet-bar__term {

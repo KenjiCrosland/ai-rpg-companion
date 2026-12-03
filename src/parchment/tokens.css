@@ -73,6 +73,10 @@
   --par-color-verdict-off-bg:      #efe6c6;
   --par-color-verdict-off-text:    #6e5418;
   --par-color-verdict-neutral-bg:  #e8e2d4;
+  /* Zone 3, "beyond the books" (2 December): a stat further out than any published monster. A muted brick red, so it
+     reads as more serious than the amber off-band tint, and is not the destructive red that means delete. */
+  --par-color-verdict-far-bg:      #f1ddd6;
+  --par-color-verdict-far-text:    #8a3424;
   /* Color: callout (light) — a softer tint between the lifted surface and
      the full callout tan. For chrome "content metadata" surfaces that
      need more containment than a lifted card but should stay quieter than

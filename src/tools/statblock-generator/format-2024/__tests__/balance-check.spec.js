@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import EXPECTED from '@/data/expected-values.json';
 import { balanceCheck, ARITHMETIC_RULES, positionOf, offsetOf } from '../balance-check.mjs';
-import { buildExpectedValues, bandFor, readMonster, judge, scoreOf, levelOf, CR_KEYS, RICH_MIN, STATS, LEGENDARY_DAMAGE } from '../expected-values.mjs';
+import { buildExpectedValues, bandFor, readMonster, judge, scoreOf, levelOf, beyondOf, CR_KEYS, RICH_MIN, STATS, LEGENDARY_DAMAGE } from '../expected-values.mjs';
 import { lintStatblock } from '../lint.mjs';
 import { PRINT_2014, PRINT_2014_RAW } from '../../reskin/print-2014.mjs';
 
@@ -208,15 +208,59 @@ describe('a caster whose damage reads far under', () => {
     const r24 = balanceCheck(print2024.find((m) => m.name === 'Mage'), { edition: '2024' });
     expect(r24.badges.overall.level).toBe('on');
   });
-  test('one stat far out (beyond twice its band) sets its side alone: a CR 10 sheet with 22 hit points reads defense under and overall soft', () => {
-    const T = EXPECTED['2014']; const t = T.by_cr['10'].typical; const b = (k) => bandFor(k, t[k], T.widths[k]);
-    const j = judge({ hp: 22, ac: b('ac').high, atk: t.atk, dc: null, dpr: t.dpr, legendary: false }, T, '10');
+  test('one stat far out (beyond twice its band, short of zone 3) sets its side alone: 70 hit points at 2024 CR 10', () => {
+    const T = EXPECTED['2024']; const t = T.by_cr['10'].typical; const b = (k) => bandFor(k, t[k], T.widths[k]);
+    const j = judge({ hp: 70, ac: b('ac').high, atk: t.atk, dc: null, dpr: t.dpr, legendary: false }, T, '10');
+    expect(j.stats.find((x) => x.key === 'hp')).toMatchObject({ verdict: 'below' }); // 70 of 165 is above a third: not zone 3
     expect(j.stats.find((x) => x.key === 'hp').score).toBeLessThan(-2);
     expect(j.badges.defense.level).toBe('under');
     expect(j.badges.overall.level).toBe('under');
     // a stat just outside its band does not take over: it is averaged, as before
     const near = judge({ hp: Math.floor(b('hp').low) - 1, ac: b('ac').high, atk: t.atk, dc: null, dpr: t.dpr, legendary: false }, T, '10');
     expect(near.badges.defense.level).toBe('on');
+  });
+});
+
+describe('zone 3, "beyond the books" (the owner, 2 December)', () => {
+  test('the lines, by value: just inside is not zone 3, just past is, both directions', () => {
+    const t = 105;
+    expect([beyondOf('hp', 35, t), beyondOf('hp', 34, t)]).toEqual([null, 'far-below']); // a third of 105 is 35
+    expect([beyondOf('hp', 262, t), beyondOf('hp', 263, t)]).toEqual([null, 'far-above']); // two and a half times is 262.5
+    expect([beyondOf('ac', 23, 15), beyondOf('ac', 24, 15), beyondOf('ac', 7, 15), beyondOf('ac', 6, 15)]).toEqual([null, 'far-above', null, 'far-below']);
+    for (const k of ['atk', 'dc']) expect([beyondOf(k, 11, 7), beyondOf(k, 12, 7), beyondOf(k, 3, 7), beyondOf(k, 2, 7)]).toEqual([null, 'far-above', null, 'far-below']);
+  });
+  const T24 = EXPECTED['2024']; const T14 = EXPECTED['2014'];
+  const typicalAt = (T, cr) => ({ ...T.by_cr[cr].typical, legendary: false });
+  test('the limits: damage per round is never zone 3; below CR 1 nothing is; CR 0 still flags nothing', () => {
+    const v = typicalAt(T24, '5');
+    expect(judge({ ...v, dpr: v.dpr * 10 }, T24, '5').stats.find((x) => x.key === 'dpr').verdict).toBe('above');
+    expect(judge({ ...v, dpr: v.dpr / 10 }, T24, '5').badges.overall.level).not.toBe('unbalanced');
+    const half = typicalAt(T24, '1/2');
+    expect(judge({ ...half, hp: Math.round(half.hp * 0.15) }, T24, '1/2').stats.find((x) => x.key === 'hp').verdict).toBe('below');
+    expect(judge({ ...typicalAt(T24, '0'), hp: 1 }, T24, '0').badges.overall).toBeNull();
+  });
+  test('one zone 3 stat makes Overall unbalanced and names it, however good the other side is', () => {
+    const v = typicalAt(T24, '5'); const b = (k) => bandFor(k, v[k], T24.widths[k]);
+    const j = judge({ ...v, hp: 20, atk: b('atk').high, dc: b('dc').high, dpr: b('dpr').high }, T24, '5');
+    expect(j.badges.defense).toMatchObject({ level: 'far-under', stat: 'hp' });
+    expect(j.badges.overall).toMatchObject({ level: 'unbalanced', stat: 'hp', direction: 'under' });
+    expect(j.badges.offense.level).toBe('over'); // the other side keeps its own reading
+  });
+  test('with zone 3 stats on both sides, Overall names the one furthest out in band widths', () => {
+    const v = typicalAt(T24, '5');
+    const j = judge({ ...v, hp: 34, atk: v.atk + 9 }, T24, '5'); // hit points just past the line; attack 9 over, 4.5 band widths
+    expect(j.badges.defense.level).toBe('far-under');
+    expect(j.badges.offense.level).toBe('far-over');
+    expect(j.badges.overall).toMatchObject({ level: 'unbalanced', stat: 'atk', direction: 'over' });
+  });
+  test('the owner\'s ladder: a 2014 CR 10 sheet (typical 150 hit points, armor class 2 over, the rest typical)', () => {
+    const v = { ...typicalAt(T14, '10'), ac: T14.by_cr['10'].typical.ac + 2 };
+    const read = (hp) => { const j = judge({ ...v, hp }, T14, '10'); return [hp, j.badges.defense.level, j.badges.overall.level]; };
+    expect([75, 55, 40, 22].map(read)).toEqual([[75, 'on', 'on'], [55, 'slightly-under', 'on'], [40, 'far-under', 'unbalanced'], [22, 'far-under', 'unbalanced']]);
+  });
+  test.each([['2024', []], ['2014', ['Quasit (hp far under)', 'Tarrasque (dc far under)']]])('%s: the published monsters in zone 3, stored and pinned', (ed, names) => {
+    expect(EXPECTED[ed].published.unbalanced).toEqual(names);
+    expect(EXPECTED[ed].beyond.measured_extremes.hp.low).toBeGreaterThan(0);
   });
 });
 

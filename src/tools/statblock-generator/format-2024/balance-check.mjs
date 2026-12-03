@@ -107,14 +107,15 @@ export function balanceCheck(sheet, { edition = null } = {}) {
     } catch { arithmetic = null; }
   }
   const counts = {
-    below: stats.filter((s) => s.verdict === 'below').length,
-    above: stats.filter((s) => s.verdict === 'above').length,
+    below: stats.filter((s) => s.verdict === 'below' || s.verdict === 'far-below').length,
+    above: stats.filter((s) => s.verdict === 'above' || s.verdict === 'far-above').length,
+    beyond: stats.filter((s) => s.verdict === 'far-below' || s.verdict === 'far-above').length,
     unknown: stats.filter((s) => s.verdict === 'unknown').length,
     none: stats.filter((s) => s.verdict === 'none').length,
     arithmetic: arithmetic ? arithmetic.length : null,
   };
   // where typical came from, for the page's one-line source and its "how we arrived at these numbers"
-  const source = entry ? { kind: entry.source, n: entry.n, monsters: entry.monsters, richMin: RICH_MIN, widths: table.widths, hpFrom: entry.hp_from ?? null, published: table.published } : null;
+  const source = entry ? { kind: entry.source, n: entry.n, monsters: entry.monsters, richMin: RICH_MIN, widths: table.widths, beyond: table.beyond ?? null, hpFrom: entry.hp_from ?? null, published: table.published } : null;
   // the rounds that made the damage figure, for the page to show its working when spells or limited abilities count
   const damageWorking = dmg ? { rounds: dmg.rounds.map((r) => ({ ...r, value: Math.round(r.value) })), spells: dmg.spells } : null;
   return { edition: ed, cr, source, stats, arithmetic, counts, badges: j.badges, unflagged: j.unflagged ? entry.unflagged : null, damageWorking };
