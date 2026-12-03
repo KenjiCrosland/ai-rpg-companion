@@ -190,6 +190,12 @@ re-record. Do them here, or name in the report why one was left.
 3. **The sheet records each attack's ability** (Part F, 7b): the field `ability`.
 4. **Known limit to look at:** a 2014 save DC at CR 21 and up reads high on published monsters, because their highest
    DC is a legendary action's.
+5. **A Multiattack that names two or more different attacks is priced as the best one, times the count** (`sustainedOf`:
+   "one Bite and two Claws" reads as three Bites). 65 of 329 SRD monsters in 2024 and 89 of 327 in 2014 (measured
+   3 December). Price each named attack at its own damage and count. The page tags those rows "counted at Bite's
+   damage" until this lands (`plans/HANDOFF-edit-mode-feedback-2026-12-03.md`, finding 5).
+6. **The FAQ** (`wordpress/rpg-companion-statblock-generator.php`, about line 358) says damage per round "comes from
+   the Dungeon Master's Guide's damage bands". Make it say what this order makes true.
 
 ## 8. Tests
 
