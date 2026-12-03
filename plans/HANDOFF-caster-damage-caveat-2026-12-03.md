@@ -1,7 +1,8 @@
 # Work order: a caster's damage reads under, with a caveat (Fable to Opus, 3 December)
 
 **The owner said go ("Go with a", 3 December).** Small, page only: no generation number changes, and both forties must
-replay exactly. Do this before `HANDOFF-generator-to-the-cards-2026-12-02.md`.
+replay exactly. Do this after `HANDOFF-unsaved-edit-guard-2026-12-03.md` and before
+`HANDOFF-generator-to-the-cards-2026-12-02.md`.
 
 ## 1. Why
 

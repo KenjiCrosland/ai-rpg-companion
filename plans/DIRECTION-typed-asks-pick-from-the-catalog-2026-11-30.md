@@ -252,8 +252,9 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   CR 1 or higher crosses them. Round two is done too (report:
   `scripts/smoke-evidence/HANDOFF-edit-mode-round-two-report-2026-12-03.md`): the strip is one row of labelled cells,
   the full check a table with the verdict first, no number field takes a negative, and CR can be changed while editing
-  (proficiency, XP, saves, skills, attack bonuses and save DCs follow; a toast says what moved). Two work orders are
-  open: first the small `plans/HANDOFF-caster-damage-caveat-2026-12-03.md` (a caster's damage reads under with a
+  (proficiency, XP, saves, skills, attack bonuses and save DCs follow; a toast says what moved). Three work orders are
+  open: first `plans/HANDOFF-unsaved-edit-guard-2026-12-03.md` (a bug: selecting another sheet while editing lets Save
+  overwrite it), then the small `plans/HANDOFF-caster-damage-caveat-2026-12-03.md` (a caster's damage reads under with a
   "spells not counted" caveat, not "not enough info"), then `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` (the generator builds to those cards; both forties re-recorded;
   section 7d holds the parked items; item 5, the Multiattack, now has a measurement in that report's section 8).
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
