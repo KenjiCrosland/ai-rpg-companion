@@ -27,7 +27,9 @@
                 </div>
                 <div :class="propertyLineClass" v-else>
                     <h4>Armor Class</h4>
-                    <input v-model="editedMonster.armor_class" />
+                    <input ref="acInput" v-model="editedMonster.armor_class" aria-label="Armor Class" />
+                    <span v-if="editStat('ac')" class="edit-fieldline" :class="`edit-fieldline--${toneOf(editStat('ac'), !!editCheck?.unflagged)}`"
+                        :data-testid="`field-line-ac`" :data-verdict="editStat('ac').verdict"><ParTooltip v-if="isOut(editStat('ac'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="edit-fieldline__term">{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</template></span>
                 </div>
                 <div :class="propertyLineClass" v-if="!isEditing">
                     <h4>Hit Points: </h4>
@@ -35,7 +37,9 @@
                 </div>
                 <div :class="propertyLineClass" v-else>
                     <h4>Hit Points: </h4>
-                    <input v-model="editedMonster.hit_points" data-testid="edit-hp-line" aria-label="Hit Points" />
+                    <input ref="hpInput" v-model="editedMonster.hit_points" data-testid="edit-hp-line" aria-label="Hit Points" />
+                    <span v-if="editStat('hp')" class="edit-fieldline" :class="`edit-fieldline--${toneOf(editStat('hp'), !!editCheck?.unflagged)}`"
+                        :data-testid="`field-line-hp`" :data-verdict="editStat('hp').verdict"><ParTooltip v-if="isOut(editStat('hp'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="edit-fieldline__term">{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</template></span>
                 </div>
                 <div v-if="isEditing && hpFinding" class="edit-inline" data-testid="hp-finding">
                     <p class="edit-inline__msg">{{ hpFinding.message }}</p>
@@ -173,6 +177,12 @@
                         <p v-for="f in findingsFor('Traits', ability)" :key="f.message" class="edit-inline edit-inline__msg"
                             :data-testid="`entry-finding-Traits-${index}`">{{ f.message }}
                             <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="ability.description = fixDamageAverages(ability.description)">Set to {{ f.expected }}</button></p>
+                        <p v-if="rowTags('Traits', ability).length" class="edit-tags" :data-testid="`row-tags-Traits-${index}`">
+                            <template v-for="t in rowTags('Traits', ability)" :key="t.kind">
+                                <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="edit-tag edit-tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
+                                <span v-else class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
+                            </template>
+                        </p>
                     </li>
                     <button class="add-button" @click="addAbility">+ Add Ability</button>
                 </div>
@@ -197,6 +207,17 @@
                     </li>
                 </div>
                 <div v-if="isEditing && !loadingActions" class="ability-forms">
+                    <!-- the stats read off the action rows, on the section that feeds them (3 December) -->
+                    <div ref="actionsLine" tabindex="-1" class="edit-actions-line" data-testid="actions-line">
+                        <template v-if="editedActions.some((e) => String(e.description ?? '').trim())">
+                            <p v-for="st in actionStats" :key="st.key" class="edit-actions-line__stat" :class="`edit-fieldline--${toneOf(st, !!editCheck?.unflagged)}`"
+                                :data-testid="`actions-line-${st.key}`" :data-verdict="st.verdict">
+                                {{ st.label }} {{ st.value == null ? '' : show(st, st.value) }} · {{ fieldLine(st, !!editCheck?.unflagged) }}
+                            </p>
+                            <p v-if="damageRounds" class="edit-actions-line__rounds">Best three rounds: {{ damageRounds }}</p>
+                        </template>
+                        <p v-else class="edit-actions-line__stat edit-fieldline--neutral">Attack bonus, save DC and damage: not enough info yet</p>
+                    </div>
                     <ParButton class="regenerate-button" size="small" :full-width="true" variant="secondary"
                         v-if="isEditing" @click="generateActions()">{{ editedActions.length
                             > 0 ?
@@ -225,6 +246,12 @@
                         <p v-for="f in findingsFor('Actions', action)" :key="f.message" class="edit-inline edit-inline__msg"
                             :data-testid="`entry-finding-Actions-${index}`">{{ f.message }}
                             <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="action.description = fixDamageAverages(action.description)">Set to {{ f.expected }}</button></p>
+                        <p v-if="rowTags('Actions', action).length" class="edit-tags" :data-testid="`row-tags-Actions-${index}`">
+                            <template v-for="t in rowTags('Actions', action)" :key="t.kind">
+                                <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="edit-tag edit-tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
+                                <span v-else class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
+                            </template>
+                        </p>
                     </li>
                 </div>
                 <div v-if="loadingActions">
@@ -284,6 +311,12 @@
                                 <p v-for="f in findingsFor('Legendary Actions', action)" :key="f.message" class="edit-inline edit-inline__msg"
                                     :data-testid="`entry-finding-Legendary Actions-${index}`">{{ f.message }}
                                     <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="action.description = fixDamageAverages(action.description)">Set to {{ f.expected }}</button></p>
+                                <p v-if="rowTags('Legendary Actions', action).length" class="edit-tags" :data-testid="`row-tags-Legendary Actions-${index}`">
+                                    <template v-for="t in rowTags('Legendary Actions', action)" :key="t.kind">
+                                        <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="edit-tag edit-tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
+                                        <span v-else class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
+                                    </template>
+                                </p>
                             </li>
                             <button class="add-button" @click="addLegendaryAction">+ Add Legendary Action</button>
                         </div>
@@ -347,7 +380,7 @@
 </template>
 
 <script setup>
-import { ParButton } from "@/parchment";
+import { ParButton, ParTooltip } from "@/parchment";
 import { logger } from "@/util/logger.mjs";
 import { ref, computed, defineProps, onMounted, onBeforeUnmount, watch } from 'vue';
 import CardFooterAction from './CardFooterAction.vue';
@@ -368,6 +401,7 @@ import { generateGptResponse, isDegradedMode } from "@/util/ai-client.mjs";
 import { rerollEntry, rerollSection, fromLegacyModel } from "@/tools/statblock-generator/format-2024/generate.mjs";
 import { balanceCheck } from "@/tools/statblock-generator/format-2024/balance-check.mjs";
 import { hpFixes, inferAbilities, relinkText, parseHpLine, formatHpLine, fixDamageAverages, placeOf2014, clampScore, ABILITIES } from "@/tools/statblock-generator/format-2024/edit-help.mjs";
+import { show, isOut, toneOf, fieldLine, tagText, tagsAt } from "@/tools/statblock-generator/components/balance-words.mjs";
 import StatblockSkeletonPtOne from './StatblockSkeletonPtOne.vue';
 import StatblockSkeletonPtTwo from './StatblockSkeletonPtTwo.vue';
 import StatblockAbilitiesSkeleton from './skeletons/StatblockAbilitiesSkeleton.vue';
@@ -418,7 +452,7 @@ const props = defineProps({
 
 const widthStyle = computed(() => props.width === 0 ? 'width: auto' : `max-width: ${props.width}px; width: 100%`);
 const createNpcButtonText = computed(() => props.linkedNpcsCount > 0 ? 'Create another NPC' : 'Create NPC');
-const emit = defineEmits(['update-monster', 'move-to-folder', 'use-in-encounter', 'create-npc', 'delete', 'can-switch-columns', 'toggle-export', 'toggle-regenerate']);
+const emit = defineEmits(['update-monster', 'move-to-folder', 'use-in-encounter', 'create-npc', 'delete', 'can-switch-columns', 'toggle-export', 'toggle-regenerate', 'live-check']);
 
 const containerRef = ref(null);
 const containerWidth = ref(850);
@@ -533,6 +567,29 @@ const editCheck = computed(() => {
 });
 const scoreOf = (ability) => clampScore(editedAttributes.value.find((x) => x.stat === ability)?.base ?? 10);
 const hpFinding = computed(() => editCheck.value?.arithmetic?.find((f) => f.rule === 'hp-formula') ?? null);
+// ---------------------------------------------------------------- the balance check while editing (3 December)
+// One live result for the page (the strip and the full check read it), and the card's own lines worded from it.
+watch(editCheck, (r) => emit('live-check', r), { immediate: true });
+const editStat = (key) => editCheck.value?.stats?.find((st) => st.key === key) ?? null;
+const actionStats = computed(() => ['atk', 'dc', 'dpr'].map(editStat).filter(Boolean));
+const damageRounds = computed(() => {
+    const w = editCheck.value?.damageWorking;
+    // shown when a spell or a limited ability is among the three, as in the full check; three attack rounds say nothing new
+    return w?.rounds?.length && !w.rounds.every((r) => r.kind === 'attacks') ? w.rounds.map((r) => (r.kind === 'attacks' ? `attacks ${r.value}` : `${r.label} ${r.value}${r.area ? ' (two targets)' : ''}`)).join(', ') : '';
+});
+const reassure = computed(() => {
+    const n = editCheck.value?.source?.srd;
+    return n ? `SRD monsters do this too: ${n.with_outside} of ${n.scored} have a stat outside typical, and ${n.with_outside_on_target} of those read on target overall.` : '';
+});
+const rowTags = (group, row) => tagsAt(editCheck.value, placeOf2014(group, row));
+const acInput = ref(null); const hpInput = ref(null); const actionsLine = ref(null);
+function focusStat(key) {
+    if (!isEditing.value) return;
+    const el = key === 'ac' ? acInput.value : key === 'hp' ? hpInput.value : actionsLine.value;
+    if (!el) return;
+    el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    el.focus?.({ preventScroll: true });
+}
 const hpFix = computed(() => {
     if (!hpFinding.value) return null;
     const line = parseHpLine(editedMonster.value.hit_points);
@@ -583,7 +640,7 @@ watch(() => editedAttributes.value.map((x) => x.base).join(','), () => {
 });
 
 // the sheet bar's Edit calls this (Release 1, Part C); the card keeps its own edit state
-defineExpose({ startEdit: () => enterEditMode(), saveEdit: () => saveChanges(), isEditing });
+defineExpose({ startEdit: () => enterEditMode(), saveEdit: () => saveChanges(), isEditing, focusStat: (key) => focusStat(key) });
 const enterEditMode = () => {
     // the rows are copied, so a working field (or a cancelled edit) never touches the saved monster's own rows
     editedAbilities.value = editedAbilities.value.map((e) => ({ ...e }));
@@ -949,6 +1006,19 @@ textarea {
     color: var(--par-color-text);
 }
 .edit-inline__note { font-style: italic; color: var(--par-color-text-secondary); }
+/* the balance check beside the fields (3 December): quiet inside the band, tinted outside, far beyond the books */
+.edit-fieldline { display: block; margin: 0.2rem 0 0.4rem; font-size: 1.25rem; font-style: italic; }
+.edit-fieldline--quiet, .edit-fieldline--neutral { color: var(--par-color-text-secondary); }
+.edit-fieldline--off { color: var(--par-color-verdict-off-text); font-weight: 600; }
+.edit-fieldline--far { color: var(--par-color-verdict-far-text); font-weight: 600; }
+.edit-fieldline__term { padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 0.3rem; }
+.edit-actions-line { break-inside: avoid; margin: 0 0 0.8rem; padding: 0.6rem 0.8rem; border-radius: var(--par-radius-sm); background: var(--par-color-surface); font-size: 1.3rem; list-style: none; }
+.edit-actions-line:focus { outline: 2px solid var(--color-action-rest); outline-offset: 2px; }
+.edit-actions-line__stat { margin: 0.1rem 0; }
+.edit-actions-line__rounds { margin: 0.3rem 0 0; font-style: italic; color: var(--par-color-text-secondary); }
+.edit-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0.6rem; list-style: none; }
+.edit-tag { padding: 0.1rem 0.6rem; border-radius: var(--par-radius-sm); font: inherit; font-size: 1.2rem; border: 0; background: var(--par-color-verdict-neutral-bg); color: var(--par-color-text); }
+.edit-tag--muted { background: none; color: var(--par-color-text-secondary); text-decoration: underline dotted; cursor: help; }
 /* a row whose numbers just followed its ability score flashes once (the owner, 2 December) */
 .edit-flash { animation: edit-flash 1.2s ease-out; }
 @keyframes edit-flash { from { background-color: var(--par-color-verdict-off-bg); } to { background-color: transparent; } }

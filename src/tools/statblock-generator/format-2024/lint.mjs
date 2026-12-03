@@ -347,6 +347,16 @@ export const ATTACK_BONUS_RX = /Attack(?: Roll)?:\*{0,2}\s*\+(\d+)/g;
 // the dc-band rule as well as to the balance check.
 export const SAVE_DC_RXS = [/Saving Throw\*?:?\*?\s*DC\s+(\d+)/gi, /DC\s+(\d+)\s+\w+ saving throw/gi];
 export const maxAttackBonusOf = (monster) => maxExtracted(monster, ATTACK_BONUS_RX);
+/**
+ * THE ROWS BEHIND A NUMBER (3 December: the page tags the row that sets a stat). The value the readers above report,
+ * with every row that holds it in sheet order, each as `{ section, entry }` (the row's name: the form lint findings
+ * use). Ties are the normal case (two or more attack rows share the highest bonus on 71 of 329 SRD monsters in 2024).
+ */
+const rowsHolding = (monster, value, rxs) => (value == null ? [] : entriesOf(monster)
+  .filter(({ entry }) => rxs.some((re) => [...String(entry.text ?? '').matchAll(re)].some((m) => Number(m[1]) === value)))
+  .map(({ section, entry }) => ({ section, entry: entry.name })));
+export const attackBonusRowsOf = (monster) => { const value = maxAttackBonusOf(monster); return { value, rows: rowsHolding(monster, value, [ATTACK_BONUS_RX]) }; };
+export const saveDcRowsOf = (monster) => { const dcs = saveDcsOf(monster); const value = dcs.length ? Math.max(...dcs) : null; return { value, rows: rowsHolding(monster, value, SAVE_DC_RXS) }; };
 export const saveDcsOf = (monster) => {
   const out = [];
   for (const re of SAVE_DC_RXS) for (const { entry } of entriesOf(monster)) for (const m of String(entry.text ?? '').matchAll(re)) out.push(Number(m[1]));

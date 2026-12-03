@@ -16,7 +16,8 @@
  */
 import EXPECTED from '@/data/expected-values.json';
 import { RICH_MIN, RATIO_STATS, judge, hasLegendary, damageOf } from './expected-values.mjs';
-import { lintStatblock, maxAttackBonusOf, saveDcsOf } from './lint.mjs';
+import { lintStatblock, maxAttackBonusOf, saveDcsOf, attackBonusRowsOf, saveDcRowsOf } from './lint.mjs';
+import { damagePartsOf } from './spell-damage.mjs';
 import { fromLegacyModel } from './generate.mjs';
 
 /** the linter's rules that are arithmetic: a total against its dice, a bonus against its table, a DC against its stats */
@@ -115,8 +116,20 @@ export function balanceCheck(sheet, { edition = null } = {}) {
     arithmetic: arithmetic ? arithmetic.length : null,
   };
   // where typical came from, for the page's one-line source and its "how we arrived at these numbers"
-  const source = entry ? { kind: entry.source, n: entry.n, monsters: entry.monsters, richMin: RICH_MIN, widths: table.widths, beyond: table.beyond ?? null, hpFrom: entry.hp_from ?? null, published: table.published } : null;
+  const source = entry ? { kind: entry.source, n: entry.n, monsters: entry.monsters, richMin: RICH_MIN, widths: table.widths, beyond: table.beyond ?? null, hpFrom: entry.hp_from ?? null, srd: table.srd } : null;
   // the rounds that made the damage figure, for the page to show its working when spells or limited abilities count
-  const damageWorking = dmg ? { rounds: dmg.rounds.map((r) => ({ ...r, value: Math.round(r.value) })), spells: dmg.spells } : null;
-  return { edition: ed, cr, source, stats, arithmetic, counts, badges: j.badges, unflagged: j.unflagged ? entry.unflagged : null, damageWorking };
+  const damageWorking = dmg ? { rounds: dmg.rounds.map(({ label, value, area, kind, rows }) => ({ label, value: Math.round(value), area, kind, rows })), spells: dmg.spells } : null;
+  // WHICH ROW EACH NUMBER CAME FROM (3 December): the readers say it, the page never works it out. Each row's tags:
+  // sets-atk / sets-dc on the first row holding the value (with how many others tie), and its part in the damage.
+  const rowTags = [];
+  const tagRow = (loc, tag) => { if (!loc?.entry) return; const at = rowTags.find((x) => x.loc.section === loc.section && x.loc.entry === loc.entry); if (at) at.tags.push(tag); else rowTags.push({ loc, tags: [tag] }); };
+  if (model) {
+    const atk = attackBonusRowsOf(model); const dc = saveDcRowsOf(model);
+    stats.find((s) => s.key === 'atk').rows = atk.rows;
+    stats.find((s) => s.key === 'dc').rows = dc.rows;
+    if (atk.rows.length) tagRow(atk.rows[0], { kind: 'sets-atk', others: atk.rows.length - 1 });
+    if (dc.rows.length) tagRow(dc.rows[0], { kind: 'sets-dc', others: dc.rows.length - 1 });
+    if (dmg?.best) for (const p of damagePartsOf(model, dmg.best)) tagRow(p.loc, { kind: p.part, ...p.detail });
+  }
+  return { edition: ed, cr, source, stats, arithmetic, counts, badges: j.badges, unflagged: j.unflagged ? entry.unflagged : null, damageWorking, rowTags };
 }

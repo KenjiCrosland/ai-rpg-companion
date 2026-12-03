@@ -56,18 +56,21 @@
   "beyond": {
    "lines": {
     "hp": {
-     "low": 0.3333333333333333,
+     "low": 0.3,
      "high": 2.5,
      "unit": "ratio"
     },
     "ac": {
-     "points": 8
+     "under": 8,
+     "over": 8
     },
     "atk": {
-     "points": 4
+     "under": 4,
+     "over": 4
     },
     "dc": {
-     "points": 4
+     "under": 6,
+     "over": 4
     }
    },
    "ruled": true,
@@ -786,40 +789,35 @@
     }
    }
   },
-  "published": {
+  "srd": {
+   "count": 327,
    "scored": 298,
-   "with_outside": 142,
-   "with_outside_on_target": 75,
+   "with_outside": 144,
+   "with_outside_on_target": 77,
    "overall": {
-    "on": 217,
+    "on": 219,
     "slightly-under": 22,
     "slightly-over": 30,
     "under": 7,
     "over": 18,
-    "unknown": 2,
-    "unbalanced": 2
+    "unknown": 2
    },
    "defense": {
     "on": 224,
-    "slightly-under": 34,
+    "slightly-under": 35,
     "over": 6,
     "under": 8,
-    "slightly-over": 25,
-    "far-under": 1
+    "slightly-over": 25
    },
    "offense": {
     "on": 189,
     "slightly-over": 43,
-    "slightly-under": 31,
+    "slightly-under": 32,
     "over": 25,
     "under": 7,
-    "unknown": 2,
-    "far-under": 1
+    "unknown": 2
    },
-   "unbalanced": [
-    "Quasit (hp far under)",
-    "Tarrasque (dc far under)"
-   ]
+   "unbalanced": []
   }
  },
  "2024": {
@@ -880,18 +878,21 @@
   "beyond": {
    "lines": {
     "hp": {
-     "low": 0.3333333333333333,
+     "low": 0.3,
      "high": 2.5,
      "unit": "ratio"
     },
     "ac": {
-     "points": 8
+     "under": 8,
+     "over": 8
     },
     "atk": {
-     "points": 4
+     "under": 4,
+     "over": 4
     },
     "dc": {
-     "points": 4
+     "under": 6,
+     "over": 4
     }
    },
    "ruled": true,
@@ -1608,7 +1609,8 @@
     }
    }
   },
-  "published": {
+  "srd": {
+   "count": 329,
    "scored": 301,
    "with_outside": 112,
    "with_outside_on_target": 78,

@@ -42,14 +42,19 @@ export const LEGENDARY_DAMAGE = 1.25;
  * at CR 1 and up; averaging stops and Overall reads "unbalanced". Ruled from the measured extremes (stored beside them in
  * the data file). Never for damage per round (the read still misreads a few published monsters), never below CR 1.
  */
-export const BEYOND = { hp: { low: 1 / 3, high: 2.5, unit: 'ratio' }, ac: { points: 8 }, atk: { points: 4 }, dc: { points: 4 } };
+//
+// MOVED 3 December (the owner's decision 1) so the page's sentence "beyond any SRD monster at CR 1 or higher" is true:
+// a third of typical hit points caught the 2014 Quasit (32%), and 4 under on save DC caught the 2014 Tarrasque (6 under).
+// Hit points now under 30%; save DC more than 6 under, still more than 4 over. No SRD monster at CR 1 or higher is past
+// any line in either edition (a test holds it).
+export const BEYOND = { hp: { low: 0.3, high: 2.5, unit: 'ratio' }, ac: { under: 8, over: 8 }, atk: { under: 4, over: 4 }, dc: { under: 6, over: 4 } };
 export const BEYOND_MIN_CR = 1;
 /** a stat's zone 3 direction against its typical, or null */
 export function beyondOf(key, value, typical) {
   const line = BEYOND[key];
   if (!line || value == null || typical == null) return null;
   if (line.unit === 'ratio') return value < typical * line.low ? 'far-below' : value > typical * line.high ? 'far-above' : null;
-  return value - typical < -line.points ? 'far-below' : value - typical > line.points ? 'far-above' : null;
+  return value - typical < -line.under ? 'far-below' : value - typical > line.over ? 'far-above' : null;
 }
 /** the widths the owner ruled instead of the measured ones (2 December) */
 export const RULED_WIDTH = { atk: { low: -2, high: 2 }, dc: { low: -2, high: 2 } };
@@ -111,7 +116,7 @@ export const readMonster = (m, type, edition = '2024') => {
  */
 export function damageOf(m, edition = '2024') {
   const b = bestThreeRounds(m, edition);
-  return { dpr: b.dpr, rounds: b.rounds, spells: b.spells, spellsUnpriced: b.spells && !b.pricedSpells };
+  return { dpr: b.dpr, rounds: b.rounds, spells: b.spells, spellsUnpriced: b.spells && !b.pricedSpells, best: b };
 }
 /** a row named Spellcasting: a caster's damage is partly in spells the damage read only partly prices */
 export const hasSpellcasting = (m) => Object.values(m?.sections ?? {}).some((es) => (es ?? []).some((e) => /^Spellcasting/i.test(e?.name ?? '')));
@@ -166,7 +171,8 @@ function editionTable(edition, monsters) {
   // page uses, for the line under the badges
   const scored = monsters.filter((m) => m.cr && m.cr !== '0').map((m) => judge(m, table, m.cr));
   const outside = scored.filter((j) => j.stats.some((x) => x.verdict === 'above' || x.verdict === 'below'));
-  table.published = {
+  table.srd = {
+    count: monsters.length, // every SRD monster in the edition, beasts included: the tooltip's number
     scored: scored.length,
     with_outside: outside.length,
     with_outside_on_target: outside.filter((j) => j.badges.overall?.level === 'on').length,

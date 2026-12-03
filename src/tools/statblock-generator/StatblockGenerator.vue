@@ -1,7 +1,18 @@
 <template>
   <GeneratorLayout :premium="premium" :show-footer="false">
     <template #sidebar>
-      <div class="sidebar-content parchment">
+      <!-- WHILE EDITING, THE FULL CHECK TAKES THE LIBRARY'S PLACE (the owner's decision 2, 3 December): the sidebar is
+           already 400 px wide and pinned, so the check sits beside the sheet on every laptop, never above it. -->
+      <div v-if="checkInSidebar" class="sidebar-content parchment sidebar-check" data-testid="sidebar-check">
+        <div class="sidebar-check__head">
+          <h2 class="sidebar-check__title">Balance check</h2>
+          <button type="button" class="sidebar-check__close" data-testid="sidebar-check-close" @click="setPanelOpen(false)">Back to library</button>
+        </div>
+        <div class="sidebar-scroll sidebar-check__body">
+          <BalanceDetails :result="liveCheck" editing narrow id-base="side-panel" @jump="jumpTo" />
+        </div>
+      </div>
+      <div v-else class="sidebar-content parchment">
         <div class="sidebar-scroll">
           <ParAccordionGroup>
             <ParAccordion
@@ -59,7 +70,16 @@
       </div>
     </template>
 
-    <div class="generator-container">
+    <div class="generator-container" ref="sheetColumn">
+      <!-- a phone: the full check opens in a layer over the sheet, below the strip, closed with one action -->
+      <div v-if="layerOpen && cardEditing && liveCheck" class="check-layer" role="dialog" aria-modal="true" aria-label="Balance check" data-testid="check-layer"
+        @keydown.esc="closeLayer">
+        <div class="check-layer__head">
+          <h2 class="sidebar-check__title">Balance check</h2>
+          <button ref="layerClose" type="button" class="sidebar-check__close" data-testid="check-layer-close" @click="closeLayer">Close</button>
+        </div>
+        <BalanceDetails :result="liveCheck" editing narrow id-base="layer" @jump="jumpTo" />
+      </div>
       <div class="landing-wrapper" v-if="!monster && !loadingPart1 && !loadingPart2">
         <!-- ZONE 1: Hero header (lapis editorial register, matches the Item
              Generator) -->
@@ -194,9 +214,10 @@
             <template v-else>The {{ languageNote }} translation didn't go through this time, so this one is in English.</template>
           </div>
           <SheetBar v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
-            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp" />
+            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
+            :live="liveCheck" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
-          <Statblock ref="cardRef" :loadingPart1="loadingPart1"
+          <Statblock ref="cardRef" :loadingPart1="loadingPart1" @live-check="liveCheck = $event"
             :width="850" :loadingPart2="loadingPart2" :monster="monster" :columns="userColumnsPreference" :premium="premium"
             :linked-npcs-count="linkedNPCs.length" @update-monster="updateMonster"
             @move-to-folder="showFolderMover = !showFolderMover" @use-in-encounter="useInEncounter" @create-npc="createNPC"
@@ -214,7 +235,8 @@
             Translation is available on 2024-format blocks only, so this 2014 block is in English.
           </div>
           <SheetBar v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
-            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp" />
+            @use-in-encounter="useInEncounter" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
+            :live="liveCheck" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
           <!-- Staged loading (owner ask, 2026-07-30): the assembled draft
                renders read-only while the audit/fix ladder polishes it;
@@ -222,7 +244,7 @@
           <div v-if="loadingPart1 && generationDraft" class="sb24-draft-revising">
             <Statblock2024 :monster="generationDraft" :readonly="true" :columns="userColumnsPreference" :width="850" />
           </div>
-          <Statblock2024 v-else ref="cardRef"
+          <Statblock2024 v-else ref="cardRef" @live-check="liveCheck = $event"
             :monster="monster" :columns="userColumnsPreference" :width="850" :loading="loadingPart1"
             :chassis-preview="generationChassis"
             :premium="premium" @update-monster="updateMonster"
@@ -349,6 +371,7 @@ import SidebarFooter from '@/components/SidebarFooter.vue';
 import VersionBadge from '@/components/VersionBadge.vue';
 import PatreonCallout from '@/components/PatreonCallout.vue';
 import SheetBar from './components/SheetBar.vue';
+import BalanceDetails from './components/BalanceDetails.vue';
 import { patreonTiersUrl } from '@/util/patreon-urls.mjs';
 import { generateGptResponse, isDegradedMode } from "@/util/ai-client.mjs";
 import { CdrLink, CdrList, IconDownload, IconUpload } from "@rei/cedar";
@@ -487,6 +510,41 @@ async function refreshQuota() {
 }
 const cardRef = ref(null);
 const cardEditing = computed(() => !!cardRef.value?.isEditing);
+// ONE LIVE RESULT WHILE EDITING (3 December): the card computes the check on its edit copy and hands it here; the strip,
+// the side panel and the card's own lines all read it, so the bar never shows the saved sheet's verdict mid-edit.
+const liveCheck = ref(null);
+watch(cardEditing, (on) => { if (!on) { liveCheck.value = null; layerOpen.value = false; } });
+// the full check beside the sheet: open by default while editing, a closed choice remembered for the session
+const PANEL_KEY = 'statblock-check-panel';
+const readPanel = () => { try { return sessionStorage.getItem(PANEL_KEY) !== 'closed'; } catch { return true; } };
+const panelOpen = ref(readPanel());
+function setPanelOpen(open) {
+  panelOpen.value = open;
+  try { sessionStorage.setItem(PANEL_KEY, open ? 'open' : 'closed'); } catch { /* private window: the choice lasts this page */ }
+}
+const isPhone = computed(() => windowWidth.value <= 768);
+const checkInSidebar = computed(() => cardEditing.value && panelOpen.value && !isPhone.value && !!liveCheck.value);
+// the phone layer: remembers where the GM was and puts them back
+const layerOpen = ref(false);
+const layerClose = ref(null);
+const sheetColumn = ref(null);
+let layerReturn = null;
+function onStripDetails() {
+  if (!isPhone.value) { setPanelOpen(!panelOpen.value); return; }
+  layerReturn = { scroll: sheetColumn.value?.scrollTop ?? 0, focus: document.activeElement };
+  layerOpen.value = true;
+  nextTick(() => layerClose.value?.focus());
+}
+function closeLayer() {
+  layerOpen.value = false;
+  const back = layerReturn; layerReturn = null;
+  nextTick(() => { if (sheetColumn.value && back) sheetColumn.value.scrollTop = back.scroll; back?.focus?.focus?.(); });
+}
+// a stat in the strip or the full check: scroll to its field or section and put focus there
+function jumpTo(key) {
+  if (layerOpen.value) { layerOpen.value = false; layerReturn = null; }
+  nextTick(() => cardRef.value?.focusStat?.(key));
+}
 function openImportHelp() {
   showExports.value = true;
   nextTick(() => document.getElementById('statblock-export-help')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
@@ -2141,6 +2199,20 @@ async function saveGeneratedMonster(finalMonster) {
 @import '@rei/cdr-tokens/dist/scss/cdr-tokens.scss';
 
 
+/* the full check in the library's place while editing (3 December) */
+.sidebar-check__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--par-color-divider); }
+.sidebar-check__title { margin: 0; font-size: 1.8rem; color: var(--par-color-title); }
+.sidebar-check__close {
+  min-height: 44px; padding: 0 0.8rem; background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: 1.4rem; color: var(--color-action-hover); text-decoration: underline;
+}
+.sidebar-check__body { padding: 1.2rem 1.6rem; }
+.check-layer {
+  position: fixed; left: 0; right: 0; bottom: 0; top: 14rem; z-index: 1002; overflow-y: auto;
+  padding: 1.2rem 1.6rem; background: var(--par-color-surface-card); border-top: 1px solid var(--par-color-border-strong);
+  box-shadow: 0 -6px 18px rgba(60, 40, 20, 0.16);
+}
+.check-layer__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
 .sidebar-content {
   flex: 1;
   overflow: hidden;

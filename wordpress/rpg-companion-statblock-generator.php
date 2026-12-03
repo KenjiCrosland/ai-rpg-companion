@@ -329,7 +329,7 @@ function rpg_statblock_seo_content() {
           Class, hit points, attack bonuses, save DCs, and damage all derive
           from the Challenge Rating you pick, on curves calibrated against
           every monster in the 5e SRD. The abilities come from a library of
-          shapes written against the official monsters of each kind: an
+          shapes written against the SRD monsters of each kind: an
           ambusher, a charger, a grappler, a binder, a tomb warden. Each shape
           is scaled to your CR and fitted to your concept. The AI names the
           creature, writes its lore, and proposes a signature ability that the
@@ -355,7 +355,7 @@ function rpg_statblock_seo_content() {
 
         <p>
           Challenge Rating sets the baselines. AC, hit points, attack bonus,
-          and save DC each follow a curve fitted to the official monsters, and
+          and save DC each follow a curve fitted to the SRD monsters, and
           total damage per round comes from the Dungeon Master's Guide's
           damage bands. A multiattack splits that budget across its attacks,
           an area effect gets about half of it, and a once-per-fight nova can

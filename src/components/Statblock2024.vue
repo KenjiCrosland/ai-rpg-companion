@@ -35,16 +35,20 @@
             <!-- {{ ' ' }} defeats Vue's whitespace condensing between the
                  label element and the value (same trick as the entries). -->
             <span><strong>{{ L.ac }}</strong>{{ ' ' }}<template v-if="!isEditing">{{ monster.ac }}</template>
-              <input v-else v-model.number="edited.ac" type="number"
+              <input v-else ref="acInput" v-model.number="edited.ac" type="number"
                 class="sb24-edit__input sb24-edit__input--num" data-testid="edit-ac" aria-label="Armor Class" />
+              <span v-if="isEditing && editStat('ac')" class="sb24-edit__fieldline" :class="`sb24-edit__fieldline--${toneOf(editStat('ac'), !!editCheck?.unflagged)}`"
+                :data-testid="`field-line-ac`" :data-verdict="editStat('ac').verdict"><ParTooltip v-if="isOut(editStat('ac'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="sb24-edit__fieldline-term">{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</template></span>
             </span>
             <span><strong>{{ L.initiative }}</strong> {{ signed(displayInitiativeBonus) }} ({{ 10 + displayInitiativeBonus }})</span>
           </p>
           <p class="sb24-line"><strong>{{ L.hp }}</strong>{{ ' ' }}<template v-if="!isEditing">{{ monster.hp }}<template v-if="monster.hp_formula"> ({{ monster.hp_formula }})</template></template>
             <template v-else>
-              <input v-model.number="edited.hp" type="number"
+              <input ref="hpInput" v-model.number="edited.hp" type="number"
                 class="sb24-edit__input sb24-edit__input--num" aria-label="Hit Points" />
               (<input v-model="edited.hp_formula" class="sb24-edit__input sb24-edit__input--short" aria-label="HP formula" />)
+              <span v-if="isEditing && editStat('hp')" class="sb24-edit__fieldline" :class="`sb24-edit__fieldline--${toneOf(editStat('hp'), !!editCheck?.unflagged)}`"
+                :data-testid="`field-line-hp`" :data-verdict="editStat('hp').verdict"><ParTooltip v-if="isOut(editStat('hp'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="sb24-edit__fieldline-term">{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</template></span>
             </template>
           </p>
           <div v-if="isEditing && hpFinding" class="sb24-edit__inline" data-testid="hp-finding">
@@ -101,9 +105,10 @@
           </template>
         </div>
 
-        <div v-if="isEditing && bandHints.length" class="sb24-edit__hints" data-testid="band-hints">
-          <p class="sb24-edit__hints-title">Compared with what is typical at this CR. Advisory only; your sheet saves either way:</p>
-          <p v-for="hint in bandHints" :key="hint" class="sb24-edit__hint">{{ hint }}</p>
+        <!-- the hint list is retired (3 December): each stat's line sits beside its field or on the Actions section. An
+             arithmetic finding with no place of its own still shows, here. -->
+        <div v-if="isEditing && unplacedFindings.length" class="sb24-edit__hints" data-testid="unplaced-findings">
+          <p v-for="f in unplacedFindings" :key="f" class="sb24-edit__hint">{{ f }}</p>
         </div>
 
         <section v-for="section in visibleSections" :key="section.name" class="sb24-section">
@@ -139,6 +144,17 @@
                 {{ rerollingSections.has(section.name) ? '…' : 'Re-roll all' }}
               </button>
             </div>
+            <!-- the stats read off the action rows, on the section that feeds them (3 December) -->
+            <div v-if="section.name === 'Actions'" ref="actionsLine" tabindex="-1" class="sb24-edit__actions-line" data-testid="actions-line">
+              <template v-if="actionsHaveRows">
+                <p v-for="st in actionStats" :key="st.key" class="sb24-edit__actions-stat" :class="`sb24-edit__fieldline--${toneOf(st, !!editCheck?.unflagged)}`"
+                  :data-testid="`actions-line-${st.key}`" :data-verdict="st.verdict">
+                  {{ st.label }} {{ st.value == null ? '' : show(st, st.value) }} · {{ fieldLine(st, !!editCheck?.unflagged) }}
+                </p>
+                <p v-if="damageRounds" class="sb24-edit__actions-rounds">Best three rounds: {{ damageRounds }}</p>
+              </template>
+              <p v-else class="sb24-edit__actions-stat sb24-edit__fieldline--neutral">Attack bonus, save DC and damage: not enough info yet</p>
+            </div>
             <div v-for="(entry, i) in edited.sections[section.name]" :key="i" class="sb24-edit__entry">
               <div class="sb24-edit__entry-bar">
                 <input v-model="entry.name" class="sb24-edit__input sb24-edit__input--entry-name" />
@@ -164,6 +180,12 @@
               <p v-for="f in findingsFor(section.name, entry)" :key="f.message" class="sb24-edit__inline sb24-edit__inline-msg"
                 :data-testid="`entry-finding-${section.name}-${i}`">{{ f.message }}
                 <button v-if="f.rule === 'damage-dice'" type="button" class="sb24-edit__btn" @click="entry.text = fixDamageAverages(entry.text)">Set to {{ f.expected }}</button></p>
+              <p v-if="rowTags(section.name, entry).length" class="sb24-edit__tags" :data-testid="`row-tags-${section.name}-${i}`">
+                <template v-for="t in rowTags(section.name, entry)" :key="t.kind">
+                  <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="sb24-edit__tag sb24-edit__tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
+                  <span v-else class="sb24-edit__tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
+                </template>
+              </p>
             </div>
             <button class="sb24-edit__btn sb24-edit__add" @click="addEntry(section.name)">+ Add to {{ section.name }}</button>
           </template>
@@ -221,6 +243,8 @@ import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
 import { rerollEntry, rerollSection } from '@/tools/statblock-generator/format-2024/generate.mjs';
 import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
 import { hpFixes, inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES } from '@/tools/statblock-generator/format-2024/edit-help.mjs';
+import { ParTooltip } from '@/parchment';
+import { show, isOut, toneOf, fieldLine, tagText, tagsAt } from '@/tools/statblock-generator/components/balance-words.mjs';
 
 // A ROW NAME THAT ENDS IN ITS OWN PUNCTUATION TAKES NO FULL STOP (forty #4, #33).
 // The card hard-coded `{{ name }}.` and shipped "Who Swings?." — `render.mjs` has
@@ -241,7 +265,7 @@ const L = computed(() => labelsFor(props.monster?.language));
 
 const emit = defineEmits([
   'update-monster', 'move-to-folder', 'use-in-encounter', 'create-npc', 'delete',
-  'can-switch-columns', 'toggle-export', 'toggle-regenerate',
+  'can-switch-columns', 'toggle-export', 'toggle-regenerate', 'live-check',
 ]);
 
 const SECTION_ORDER = ['Traits', 'Actions', 'Bonus Actions', 'Reactions', 'Legendary Actions'];
@@ -385,30 +409,39 @@ function saveEdit() {
   edited.value = null;
 }
 
-// Engine band hints on the live edit copy — advisory only.
-// THE EDIT-MODE HINTS READ THE SAME CHECK AS THE SHEET BAR (Release 1, Part A, point 6). The linter's own bands
-// flag 194 of 329 official monsters, so the page shows one verdict: the published middle 80% for this CR, live as
-// values change, plus any arithmetic error. Advisory only.
-const bandHints = computed(() => {
-  const m = edited.value;
-  if (!isEditing.value || !m || m.cr == null) return [];
-  try {
-    const r = balanceCheck(liveSheet(), { edition: '2024' });
-    const show = (st, v) => (st.key === 'atk' ? `+${v}` : String(Math.round(v)));
-    const off = r.stats.filter((st) => /^(far-)?(above|below)$/.test(st.verdict))
-      .map((st) => `${st.label} ${show(st, st.value)} is ${/^far-/.test(st.verdict) ? 'far' : 'well'} ${/above$/.test(st.verdict) ? 'over' : 'under'} typical (${show(st, st.band.typical)})`);
-    // an arithmetic finding with a place shows beside it (Part E1); the box keeps only the rest
-    return [...off, ...(r.arithmetic ?? []).filter((x) => !x.loc && x.rule !== 'hp-formula').map((x) => x.message)];
-  } catch {
-    return [];
-  }
+// ---------------------------------------------------------------- the balance check while editing (3 December)
+// One live result for the whole page: the card hands it up (the strip and the full check read it) and words its own
+// lines from it. The hint list it replaces sat above the form, far from the number that changed.
+const editStat = (key) => editCheck.value?.stats?.find((st) => st.key === key) ?? null;
+const actionStats = computed(() => ['atk', 'dc', 'dpr'].map(editStat).filter(Boolean));
+const actionsHaveRows = computed(() => (edited.value?.sections?.Actions ?? []).some((e) => String(e.text ?? '').trim()));
+const damageRounds = computed(() => {
+  const w = editCheck.value?.damageWorking;
+  // shown when a spell or a limited ability is among the three, as in the full check; three attack rounds say nothing new
+  return w?.rounds?.length && !w.rounds.every((r) => r.kind === 'attacks') ? w.rounds.map((r) => (r.kind === 'attacks' ? `attacks ${r.value}` : `${r.label} ${r.value}${r.area ? ' (two targets)' : ''}`)).join(', ') : '';
 });
+const reassure = computed(() => {
+  const n = editCheck.value?.source?.srd;
+  return n ? `SRD monsters do this too: ${n.with_outside} of ${n.scored} have a stat outside typical, and ${n.with_outside_on_target} of those read on target overall.` : '';
+});
+const unplacedFindings = computed(() => (editCheck.value?.arithmetic ?? []).filter((x) => !x.loc && x.rule !== 'hp-formula').map((x) => x.message));
+const rowTags = (section, entry) => tagsAt(editCheck.value, { section, entry: entry.name });
+// a jump from the strip or the full check: the field, or the Actions line for the stats read off the rows
+const acInput = ref(null); const hpInput = ref(null); const actionsLine = ref(null);
+function focusStat(key) {
+  if (!isEditing.value) return;
+  const el = key === 'ac' ? acInput.value : key === 'hp' ? hpInput.value : (Array.isArray(actionsLine.value) ? actionsLine.value[0] : actionsLine.value);
+  if (!el) return;
+  el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  el.focus?.({ preventScroll: true });
+}
 
 // ---------------------------------------------------------------- edit mode helps (Part E; edit-help.mjs)
 const editCheck = computed(() => {
   if (!isEditing.value || !edited.value) return null;
   try { return balanceCheck(liveSheet(), { edition: '2024' }); } catch { return null; }
 });
+watch(editCheck, (r) => emit('live-check', r), { immediate: true });
 const hpFinding = computed(() => editCheck.value?.arithmetic?.find((f) => f.rule === 'hp-formula') ?? null);
 const hpFix = computed(() => (hpFinding.value
   ? hpFixes({ hp: edited.value.hp, formula: edited.value.hp_formula, conMod: modOf(Number(edited.value.stats?.CON) || 10) })
@@ -557,7 +590,7 @@ onBeforeUnmount(() => {
 
 // the sheet bar's Edit calls this; the card keeps its own edit state (Release 1, Part C). Declared last, after
 // `isEditing` and `startEdit` exist.
-defineExpose({ startEdit, saveEdit, isEditing });
+defineExpose({ startEdit, saveEdit, isEditing, focusStat });
 </script>
 
 <style scoped lang="scss">
@@ -854,6 +887,20 @@ defineExpose({ startEdit, saveEdit, isEditing });
   color: var(--par-color-text);
 }
 .sb24-edit__inline-note { font-style: italic; color: var(--par-color-text-secondary); }
+/* the balance check beside the fields (3 December): quiet inside the band, tinted outside, far beyond the books */
+.sb24-edit__fieldline { display: inline-block; margin-left: 0.6rem; font-size: 1.25rem; font-style: italic; }
+.sb24-edit__fieldline--quiet, .sb24-edit__fieldline--neutral { color: var(--par-color-text-secondary); }
+.sb24-edit__fieldline--off { color: var(--par-color-verdict-off-text); font-weight: 600; }
+.sb24-edit__fieldline--far { color: var(--par-color-verdict-far-text); font-weight: 600; }
+.sb24-edit__fieldline-term { padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 0.3rem; }
+.sb24-edit__actions-line { break-inside: avoid; margin: 0 0 0.8rem; padding: 0.6rem 0.8rem; border-radius: var(--par-radius-sm); background: var(--par-color-surface); font-size: 1.3rem; }
+.sb24-edit__actions-line:focus { outline: 2px solid var(--color-action-rest); outline-offset: 2px; }
+.sb24-edit__actions-stat { margin: 0.1rem 0; }
+.sb24-edit__actions-rounds { margin: 0.3rem 0 0; font-style: italic; color: var(--par-color-text-secondary); }
+.sb24-edit__tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0.6rem; }
+.sb24-edit__tag { padding: 0.1rem 0.6rem; border-radius: var(--par-radius-sm); font: inherit; font-size: 1.2rem; border: 0; background: var(--par-color-verdict-neutral-bg); color: var(--par-color-text); }
+.sb24-edit__tag--muted { background: none; color: var(--par-color-text-secondary); text-decoration: underline dotted; cursor: help; }
+
 /* a row whose numbers just followed its ability score flashes once (the owner, 2 December) */
 .edit-flash { animation: edit-flash 1.2s ease-out; }
 @keyframes edit-flash { from { background-color: var(--par-color-verdict-off-bg); } to { background-color: transparent; } }

@@ -149,15 +149,19 @@ describe('Statblock2024', () => {
       expect(saved.initiative_score).toBe(12);
     });
 
-    // THE HINTS READ THE BALANCE CHECK (Release 1, Part A): the official Aboleth sits inside the published middle
-    // 80% at CR 10 on all four stats, so it shows none; an AC no published CR 10 monster has does show, live.
-    test('band hints follow the published check, update as values change, and do not block saving', async () => {
+    // THE CHECK SITS BESIDE THE FIELD (3 December): the line beside armor class follows the live check as the value
+    // changes, the card hands that one result up for the strip, and a verdict never blocks saving.
+    test('the line beside armor class follows the live check, the card hands the result up, and it does not block saving', async () => {
       const wrapper = await enterEdit(engineMonster());
-      expect(wrapper.find('[data-testid="band-hints"]').exists()).toBe(false);
+      const before = wrapper.find('[data-testid="field-line-ac"]').attributes('data-verdict');
       await wrapper.find('[data-testid="edit-ac"]').setValue(25);
-      expect(wrapper.findAll('[data-testid="band-hints"] .sb24-edit__hint')).toHaveLength(1); // the AC alone
+      expect(before).not.toBe('above');
+      expect(['above', 'far-above']).toContain(wrapper.find('[data-testid="field-line-ac"]').attributes('data-verdict'));
+      const live = wrapper.emitted('live-check').at(-1)[0];
+      expect(live.stats.find((x) => x.key === 'ac').value).toBe(25); // the strip reads this one result
       await wrapper.find('[data-testid="save-edit"]').trigger('click');
-      expect(wrapper.emitted('update-monster')[0][0].ac).toBe(25); // a hint, not a block
+      expect(wrapper.emitted('update-monster')[0][0].ac).toBe(25); // a verdict, not a block
+      expect(wrapper.emitted('live-check').at(-1)[0]).toBeNull(); // editing over: the bar reads the saved sheet again
     });
 
     test('entries can be edited, added, and removed', async () => {

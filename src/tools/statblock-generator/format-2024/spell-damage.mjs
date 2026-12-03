@@ -14,7 +14,7 @@
  * of SRD facts. A name the table does not hold is listed back, never guessed.
  */
 import SPELLS from '@/data/spell-damage.json';
-import { allRows, sustainedOf, novasOf } from '../reskin/damage-read.mjs';
+import { allRows, sustainedOf, novasOf, attackRowsOf } from '../reskin/damage-read.mjs';
 
 export const FIGHT_ROUNDS = 3;
 const NOVA_USES = { 'Recharge 4-6': 2, 'Recharge 5-6': 1, 'Recharge 6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 };
@@ -80,11 +80,22 @@ export function spellUses(text, edition, casterLevel) {
 export function bestThreeRounds(m, edition = '2024') {
   const s = sustainedOf(m);
   const legendary = s.legendary?.avg ?? 0;
+  const at = (r) => (r ? { section: r.sec, entry: r.e?.name } : null);
+  // each round carries the rows behind it and their amounts, which add up to the round's value (3 December)
+  const leg = legendary ? [{ loc: at(s.legendary), part: 'legendary', amount: legendary }] : [];
+  const attackRows = [
+    ...(s.used ? [{ loc: at(s.used), part: 'priced', amount: s.used.avg * s.attacks }] : []),
+    ...(s.rayRow ? [{ loc: at(s.rayRow), part: 'rays', amount: s.rays }] : []),
+    ...s.auraRows.map((r, i) => ({ loc: at(r), part: 'aura', amount: i === 0 ? s.aura : 0 })),
+    ...(s.replaceRow && s.replaceAoE ? [{ loc: at(s.replaceRow), part: 'replace', amount: s.replaceAoE }] : []),
+    ...leg,
+  ];
   const pool = [];
-  for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: 'attacks', value: s.sustained, kind: 'attacks' });
+  for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: 'attacks', value: s.sustained, kind: 'attacks', rows: attackRows });
   for (const n of novasOf(m)) {
     const k = Math.min(FIGHT_ROUNDS, NOVA_USES[n.gate] ?? 1);
-    for (let i = 0; i < k; i += 1) pool.push({ label: n.name, value: n.avg * (n.area ? 2 : 1) + legendary, area: !!n.area, kind: 'ability' });
+    const value = n.avg * (n.area ? 2 : 1);
+    for (let i = 0; i < k; i += 1) pool.push({ label: n.name, value: value + legendary, area: !!n.area, kind: 'ability', rows: [{ loc: at(n), part: 'ability', amount: value }, ...leg] });
   }
   const row = allRows(m).find(({ e }) => /^Spellcasting/i.test(e.name ?? ''));
   let unpriced = []; let pricedSpells = 0;
@@ -92,8 +103,53 @@ export function bestThreeRounds(m, edition = '2024') {
     const level = Number(ordinal.exec(row.e.text ?? '')?.[1]) || Math.max(1, Math.round(Number(m.cr) || 1));
     const sp = spellUses(row.e.text, edition, level);
     unpriced = sp.unpriced; pricedSpells = sp.uses.length;
-    for (const u of sp.uses) for (let i = 0; i < Math.min(FIGHT_ROUNDS, u.uses); i += 1) pool.push({ label: u.name, value: u.avg * (u.area ? 2 : 1) + legendary, area: u.area, kind: 'spell' });
+    for (const u of sp.uses) for (let i = 0; i < Math.min(FIGHT_ROUNDS, u.uses); i += 1) pool.push({ label: u.name, value: u.avg * (u.area ? 2 : 1) + legendary, area: u.area, kind: 'spell', rows: [{ loc: at(row), part: 'spell', amount: u.avg * (u.area ? 2 : 1) }, ...leg] });
   }
   const rounds = pool.sort((a, b) => b.value - a.value).slice(0, FIGHT_ROUNDS);
-  return { dpr: rounds.reduce((a, r) => a + r.value, 0) / FIGHT_ROUNDS, rounds, spells: !!row, pricedSpells, unpriced };
+  return { dpr: rounds.reduce((a, r) => a + r.value, 0) / FIGHT_ROUNDS, rounds, spells: !!row, pricedSpells, unpriced, sustained: s, candidates: pool };
+}
+
+/**
+ * EACH ROW'S PART IN THE DAMAGE FIGURE (3 December: the page tags the rows on the Actions section). Read off the rounds
+ * the read chose and the rows it priced; the component never works it out. A row a reader counts is never "not counted".
+ *   multiattack — the routine; priced — the attack the routine was priced on; named — another attack the Multiattack
+ *   names, counted at the priced row's damage (the read's shortcut, 65 SRD monsters in 2024; the generator order fixes
+ *   it); rays / aura / replace — the read's additions to an attacks round; ability — a limited ability in the best three;
+ *   spells — the Spellcasting row, with the spells counted; legendary — added to every round;
+ *   not-counted — a row with damage dice the best three does not use, with the reason.
+ * @returns [{ loc: { section, entry }, part, detail }]
+ */
+export function damagePartsOf(m, best) {
+  const out = []; const seen = new Set();
+  const key = (loc) => `${loc.section}\u0000${loc.entry}`;
+  const add = (loc, part, detail = {}) => { if (!loc?.entry || seen.has(key(loc))) return; seen.add(key(loc)); out.push({ loc, part, detail }); };
+  const s = best.sustained;
+  const attackRounds = best.rounds.filter((r) => r.kind === 'attacks').length;
+  const routine = s.sustained - (s.legendary?.avg ?? 0);
+  if (attackRounds) {
+    if (s.multiRow) add({ section: s.multiRow.sec, entry: s.multiRow.e.name }, 'multiattack', { perRound: routine, rounds: attackRounds });
+    if (s.used) add({ section: s.used.sec, entry: s.used.e.name }, 'priced', { perRound: s.used.avg * s.attacks, each: s.used.avg, count: s.attacks, rounds: attackRounds });
+    for (const r of s.named ?? []) add({ section: r.sec, entry: r.e.name }, 'named', { pricedAs: s.used?.name ?? null });
+    if (s.rayRow) add({ section: s.rayRow.sec, entry: s.rayRow.e.name }, 'rays', { perRound: s.rays, rounds: attackRounds });
+    for (const r of s.auraRows ?? []) add({ section: r.sec, entry: r.e.name }, 'aura', { rounds: attackRounds });
+    if (s.replaceRow) add({ section: s.replaceRow.sec, entry: s.replaceRow.e.name }, 'replace', { perRound: s.replaceAoE, rounds: attackRounds });
+  }
+  if (s.legendary?.avg) add({ section: s.legendary.sec, entry: s.legendary.e.name }, 'legendary', { perRound: s.legendary.avg });
+  const counted = new Map();
+  for (const r of best.rounds) for (const x of r.rows ?? []) if (x.part === 'ability' || x.part === 'spell') {
+    const k = key(x.loc); const c = counted.get(k) ?? { loc: x.loc, part: x.part, rounds: 0, values: [] };
+    c.rounds += 1; c.values.push({ label: r.label, value: x.amount }); counted.set(k, c);
+  }
+  for (const c of counted.values()) add(c.loc, c.part === 'spell' ? 'spells' : 'ability', { rounds: c.rounds, values: c.values });
+  // what remains with damage dice is not counted, with the reason
+  for (const [section, es] of Object.entries(m.sections ?? {})) for (const e of es ?? []) {
+    if (!/\d+\s*\(\d+d\d+/.test(e.text ?? '')) continue;
+    const loc = { section, entry: e.name };
+    if (seen.has(key(loc))) continue;
+    const candidate = best.candidates.some((r) => (r.rows ?? []).some((x) => x.loc && key(x.loc) === key(loc)));
+    // an attack the routine was not priced on: the read took the strongest attack instead
+    const attack = attackRowsOf(m).some((r) => r.sec === section && r.e === e);
+    add(loc, 'not-counted', { reason: candidate ? 'weaker' : attack ? 'weaker-attack' : 'unpriced' });
+  }
+  return out;
 }

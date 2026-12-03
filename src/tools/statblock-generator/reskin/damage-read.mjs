@@ -79,6 +79,7 @@ export function sustainedOf(m) {
   const rows = attackRowsOf(m);
   const multi = (m.sections?.Actions ?? []).find((e) => /^Multiattack/.test(e.name ?? ''));
   let attacks = 1; let used = rows.slice().sort((a, b) => b.avg - a.avg)[0] ?? null;
+  let namedRows = []; // the attack rows the Multiattack names (returned, 3 December: the page tags them)
   if (multi) {
     // `Number('five') ?? 1` is NaN: ?? only catches null/undefined, so a count word the
     // table lacked read as NaN attacks and the Hydra's offense read 1/4 beside bands "ok"
@@ -86,6 +87,7 @@ export function sustainedOf(m) {
     const n = /makes (\w+)/i.exec(multi.text)?.[1]; const nn = WORDS[n?.toLowerCase()] ?? Number(n); attacks = Number.isFinite(nn) ? nn : 1;
     const named = rows.filter((r) => new RegExp(`\\b${esc(r.name)}s?\\b`, 'i').test(multi.text)); // 2014 writes "one with its bite and two with its claws"
     if (named.length) used = named.slice().sort((a, b) => b.avg - a.avg)[0];
+    namedRows = named;
   }
   // an AT-WILL ray table fires three rays a round at random: three times the table's mean damage (print's Beholder; the orb at 13, rerun 2026-10-03)
   const rayRow = allRows(m).find(({ e }) => /fires three rays/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? ''));
@@ -94,7 +96,8 @@ export function sustainedOf(m) {
   // A PASSIVE DAMAGE AURA IS SUSTAINED DAMAGE (critic A8, 2026-10-18): Widow Alderkin's
   // "Trailing Cold" dealt 13 (3d8) to anyone starting its turn adjacent, no save, at CR 3,
   // and this read it as zero because it is not an attack row. It fires once a round.
-  const aura = allRows(m).filter(({ e }) => !/Attack Roll/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? '') && /\b(?:starts|ends) its turn within|enters (?:the|a) [^.]{0,40}for the first time|moves within \d+ feet/i.test(e.text ?? ''))
+  const auraRows = allRows(m).filter(({ e }) => !/Attack Roll/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? '') && /\b(?:starts|ends) its turn within|enters (?:the|a) [^.]{0,40}for the first time|moves within \d+ feet/i.test(e.text ?? ''));
+  const aura = auraRows
     .map(({ e }) => (String(e.text).match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0)).reduce((a, b) => a + b, 0);
   // AN AT-WILL AREA ROW INSIDE THE MULTIATTACK IS NOT FREE (critic's release ruling, 2026-11-09).
   // The Multiattack's "It can replace one attack with a use of X" lets a GM trade one attack for
@@ -108,6 +111,7 @@ export function sustainedOf(m) {
   // print's 24 at-will "replace one attack with X" rows across 329 blocks, **0** are an area
   // effect whose damage reaches the attack they replace — print puts area damage behind a
   // Recharge and keeps its at-will replace rows as control (Prone, Frightened, a grapple).
+  let replaceRow = null; // the at-will area row the Multiattack lets replace an attack, when it counts (returned, 3 December)
   const replaceAoE = (() => {
     const multi = allRows(m).find(({ e }) => /^Multiattack/.test(e.name ?? ''));
     if (!multi) return 0;
@@ -120,7 +124,8 @@ export function sustainedOf(m) {
       if (!/\b(?:Cone|Line|Emanation|Sphere|Cube|Cylinder)\b|each creature (?:within|in)/i.test(t)) continue;
       const dmg = (t.match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0);
       // it REPLACES one attack, so only the excess over that attack is new damage, doubled for a second target
-      worst = Math.max(worst, Math.max(0, dmg * 2 - (used?.avg ?? 0)));
+      const extra = Math.max(0, dmg * 2 - (used?.avg ?? 0));
+      if (extra > worst) { worst = extra; replaceRow = row; }
     }
     return worst;
   })();
@@ -135,7 +140,7 @@ export function sustainedOf(m) {
     else per = (String(e.text ?? '').split(/\bIf\b/)[0].match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0);
     // the DMG counts every use: a cost-1 damaging option with no repeat clause fires Uses times between turns (the critic's audit 2026-10-02 — one Searing Ray was counted where three fire)
     const times = once ? 1 : Math.max(1, Math.floor(legUses / cost));
-    return { name: bare(e.name), avg: per * times, per, times };
+    return { name: bare(e.name), avg: per * times, per, times, sec: 'Legendary Actions', e };
   }).sort((a, b) => b.avg - a.avg)[0] ?? null;
   // A CASTER'S BURST IS A SPELL NAME, NOT A SAVE WITH DICE (owner's ruling, 2026-11-09: a limited
   // damage spell "deals as much as a gated nova"). `novasOf` reads a ROW with a gate, a save and
@@ -162,6 +167,8 @@ export function sustainedOf(m) {
   const uses = nova ? ({ 'Recharge 4-6': 2, 'Recharge 5-6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 }[nova.gate] ?? 1) : 0;
   const withLegendary = sustained + (legendary?.avg ?? 0);
   const dmg = (withLegendary * 3 + uses * Math.max(0, (nova ? nova.avg * (nova.area ? 2 : 1) : 0) - withLegendary)) / 3;
-  return { attacks, used, sustained: withLegendary, legendary, nova, dmg };
+  // the rows behind each part (3 December, additions only): the page tags a row with its part in the damage figure
+  const multiRow = multi ? { sec: 'Actions', e: multi } : null;
+  return { attacks, used, sustained: withLegendary, legendary, nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE };
 }
 

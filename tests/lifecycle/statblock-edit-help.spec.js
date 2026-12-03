@@ -63,7 +63,7 @@ test.describe('Statblock Generator — edit mode helps', () => {
   });
 
   test('a stat beyond the books: hit points under a third of typical read unbalanced, and saving still works', async ({ page }) => {
-    await openForEdit(page, tobias); // CR 5: typical 105 hit points; a third is 35
+    await openForEdit(page, tobias); // CR 5: typical 105 hit points; 30% is 31.5
     await page.getByLabel('Hit Points').fill('30');
     await page.getByTestId('save-edit').click();
     expect((await stored(page, tobias.name)).hp).toBe(30);

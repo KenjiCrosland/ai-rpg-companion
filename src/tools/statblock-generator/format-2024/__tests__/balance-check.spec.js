@@ -224,10 +224,12 @@ describe('a caster whose damage reads far under', () => {
 describe('zone 3, "beyond the books" (the owner, 2 December)', () => {
   test('the lines, by value: just inside is not zone 3, just past is, both directions', () => {
     const t = 105;
-    expect([beyondOf('hp', 35, t), beyondOf('hp', 34, t)]).toEqual([null, 'far-below']); // a third of 105 is 35
+    expect([beyondOf('hp', 32, t), beyondOf('hp', 31, t)]).toEqual([null, 'far-below']); // 30% of 105 is 31.5
     expect([beyondOf('hp', 262, t), beyondOf('hp', 263, t)]).toEqual([null, 'far-above']); // two and a half times is 262.5
     expect([beyondOf('ac', 23, 15), beyondOf('ac', 24, 15), beyondOf('ac', 7, 15), beyondOf('ac', 6, 15)]).toEqual([null, 'far-above', null, 'far-below']);
-    for (const k of ['atk', 'dc']) expect([beyondOf(k, 11, 7), beyondOf(k, 12, 7), beyondOf(k, 3, 7), beyondOf(k, 2, 7)]).toEqual([null, 'far-above', null, 'far-below']);
+    expect([beyondOf('atk', 11, 7), beyondOf('atk', 12, 7), beyondOf('atk', 3, 7), beyondOf('atk', 2, 7)]).toEqual([null, 'far-above', null, 'far-below']);
+    // save DC: more than 4 over, more than 6 under (the owner's decision 1, 3 December: the Tarrasque is 6 under)
+    expect([beyondOf('dc', 19, 15), beyondOf('dc', 20, 15), beyondOf('dc', 9, 15), beyondOf('dc', 8, 15)]).toEqual([null, 'far-above', null, 'far-below']);
   });
   const T24 = EXPECTED['2024']; const T14 = EXPECTED['2014'];
   const typicalAt = (T, cr) => ({ ...T.by_cr[cr].typical, legendary: false });
@@ -248,7 +250,7 @@ describe('zone 3, "beyond the books" (the owner, 2 December)', () => {
   });
   test('with zone 3 stats on both sides, Overall names the one furthest out in band widths', () => {
     const v = typicalAt(T24, '5');
-    const j = judge({ ...v, hp: 34, atk: v.atk + 9 }, T24, '5'); // hit points just past the line; attack 9 over, 4.5 band widths
+    const j = judge({ ...v, hp: 31, atk: v.atk + 9 }, T24, '5'); // hit points just past the line; attack 9 over, 4.5 band widths
     expect(j.badges.defense.level).toBe('far-under');
     expect(j.badges.offense.level).toBe('far-over');
     expect(j.badges.overall).toMatchObject({ level: 'unbalanced', stat: 'atk', direction: 'over' });
@@ -258,8 +260,9 @@ describe('zone 3, "beyond the books" (the owner, 2 December)', () => {
     const read = (hp) => { const j = judge({ ...v, hp }, T14, '10'); return [hp, j.badges.defense.level, j.badges.overall.level]; };
     expect([75, 55, 40, 22].map(read)).toEqual([[75, 'on', 'on'], [55, 'slightly-under', 'on'], [40, 'far-under', 'unbalanced'], [22, 'far-under', 'unbalanced']]);
   });
-  test.each([['2024', []], ['2014', ['Quasit (hp far under)', 'Tarrasque (dc far under)']]])('%s: the published monsters in zone 3, stored and pinned', (ed, names) => {
-    expect(EXPECTED[ed].published.unbalanced).toEqual(names);
+  test.each(['2024', '2014'])('%s: no SRD monster at CR 1 or higher is in zone 3 (so the page\'s sentence is true), and the full SRD count is stored', (ed) => {
+    expect(EXPECTED[ed].srd.unbalanced).toEqual([]);
+    expect(EXPECTED[ed].srd.count).toBe({ 2024: 329, 2014: 327 }[ed]);
     expect(EXPECTED[ed].beyond.measured_extremes.hp.low).toBeGreaterThan(0);
   });
 });
@@ -310,7 +313,7 @@ describe('SRD calibration: published monsters through the check', () => {
   });
   test.each(['2024', '2014'])('%s: Overall is on target for at least 7 in 10 published monsters, and the page agrees with the stored counts', (ed) => {
     const t = overallTally(pages[ed]());
-    expect(t).toEqual(EXPECTED[ed].published.overall);
+    expect(t).toEqual(EXPECTED[ed].srd.overall);
     const n = Object.values(t).reduce((a, b) => a + b, 0);
     expect(t.on / n).toBeGreaterThanOrEqual(0.7);
   });
