@@ -249,8 +249,10 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   `scripts/smoke-evidence/HANDOFF-edit-mode-feedback-report-2026-12-03.md`): while editing, a line beside armor class,
   hit points and the Actions section, tags naming each row's part in a number, a pinned strip, and the full check in
   the library sidebar's place (a layer on phones); "SRD monsters" wording; the zone 3 lines moved so no SRD monster at
-  CR 1 or higher crosses them. One work order is open: `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` (the
-  generator builds to those cards; both forties re-recorded; section 7d holds the parked items).
+  CR 1 or higher crosses them. Two work orders are open: first `plans/HANDOFF-edit-mode-round-two-2026-12-03.md` (page
+  only: the full check as a compact table, no negative numbers, a CR control in edit mode), then
+  `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` (the generator builds to those cards; both forties
+  re-recorded; section 7d holds the parked items).
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
   name-match deletion (the owner has agreed it goes). The full list is section 6d of the 13 December report.
