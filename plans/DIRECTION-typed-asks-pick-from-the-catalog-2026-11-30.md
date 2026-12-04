@@ -256,8 +256,9 @@ handed (`scripts/smoke-evidence/HANDOFF-catalog-edits-2026-12-01.md`). So the or
   (report: `scripts/smoke-evidence/HANDOFF-unsaved-edit-guard-report-2026-12-03.md`; selecting another sheet while
   editing no longer lets Save overwrite it). The caster caveat is done too (report:
   `scripts/smoke-evidence/HANDOFF-caster-damage-caveat-report-2026-12-03.md`; a caster's damage reads under with "spells
-  not counted", and the notes under fields and row tags are plain hints). One work order is open:
-  `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` (the generator builds to those cards; both forties re-recorded;
+  not counted", and the notes under fields and row tags are plain hints). Two work orders are open: first the small
+  `plans/HANDOFF-row-notes-plain-words-2026-12-03.md` (the row notes as plain sentences, the damage sum shown once on
+  the Actions line), then `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` (the generator builds to those cards; both forties re-recorded;
   section 7d holds the parked items; item 5, the Multiattack, now has a measurement in that report's section 8).
 - **Then, owed:** the idea drift at the invent call (to be measured); "can't leave the river" filed
   as a lack and never shown to the pick; the amount rule that strips `{dmg}` after "restores"; the
