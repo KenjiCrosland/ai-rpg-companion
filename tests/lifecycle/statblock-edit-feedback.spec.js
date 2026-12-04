@@ -232,10 +232,32 @@ test.describe('Statblock Generator — the caster caveat and the notes under fie
       await open(page, sheet);
       await page.getByTestId('edit-statblock').click();
       for (const [input, note] of [['edit-ac', 'field-line-ac'], [hp, 'field-line-hp']]) {
-        const i = await rect(page.getByTestId(input)); const n = await rect(page.getByTestId(note));
-        expect([note, n.top >= i.bottom - 1, Math.abs(n.left - i.left) <= 1]).toEqual([note, true, true]);
+        await expect(page.getByTestId(note)).toBeVisible();
+        // both boxes in ONE read, retried until the layout settles: two separate reads straddled a reflow as edit
+        // mode opened and failed about one run in two under load (found in review, 3 December)
+        await expect.poll(() => page.evaluate(([a, b]) => {
+          const i = document.querySelector(`[data-testid="${a}"]`).getBoundingClientRect();
+          const n = document.querySelector(`[data-testid="${b}"]`).getBoundingClientRect();
+          return [n.top >= i.bottom - 1, Math.abs(n.left - i.left) <= 1];
+        }, [input, note]), { message: note }).toEqual([true, true]);
       }
     });
   }
 });
 
+
+// THE ROW NOTES IN PLAIN WORDS (scripts/smoke-evidence/HANDOFF-row-notes-plain-words-report-2026-12-03.md): a note line
+// says its piece in a sentence; nothing on it is a button or a link, and the damage sum shows on the Actions line
+test.describe('Statblock Generator — the row notes', () => {
+  for (const [ed, sheet] of [['2024', tobias], ['2014', iress]]) {
+    test(`${ed}: no note line holds a button or a link, and the Actions line shows the damage sum`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open(page, sheet);
+      await page.getByTestId('edit-statblock').click();
+      const lines = page.locator('[data-testid^="row-tags-"]');
+      expect(await lines.count()).toBeGreaterThan(1);
+      expect(await lines.locator('button, a, [role="button"], [tabindex]').count()).toBe(0);
+      await expect(page.getByTestId('actions-line-sum')).toBeVisible();
+    });
+  }
+});

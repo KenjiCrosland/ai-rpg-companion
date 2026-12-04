@@ -66,7 +66,7 @@
             </td>
           </tr>
           <tr v-if="st.key === 'dpr' && damageRounds" class="bc__working-row">
-            <td colspan="4" class="bc__working" data-testid="damage-working">Best three rounds: {{ damageRounds }}</td>
+            <td colspan="4" class="bc__working" data-testid="damage-working">{{ damageRounds }}</td>
           </tr>
         </template>
       </tbody>
@@ -106,7 +106,7 @@ import { ref, computed } from 'vue';
 import { ParButton, ParTooltip } from '@/parchment';
 import { SOURCES, cardTypical } from '../format-2024/expected-values.mjs';
 import { hpFixes, parseHpLine, applySheetFix, modOf } from '../format-2024/edit-help.mjs';
-import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip } from './balance-words.mjs';
+import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum } from './balance-words.mjs';
 
 const props = defineProps({
   /** one `balanceCheck` result: the saved sheet's in read mode, the live edit copy's in edit mode */
@@ -152,12 +152,8 @@ const beyondText = computed(() => {
   return `hit points under ${Math.round(l.hp.low * 100)}% of typical or over ${l.hp.high} times, armor class more than ${l.ac.under} points off, attack bonus more than ${l.atk.under} off, save DC more than ${l.dc.under} under or ${l.dc.over} over`;
 });
 const cardHp = computed(() => (props.result.cr ? cardTypical('2024', props.result.cr).hp : null));
-// the rounds behind the damage figure, shown when a spell or a limited ability is one of them
-const damageRounds = computed(() => {
-  const w = props.result.damageWorking;
-  if (!w || w.rounds.every((r) => r.kind === 'attacks')) return '';
-  return w.rounds.map((r) => (r.kind === 'attacks' ? `attacks ${r.value}` : `${r.label} ${r.value}${r.area ? ' (two targets)' : ''}`)).join(' · ');
-});
+// how damage per round was worked out, shown whenever damage is read (3 December: once, where the number is)
+const damageRounds = computed(() => damageSum(props.result.damageWorking));
 // the reading, in the strip's words ("53% over", "far 85% under"): the tint says it is outside the usual range
 const readingText = (st) => { const t = stripText(st, !!props.result.unflagged); return t.charAt(0).toUpperCase() + t.slice(1); };
 const valueText = (s) => (s.verdict === 'none' || s.value == null ? '—' : show(s, s.value));

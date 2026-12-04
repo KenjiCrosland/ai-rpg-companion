@@ -46,32 +46,59 @@ export const overallWord = (b) => (!b ? 'Not enough info yet' : b.level === 'unb
 export const overallShort = (b) => (!b ? 'Not enough info' : OVERALL_WORDS[b.level]);
 export const sideWord = (b) => (b ? SIDE_WORDS[b.level] : 'Not enough info yet');
 
-const rounds = (n) => (n >= 3 ? 'every round of three' : n === 1 ? 'one round of three' : 'two rounds of three');
 /**
- * A ROW'S TAG, from its part in a number (the readers decide the part; this only words it). A tag carries no verdict.
- * @returns { text, muted, title } — `title` is the tooltip, for "not counted"
+ * HOW DAMAGE PER ROUND WAS WORKED OUT, once, where the number is (3 December, the owner: the row notes were "obtuse" to
+ * a newcomer). "The average of its three best rounds: Necrotic Breath 98 (two targets) · Multiattack 42 · Multiattack
+ * 42", or "Every round: Multiattack 54." when the three are the same. Empty when the sheet deals no damage.
+ */
+export function damageSum(w) {
+  const rs = w?.rounds ?? [];
+  if (!rs.length || rs.every((x) => !x.value)) return '';
+  // legendary damage is in every round; it is named once at the end, so each round reads as its row's note says
+  const leg = Math.round(rs[0].rows?.find((x) => x.part === 'legendary')?.amount ?? 0);
+  const plus = leg ? `, plus ${leg} a round from legendary actions` : '';
+  const one = (x) => `${x.label} ${Math.round(x.value) - leg}${x.area ? ' (two targets)' : ''}`;
+  if (rs.every((x) => x.label === rs[0].label && x.value === rs[0].value)) return `Every round: ${one(rs[0])}${plus}.`;
+  return `The average of its three best rounds: ${rs.map(one).join(' · ')}${plus}.`;
+}
+
+/** "every round" for all three, else "in 2 of its 3 rounds" */
+const inRounds = (n) => (n >= 3 ? 'every round' : `in ${n} of its 3 rounds`);
+const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const SECTION_KIND = { Traits: 'a trait', 'Bonus Actions': 'a bonus action', Reactions: 'a reaction', 'Legendary Actions': 'a legendary action' };
+/**
+ * A ROW'S NOTE (3 December, plain words): a sentence that names the stat it is about, with the row's numbers; a row
+ * left out says why in the sentence, so nothing on the line needs a tooltip. The readers decide the part; this only
+ * words it. A note carries no verdict.
+ * @returns { text }
  */
 export function tagText(tag) {
   const others = (n) => (n ? ` and ${n} other${n > 1 ? 's' : ''}` : '');
   const r = (v) => Math.round(v);
   switch (tag.kind) {
-    case 'sets-atk': return { text: `sets attack bonus${others(tag.others)}` };
-    case 'sets-dc': return { text: `sets save DC${others(tag.others)}` };
-    case 'multiattack': return { text: `counted: ${r(tag.perRound)} a round, in ${rounds(tag.rounds)}` };
-    case 'priced': return { text: tag.count > 1 ? `counted: ${tag.count} × ${r(tag.each)} a round, in ${rounds(tag.rounds)}` : `counted: ${r(tag.perRound)} a round, in ${rounds(tag.rounds)}` };
-    case 'named': return { text: `in the Multiattack: counted at ${tag.pricedAs}'s damage` };
-    case 'rays': return { text: `counted: ${r(tag.perRound)} a round, in ${rounds(tag.rounds)}` };
-    case 'aura': return { text: `counted in ${rounds(tag.rounds)}` };
-    case 'replace': return { text: `counted: ${r(tag.perRound)} more a round, in ${rounds(tag.rounds)}` };
-    case 'legendary': return { text: `counted: ${r(tag.perRound)} in every round` };
-    case 'ability': return { text: `counted: ${r(tag.values[0].value)} in ${rounds(tag.rounds)}` };
-    case 'spells': return { text: `counted: ${tag.values.map((v) => `${v.label} ${r(v.value)}`).join(', ')}` };
-    case 'not-counted': return {
-      text: 'not counted', muted: true,
-      title: tag.reason === 'weaker' ? 'A weaker option than the three rounds counted.'
-        : tag.reason === 'weaker-attack' ? 'The attacks are priced on a stronger attack.'
-          : 'The damage read does not price this kind of row (for example a bonus action, a reaction, or a trait).',
-    };
+    case 'sets-atk': return { text: `The sheet's attack bonus (+${tag.value}) is read from this row${others(tag.others)}.` };
+    case 'sets-dc': return { text: `The sheet's save DC (${tag.value}) is read from this row${others(tag.others)}.` };
+    case 'multiattack': return { text: tag.rounds >= 3 ? `Damage per round uses this routine every round: ${r(tag.perRound)}.` : `Damage per round uses this routine in ${tag.rounds} of its 3 rounds: ${r(tag.perRound)} a round.` };
+    case 'priced': return { text: tag.routine
+      ? `The routine is figured with this attack: ${tag.count} hit${tag.count === 1 ? '' : 's'} of ${r(tag.each)}.`
+      : `Damage per round uses this attack ${inRounds(tag.rounds)}: ${r(tag.perRound)}.` };
+    // the Multiattack names this attack, but the read prices the routine on the strongest attack it names
+    case 'named': return { text: `The Multiattack names this attack too; damage is figured with ${tag.pricedAs}, which hits ${tag.weaker ? 'harder' : 'as hard'}.` };
+    case 'rays': return { text: `Damage per round uses its rays ${inRounds(tag.rounds)}: ${r(tag.perRound)}.` };
+    case 'aura': return { text: tag.rounds >= 3 ? 'Its damage is added to every round of attacks.' : `Its damage is added to each round of attacks (${tag.rounds} of its 3 rounds).` };
+    case 'replace': return { text: `Adds ${r(tag.perRound)} a round: it can replace one attack and hits more than one target.` };
+    case 'legendary': return { text: `Adds ${r(tag.perRound)} to every round of damage.` };
+    case 'ability': {
+      const v = tag.values[0];
+      return { text: `Damage per round uses this ${inRounds(tag.rounds)}: ${r(v.value)}${v.area ? ' (two targets)' : ''}.` };
+    }
+    case 'spells': {
+      const seen = new Map(); for (const v of tag.values) if (!seen.has(v.label)) seen.set(v.label, v);
+      return { text: `Damage per round uses ${andList([...seen.values()].map((v) => `${v.label} (${r(v.value)}${v.area ? ', two targets' : ''})`))}.` };
+    }
+    case 'not-counted': return { text: tag.reason === 'weaker' ? 'Not used for damage per round: its three best rounds deal more.'
+      : tag.reason === 'weaker-attack' ? `Not used for damage per round: ${tag.stronger ?? 'another attack'} hits harder.`
+        : `Not used for damage per round: the check does not price ${SECTION_KIND[tag.section] ?? 'a row'} like this.` };
     default: return { text: '' };
   }
 }

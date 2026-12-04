@@ -187,10 +187,7 @@
                             :data-testid="`entry-finding-Traits-${index}`">{{ f.message }}
                             <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="ability.description = fixDamageAverages(ability.description)">Set to {{ f.expected }}</button></p>
                         <p v-if="rowTags('Traits', ability).length" class="edit-tags" :data-testid="`row-tags-Traits-${index}`">
-                            <template v-for="(t, ti) in rowTags('Traits', ability)" :key="t.kind"><span v-if="ti" class="edit-tag-sep" aria-hidden="true"> · </span>
-                                <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="edit-tag edit-tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
-                                <span v-else class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
-                            </template>
+                            <template v-for="(t, ti) in rowTags('Traits', ability)" :key="t.kind">{{ ti ? ' ' : '' }}<span class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span></template>
                         </p>
                     </li>
                     <button class="add-button" @click="addAbility">+ Add Ability</button>
@@ -224,7 +221,7 @@
                                 {{ st.label }} {{ st.value == null ? '' : show(st, st.value) }} · {{ fieldLine(st, !!editCheck?.unflagged) }}
                             </p>
                             <p v-if="actionStats.some((st) => st.spellsNotCounted)" class="edit-actions-line__rounds" data-testid="actions-line-caveat">{{ SPELLS_NOT_COUNTED }}</p>
-                            <p v-if="damageRounds" class="edit-actions-line__rounds">Best three rounds: {{ damageRounds }}</p>
+                            <p v-if="damageRounds" class="edit-actions-line__rounds" data-testid="actions-line-sum">{{ damageRounds }}</p>
                         </template>
                         <p v-else class="edit-actions-line__stat edit-fieldline--neutral">Attack bonus, save DC and damage: not enough info yet</p>
                     </div>
@@ -257,10 +254,7 @@
                             :data-testid="`entry-finding-Actions-${index}`">{{ f.message }}
                             <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="action.description = fixDamageAverages(action.description)">Set to {{ f.expected }}</button></p>
                         <p v-if="rowTags('Actions', action).length" class="edit-tags" :data-testid="`row-tags-Actions-${index}`">
-                            <template v-for="(t, ti) in rowTags('Actions', action)" :key="t.kind"><span v-if="ti" class="edit-tag-sep" aria-hidden="true"> · </span>
-                                <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="edit-tag edit-tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
-                                <span v-else class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
-                            </template>
+                            <template v-for="(t, ti) in rowTags('Actions', action)" :key="t.kind">{{ ti ? ' ' : '' }}<span class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span></template>
                         </p>
                     </li>
                 </div>
@@ -322,10 +316,7 @@
                                     :data-testid="`entry-finding-Legendary Actions-${index}`">{{ f.message }}
                                     <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="action.description = fixDamageAverages(action.description)">Set to {{ f.expected }}</button></p>
                                 <p v-if="rowTags('Legendary Actions', action).length" class="edit-tags" :data-testid="`row-tags-Legendary Actions-${index}`">
-                                    <template v-for="(t, ti) in rowTags('Legendary Actions', action)" :key="t.kind"><span v-if="ti" class="edit-tag-sep" aria-hidden="true"> · </span>
-                                        <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="edit-tag edit-tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
-                                        <span v-else class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
-                                    </template>
+                                    <template v-for="(t, ti) in rowTags('Legendary Actions', action)" :key="t.kind">{{ ti ? ' ' : '' }}<span class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span></template>
                                 </p>
                             </li>
                             <button class="add-button" @click="addLegendaryAction">+ Add Legendary Action</button>
@@ -412,7 +403,7 @@ import { rerollEntry, rerollSection, fromLegacyModel } from "@/tools/statblock-g
 import { balanceCheck } from "@/tools/statblock-generator/format-2024/balance-check.mjs";
 import { changeCr2014, crKeyOf, crOption2014 } from "@/tools/statblock-generator/format-2024/cr-change.mjs";
 import { hpFixes, inferAbilities, relinkText, parseHpLine, formatHpLine, fixDamageAverages, placeOf2014, clampScore, ABILITIES, FLOOR, floorLeading, blockSignKeys } from "@/tools/statblock-generator/format-2024/edit-help.mjs";
-import { show, isOut, toneOf, fieldLine, tagText, tagsAt, SPELLS_NOT_COUNTED } from "@/tools/statblock-generator/components/balance-words.mjs";
+import { show, isOut, toneOf, fieldLine, tagText, tagsAt, SPELLS_NOT_COUNTED, damageSum } from "@/tools/statblock-generator/components/balance-words.mjs";
 import StatblockSkeletonPtOne from './StatblockSkeletonPtOne.vue';
 import StatblockSkeletonPtTwo from './StatblockSkeletonPtTwo.vue';
 import StatblockAbilitiesSkeleton from './skeletons/StatblockAbilitiesSkeleton.vue';
@@ -589,11 +580,8 @@ const hpFinding = computed(() => editCheck.value?.arithmetic?.find((f) => f.rule
 watch(editCheck, (r) => emit('live-check', r), { immediate: true });
 const editStat = (key) => editCheck.value?.stats?.find((st) => st.key === key) ?? null;
 const actionStats = computed(() => ['atk', 'dc', 'dpr'].map(editStat).filter(Boolean));
-const damageRounds = computed(() => {
-    const w = editCheck.value?.damageWorking;
-    // shown when a spell or a limited ability is among the three, as in the full check; three attack rounds say nothing new
-    return w?.rounds?.length && !w.rounds.every((r) => r.kind === 'attacks') ? w.rounds.map((r) => (r.kind === 'attacks' ? `attacks ${r.value}` : `${r.label} ${r.value}${r.area ? ' (two targets)' : ''}`)).join(', ') : '';
-});
+// how damage per round was worked out, shown whenever damage is read (3 December: once, where the number is)
+const damageRounds = computed(() => damageSum(editCheck.value?.damageWorking));
 const reassure = computed(() => {
     const n = editCheck.value?.source?.srd;
     return n ? `SRD monsters do this too: ${n.with_outside} of ${n.scored} have a stat outside typical, and ${n.with_outside_on_target} of those read on target overall.` : '';
@@ -1066,11 +1054,9 @@ textarea {
 .edit-actions-line__stat { margin: 0.1rem 0; }
 .edit-actions-line__rounds { margin: 0.3rem 0 0; font-style: italic; color: var(--par-color-text-secondary); }
 /* A ROW'S PART IN THE NUMBERS, as a note under the row (the owner, 3 December: the filled chips "almost look like a
-   button"): one plain line in the form hint's style, tags joined with " · "; only "not counted" is underlined, because
-   it has a tooltip */
+   button"): plain sentences in the form hint's style, one after another; nothing on the line is pressable */
 .edit-tags { margin: 0.2rem 0 0.6rem; font-family: var(--par-font-serif); font-size: 1.2rem; font-style: italic; line-height: 1.35; color: var(--par-color-text-secondary); list-style: none; }
 .edit-tag { padding: 0; border: 0; background: none; font: inherit; color: inherit; }
-.edit-tag--muted { text-decoration: underline dotted; text-underline-offset: 0.3rem; cursor: help; }
 /* a row whose numbers just followed its ability score flashes once (the owner, 2 December) */
 .edit-flash { animation: edit-flash 1.2s ease-out; }
 @keyframes edit-flash { from { background-color: var(--par-color-verdict-off-bg); } to { background-color: transparent; } }

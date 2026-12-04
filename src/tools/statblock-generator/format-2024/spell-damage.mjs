@@ -91,7 +91,9 @@ export function bestThreeRounds(m, edition = '2024') {
     ...leg,
   ];
   const pool = [];
-  for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: 'attacks', value: s.sustained, kind: 'attacks', rows: attackRows });
+  // an attacks round is named for what it is (3 December): the Multiattack's name, else the attack it was priced on
+  const attacksLabel = s.multiRow?.e?.name ?? s.used?.name ?? 'Attacks';
+  for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: attacksLabel, value: s.sustained, kind: 'attacks', rows: attackRows });
   for (const n of novasOf(m)) {
     const k = Math.min(FIGHT_ROUNDS, NOVA_USES[n.gate] ?? 1);
     const value = n.avg * (n.area ? 2 : 1);
@@ -128,8 +130,8 @@ export function damagePartsOf(m, best) {
   const routine = s.sustained - (s.legendary?.avg ?? 0);
   if (attackRounds) {
     if (s.multiRow) add({ section: s.multiRow.sec, entry: s.multiRow.e.name }, 'multiattack', { perRound: routine, rounds: attackRounds });
-    if (s.used) add({ section: s.used.sec, entry: s.used.e.name }, 'priced', { perRound: s.used.avg * s.attacks, each: s.used.avg, count: s.attacks, rounds: attackRounds });
-    for (const r of s.named ?? []) add({ section: r.sec, entry: r.e.name }, 'named', { pricedAs: s.used?.name ?? null });
+    if (s.used) add({ section: s.used.sec, entry: s.used.e.name }, 'priced', { perRound: s.used.avg * s.attacks, each: s.used.avg, count: s.attacks, rounds: attackRounds, routine: !!s.multiRow });
+    for (const r of s.named ?? []) add({ section: r.sec, entry: r.e.name }, 'named', { pricedAs: s.used?.name ?? null, weaker: r.avg < (s.used?.avg ?? 0) });
     if (s.rayRow) add({ section: s.rayRow.sec, entry: s.rayRow.e.name }, 'rays', { perRound: s.rays, rounds: attackRounds });
     for (const r of s.auraRows ?? []) add({ section: r.sec, entry: r.e.name }, 'aura', { rounds: attackRounds });
     if (s.replaceRow) add({ section: s.replaceRow.sec, entry: s.replaceRow.e.name }, 'replace', { perRound: s.replaceAoE, rounds: attackRounds });
@@ -138,7 +140,7 @@ export function damagePartsOf(m, best) {
   const counted = new Map();
   for (const r of best.rounds) for (const x of r.rows ?? []) if (x.part === 'ability' || x.part === 'spell') {
     const k = key(x.loc); const c = counted.get(k) ?? { loc: x.loc, part: x.part, rounds: 0, values: [] };
-    c.rounds += 1; c.values.push({ label: r.label, value: x.amount }); counted.set(k, c);
+    c.rounds += 1; c.values.push({ label: r.label, value: x.amount, area: !!r.area }); counted.set(k, c);
   }
   for (const c of counted.values()) add(c.loc, c.part === 'spell' ? 'spells' : 'ability', { rounds: c.rounds, values: c.values });
   // what remains with damage dice is not counted, with the reason
@@ -149,7 +151,7 @@ export function damagePartsOf(m, best) {
     const candidate = best.candidates.some((r) => (r.rows ?? []).some((x) => x.loc && key(x.loc) === key(loc)));
     // an attack the routine was not priced on: the read took the strongest attack instead
     const attack = attackRowsOf(m).some((r) => r.sec === section && r.e === e);
-    add(loc, 'not-counted', { reason: candidate ? 'weaker' : attack ? 'weaker-attack' : 'unpriced' });
+    add(loc, 'not-counted', { reason: candidate ? 'weaker' : attack ? 'weaker-attack' : 'unpriced', stronger: attack ? (s.used?.name ?? null) : null, section });
   }
   return out;
 }

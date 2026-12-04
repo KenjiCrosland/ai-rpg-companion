@@ -131,8 +131,8 @@ export function balanceCheck(sheet, { edition = null } = {}) {
     const atk = attackBonusRowsOf(model); const dc = saveDcRowsOf(model);
     stats.find((s) => s.key === 'atk').rows = atk.rows;
     stats.find((s) => s.key === 'dc').rows = dc.rows;
-    if (atk.rows.length) tagRow(atk.rows[0], { kind: 'sets-atk', others: atk.rows.length - 1 });
-    if (dc.rows.length) tagRow(dc.rows[0], { kind: 'sets-dc', others: dc.rows.length - 1 });
+    if (atk.rows.length) tagRow(atk.rows[0], { kind: 'sets-atk', others: atk.rows.length - 1, value: atk.value });
+    if (dc.rows.length) tagRow(dc.rows[0], { kind: 'sets-dc', others: dc.rows.length - 1, value: dc.value });
     if (dmg?.best) for (const p of damagePartsOf(model, dmg.best)) tagRow(p.loc, { kind: p.part, ...p.detail });
   }
   return { edition: ed, cr, source, stats, arithmetic, counts, badges: j.badges, unflagged: j.unflagged ? entry.unflagged : null, damageWorking, rowTags };
