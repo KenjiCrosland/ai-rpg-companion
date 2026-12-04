@@ -4,9 +4,47 @@
 both forties are re-recorded. The owner approved the change on 2 December ("good with all 5") and answered
 the two open points the same day (section 9).
 
+**Updated 3 December (section 0)** for a week of page work that landed after this order was written. Read section 0
+before the rest: it corrects three statements below and adds one step before the re-record.
+
 Read first: `scripts/smoke-evidence/MEASURE-balance-expected-values-2026-12-02.md` (what the check compares
 against, and the measurements this order rests on), and the header of
 `src/tools/statblock-generator/reskin/card-budgets.mjs`.
+
+## 0. What changed since this order was written (Fable, 3 December)
+
+Four page orders landed on 3 December (edit-mode feedback, round two, the edit guard, the caster caveat and row
+notes). None changed a generation number. They change this order in four ways.
+
+1. **Freeze the sheets the tests use, before re-recording.** The end-to-end specs read sheets out of the tape
+   directory by file prefix: `23-` (Captain Iress Vane, 2014), `17-` (Young Black Dragon), `28-` (Madame Zolga) in
+   `tests/lifecycle/statblock-edit-help.spec.js`, `statblock-edit-feedback.spec.js` and
+   `statblock-edit-guard.spec.js`. A re-record puts a different monster behind each prefix, and those tests assert
+   on these sheets' CR, hit points and rows. **First step of Part C:** copy the sheets those specs use into
+   `tests/fixtures/` as named fixture files and point the specs at them, in a commit of its own with the suite green,
+   before any tape changes.
+2. **Twelve unit specs loop over the whole tape directory.** Some pin counts that follow from the sheets (the
+   generated sample, tie counts, "more than 200 notes"). After the re-record, re-pin a number only where it follows
+   from the new sheets, and list each one, as test rule 5 already says. The tests that must stay green **unchanged**
+   on the new tapes, because they are laws and not counts: every row's amounts add up to its round
+   (`row-places.spec.js`), no row in the figure is "not counted", a CR change and back returns the sheet
+   (`cr-change.spec.js`), every note carries its figures (`row-notes.spec.js`).
+3. **Three statements below are out of date:**
+   - Section 12 says Defense, Offense, Overall and damage per round are "not built". They are built, with three
+     zones, the caster caveat and edit-mode feedback.
+   - Part E says the save DC band is ±1. It is ±2 by the owner's ruling of 2 December. So a card-built CR 5 monster
+     (DC 13 against typical 15) would read "2 under", inside the band, not "well under". **The exception is no longer
+     needed for the page to read right.** It is still what print does (proficiency rises at CR 5). See the open
+     point in section 9.
+   - Section 7c says the page reads "not enough info yet" for a 2014 caster. The page now prices a 2014 slot list
+     (`format-2024/spell-damage.mjs`), and a caster with no priced spell reads under with "spells not counted".
+4. **Section 10's test command** also needs `src/components src/parchment`.
+
+**The owner on the risks (3 December):** re-recording is accepted; the creature templates' own laws may need
+attention ("no problem we need to do this"); armor class 21 at CR 20 is fine; and on 2014's lower damage with a
+higher attack bonus, "isn't this better at the table?" (Fable: yes. Against armor class 18 at CR 10, the DMG's 65 a
+round at +7 lands about 33 a round and the card's 50 at +9 lands 30: about a tenth less, with fewer wasted turns and
+smaller spikes, and +9 is close to print's own +10.)
 
 ## 1. Why
 
@@ -227,10 +265,15 @@ Return values and data, never prompt text or copy.
 1. **Save DC at CR 5:** make the exception ("for five and six"). Built as Part E.
 2. **2014 damage:** "go with the card". Built in Part B, with no switch.
 
+**Open since 3 December:** keep the save DC 15 exception at CR 5 to 7 (Part E)? Its stated reason is gone: with the
+band at ±2 a card-built monster reads inside it without the exception. Fable's recommendation: keep it. Print's CR 5
+monsters do sit at 15, the owner already ruled it, and it keeps a fresh monster on typical rather than at the band's
+edge. If the owner says drop it, Part E and its test come out.
+
 ## 10. How it is judged
 
-- `npx jest src/tools/statblock-generator src/util --maxWorkers=2 --silent`, `npm run build`,
-  `npm run test:e2e:mocked`.
+- `npx jest src/tools/statblock-generator src/util src/components src/parchment --maxWorkers=2 --silent`,
+  `npm run build`, `npm run test:e2e:mocked`.
 - Both forties replay exactly from the new tapes.
 - Section 6's five reports.
 - The release gate's three questions, read off the new blocks by Fable and the owner: will it wreck a
@@ -244,6 +287,8 @@ Return values and data, never prompt text or copy.
 4. A donor's own law (`dprScale`, `hp_scale`, a floor) stops holding under the new budget. Report the donor
    and the law; do not retune it.
 5. Anything here seems to need a word list.
+6. A test added on 3 December that section 0 calls a law goes red on the new tapes. That is a finding about the new
+   sheets or the readers; report the sheet and the row.
 
 ## 12. Known limits of the check, not in this order
 
