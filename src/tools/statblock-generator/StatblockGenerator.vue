@@ -1909,10 +1909,10 @@ async function generateStatblockEngine(edition) {
           // ribbon call is not made and no sheet carries one.
           ...(ribbonsAsked(window.localStorage) ? { ribbon: true } : {}),
           material: conceptHouse, // the body's material — fire defenses derive from it (wax is vulnerable, never resistant)
-          // THE 2014 LINE is the DMG table itself (2026-10-02): `edition`
-          // above makes the card read challengeRatings.json for HP, AC,
-          // attack, DC and damage. The flat 0.7 it replaces undershot the
-          // table (a CR 10 horseman at 38 sustained vs the DMG's 63-68).
+          // THE 2014 LINE is the 2018 business card (the owner, 2 December:
+          // "go with the card"; it replaced the DMG table of 2026-10-02):
+          // `edition` above makes `cardBudget` read the 2014 card for AC,
+          // attack, DC and damage, with HP at print's median.
           // Tab conversions stay format-only (numbers never rebalance).
           dprScale: 1,
           takenNames: Object.values(monsters.value ?? {})

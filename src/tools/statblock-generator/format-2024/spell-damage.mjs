@@ -7,8 +7,9 @@
  * three most damaging rounds, each use counted once, divided by three. Legendary damage is added to every round. An
  * area spell or ability counts two targets, the convention the offense read already uses.
  *
- * Page only (the owner, 2 December). The generator's own read (`sustainedOf` in reskin/damage-read.mjs) is unchanged;
- * the generator order adopts this one when it re-records.
+ * THE ONE DAMAGE READ: the page's balance check and, since the generator order (3 December), the checker that judges a
+ * sheet during generation (`dmgRead` in reskin/checker.mjs). `sustainedOf` (reskin/damage-read.mjs) gives the attack
+ * routine's parts; its own summed figure is retired.
  *
  * Spells are named by the sheet's own Spellcasting row and priced from `src/data/spell-damage.json`, a closed table
  * of SRD facts. A name the table does not hold is listed back, never guessed.

@@ -298,3 +298,84 @@ edge. If the owner says drop it, Part E and its test come out.
   (save DC is over on 9 of 12).
 - **Across all CRs,** about 6 in 10 published monsters are inside on every stat (2024: 194 of 329).
 - **Not built:** Defense, Offense and Overall; damage per round on the page; "Judged as" (Release 2).
+
+## 13. Fix-ups after the stop (Fable, 4 December)
+
+Opus stopped on stop rules 3 and 4 with 27 unit tests red
+(`scripts/smoke-evidence/HANDOFF-generator-to-the-cards-STOP-2026-12-03.md`). The stop was right. Fable measured the
+two judgment calls; the answers are below. **Each item marked "owner" is Fable's recommendation until the owner says
+go.** Nothing here changes Parts A to F; it is what has to be true before Part C (the re-record).
+
+### 13.0 Commit the freeze first, on its own
+
+The pinned sheets, the six spec edits that read them, and the stop report are green without the budget. They go in as
+one commit before anything below. The budget code and the FAQ sentence stay out until the unit suite is green.
+
+### 13.1 Measured: the high-CR damage drop stands
+
+The stop report read print as hitting harder than the card at the top. It does not. Median of a published monster's
+damage (the page's best-three-rounds read) over the budget, SRD 2024 and SRD 2014:
+
+| CR | 2024 print ÷ new card | 2024 print ÷ old budget | 2014 print ÷ new card |
+|---|---|---|---|
+| 1–4 | 0.89 | 0.96 | 0.96 |
+| 5–8 | 0.92 | 0.84 | 1.00 |
+| 9–12 | 0.93 | 0.80 | 1.00 |
+| 13–16 | 1.10 | 0.93 | 0.96 |
+| 17–20 | 1.03 | 0.86 | 0.97 |
+| 21–30 | 1.06 | 0.82 | 0.88 |
+
+The old 2024 budget ran 15 to 20% over print from CR 5 up. The card sits on print. No change to Parts A or B.
+
+### 13.2 Measured: why the spellcaster tests fail
+
+The engine lets a damage spell sit at will only if its damage is no more than one hit of the monster's attack plus 2
+(`reskin/generate.mjs`, `atWillOK`). That rule fits print: of 22 at-will damage spells on SRD 2024 monsters, 21 fit
+(the Adult Red Dragon's Scorching Ray, 21 beside an 18 hit, is the one that does not).
+
+The tests fail by one point each:
+
+| CR | Engine's caster, one hit (new card) | Spell | Rule allows up to |
+|---|---|---|---|
+| 12 | 18 (four attacks) | Scorching Ray, 21 | 20 |
+| 21 | 25 (three attacks) | Fireball, 28 | 27 |
+
+Print's own casters hit harder per attack than the card's share (the Lich 31, the Archmage four at 27), which is why
+the old budget cleared the rule and the card does not.
+
+**Owner: raise the margin from 2 to 4.** All 22 of print's at-will spells then fit. The spell takes the whole action
+in place of the Multiattack, so a spell 4 points over one hit is still well under the round it replaces. Change that
+one number. If any of the five tests needs more than the margin, stop and report it.
+
+### 13.3 The routine pins (8 tests)
+
+The seven budget pins and the "half a hit" step (14 to 13) follow from the card. Update them.
+
+### 13.4 Save DC 15 at CR 5 to 7 against the donors (9 tests). Owner
+
+Nine CR 5 donors are authored at DC 13; the budget is now 15 (Part E). **Raise the authored DC on those donors to 15**,
+and on any CR 6 or 7 donor the same law catches. First confirm on one donor that the sheet's DC already comes from the
+budget, so no generated sheet moves because of this edit. If one does, stop.
+
+### 13.5 Four donors' authored damage (4 tests). Owner
+
+brute-21 (212, card 165), caster-12 (108, card 78), brute-9-juggernaut (77, card 60), lurker-2-trap (13, card 18).
+**Retune the authored dice to the new card.** The engine rescales every donor when it builds a sheet, so for each of
+the four, scale it at its own CR before and after the edit and show the result is the same. If it is not, stop.
+
+### 13.6 The CR 1/2 overshoot (1 test). This one reaches sheets
+
+The skirmisher scaled to CR 1/2 deals 12 against a budget of 9 (the band tops out at 11.25); Opus's rough probe shows
+the same for the caster, lurker and artillery lines.
+
+1. Measure every role at CR 0, 1/8, 1/4, 1/2, 1 and 2, both editions, against the band. Report the table.
+2. Find the line in `scaleDonor` that picks the dice step before changing anything, and say what it does at small
+   budgets.
+3. Fix it there so the chosen step is the nearest to the budget, not the next one up. If the fix needs more than
+   that, or moves any CR 2+ sheet, stop and report.
+
+### 13.7 Then carry on
+
+With the unit suite green: `npm run build`, `npm run test:e2e:mocked`, then Part C (re-record both forties) and Part
+D (the report), as written. The FAQ sentence ships in the same commit as the budget, never before it. The stop rules
+in section 11 still apply.

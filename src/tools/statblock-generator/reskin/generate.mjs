@@ -8,7 +8,7 @@
 import { SPELL_DAMAGE_AVG, TEXT_GATE } from './damage-read.mjs';
 import { ASKED_MECHANICS, MECHANIC_GLOSS, verbHits, verbLines } from './route.mjs';
 import { readPhrases, headNoun, piAliasesIn, piGuard, removalClauses } from './lexicon.mjs';
-import { pickDonor, scaleDonor, stampAttacksPerRound } from './scale.mjs';
+import { pickDonor, scaleDonor, stampAttacksPerRound, stampAttackAbility } from './scale.mjs';
 import { DONORS } from './donors.mjs'; // probe C's donor pin only
 import { honestSpeed, honestLanguages, honestAttackNames, honestFireDefenses, materialVulnerability, ANATOMY } from './header.mjs';
 import { renderStatblock2024 } from '../format-2024/render.mjs';
@@ -6494,9 +6494,15 @@ Return ONLY JSON with EXACTLY these corrected pieces:
         // — print's only at-will area damage below the Lich; corpus
         // sweep 2026-09-13 after the Saint shipped at-will Shatter at 8)
         const AOE_AT_WILL = new Set(['Fireball', 'Lightning Bolt', 'Shatter', 'Cone of Cold', 'Thunderwave', 'Burning Hands', 'Ice Storm']);
+        // at-will damage sits within 4 of one hit (4 December, the move to
+        // the business cards): 21 of print's 22 at-will damage spells fit
+        // +2, all 22 fit +4, and the card's lower per-hit at CR 12 and 21
+        // missed Scorching Ray and the Lich's Fireball by one point at +2.
+        // The spell takes the whole action, so +4 is still under the round.
+        const AT_WILL_MARGIN = 4;
         const atWillOK = (x) => !NEVER_AT_WILL.has(x)
           && (!AOE_AT_WILL.has(x) || cr >= 16)
-          && (!SPELL_DAMAGE_AVG[x] || ((SPELL_UPCAST[x]?.[0] ?? 0) <= atWillLvlCap && SPELL_DAMAGE_AVG[x] <= (scaled.per_hit ?? 6) + 2));
+          && (!SPELL_DAMAGE_AVG[x] || ((SPELL_UPCAST[x]?.[0] ?? 0) <= atWillLvlCap && SPELL_DAMAGE_AVG[x] <= (scaled.per_hit ?? 6) + AT_WILL_MARGIN));
         const eligible = picks.filter(atWillOK);
         const atWill = [...eligible.filter((x) => SPELL_DAMAGE_AVG[x]), ...eligible.filter((x) => !SPELL_DAMAGE_AVG[x])];
         // at most ONE at-will damage spell below CR 21 (all 20 sub-Lich
@@ -14262,6 +14268,7 @@ Return ONLY JSON with EXACTLY these corrected pieces:
     const speech = (authored?.unplaced ?? []).filter((u) => u.where === 'languages' && u.text); if (speech.length) { const only = speech.some((u) => /\bonly\b/i.test(`${u.clause} ${u.text}`)); monster.languages = [only ? '' : String(monster.languages ?? '').replace(/^None$/i, ''), ...speech.map((u) => u.text)].filter(Boolean).join('; '); /* "speaks only in the language of socks" is the whole line — Common leaves (critic's step-5 read) */ trace('unplaced to Languages:', speech.map((u) => `"${u.clause}"`).join(', ')); } }
   syncMultiattackCitations(monster.sections, trace); // every citation reads its row, after everything that renames
   stampAttacksPerRound(monster.sections); // renames and the citation sweep rewrite the Multiattack — re-stamp so the shipped count is the shipped sentence's
+  stampAttackAbility(monster.sections, scaled.striker_stat ?? 'STR'); // Part F: each attack row records the stat the engine built it on
   payoffReachable(monster.sections, trace); // a payoff with no imposer on the finished sheet is a dead row
   advantageReachable(monster.sections, trace); // and a conditional Advantage with no imposer is a dead CLAUSE
   riderPayoffReachable(monster.sections, trace); // and so is a welded payoff rider's "if the target already has…"

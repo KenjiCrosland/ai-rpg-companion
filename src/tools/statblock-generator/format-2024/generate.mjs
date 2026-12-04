@@ -1148,7 +1148,7 @@ export function toLegacyModel(m) {
   // italics survive the gate; only the bullets and the 2024 Multiattack
   // idiom scrub
   const plain = (t) => String(t ?? '').replace(/^[ \t]*-[ \t]*$\n?/gm, '') /* a bullet marker with nothing on it printed a stray "-" line in the 2014 spell block (critic's blockers audit 2026-10-03) */.replace(/^- /gm, '').replace(/ in any combination\b/, '').replace(/\*?Hit or Miss:\*?\s*/g, ''); // exports keep 2024 wording; the 2014 grammar pass runs on the CONVERSION path alone (checker 2026-10-02)
-  const entryList = (name) => (m.sections?.[name] ?? []).map((e) => ({ name: e.name, description: plain(e.text), ...(e.imposes ? { imposes: e.imposes } : {}) })); // a row's `flavor` field is a holding slot for the pipeline, never printed inside a row (owner 2026-10-04: it routes to Languages or the description)
+  const entryList = (name) => (m.sections?.[name] ?? []).map((e) => ({ name: e.name, description: plain(e.text), ...(e.imposes ? { imposes: e.imposes } : {}), ...(e.ability ? { ability: e.ability } : {}) })); // a row's `flavor` field is a holding slot for the pipeline, never printed inside a row (owner 2026-10-04: it routes to Languages or the description)
   // Split merged 2024-style defense lines into 2014's damage vs condition
   // fields. Classification is by token against the known condition
   // vocabulary, NOT by the semicolon — the LLM doesn't always emit the
@@ -1329,7 +1329,7 @@ export function fromLegacyModel(legacy) {
 
   const sections = {};
   const put = (name, e) => {
-    (sections[name] ??= []).push({ name: e.name, text: e.description ?? e.text ?? '' });
+    (sections[name] ??= []).push({ name: e.name, text: e.description ?? e.text ?? '', ...(e.ability ? { ability: e.ability } : {}) }); // the recorded attack ability crosses editions
   };
   for (const e of legacy.abilities ?? []) {
     const fold = /^(.*)\s+\((Bonus Action|Reaction)\)$/.exec(e.name);

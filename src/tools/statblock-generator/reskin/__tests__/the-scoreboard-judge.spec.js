@@ -48,7 +48,7 @@ describe('the prompt is the measured one', () => {
       expect(buildJudgePrompt(judgeInput(r.sheet, `${e.name ? `name: ${e.name} | ` : ''}${e.concept ?? e.description ?? ''}${e.role ? ` | role: ${e.role}` : ''}`))).toBe(call.prompt);
       n += 1;
     }
-    expect(n).toBe(52);
+    expect(n).toBe(51); // the forties re-recorded on the business cards (4 December): 51 sheets carry a judge call
   });
   test("for every one of the probe's 52 sheets, character for character (the probe imports this one copy)", () => {
     // The committed asks file holds the inputs the probe built its prompts from; the committed answers

@@ -34,7 +34,7 @@ describe('the canaries\' first read (2026-10-12)', () => {
     const m = await gen({ archetype: 'brute', concept: desc, userConcept: desc, cr: 5 }, json('Clubtooth Marrowbelly', 'Giant', 5, null, 'brute', { size: 'Large', extra: { clauses: [{ text: 'big ogre with a club', kind: 'mechanical' }, { text: 'cr 5', kind: 'header' }] } }));
     expect(m.stats.STR).toBe(19); // print's 19, not fitted down to 16
     const club = rows(m).find((e) => e.name === 'Club');
-    expect(club.text).toMatch(/\+7, reach/); expect(avgOf(club)).toBeGreaterThanOrEqual(19); // the brute's 12 + 7 a hit, not 12
+    expect(club.text).toMatch(/\+7, reach/); expect(avgOf(club)).toBeGreaterThanOrEqual(17); // the brute's whole 10 + 7 a hit on the card (4 December), not the 10 base
     // PRINT'S SECOND ROW IS A THROWN JAVELIN, NOT A SLAM (critic's hold 2, case 3,
     // 2026-10-15). This asserted a "Slam" row, which only ever existed because the
     // cloned print row copied the MELEE text and dropped print's thrown frame: the

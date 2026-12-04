@@ -64,7 +64,8 @@ describe('the rows that were dying at the floor', () => {
 describe('what it must not touch', () => {
   // the dice rungs own a damaging row — and this is what excludes delayed-brand
   it('leaves a row that deals damage alone', () => {
-    const vc = check(seedText('delayed-brand').split('{burst}').join('14 (4d6)').split('{damage_type}').join('Necrotic'), 8);
+    // a tick inside half a hit, so the recurring-tick pricing (its own step) has nothing to do either
+    const vc = check(seedText('delayed-brand').split('{burst}').join('10 (3d6)').split('{damage_type}').join('Necrotic'), 8);
     expect(vc.steps.join('; ')).not.toMatch(/half a hit/);
     expect(vc.text).not.toMatch(/Cone/);
   });

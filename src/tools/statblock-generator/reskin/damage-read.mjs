@@ -3,9 +3,10 @@
  *
  * The checker's offense read and the page's balance check both need it. The page cannot import checker.mjs:
  * that pulls the whole reskin engine into the shared Statblock2024 chunk every tool loads (measured: 54 kB to
- * 766 kB). So the read and the small definitions it rests on live here, importing nothing, and
+ * 766 kB). So the read and the small definitions it rests on live here, importing only the spell table, and
  * checker.mjs, templates.mjs and generate.mjs re-export them: one copy, every caller unchanged.
  */
+import SPELL_TABLE from '@/data/spell-damage.json'; // one spell table (3 December): a small data file, safe in the page's chunk
 
 // ---------------------------------------------------------------- the helpers (from checker.mjs)
 export const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
@@ -24,7 +25,13 @@ export const gateOf = (e) => e?.gate ?? gateFromName(e);
 // with none of them priced the CR 21 Lich read as having no nova at all. Neither is on any spell
 // menu, so pricing them changes no pick — only what the offense read can SEE. Power Word Kill stays
 // unpriced: it deals no damage, it ends a creature already at 100 Hit Points or fewer.
-export const SPELL_DAMAGE_AVG = { 'Chain Lightning': 45, 'Finger of Death': 61, Fireball: 28, 'Lightning Bolt': 28, 'Scorching Ray': 21, Shatter: 13, 'Magic Missile': 10, 'Guiding Bolt': 14, 'Mind Spike': 13, 'Acid Arrow': 15, 'Ice Knife': 12, 'Cone of Cold': 36, Blight: 36, 'Vampiric Touch': 10, 'Ray of Sickness': 9, Thunderwave: 9, 'Burning Hands': 10, 'Ice Storm': 23, 'Wall of Fire': 22, Cloudkill: 22 };
+// ONE SPELL TABLE (the generator order's parked item 7d.2, 3 December): the numbers come from src/data/spell-damage.json,
+// which the page's balance check reads too (per edition, from the SRD, corrected by hand). The engine keeps its own
+// LIST: the spells its menus pick from and its picks treat as damage. Widening the list would change which spells a
+// caster is given, so it stays these twenty; their values are the table's 2024 average at the spell's own level, as
+// whole numbers (the engine's picks always compared whole numbers). Ice Storm moved 23 -> 25: the old value was 2014's.
+const ENGINE_SPELLS = ["Chain Lightning", "Finger of Death", "Fireball", "Lightning Bolt", "Scorching Ray", "Shatter", "Magic Missile", "Guiding Bolt", "Mind Spike", "Acid Arrow", "Ice Knife", "Cone of Cold", "Blight", "Vampiric Touch", "Ray of Sickness", "Thunderwave", "Burning Hands", "Ice Storm", "Wall of Fire", "Cloudkill"];
+export const SPELL_DAMAGE_AVG = Object.fromEntries(ENGINE_SPELLS.map((n) => [n, Math.floor(SPELL_TABLE.spells[n]['2024'])]));
 export const TEXT_GATE = /\bthe first time [^.]*\bin a fight\b|\bthe first time [^.]*\bis Bloodied\b|\bwhen (?:it|the \w+) dies\b/i;
 
 /**

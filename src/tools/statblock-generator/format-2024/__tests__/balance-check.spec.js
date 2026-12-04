@@ -373,4 +373,7 @@ describe('the generated sample (the recorded forties)', () => {
 // allInside moved 217 → 216 (2024) and 183 → 182 (2014) on 3 December: a caster whose spells are not priced and whose
 // damage reads under now reads "under" with a caveat, not "not enough info" (Glabrezu; Gynosphinx)
 const CALIBRATION = { 2024: { all: 329, allInside: 216, rich: 224, richInside: 135 }, 2014: { all: 327, allInside: 182, rich: 202, richInside: 104 } };
-const GENERATED_SAMPLE = { '2014 card': [7, 14], '2014 srd': [17, 20], '2024 card': [19, 23], '2024 srd': [19, 23] };
+// Re-measured 4 December on the forties re-recorded with the generator on the business cards: 2014 card 7 → 8 of 14 and
+// 2014 srd 17 → 18 of 20. The six 2014 sheets still outside at card CRs are not built to the budget: three casters whose
+// spell lists read above, two print bodies (Hydra, Stone Giant) on print's own numbers, and an ooze at AC 10.
+const GENERATED_SAMPLE = { '2014 card': [8, 14], '2014 srd': [18, 20], '2024 card': [19, 23], '2024 srd': [19, 23] };

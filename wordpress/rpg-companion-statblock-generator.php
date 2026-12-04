@@ -354,10 +354,12 @@ function rpg_statblock_seo_content() {
         <h3>How the numbers are calculated</h3>
 
         <p>
-          Challenge Rating sets the baselines. AC, hit points, attack bonus,
-          and save DC each follow a curve fitted to the SRD monsters, and
-          total damage per round comes from the Dungeon Master's Guide's
-          damage bands. A multiattack splits that budget across its attacks,
+          Challenge Rating sets the baselines. Armor class, attack bonus, save
+          DC and total damage per round come from Blog of Holding's
+          &ldquo;Monster Manual on a Business Card&rdquo; formulas for the rules
+          edition you pick, the same numbers the balance check compares a sheet
+          against. Hit points follow that card for 2024 monsters and the SRD
+          monsters' median for 2014 ones. A multiattack splits that budget across its attacks,
           an area effect gets about half of it, and a once-per-fight nova can
           spend most of it at once. Legendary monsters deal about 60% of their
           budget on their own turn and the rest through legendary actions,

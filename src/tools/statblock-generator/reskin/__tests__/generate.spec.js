@@ -2443,10 +2443,12 @@ describe('the upcast law (owner + 33 print notations, 2026-09-02): at-will stays
     // OVER the row STAYS: Cone of Cold's base 36 already clears a 32 row, and
     // print's CR 21 Lich deals 31 — upcasting here would overshoot print
     expect(sc.text).toMatch(/\*Cone of Cold\*(?! \(level)/);
-    // UNDER the row RISES: the same spell at CR 25, where the row is 41
-    const m2 = await roll(25, { at_will: ['Scorching Ray', 'Fireball'], daily: ['Cone of Cold', 'Misty Step'] });
+    // UNDER the row RISES. On the business cards (4 December) the caster's row
+    // tops out at 36 at CR 30, Cone of Cold's own base, so Cone of Cold never
+    // rises; Ice Storm (level 4, base 25, never at will) sits under CR 25's row of 30
+    const m2 = await roll(25, { at_will: ['Scorching Ray', 'Fireball'], daily: ['Ice Storm', 'Misty Step'] });
     const sc2 = Object.values(m2.sections).flat().find((e) => e.name === 'Spellcasting');
-    expect(sc2.text).toMatch(/\*Cone of Cold\* \(level [6-9] version\)/);
+    expect(sc2.text).toMatch(/\*Ice Storm\* \(level [5-9] version\)/);
   });
 });
 
@@ -3417,7 +3419,9 @@ describe('the pre-close round (2026-09-10): vacuous resilience, the bounded coun
     const s = scaleDonor(pickDonor(17, 'warden', 'defender'), 17, { mechanics: [] });
     const aegis = Object.values(s.sections).flat().find((e) => /Temporary Hit Points/.test(e.text));
     const thp = Number(/(\d+) \(\d+d\d+\) Temporary Hit Points/.exec(aegis.text)[1]);
-    expect(thp).toBeGreaterThanOrEqual(25);
+    // tracks the row's one hit (within the dice step), and is far past the ten
+    expect(Math.abs(thp - s.per_hit)).toBeLessThanOrEqual(2);
+    expect(thp).toBeGreaterThan(20);
     // and the CR 3 seat stays near the Unicorn's print ten
     const low = scaleDonor(pickDonor(3, 'warden', 'defender'), 3, { mechanics: [] });
     const lowAegis = Object.values(low.sections).flat().find((e) => /Temporary Hit Points/.test(e.text));

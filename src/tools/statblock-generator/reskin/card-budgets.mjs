@@ -1,24 +1,23 @@
 import DMG_TABLE from '@/data/challengeRatings.json';
 import { hpAim2014 } from './print-2014.mjs';
+import { card2024, card2014 } from '../format-2024/business-cards.mjs';
 /**
- * THE 2024 MONSTER MANUAL ON A BUSINESS CARD (Blog of Holding v2, CC BY 4.0,
- * blogofholding.com/?p=8469) — the reskin pilot's single numeric authority,
- * owner-designated (2026-08-17). Every stat is ONE formula per band, and the
- * damage figure is a SUMMED budget: sustained-per-round PLUS amortized
- * limited-use damage, priced together (the fix for "DPR calculating poorly
- * across repeated generations" — the slot path prices them in separate code
- * paths).
+ * THE GENERATOR'S BUDGET IS THE BUSINESS CARDS THE BALANCE CHECK CITES (the owner, 2 December: "good with all 5";
+ * plans/HANDOFF-generator-to-the-cards-2026-12-02.md). The cards' rows and formulas live in ONE place,
+ * format-2024/business-cards.mjs, which the page's check (`cardTypical`) reads too, so a freshly generated monster is
+ * built to the numbers it is then judged against.
  *
- * Card formulas, verbatim:
- *   HP   — CR 0: 3, 1/8: 9, 1/4: 15, 1/2: 24; CR 1-20: 15 + 15/CR;
- *          CR 21+: 315 + 50/CR above 20
- *   DPR  — CR 0: 2, 1/8: 4, 1/4: 6, 1/2: 8; CR 1-20: 7.5/CR rounded UP to
- *          the nearest 5; CR 21+: 150 + 12.5/CR above 20, same rounding
- *   ATK  — unchanged from 2014: 4 + CR/2 (round down)
- *   AC   — 2014 + 1 across the board: 14 + CR/3 (round to nearest)
- *   DC   — unchanged from 2014: 11 + CR/2 (round down)
- *   LEGENDARY/DRAGON (v2 fix): +25% damage in general; at CR 13-17 the
- *   printed shape is -20% HP and +45% damage (room for the breath weapon).
+ * 2024: the v2 card (Blog of Holding, https://www.blogofholding.com/?p=8469, CC BY 4.0). Its own rows below CR 2; then
+ *   AC 14 + CR/3, HP 15 + 15 × CR (315 + 50 per CR above 20), attack 4 + CR/2, DC 11 + CR/2, damage per round
+ *   6 + 6 × CR. The engine keeps two things of its own: +5 HP per CR above 17 (print runs over the card there), and
+ *   the LEGENDARY/DRAGON boost (+25% damage; at CR 13-17 print's shape, -20% HP and +45% damage), rounded up to 5.
+ * 2014: the 2018 card (https://www.blogofholding.com/?p=7338): AC 13 + CR/3, attack 4 + CR/2, DC 11 + CR/2, damage
+ *   1 / 3 / 5 / 8 below CR 1, 5 + 5 × CR to CR 7, 5 × CR above. HP stays PRINT's median at the CR (`hpAim2014`): the
+ *   card's 3 × damage runs a third under print at high CRs (CR 24: 360 against the Ancient Red Dragon's 546).
+ * One exception to both cards: save DC 15 at CR 5, 6 and 7 (Part E, below `cardBudget`).
+ *
+ * The damage figure is a SUMMED budget: sustained-per-round PLUS amortized limited-use damage, priced together (the
+ * fix for "DPR calculating poorly across repeated generations").
  *
  * DPR assumptions inherited with the card (2014 DMG method + card's calls):
  * 3-round fight, highest-damage options, attacks hit, saves fail, area
@@ -225,14 +224,10 @@ export const capSingleTargetSave = (per, text, cr) => {
 };
 export const singleTargetCeiling = (cr) => SINGLE_TARGET_CEILING[ceilingBandOf(cr)] ?? null;
 
-const FRACTIONAL = { 0: { hp: 3, dpr: 2 }, 0.125: { hp: 9, dpr: 4 }, 0.25: { hp: 15, dpr: 6 }, 0.5: { hp: 24, dpr: 8 } };
 const roundUp5 = (n) => Math.ceil(n / 5) * 5;
 
-// THE 2014 CARD is the DMG's own table (src/data/challengeRatings.json): a 2014
-// sheet budgets HP, AC, attack bonus, save DC and damage per round against the
-// band the 2014 rules print. The flat 0.7 damage discount it replaces (owner
-// ruling 2026-09-14, "~5 damage/CR") undershot the table — a CR 10 horseman
-// sustained 38 against the DMG's 63-68 (owner, 2026-10-02).
+// THE DMG TABLE stays for what it is still asked: a CR's row (proficiency bonus, XP) and the defensive trade below.
+// It is no longer a budget (2 December).
 const CR_KEY = (cr) => ({ 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' }[cr] ?? String(cr));
 export function dmgRow(cr) { return DMG_TABLE[CR_KEY(cr)] ?? null; }
 const DMG_CRS = [0, 0.125, 0.25, 0.5, ...Array.from({ length: 30 }, (_, i) => i + 1)];
@@ -246,38 +241,40 @@ export function dmgHpForAc(cr, ac) {
   const at = DMG_CRS[Math.max(0, Math.min(DMG_CRS.length - 1, i - adj))];
   const r = dmgRow(at); return Math.round((r.min_hit_points + r.max_hit_points) / 2);
 }
+
+// PART E: SAVE DC 15 AT CR 5, 6 AND 7, BOTH EDITIONS (the owner, 2 December, "for five and six"; Fable added 7 so the
+// DC never falls as CR rises, since the card is 15 again at CR 8). Both cards' straight line gives 13 at CR 5 and 14
+// at 6 and 7; published CR 5 monsters sit at 15 in both editions, because proficiency rises to +3 at CR 5 and the
+// line misses it. One named exception beside the card, not a rule to follow the check.
+export const SAVE_DC_EXCEPTION = { 5: 15, 6: 15, 7: 15 };
+const dcAt = (cr, card) => SAVE_DC_EXCEPTION[cr] ?? card;
+
+// the boost both editions apply to a legendary monster or a dragon, on the card's damage (and, at CR 13-17, its HP)
+function boost(cr, hp, dpr, { legendary, dragon, hpToo }) {
+  if (!(legendary || dragon)) return { hp, dpr };
+  if (cr >= 13 && cr <= 17) return { hp: hpToo ? Math.round(hp * 0.8) : hp, dpr: roundUp5(dpr * 1.45) };
+  return { hp, dpr: roundUp5(dpr * 1.25) };
+}
+
 export function cardBudget(cr, { legendary = false, dragon = false, edition = null } = {}) {
   if (edition === '2014') {
-    const row = dmgRow(cr);
-    if (row) {
-      // HP is PRINT's median at the CR, not the table's band: the table says 71–85 at CR 1 where print 2014 sits at 19–37 (critic's release audit 2026-10-03); damage, attack, AC and DC stay the table's
-      const hp = hpAim2014(cr) ?? Math.round((row.min_hit_points + row.max_hit_points) / 2);
-      let dpr = Math.round((row.min_damage_per_round + row.max_damage_per_round) / 2);
-      const boosted = legendary || dragon;
-      if (boosted && cr >= 13 && cr <= 17) dpr = roundUp5(dpr * 1.45);
-      else if (boosted) dpr = roundUp5(dpr * 1.25);
-      return { hp, dpr, atk: Number(String(row.attack_bonus).replace('+', '')), ac: row.armor_class, dc: row.save_dc, edition: '2014' };
-    }
+    // THE 2014 BUDGET IS THE 2018 CARD (the owner, 2 December: "go with the card"). This reverses his 2 October
+    // ruling for the DMG table (a CR 10 horseman sustained 38 against the DMG's 63-68): the card pairs lower damage
+    // with a higher attack bonus (+9 at CR 10 against the DMG's +7), and the DMG's damage with the card's attack bonus
+    // would hit harder than either source intends. HP stays print's median (the header says why).
+    const c = card2014(cr);
+    const hp = hpAim2014(cr) ?? c.hp;
+    const b = boost(cr, hp, c.dpr, { legendary, dragon, hpToo: false });
+    return { hp: b.hp, dpr: b.dpr, atk: c.atk, ac: c.ac, dc: dcAt(cr, c.dc), edition: '2014' };
   }
-  const frac = FRACTIONAL[cr];
-  // CR 18–20: the 15/CR line sits under print (Balor 287 at 19, Pit Fiend 337 and Ancient White 333 at 20) — +5/CR above 17 tracks the corpus (a CR 20 hurler at 312 failed print's 332 floor, checker 2026-10-02)
-  let hp = frac ? frac.hp : (cr <= 20 ? 15 + 15 * cr + (cr > 17 ? 5 * (cr - 17) : 0) : 315 + 50 * (cr - 20));
-  let dpr = frac ? frac.dpr : (cr <= 20 ? roundUp5(7.5 * cr) : roundUp5(150 + 12.5 * (cr - 20)));
-  const boosted = legendary || dragon;
-  if (boosted && cr >= 13 && cr <= 17) { hp = Math.round(hp * 0.8); dpr = roundUp5(dpr * 1.45); }
-  else if (boosted) { dpr = roundUp5(dpr * 1.25); }
-  return {
-    hp,
-    dpr,
-    atk: 4 + Math.floor(cr / 2),
-    // AC: the card says "2014 + 1" (14 + CR/3), but its rounding mints
-    // AC 21 at CR 20 where the shipped set and the slot engine both say
-    // 20 — one block at 21 scans as an error regardless of derivation
-    // (reviewer's set-consistency rider). floor(15 + CR/4) matches the
-    // card's own data AND the engine at every pilot CR: 15/16/17/18/19/20.
-    ac: cr < 1 ? Math.round(14 + cr / 3) : Math.floor(15 + cr / 4),
-    dc: 11 + Math.floor(cr / 2),
-  };
+  const c = card2024(cr);
+  // CR 18-20: the 15/CR line sits under print (Balor 287 at 19, Pit Fiend 337 and Ancient White 333 at 20); +5/CR
+  // above 17 tracks the corpus (a CR 20 hurler at 312 failed print's 332 floor, checker 2026-10-02)
+  const hp = c.hp + (cr > 17 && cr <= 20 ? 5 * (cr - 17) : 0);
+  const b = boost(cr, hp, c.dpr, { legendary, dragon, hpToo: true });
+  // AC is the card's at every CR, CR 20 included (21): the owner's ruling of 2 December takes the card over the
+  // reviewer's old rider that held CR 20 at 20
+  return { hp: b.hp, dpr: b.dpr, atk: c.atk, ac: c.ac, dc: dcAt(cr, c.dc) };
 }
 
 /**

@@ -97,14 +97,15 @@ describe('an attack row and its ability (category 7)', () => {
     const REC = path.resolve(__dirname, '../../reskin/__tests__/fixtures/recordings');
     const sheets = ['gm40-2026-11-25', 'baseline-2026-11-25'].flatMap((d) => fs.readdirSync(path.join(REC, d)).map((f) => JSON.parse(fs.readFileSync(path.join(REC, d, f), 'utf8')).sheet).filter(Boolean)).map((s) => (s.sections ? s : fromLegacyModel(s)));
     const rowsOf = (m) => Object.entries(m.sections ?? {}).flatMap(([sec, es]) => (es ?? []).map((e) => ({ id: `${sec}/${e.name}`, text: e.text })));
-    test('the measured counts: every sheet has attack rows, 116 of 119 rows are linked, 3 are left to the user', () => {
+    // re-measured on the forties re-recorded on the business cards (4 December): 117 of 120, 3 left
+    test('the measured counts: every sheet has attack rows, 117 of 120 rows are linked, 3 are left to the user', () => {
       let rows = 0; let tied = 0; let withAttacks = 0;
       for (const m of sheets) {
         const res = inferAbilities({ rows: rowsOf(m), scores: m.stats ?? {}, pb: Number(m.pb) || 2, hasSpellcasting: rowsOf(m).some((r) => /\/Spellcasting/.test(r.id)) });
         if (res.size) withAttacks += 1;
         for (const v of res.values()) { rows += 1; if (!v.ability) tied += 1; }
       }
-      expect({ sheets: sheets.length, withAttacks, rows, tied }).toEqual({ sheets: 80, withAttacks: 80, rows: 119, tied: 3 });
+      expect({ sheets: sheets.length, withAttacks, rows, tied }).toEqual({ sheets: 80, withAttacks: 80, rows: 120, tied: 3 });
     });
     test('every attack row moved up a modifier and back returns its exact text', () => {
       let n = 0;
@@ -114,7 +115,7 @@ describe('an attack row and its ability (category 7)', () => {
         const up = relinkText(r.text, { fromMod: 3, toMod: 4, pb: 2 });
         expect(relinkText(up.text, { fromMod: 4, toMod: 3, pb: 2 }).text).toBe(r.text);
       }
-      expect(n).toBe(119);
+      expect(n).toBe(120);
     });
   });
 });

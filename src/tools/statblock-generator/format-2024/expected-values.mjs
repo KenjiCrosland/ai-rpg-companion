@@ -28,6 +28,7 @@
  */
 import { maxAttackBonusOf, saveDcsOf } from './lint.mjs';
 import { bestThreeRounds } from './spell-damage.mjs';
+import { card2024, card2014 } from './business-cards.mjs';
 
 export const CR_KEYS = ['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))];
 export const RICH_MIN = 10;
@@ -74,33 +75,15 @@ export const SOURCES = {
   },
 };
 
-/**
- * THE CARDS' FORMULAS. 2024: the v2 card as the owner and Fable transcribed it (2 December): a table below CR 2,
- * then AC 14 + CR/3, HP 15 + 15 × CR (315 + 50 per CR above 20), attack 4 + CR/2, DC 11 + CR/2. 2014: the 2018 post's
- * text: AC 13 + CR/3, attack 4 + CR/2, DC 11 + CR/2, HP three times the CR's average damage (1, 3, 5, 8 below CR 1,
- * CR 0 taking the smallest, the owner's ruling; 5 + 5 × CR to CR 7; 5 × CR above). Neither card says how to round:
- * AC to the nearest, attack and DC down (the card's own rows below CR 2 agree).
- */
-const CARD_2024_LOW = {
-  '0': { ac: 13, hp: 3, atk: 2, dc: 9, dpr: 1 },
-  '1/8': { ac: 13, hp: 9, atk: 3, dc: 10, dpr: 3 },
-  '1/4': { ac: 13, hp: 15, atk: 3, dc: 10, dpr: 6 },
-  '1/2': { ac: 14, hp: 24, atk: 4, dc: 11, dpr: 9 },
-  '1': { ac: 14, hp: 30, atk: 4, dc: 11, dpr: 12 },
-};
-const DAMAGE_2014_LOW = { '0': 1, '1/8': 3, '1/4': 5, '1/2': 8 };
+// THE CARDS' FORMULAS live in one place, shared with the generator's budget: ./business-cards.mjs (3 December)
 export function cardTypical(edition, crKey) {
   const cr = crValue(crKey);
-  if (edition === '2024') {
-    if (CARD_2024_LOW[crKey]) return { ...CARD_2024_LOW[crKey] };
-    return { ac: Math.round(14 + cr / 3), hp: cr <= 20 ? 15 + 15 * cr : 315 + 50 * (cr - 20), atk: 4 + Math.floor(cr / 2), dc: 11 + Math.floor(cr / 2), dpr: 6 + 6 * cr };
-  }
-  const damage = DAMAGE_2014_LOW[crKey] ?? (cr <= 7 ? 5 + 5 * cr : 5 * cr);
+  if (edition === '2024') return card2024(cr);
+  const card = card2014(cr);
   // 2014 AT CR 21 AND UP TAKES THE 2024 CARD'S HIT POINTS (the owner, 2 December): three times the 2018 card's damage
   // gives 360 at CR 24, a third under print (the Ancient Red Dragon has 546); the 2024 card's 515 leaves no published
   // monster there outside on hit points.
-  const hp = cr >= 21 ? cardTypical('2024', crKey).hp : 3 * damage;
-  return { ac: Math.round(13 + cr / 3), hp, atk: 4 + Math.floor(cr / 2), dc: 11 + Math.floor(cr / 2), dpr: damage };
+  return { ...card, hp: cr >= 21 ? card2024(cr).hp : card.hp };
 }
 
 /** one published monster, read for the four stats with the readers the check uses */

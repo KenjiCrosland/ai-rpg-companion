@@ -36,16 +36,18 @@ describe('discounts never stack below 0.85 of the card from CR 7 (checker 2026-1
   });
 });
 
-describe('the 2014 card reads the DMG table', () => {
-  test('CR 10: HP 178 (print 2014\'s median at the CR — the table\'s 213 was never print), AC 17, +7, DC 16, 66 damage a round', () => {
-    expect(cardBudget(10, { edition: '2014' })).toMatchObject({ hp: 178, ac: 17, atk: 7, dc: 16, dpr: 66, edition: '2014' });
-    expect(cardBudget(0.5, { edition: '2014' })).toMatchObject({ hp: 21, ac: 13, atk: 3, dc: 13, dpr: 7 });
-    expect(cardBudget(10, {})).not.toHaveProperty('edition'); // 2024 unchanged
-    expect(cardBudget(10, {}).dpr).toBe(75);
+// THE 2018 CARD (4 December, the owner's ruling of 2 December): 2014 AC, attack, DC
+// and damage follow Blog of Holding's 2018 card; HP stays print 2014's median.
+describe('the 2014 card reads the 2018 business card', () => {
+  test('CR 10: HP 178 (print 2014\'s median at the CR — the table\'s 213 was never print), AC 16, +9, DC 16, 50 damage a round', () => {
+    expect(cardBudget(10, { edition: '2014' })).toMatchObject({ hp: 178, ac: 16, atk: 9, dc: 16, dpr: 50, edition: '2014' });
+    expect(cardBudget(0.5, { edition: '2014' })).toMatchObject({ hp: 21, ac: 13, atk: 4, dc: 11, dpr: 8 });
+    expect(cardBudget(10, {})).not.toHaveProperty('edition'); // 2024 has its own card
+    expect(cardBudget(10, {}).dpr).toBe(66);
   });
   test('a 2014 mounted skirmisher at CR 10 lands in the DMG band by the DMG method (three rounds, the nova counted once at two targets)', () => {
     const s = scaleDonor(pickDonor(10, 'mounted', 'skirmisher'), 10, { mechanics: [], edition: '2014' });
-    expect(s.hp).toBe(178); expect(s.atk).toBe(7); expect(s.dc).toBe(16);
+    expect(s.hp).toBe(178); expect(s.atk).toBe(9); expect(s.dc).toBe(16);
     const rows = Object.values(s.sections).flat();
     const melee = rows.find((e) => e.name === 'Melee Attack');
     const avgs = (melee.text.match(/(\d+) \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).map((m) => Number(/^\d+/.exec(m)[0]));
@@ -54,8 +56,8 @@ describe('the 2014 card reads the DMG table', () => {
     const nova = rows.find((e) => /Trampling Rush/.test(e.name));
     const novaAvg = Number(/(\d+) \(/.exec(nova.text)[1]);
     const { ok, actual, target } = withinBudget(10, perHit * attacks, [{ avg: novaAvg, gate: nova.gate }], { edition: '2014' });
-    expect(target).toBe(66); expect(ok).toBe(true); expect(actual).toBeGreaterThanOrEqual(59);
-    expect(perHit * attacks).toBeGreaterThanOrEqual(45); // sustained alone sits above two thirds of the band, not half
+    expect(target).toBe(50); expect(ok).toBe(true); expect(actual).toBeGreaterThanOrEqual(Math.floor(target * 0.9));
+    expect(perHit * attacks).toBeGreaterThanOrEqual(Math.ceil(target * 2 / 3)); // sustained alone sits above two thirds of the band, not half
   });
   test('a 2014 sheet\'s HP is print 2014\'s median at the CR, whatever the donor (the SRD 5.1 is the 2014 corpus — critic\'s release audit 2026-10-03)', () => {
     const { hpAim2014 } = require('../print-2014.mjs');

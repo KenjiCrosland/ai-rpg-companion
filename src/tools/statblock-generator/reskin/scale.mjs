@@ -73,6 +73,21 @@ const ATTACK_RE = /(\+\d+)(?: \(with Advantage[^)]*\))?(, reach \d+ ft\. or rang
  * combination" permits three of either. So the stamp is the Multiattack's own
  * count on each row it cites.
  */
+/**
+ * THE ABILITY EACH ATTACK IS BUILT ON, SAVED AS DECLARED DATA (Part F of plans/HANDOFF-generator-to-the-cards-
+ * 2026-12-02.md; the owner's question of 2 December). The engine builds every attack row it writes from one striker
+ * stat: the coherence pass in `scaleDonor` keys each row's attack bonus and flat damage bonus to it, and the catalog
+ * frames read the same field. So that stat is what the engine decided, and it is recorded on each such row as
+ * `ability`, the field the page's edit mode reads first. Print's own rows (`print`) keep print's numbers and are not
+ * stamped; the page infers those. A row is an attack row by its form ("Attack Roll"), as everywhere else.
+ */
+export function stampAttackAbility(sections, striker) {
+  if (!striker) return;
+  for (const e of Object.values(sections ?? {}).flat()) {
+    if (!e || e.print || !/Attack Roll/.test(String(e.text ?? ''))) continue;
+    e.ability = striker;
+  }
+}
 export function stampAttacksPerRound(sections) {
   const rows = Object.values(sections ?? {}).flat().filter(Boolean);
   const ma = rows.find((e) => /^Multiattack/i.test(String(e.name ?? '')));
@@ -394,6 +409,19 @@ export function scaleDonor(donor, cr, { legendary = donor.legendary, movement = 
     // 110% of target. Unscaled generations keep the historical stop.
     if (ok && actual >= target * 0.9 && ((scaled.dpr_scale ?? 1) >= 1 || actual <= target * 1.1)) break;
     perHit += actual < target ? 1 : -1;
+  }
+  // THE DICE SNAP CAN OVERSHOOT A SMALL ROUND (4 December, the move to the business cards). The loop
+  // solves a number; the row ships dice, and `attackDamageDiceFor` lets a larger die win within a point.
+  // At CR 1/2 the loop lands 5 a hit, 1d6 + 3 ships 6, and two attacks read 12 against a card of 9 (band
+  // top 11.25). Step the hit down until the dice the row will actually carry sit under the band top.
+  // A round already under the top never enters the loop, so in-band sheets do not move.
+  const strikerModForSnap = Math.floor((scaled.stats[scaled.striker_stat ?? 'STR'] - 10) / 2);
+  const shippedHit = (p) => attackDamageDiceFor(p, Math.min(strikerModForSnap, p - 1)).avg;
+  while (perHit > 1) {
+    const novas = novaRows.map((r) => ({ avg: novaAvgFor(perHit), gate: r.e.gate }));
+    const { actual, target } = withinBudget(cr, shippedHit(perHit) * (attacks + legendaryHits), novas, { legendary: !!legendary, dprScale: scaled.dpr_scale ?? 1, edition });
+    if (actual <= target * 1.25) break;
+    perHit -= 1;
   }
   // A ONE-ATTACK BODY CANNOT CARRY A WHOLE ROUND IN ONE HIT (owner's ruling,
   // 2026-11-01). The swarm strip above drops the donor's Multiattack so "the

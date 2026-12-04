@@ -35,7 +35,8 @@ const crNum = (k) => (String(k).includes('/') ? Number(String(k).split('/')[0]) 
 const CRS = Object.keys(TABLE).filter((k) => /^\d+$|^1\/[248]$|^0$/.test(k)).sort((a, b) => crNum(a) - crNum(b));
 const modOf = (v) => Math.floor((Number(v) - 10) / 2);
 const pbFor = (cr) => (dmgRow(cr)?.proficiency_bonus ?? (2 + Math.floor(Math.max(0, cr - 1) / 4)));
-import { WORDS, avgOf, allRows, esc, bare, keepLargerAlternative, attackRowsOf, novasOf, sustainedOf } from './damage-read.mjs'; // one copy (2 December)
+import { WORDS, avgOf, allRows, esc, bare, keepLargerAlternative, attackRowsOf, novasOf, sustainedOf } from './damage-read.mjs';
+import { bestThreeRounds } from '../format-2024/spell-damage.mjs'; // the one damage read (7d.1, 3 December) // one copy (2 December)
 // ONE DEFINITION, EVERY READER (2026-10-16). This scan used to live only here,
 // so the checker could FAIL a sheet for citing a row that does not exist while
 // generation happily built it: the Court Step-Wizard shipped a "Missed Step
@@ -577,8 +578,14 @@ function crByPrintHp(effHp) {
   return best;
 }
 
-export function dmgRead(m) {
+export function dmgRead(m, edition = '2024') {
   const s = sustainedOf(m);
+  // ONE DAMAGE READ (the generator order's parked item 7d.1, 3 December): the summed damage is the page's best three
+  // rounds of a fight (`bestThreeRounds`), so the checker and the page's balance check read a sheet the same way.
+  // `sustainedOf` still gives the attack routine's parts; its own summed figure is retired. Measured on print before
+  // switching: 300 of 329 SRD 2024 blocks and 292 of 327 SRD 2014 read the same; the rest read higher (casters whose
+  // spells are now priced, legendary damage added to a breath round), never lower.
+  const best = bestThreeRounds(m, edition === '2014' ? '2014' : '2024');
   const atkBest = Math.max(0, ...attackRowsOf(m).map((r) => r.atk).filter(Number.isFinite));
   const dcBest = Math.max(0, ...[...JSON.stringify(m.sections ?? {}).matchAll(/DC (\d+)/g)].map((x) => Number(x[1])));
   const effHp = effectiveHp(m, Number(m.cr ?? crNum(m.cr_str ?? '0')));
@@ -649,11 +656,11 @@ export function dmgRead(m) {
     // row is a nova, priced on the offense side.
     + (allRows(m).some(({ e }) => /\bInvisibility\b|has the Invisible condition/i.test(e.text ?? '') && !/\(Recharge/i.test(e.name ?? '')) ? 1 : 0);
   const def = stepCR(defBase, Math.trunc((Number(m.ac) - TABLE[defBase].armor_class) / 2) + defTraitRungs);
-  const offBase = crByBand(Math.round(s.dmg), 'min_damage_per_round', 'max_damage_per_round');
+  const offBase = crByBand(Math.round(best.dpr), 'min_damage_per_round', 'max_damage_per_round');
   const offRow = TABLE[offBase];
   const offAdj = Math.trunc(((atkBest ? atkBest - Number(String(offRow.attack_bonus).replace('+', '')) : dcBest ? dcBest - offRow.save_dc : 0)) / 2);
   const off = stepCR(offBase, offAdj);
-  return { ...s, atkBest, dcBest, def, off, effHp, read: (crNum(def) + crNum(off)) / 2 };
+  return { ...s, dmg: best.dpr, atkBest, dcBest, def, off, effHp, read: (crNum(def) + crNum(off)) / 2 };
 }
 const corpusCache = new Map();
 export function corpusAt(cr, edition = null) {
@@ -664,7 +671,7 @@ export function corpusAt(cr, edition = null) {
   let pool = list.filter((x) => Math.abs(Number(x.cr) - cr) <= 1);
   if (edition === '2014') { const exact = list.filter((x) => Number(x.cr) === cr); if (exact.length >= 5) pool = exact; } // the SRD 5.1 is dense: five or more at the CR is the band (pooling CR 0 critters into CR 1 put the floor at 1 HP)
   for (const w of [2, 3]) if (pool.length < 3) pool = list.filter((x) => Math.abs(Number(x.cr) - cr) <= w);
-  const rows = pool.map((x) => { const r = dmgRead(x); return { name: x.name, hp: r.effHp, ac: Number(x.ac), dpr: r.dmg, read: r.read, atk: r.atkBest, dc: r.dcBest }; });
+  const rows = pool.map((x) => { const r = dmgRead(x, edition); return { name: x.name, hp: r.effHp, ac: Number(x.ac), dpr: r.dmg, read: r.read, atk: r.atkBest, dc: r.dcBest }; });
   const span = (k) => { const v = rows.map((r) => r[k]).filter((v2) => Number.isFinite(v2) && v2 > 0).sort((a, b) => a - b); return v.length ? [v[0], v[v.length - 1]] : null; };
   // PER CR, NOT A FORMULA (owner, 2026-11-09). The card's `4 + CR/2` attack bonus and `11 + CR/2`
   // save DC are formulas, and they drift from print from CR 5 up: print swings +10 at CR 9 where the
@@ -782,7 +789,7 @@ function gateBands(m, ctx, F) {
   // table where there is no corpus (2014), outside it is fail. Hot stays fine up to
   // three CRs over; beyond that is fail. The CR 10 horseman at 36 sustained with HP
   // on budget is soft here, not ok — enough to get him read.
-  const cr = ctx.cr; const r = dmgRead(m); const legendary = !!(m.sections?.['Legendary Actions'] ?? []).length;
+  const cr = ctx.cr; const r = dmgRead(m, ctx.edition); const legendary = !!(m.sections?.['Legendary Actions'] ?? []).length;
   // ONE ACTION MAY NOT OUT-HIT PRINT'S HARDEST (critic, 2026-10-30, extending its
   // 10-29 note from attack rows to SAVE rows: "the condition-payoff and exploiter
   // templates now deal nova damage at will, as a swap for one attack" — 63 at
@@ -851,8 +858,8 @@ function gateBands(m, ctx, F) {
   const aim = cardBudget(cr, { legendary, edition: ctx.edition === '2014' ? '2014' : null });
   const drift = (v, a) => (a ? (v - a) / a : 0);
   const dDpr = drift(r.dmg, aim.dpr); const dHp = drift(Number(m.hp), aim.hp);
-  if (dDpr < -0.2) F('aim-dpr', 'soft', `damage ${r.dmg.toFixed(0)} a round is ${Math.round(-dDpr * 100)}% under the ${ctx.edition === '2014' ? 'table' : 'card'}'s ${aim.dpr}`, r.dmg);
-  if (dHp < -0.2) F('aim-hp', 'soft', `HP ${m.hp} is ${Math.round(-dHp * 100)}% under the ${ctx.edition === '2014' ? 'table' : 'card'}'s ${aim.hp}`, m.hp);
+  if (dDpr < -0.2) F('aim-dpr', 'soft', `damage ${r.dmg.toFixed(0)} a round is ${Math.round(-dDpr * 100)}% under the ${ctx.edition === '2014' ? 'card' : 'card'}'s ${aim.dpr}`, r.dmg);
+  if (dHp < -0.2) F('aim-hp', 'soft', `HP ${m.hp} is ${Math.round(-dHp * 100)}% under the card's ${aim.hp}`, m.hp);
   if (Number.isFinite(aim.atk) && r.atkBest && Math.abs(r.atkBest - aim.atk) > 1) F('aim-atk', 'soft', `attack +${r.atkBest} against the aim's +${aim.atk}`, r.atkBest);
   const over = r.read - cr;
   { // both editions measure against their own print — the SRD 5.2 for 2024, the SRD 5.1 for 2014 (critic's release audit 2026-10-03: "no 2014 corpus" was wrong)

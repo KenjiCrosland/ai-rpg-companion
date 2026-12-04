@@ -668,7 +668,7 @@ export const DONORS = [
     id: 'brute-5',
     cite: 'composition after Hill Giant (CR 5) — two of the same swing, thrown rock',
     cr: 5, archetypes: ['brute'],
-    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 13, pb: 3,
+    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 15, pb: 3,
     speed: '40 ft.',
     stats: { STR: 16, DEX: 8, CON: 16, INT: 6, WIS: 10, CHA: 6 },
     saves: ['STR', 'CON'], skills: 'Athletics +6, Perception +3',
@@ -677,7 +677,7 @@ export const DONORS = [
         { name: 'Multiattack', text: 'The creature makes two attacks, using Melee Attack or Ranged Attack in any combination.' },
         { name: 'Melee Attack', text: '*Melee Attack Roll:* +6, reach 10 ft. 19 (3d10 + 3) {damage_type} damage.' },
         { name: 'Ranged Attack', text: '*Ranged Attack Roll:* +6, range 60/240 ft. 16 (3d8 + 3) {damage_type} damage.' },
-        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 13, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
+        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
     },
   },
@@ -753,18 +753,18 @@ export const DONORS = [
     cite: 'composition after Gorgon (CR 5) — charge plus a breath-shaped nova',
     style: 'charger',
     cr: 5, archetypes: ['brute'],
-    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 13, pb: 3,
+    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 15, pb: 3,
     speed: '40 ft.',
     stats: { STR: 16, DEX: 10, CON: 16, INT: 4, WIS: 12, CHA: 4 },
     saves: ['STR', 'CON'], skills: 'Athletics +6, Perception +4',
     sections: {
       Actions: [
         { name: 'Melee Attack', imposes: 'Prone', text: '*Melee Attack Roll:* +6, reach 5 ft. 16 (3d8 + 3) {damage_type} damage. If the target is a Large or smaller creature and the creature moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) {damage_type} damage and has the Prone condition.' },
-        { name: 'Area Breath Attack', text: '*Constitution Saving Throw*: DC 13, each creature in a 30-foot Cone. *Failure:* 22 (5d8) {damage_type} damage, and the target has the {condition_minor} condition until the end of its next turn. *Success:* Half damage only.', gate: 'Recharge 5-6' },
-        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 13, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
+        { name: 'Area Breath Attack', text: '*Constitution Saving Throw*: DC 15, each creature in a 30-foot Cone. *Failure:* 22 (5d8) {damage_type} damage, and the target has the {condition_minor} condition until the end of its next turn. *Success:* Half damage only.', gate: 'Recharge 5-6' },
+        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
       'Bonus Actions': [
-        { name: 'Trample', rules: true, text: '*Dexterity Saving Throw*: DC 13, one creature within 5 feet that has the Prone condition. *Failure:* 13 (3d8) {damage_type} damage. *Success:* Half damage.' },
+        { name: 'Trample', rules: true, text: '*Dexterity Saving Throw*: DC 15, one creature within 5 feet that has the Prone condition. *Failure:* 13 (3d8) {damage_type} damage. *Success:* Half damage.' },
       ],
     },
   },
@@ -773,7 +773,7 @@ export const DONORS = [
     cite: 'composition after Giant Crocodile (CR 5) jaws + Giant Toad (CR 1) swallow — print swallows at LOW CR',
     style: 'grappler',
     cr: 5, archetypes: ['brute'],
-    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 13, pb: 3,
+    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 15, pb: 3,
     speed: '30 ft.',
     stats: { STR: 16, DEX: 8, CON: 16, INT: 4, WIS: 10, CHA: 4 },
     saves: ['STR'], skills: 'Athletics +6, Perception +3',
@@ -781,7 +781,7 @@ export const DONORS = [
       Actions: [
         { name: 'Multiattack', text: 'The creature makes two Melee Attack attacks.' },
         { name: 'Melee Attack', imposes: ['Grappled', 'Restrained'], text: '*Melee Attack Roll:* +6, reach 5 ft. 19 (3d10 + 3) {damage_type} damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13). While Grappled, the target has the Restrained condition.' },
-        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 13, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
+        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
       'Bonus Actions': [
         // the swallow engine belongs at the low seat too (the Gullet,
@@ -817,7 +817,7 @@ export const DONORS = [
     cite: 'composition after Flesh Golem (CR 5) — the made thing that cannot be unmade',
     style: 'juggernaut',
     cr: 5, archetypes: ['brute'],
-    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 13, pb: 3,
+    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 15, pb: 3,
     speed: '30 ft.',
     stats: { STR: 16, DEX: 8, CON: 16, INT: 6, WIS: 10, CHA: 4 },
     saves: ['STR', 'CON'], skills: 'Athletics +6, Perception +3',
@@ -830,7 +830,7 @@ export const DONORS = [
       Actions: [
         { name: 'Multiattack', text: 'The creature makes two Melee Attack attacks.' },
         { name: 'Melee Attack', text: '*Melee Attack Roll:* +6, reach 5 ft. 19 (3d10 + 3) {damage_type} damage.' },
-        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 13, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
+        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
     },
   },
@@ -851,7 +851,7 @@ export const DONORS = [
       ],
       Actions: [
         { name: 'Multiattack', text: 'The creature makes two Melee Attack attacks.' },
-        { name: 'Melee Attack', text: '*Melee Attack Roll:* +8, reach 10 ft. 35 (7d8 + 4) {damage_type} damage.' },
+        { name: 'Melee Attack', text: '*Melee Attack Roll:* +8, reach 10 ft. 26 (5d8 + 4) {damage_type} damage.' },
         { name: 'Area Nova', text: '*Constitution Saving Throw*: DC 15, each creature in a 30-foot Cone. *Failure:* 45 (10d8) {damage_type} damage, and the target has the {condition_minor} condition until the end of its next turn. *Success:* Half damage only.', gate: 'Recharge 5-6' },
         { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
@@ -1125,8 +1125,8 @@ export const DONORS = [
       ],
       Actions: [
         { name: 'Multiattack', text: 'The creature makes two attacks, using Melee Attack or Ranged Attack in any combination.' },
-        { name: 'Melee Attack', text: '*Melee Attack Roll:* +14, reach 10 ft. 56 (11d8 + 7) {damage_type} damage.' },
-        { name: 'Ranged Attack', text: '*Ranged Attack Roll:* +14, range 60/240 ft. 44 (8d10) {damage_type} damage.' },
+        { name: 'Melee Attack', text: '*Melee Attack Roll:* +14, reach 10 ft. 43 (8d8 + 7) {damage_type} damage.' },
+        { name: 'Ranged Attack', text: '*Ranged Attack Roll:* +14, range 60/240 ft. 33 (6d10) {damage_type} damage.' },
         { name: 'Area Nova', text: '*Constitution Saving Throw*: DC 21, each creature in a 60-foot Cone. *Failure:* 63 (14d8) {damage_type} damage, and the target has the {condition_minor} condition until the end of its next turn. *Success:* Half damage only.', gate: 'Recharge 5-6' },
         { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 21, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
@@ -1191,7 +1191,7 @@ export const DONORS = [
     sections: {
       Actions: [
         { name: 'Multiattack', text: 'The creature makes four Hybrid Attack attacks.' },
-        { name: 'Hybrid Attack', text: '*Melee or Ranged Attack Roll:* +10, reach 5 ft. or range 150 ft. 27 (4d10 + 5) {damage_type} damage.' },
+        { name: 'Hybrid Attack', text: '*Melee or Ranged Attack Roll:* +10, reach 5 ft. or range 150 ft. 21 (3d10 + 5) {damage_type} damage.' },
         { name: 'Spellcasting', rules: true, text: 'The creature casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 17):\n\n- **At Will:** {spell_at_will}\n- **1/Day Each:** {spell_daily}' },
         { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 17, one creature within 60 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
@@ -1412,7 +1412,7 @@ export const DONORS = [
     // CR 4.5 by the DMG method where 65 read 4. Print pays a trade with HP, never
     // with the attack bonus: of 223 print blocks at CR 1+, 211 sit under the DMG
     // table's HP and 2 under its attack bonus — so this is the lever.
-    ac: 15, ac_offset: -1, hp: 78, hp_scale: 0.90, hp_formula: '12d8 + 24', atk: 6, dc: 13, pb: 3,
+    ac: 15, ac_offset: -1, hp: 78, hp_scale: 0.90, hp_formula: '12d8 + 24', atk: 6, dc: 15, pb: 3,
     speed: '30 ft., Climb 30 ft.',
     stats: { STR: 12, DEX: 18, CON: 14, INT: 12, WIS: 13, CHA: 10 },
     saves: ['DEX'], skills: 'Perception +4, Stealth +10',
@@ -1420,7 +1420,7 @@ export const DONORS = [
       Actions: [
         { name: 'Multiattack', text: 'The creature makes two Melee Attack attacks.' },
         { name: 'Melee Attack', text: '*Melee Attack Roll:* +6, reach 5 ft. 17 (3d8 + 4) {damage_type} damage.' },
-        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 13, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
+        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
       'Bonus Actions': [
         { name: 'Umbral Step', rules: true, text: 'While in Dim Light or Darkness, the creature takes the Hide action.' },
@@ -1509,7 +1509,7 @@ export const DONORS = [
     cr: 5, archetypes: ['lurker'],
     defense_suite: { damage: ['Poison'], conditions: ['Charmed', 'Exhaustion', 'Grappled', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained'], resist: ['Bludgeoning', 'Piercing', 'Slashing'] }, // print's incorporeal suite (Specter/Wraith/Ghost) — the tech that pays the 0.7x HP
 
-    ac: 13, ac_offset: -3, hp: 63, hp_scale: 0.75, hp_formula: '14d8', atk: 6, dc: 13, pb: 3,
+    ac: 13, ac_offset: -3, hp: 63, hp_scale: 0.75, hp_formula: '14d8', atk: 6, dc: 15, pb: 3,
     speed: '5 ft., Fly 60 ft. (hover)',
     stats: { STR: 6, DEX: 16, CON: 16, INT: 12, WIS: 14, CHA: 15 },
     saves: ['DEX'], skills: 'Stealth +6',
@@ -1521,7 +1521,7 @@ export const DONORS = [
       Actions: [
         { name: 'Multiattack', text: 'The creature makes two Melee Attack attacks.' },
         { name: 'Melee Attack', text: '*Melee Attack Roll:* +6, reach 5 ft. 21 (4d8 + 3) {damage_type} damage.' },
-        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 13, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
+        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
     },
   },
@@ -1570,7 +1570,7 @@ export const DONORS = [
         { name: 'Adhesive Hide', imposes: 'Grappled', rules: true, text: 'The creature adheres to anything that touches it. A Huge or smaller creature adhered to the creature has the Grappled condition (escape DC 12).' },
       ],
       Actions: [
-        { name: 'Melee Attack', text: '*Melee Attack Roll:* +5 (with Advantage if the target is Grappled by the creature), reach 5 ft. 13 (2d8 + 4) {damage_type} damage.' },
+        { name: 'Melee Attack', text: '*Melee Attack Roll:* +5 (with Advantage if the target is Grappled by the creature), reach 5 ft. 17 (3d8 + 4) {damage_type} damage.' },
         // the engulf ENGINE, gated on the claim (batch three 2026-09-05:
         // two swallowing traps hand-rolled containment — one inverted the
         // death-exit clause into suicide; the organ knows the direction)
@@ -1587,7 +1587,7 @@ export const DONORS = [
     cite: 'composition after Roper (CR 5) — reach-tentacle grapples, Reel, and the armored stillness',
     style: 'trap',
     cr: 5, archetypes: ['lurker'],
-    ac: 20, ac_offset: 4, hp: 93, hp_scale: 1.03, hp_formula: '11d10 + 33', atk: 6, dc: 13, pb: 3,
+    ac: 20, ac_offset: 4, hp: 93, hp_scale: 1.03, hp_formula: '11d10 + 33', atk: 6, dc: 15, pb: 3,
     speed: '10 ft., Climb 20 ft.',
     stats: { STR: 18, DEX: 8, CON: 17, INT: 7, WIS: 16, CHA: 6 },
     saves: ['STR'], skills: 'Perception +6, Stealth +5',
@@ -1598,7 +1598,7 @@ export const DONORS = [
         { name: 'Grasping Limb', imposes: 'Grappled', text: '*Melee Attack Roll:* +6, reach 50 ft. The target has the Grappled condition (escape DC 13).' },
         { name: 'Reel', rules: true, text: 'The creature pulls each creature Grappled by it up to 25 feet straight toward it.' },
         { name: 'Swallow', rules: true, engulf_engine: true, imposes: ['Blinded', 'Restrained'], gated_on: 'engulf', text: 'The creature swallows one Medium or smaller creature it is grappling. While swallowed, the target has the Blinded and Restrained conditions, has Total Cover against attacks and other effects outside the creature, and takes 10 (3d6) {damage_type} damage at the start of each of the creature\'s turns. The creature can have only one creature swallowed at a time. If the creature takes 25 damage or more in a single turn from the swallowed creature, the creature must regurgitate the target at the end of that turn, and the target exits Prone in an unoccupied space within 5 feet of the creature. If the creature dies, a swallowed creature exits the body Prone by using 5 feet of movement.' },
-        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 13, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
+        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
       'Bonus Actions': [
         { name: 'False Form', rules: true, text: 'The creature shape-shifts to resemble an ordinary object or fixture of the place it waits in while retaining its game statistics, or it returns to its true form. While it is motionless in its false form, it is indistinguishable from that feature.' },
@@ -1668,7 +1668,7 @@ export const DONORS = [
     cite: 'composition after Troll (CR 5) — three claws and the off-switch',
     style: 'regenerator',
     cr: 5, archetypes: ['brute'],
-    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 13, pb: 3,
+    ac: 14, ac_offset: -2, hp: 100, hp_scale: 1.1, hp_formula: '10d12 + 35', atk: 6, dc: 15, pb: 3,
     speed: '30 ft.',
     stats: { STR: 16, DEX: 12, CON: 16, INT: 6, WIS: 8, CHA: 6 },
     saves: ['STR', 'CON'], skills: 'Athletics +6, Perception +2',
@@ -1679,7 +1679,7 @@ export const DONORS = [
       Actions: [
         { name: 'Multiattack', text: 'The creature makes three Melee Attack attacks.' },
         { name: 'Melee Attack', text: '*Melee Attack Roll:* +6, reach 10 ft. 13 (3d6 + 3) {damage_type} damage.' },
-        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 13, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
+        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
     },
   },
@@ -2015,7 +2015,7 @@ export const DONORS = [
     id: 'defender-5',
     cite: 'composition after Guard Captain (CR 4) — the hybrid javelin twin, scaled into the band',
     cr: 5, archetypes: ['defender'],
-    ac: 19, ac_offset: 3, hp: 78, hp_scale: 0.87, hp_formula: '12d8 + 24', atk: 6, dc: 13, pb: 3,
+    ac: 19, ac_offset: 3, hp: 78, hp_scale: 0.87, hp_formula: '12d8 + 24', atk: 6, dc: 15, pb: 3,
     speed: '30 ft.',
     stats: { STR: 16, DEX: 12, CON: 14, INT: 11, WIS: 13, CHA: 14 },
     saves: ['STR', 'CON'], skills: 'Athletics +6, Perception +4',
@@ -2029,7 +2029,7 @@ export const DONORS = [
         { name: 'Multiattack', text: 'The creature makes two attacks, using Melee Attack or Hybrid Attack in any combination.' },
         { name: 'Melee Attack', text: '*Melee Attack Roll:* +6, reach 5 ft. 17 (3d8 + 4) {damage_type} damage.' },
         { name: 'Hybrid Attack', text: '*Melee or Ranged Attack Roll:* +6, reach 5 ft. or range 30/120 ft. 14 (3d6 + 4) {damage_type} damage.' },
-        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 13, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
+        { name: 'Signature Slot', wildcard_slot: true, text: '*{save_stat} Saving Throw*: DC 15, one creature within 30 feet. *Failure:* The target has Disadvantage on its next attack roll before the start of the creature\'s next turn.' },
       ],
     },
   },
