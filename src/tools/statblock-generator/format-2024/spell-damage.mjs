@@ -84,8 +84,12 @@ export function bestThreeRounds(m, edition = '2024') {
   const at = (r) => (r ? { section: r.sec, entry: r.e?.name } : null);
   // each round carries the rows behind it and their amounts, which add up to the round's value (3 December)
   const leg = legendary ? [{ loc: at(s.legendary), part: 'legendary', amount: legendary }] : [];
+  // a Multiattack with fields is priced line by line, so each attack carries its own amount (action forms, stage 0)
+  const pricedRows = s.lines
+    ? s.lines.map((l) => ({ loc: at(l.row), part: 'priced', amount: l.count * l.each }))
+    : (s.used ? [{ loc: at(s.used), part: 'priced', amount: s.used.avg * s.attacks }] : []);
   const attackRows = [
-    ...(s.used ? [{ loc: at(s.used), part: 'priced', amount: s.used.avg * s.attacks }] : []),
+    ...pricedRows,
     ...(s.rayRow ? [{ loc: at(s.rayRow), part: 'rays', amount: s.rays }] : []),
     ...s.auraRows.map((r, i) => ({ loc: at(r), part: 'aura', amount: i === 0 ? s.aura : 0 })),
     ...(s.replaceRow && s.replaceAoE ? [{ loc: at(s.replaceRow), part: 'replace', amount: s.replaceAoE }] : []),
@@ -131,8 +135,13 @@ export function damagePartsOf(m, best) {
   const routine = s.sustained - (s.legendary?.avg ?? 0);
   if (attackRounds) {
     if (s.multiRow) add({ section: s.multiRow.sec, entry: s.multiRow.e.name }, 'multiattack', { perRound: routine, rounds: attackRounds });
-    if (s.used) add({ section: s.used.sec, entry: s.used.e.name }, 'priced', { perRound: s.used.avg * s.attacks, each: s.used.avg, count: s.attacks, rounds: attackRounds, routine: !!s.multiRow });
-    for (const r of s.named ?? []) add({ section: r.sec, entry: r.e.name }, 'named', { pricedAs: s.used?.name ?? null, weaker: r.avg < (s.used?.avg ?? 0) });
+    if (s.lines) {
+      // each attack the routine's lines use, at its own damage and count: no "counted at Bite's damage" note
+      for (const l of s.lines) add({ section: l.row.sec, entry: l.row.e.name }, 'priced', { perRound: l.count * l.each, each: l.each, count: l.count, rounds: attackRounds, routine: true });
+    } else {
+      if (s.used) add({ section: s.used.sec, entry: s.used.e.name }, 'priced', { perRound: s.used.avg * s.attacks, each: s.used.avg, count: s.attacks, rounds: attackRounds, routine: !!s.multiRow });
+      for (const r of s.named ?? []) add({ section: r.sec, entry: r.e.name }, 'named', { pricedAs: s.used?.name ?? null, weaker: r.avg < (s.used?.avg ?? 0) });
+    }
     if (s.rayRow) add({ section: s.rayRow.sec, entry: s.rayRow.e.name }, 'rays', { perRound: s.rays, rounds: attackRounds });
     for (const r of s.auraRows ?? []) add({ section: r.sec, entry: r.e.name }, 'aura', { rounds: attackRounds });
     if (s.replaceRow) add({ section: s.replaceRow.sec, entry: s.replaceRow.e.name }, 'replace', { perRound: s.replaceAoE, rounds: attackRounds });

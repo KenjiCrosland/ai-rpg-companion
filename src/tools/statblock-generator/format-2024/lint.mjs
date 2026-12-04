@@ -34,6 +34,7 @@
 import { pbFor } from '../chassis/chassis.mjs';
 import { imposedConditions } from '../reskin/author.mjs';
 import srdMonsters from '@/data/srd52-monsters.json';
+import { numbersOf, numbersContext, freeTextOf } from './row-numbers.mjs';
 
 const HP_BAND = [0.75, 1.35];
 
@@ -346,32 +347,36 @@ export const ATTACK_BONUS_RX = /Attack(?: Roll)?:\*{0,2}\s*\+(\d+)/g;
 // Throw:* DC 15" (21 of the forties' save rows). The old pattern read only the first, so those DCs were invisible to
 // the dc-band rule as well as to the balance check.
 export const SAVE_DC_RXS = [/Saving Throw\*?:?\*?\s*DC\s+(\d+)/gi, /DC\s+(\d+)\s+\w+ saving throw/gi];
-export const maxAttackBonusOf = (monster) => maxExtracted(monster, ATTACK_BONUS_RX);
+/**
+ * THE NUMBERS A ROW HOLDS (action forms, stage 0, 4 December). A row with fields holds its fields' numbers (an attack's
+ * bonus, a save's DC) and whatever its free text still writes; a row without fields holds what its sentence writes.
+ */
+const matched = (text, re) => [...String(text ?? '').matchAll(re)].map((m) => Number(m[1]));
+const atkValuesOf = (entry, ctx) => (entry.fields
+  ? [...(entry.fields.kind === 'attack' ? [numbersOf(entry.fields, ctx).atk] : []), ...matched(freeTextOf(entry.fields), ATTACK_BONUS_RX)]
+  : matched(entry.text, ATTACK_BONUS_RX));
+const dcValuesOf = (entry, ctx) => (entry.fields
+  ? [...(entry.fields.kind === 'save' ? [numbersOf(entry.fields, ctx).dc] : []), ...SAVE_DC_RXS.flatMap((re) => matched(freeTextOf(entry.fields), re))]
+  : SAVE_DC_RXS.flatMap((re) => matched(entry.text, re)));
+export const maxAttackBonusOf = (monster) => {
+  const ctx = numbersContext(monster); let max = null;
+  for (const { entry } of entriesOf(monster)) for (const v of atkValuesOf(entry, ctx)) if (max === null || v > max) max = v;
+  return max;
+};
 /**
  * THE ROWS BEHIND A NUMBER (3 December: the page tags the row that sets a stat). The value the readers above report,
  * with every row that holds it in sheet order, each as `{ section, entry }` (the row's name: the form lint findings
  * use). Ties are the normal case (two or more attack rows share the highest bonus on 71 of 329 SRD monsters in 2024).
  */
-const rowsHolding = (monster, value, rxs) => (value == null ? [] : entriesOf(monster)
-  .filter(({ entry }) => rxs.some((re) => [...String(entry.text ?? '').matchAll(re)].some((m) => Number(m[1]) === value)))
-  .map(({ section, entry }) => ({ section, entry: entry.name })));
-export const attackBonusRowsOf = (monster) => { const value = maxAttackBonusOf(monster); return { value, rows: rowsHolding(monster, value, [ATTACK_BONUS_RX]) }; };
-export const saveDcRowsOf = (monster) => { const dcs = saveDcsOf(monster); const value = dcs.length ? Math.max(...dcs) : null; return { value, rows: rowsHolding(monster, value, SAVE_DC_RXS) }; };
+const rowsHolding = (monster, value, valuesOf) => { const ctx = numbersContext(monster); return value == null ? [] : entriesOf(monster)
+  .filter(({ entry }) => valuesOf(entry, ctx).includes(value))
+  .map(({ section, entry }) => ({ section, entry: entry.name })); };
+export const attackBonusRowsOf = (monster) => { const value = maxAttackBonusOf(monster); return { value, rows: rowsHolding(monster, value, atkValuesOf) }; };
+export const saveDcRowsOf = (monster) => { const dcs = saveDcsOf(monster); const value = dcs.length ? Math.max(...dcs) : null; return { value, rows: rowsHolding(monster, value, dcValuesOf) }; };
 export const saveDcsOf = (monster) => {
-  const out = [];
-  for (const re of SAVE_DC_RXS) for (const { entry } of entriesOf(monster)) for (const m of String(entry.text ?? '').matchAll(re)) out.push(Number(m[1]));
-  return out;
+  const ctx = numbersContext(monster);
+  return entriesOf(monster).flatMap(({ entry }) => dcValuesOf(entry, ctx));
 };
-function maxExtracted(monster, re) {
-  let max = null;
-  for (const { entry } of entriesOf(monster)) {
-    for (const m of entry.text.matchAll(re)) {
-      const v = Number(m[1]);
-      if (max === null || v > max) max = v;
-    }
-  }
-  return max;
-}
 
 const ATTACK_LINE_RE = /(?:Melee|Ranged)(?: or Ranged)?(?: Weapon| Spell)? Attack(?: Roll)?:/;
 const DAMAGE_EXPR_RE = /(\d+)\s*\((\d+d\d+(?:\s*[+-]\s*\d+)?)\)/g;

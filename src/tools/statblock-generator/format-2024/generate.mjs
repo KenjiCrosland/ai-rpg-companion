@@ -1143,12 +1143,19 @@ const SAVE_ON_HIT_2014 = { poisoned: 'Constitution', paralyzed: 'Constitution', 
 const SAVE_PHRASE_2014 = { prone: 'knocked prone' };
 const NEVER_SAVED_2014 = new Set(['grappled', 'restrained', 'incapacitated']); // the escape-DC family
 
+/**
+ * THE KEYS A ROW CARRIES ACROSS EDITIONS (action forms, stage 0, 4 December): its id, its fields and, beside them, a
+ * legendary row's cost and once a round and a reaction's trigger. The recorded attack ability crossed already.
+ */
+const ROW_KEYS = ['ability', 'id', 'fields', 'cost', 'once', 'trigger'];
+const rowKeysOf = (e) => Object.fromEntries(ROW_KEYS.filter((k) => e?.[k] != null && e[k] !== false).map((k) => [k, e[k]]));
+
 export function toLegacyModel(m) {
   // the classic card renders INLINE MARKDOWN now (owner 2026-09-14) —
   // italics survive the gate; only the bullets and the 2024 Multiattack
   // idiom scrub
   const plain = (t) => String(t ?? '').replace(/^[ \t]*-[ \t]*$\n?/gm, '') /* a bullet marker with nothing on it printed a stray "-" line in the 2014 spell block (critic's blockers audit 2026-10-03) */.replace(/^- /gm, '').replace(/ in any combination\b/, '').replace(/\*?Hit or Miss:\*?\s*/g, ''); // exports keep 2024 wording; the 2014 grammar pass runs on the CONVERSION path alone (checker 2026-10-02)
-  const entryList = (name) => (m.sections?.[name] ?? []).map((e) => ({ name: e.name, description: plain(e.text), ...(e.imposes ? { imposes: e.imposes } : {}), ...(e.ability ? { ability: e.ability } : {}) })); // a row's `flavor` field is a holding slot for the pipeline, never printed inside a row (owner 2026-10-04: it routes to Languages or the description)
+  const entryList = (name) => (m.sections?.[name] ?? []).map((e) => ({ name: e.name, description: plain(e.text), ...(e.imposes ? { imposes: e.imposes } : {}), ...rowKeysOf(e) })); // a row's `flavor` field is a holding slot for the pipeline, never printed inside a row (owner 2026-10-04: it routes to Languages or the description)
   // Split merged 2024-style defense lines into 2014's damage vs condition
   // fields. Classification is by token against the known condition
   // vocabulary, NOT by the semicolon — the LLM doesn't always emit the
@@ -1228,6 +1235,7 @@ export function toLegacyModel(m) {
   const legacy = {
     name: m.name,
     ...(m.inline ? { inline: m.inline } : {}), // the rows' short form, for the legendary header
+    ...(m.row_seq ? { row_seq: m.row_seq } : {}), // the next row id (action forms, stage 0): ids are never given twice
     type_and_alignment: `${m.size} ${typeLower}${m.subtype ? ` (${m.subtype.toLowerCase()})` : ''}, ${m.alignment.toLowerCase()}`,
     armor_class: (() => {
       // 2014 prints the armor source (critic 2026-09-14: "19 (splint,
@@ -1329,7 +1337,7 @@ export function fromLegacyModel(legacy) {
 
   const sections = {};
   const put = (name, e) => {
-    (sections[name] ??= []).push({ name: e.name, text: e.description ?? e.text ?? '', ...(e.ability ? { ability: e.ability } : {}) }); // the recorded attack ability crosses editions
+    (sections[name] ??= []).push({ name: e.name, text: e.description ?? e.text ?? '', ...rowKeysOf(e) }); // the recorded attack ability crosses editions
   };
   for (const e of legacy.abilities ?? []) {
     const fold = /^(.*)\s+\((Bonus Action|Reaction)\)$/.exec(e.name);
@@ -1372,6 +1380,7 @@ export function fromLegacyModel(legacy) {
       || (challengeRatings[crKeyFor(cr)]?.proficiency_bonus ?? 2),
     format: '2024',
     sections,
+    ...(legacy.row_seq ? { row_seq: legacy.row_seq } : {}),
   };
   // Same display string assembleMonster stamps — the sidebar and CR sorting
   // read challenge_rating on every saved monster regardless of edition.

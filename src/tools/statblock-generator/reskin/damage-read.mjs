@@ -7,6 +7,7 @@
  * checker.mjs, templates.mjs and generate.mjs re-export them: one copy, every caller unchanged.
  */
 import SPELL_TABLE from '@/data/spell-damage.json'; // one spell table (3 December): a small data file, safe in the page's chunk
+import { numbersOf, numbersContext } from '../format-2024/row-numbers.mjs'; // a row with fields: its numbers come from them (action forms, stage 0)
 
 // ---------------------------------------------------------------- the helpers (from checker.mjs)
 export const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
@@ -45,7 +46,14 @@ const ALT_DAMAGE = /(\d+ \(\d+d\d+(?: [+-] \d+)?\)) (\w+) damage\s*[—–]\s*or
 export const keepLargerAlternative = (text) => String(text ?? '').replace(ALT_DAMAGE, (m0, a1, type, a2) => `${avgOf(a1) >= avgOf(a2) ? a1 : a2} ${type} damage `);
 // ---------------------------------------------------------------- arithmetic
 export function attackRowsOf(m) {
-  return allRows(m).filter(({ e }) => /Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '')).map(({ sec, e }) => { // 2024 "Attack Roll:" or 2014 "Melee Weapon Attack:" (the SRD 5.1 corpus reads by the same arithmetic)
+  const ctx = numbersContext(m);
+  return allRows(m).filter(({ e }) => e.fields?.kind === 'attack' || (!e.fields && /Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? ''))).map(({ sec, e }) => {
+    // THE FIELDS ARE THE TRUTH (action forms, stage 0, 4 December): a row with attack fields is priced from them, never
+    // from its sentence; the sentence is written from the same fields, so the two agree unless someone edits one alone
+    if (e.fields?.kind === 'attack') {
+      const n = numbersOf(e.fields, ctx); const d0 = n.damage[0];
+      return { sec, e, weapon: e.weapon, name: bare(e.name), atk: n.atk, avg: n.avg, ranged: e.fields.form === 'ranged', bonus: d0 ? d0.flat : null, dice: d0 && d0.n ? `${d0.n}d${d0.die}` : null };
+    } // 2024 "Attack Roll:" or 2014 "Melee Weapon Attack:" (the SRD 5.1 corpus reads by the same arithmetic)
     const atk = Number(/Attack(?: Roll)?:\*?\s*\+(\d+)/.exec(e.text)?.[1] ?? NaN); // 2024 "Attack Roll: +7" or 2014 "Weapon Attack: +7 to hit"
     // an "—or N if …—" alternative is one hit: `keepLargerAlternative`, above
     const oneHit = keepLargerAlternative(e.text);
@@ -72,9 +80,16 @@ export function attackRowsOf(m) {
 
 export function novasOf(m) {
   const all = allRows(m);
+  const ctx = numbersContext(m);
   return all.map(({ sec, e }, i) => {
     const nameGate = !!gateOf(e); // the recorded gate, falling back to the name
     if (!nameGate && !TEXT_GATE.test(e.text ?? '')) return null;
+    // a save with fields: its damage and its area come from them (action forms, stage 0)
+    if (e.fields) {
+      if (e.fields.kind !== 'save') return null;
+      const n = numbersOf(e.fields, ctx);
+      return n.avg ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day', avg: n.avg, area: n.area } : null;
+    }
     // the 2014 two-row breath: "Breath Weapons (Recharge 5–6). The dragon uses one of the following" and the damage sits in the rows beneath
     const subs = /one of the following/i.test(e.text ?? '') && !/\d+ \(\d+d\d+/.test(e.text ?? '') ? all.slice(i + 1, i + 4).map((x) => x.e).filter((x) => /saving throw/i.test(x.text ?? '') && /\d+ \(\d+d\d+/.test(x.text ?? '')) : [];
     const src = subs.length ? subs.sort((a, b) => avgOf(b.text) - avgOf(a.text))[0] : e;
@@ -87,7 +102,20 @@ export function sustainedOf(m) {
   const multi = (m.sections?.Actions ?? []).find((e) => /^Multiattack/.test(e.name ?? ''));
   let attacks = 1; let used = rows.slice().sort((a, b) => b.avg - a.avg)[0] ?? null;
   let namedRows = []; // the attack rows the Multiattack names (returned, 3 December: the page tags them)
-  if (multi) {
+  // A MULTIATTACK WITH FIELDS IS PRICED BY ITS LINES (action forms, stage 0, 4 December): a line with one attack is its
+  // count times that attack; a choice ("any of A, B") is its count times the best of them; the routine is the sum. The
+  // sentence read's shortcut (one count, priced at the best attack named) was wrong both ways on fixed mixes.
+  let lines = null;
+  if (multi?.fields?.kind === 'multiattack') {
+    lines = [];
+    for (const l of multi.fields.lines ?? []) {
+      const best = (l.rows ?? []).map((id) => rows.find((r) => r.e.id === id)).filter(Boolean).sort((a, b) => b.avg - a.avg)[0];
+      if (best) lines.push({ row: best, count: Number(l.count) || 0, each: best.avg });
+    }
+    attacks = lines.reduce((a, l) => a + l.count, 0) || 1;
+    used = lines.slice().sort((a, b) => b.each - a.each)[0]?.row ?? used;
+    namedRows = lines.map((l) => l.row).filter((r, i, all) => all.indexOf(r) === i);
+  } else if (multi) {
     // `Number('five') ?? 1` is NaN: ?? only catches null/undefined, so a count word the
     // table lacked read as NaN attacks and the Hydra's offense read 1/4 beside bands "ok"
     // (critic A7, 2026-10-18). A count is a finite number or 1.
@@ -136,9 +164,22 @@ export function sustainedOf(m) {
     }
     return worst;
   })();
-  const sustained = (used?.avg ?? 0) * attacks + rays + aura + replaceAoE;
+  const routine = lines ? lines.reduce((a, l) => a + l.count * l.each, 0) : (used?.avg ?? 0) * attacks;
+  const sustained = routine + rays + aura + replaceAoE;
   const legUses = Number(m.legendary_uses ?? 3);
   const legendary = (m.sections?.['Legendary Actions'] ?? []).filter((e) => !/^Legendary Action Uses/.test(e.name ?? '')).map((e) => {
+    // a legendary "use an attack" with fields: the attack it points at, its count, cost and once a round (stage 0)
+    if (e.fields?.kind === 'use-attack') {
+      const r = rows.find((a) => a.e.id === e.fields.row);
+      const per = r ? r.avg * (Number(e.fields.count) || 1) : 0;
+      const times = e.once ? 1 : Math.max(1, Math.floor(legUses / (Number(e.cost) || 1)));
+      return { name: bare(e.name), avg: per * times, per, times, sec: 'Legendary Actions', e };
+    }
+    if (e.fields?.kind === 'save') {
+      const n = numbersOf(e.fields, numbersContext(m));
+      const times = e.once ? 1 : Math.max(1, Math.floor(legUses / (Number(e.cost) || 1)));
+      return { name: bare(e.name), avg: n.avg * times, per: n.avg, times, sec: 'Legendary Actions', e };
+    }
     const ref = /makes (one|two|\d+) ([A-Z][\w' -]+?) attacks?/.exec(e.text ?? '');
     const cost = Number(/\(Costs (\d+) Actions?\)/i.exec(e.name ?? '')?.[1] ?? 1);
     const once = /can['’]t (?:take|use) this action again|once per round|only once/i.test(e.text ?? '');
@@ -176,6 +217,6 @@ export function sustainedOf(m) {
   const dmg = (withLegendary * 3 + uses * Math.max(0, (nova ? nova.avg * (nova.area ? 2 : 1) : 0) - withLegendary)) / 3;
   // the rows behind each part (3 December, additions only): the page tags a row with its part in the damage figure
   const multiRow = multi ? { sec: 'Actions', e: multi } : null;
-  return { attacks, used, sustained: withLegendary, legendary, nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE };
+  return { attacks, used, lines, sustained: withLegendary, legendary, nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE };
 }
 

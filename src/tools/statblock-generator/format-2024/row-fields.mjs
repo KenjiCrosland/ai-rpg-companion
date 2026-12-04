@@ -1,0 +1,562 @@
+/**
+ * ACTION ROWS AS FIELDS (action forms, stage 0: plans/HANDOFF-action-forms-stage-0-2026-12-04.md; the proposal is
+ * plans/PROPOSAL-action-forms-2026-12-03.md).
+ *
+ * The fields are the truth; the sentence is written from them. This module holds:
+ *   - ids:     `ensureRowIds` gives every row a short id that never changes and is never reused on its sheet;
+ *   - shapes:  attack, save, Multiattack, and the legendary "use an attack" (the closed lists below are the rules'
+ *              and print's own: abilities, damage types, conditions, area shapes);
+ *   - writer:  `writeRow` — fields + the sheet → the sentence, in print's wording for 2024 or 2014;
+ *   - reader:  `readRow` — a sentence in one of print's own forms → fields, or nothing.
+ *
+ * THE READER NEVER GUESSES. It reads print's closed sentence forms. Words it cannot place go into the row's free text
+ * (`also`), word for word, only where that keeps the printed order; otherwise the row is not read and stays a row
+ * without fields, exactly as it is today. It reads no meaning from words: no word list decides what a GM meant.
+ *
+ * Numbers come from `row-numbers.mjs`, the one place both the writer and the balance check read them from.
+ * Imports nothing from the page.
+ */
+import { inferAbilities } from './edit-help.mjs';
+import { ABILITY_KEYS, modOf, numbersContext, numbersOf } from './row-numbers.mjs';
+
+// ---------------------------------------------------------------- the closed lists (the rules' and print's own)
+export const ABILITY_NAMES = { STR: 'Strength', DEX: 'Dexterity', CON: 'Constitution', INT: 'Intelligence', WIS: 'Wisdom', CHA: 'Charisma' };
+const ABILITY_BY_NAME = Object.fromEntries(Object.entries(ABILITY_NAMES).map(([k, v]) => [v.toLowerCase(), k]));
+export const DAMAGE_TYPES = ['Acid', 'Bludgeoning', 'Cold', 'Fire', 'Force', 'Lightning', 'Necrotic', 'Piercing', 'Poison', 'Psychic', 'Radiant', 'Slashing', 'Thunder'];
+const TYPE_BY_LOWER = Object.fromEntries(DAMAGE_TYPES.map((t) => [t.toLowerCase(), t]));
+export const CONDITIONS = ['Blinded', 'Charmed', 'Deafened', 'Exhaustion', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious'];
+export const AREA_SHAPES = ['Cone', 'Cube', 'Cylinder', 'Emanation', 'Line', 'Sphere'];
+/** how a condition a save imposes ends, in the two forms print writes most */
+export const CONDITION_ENDS = ['end-of-its-next-turn', 'start-of-your-next-turn'];
+export const ACTION_SECTIONS = ['Actions', 'Bonus Actions', 'Reactions', 'Legendary Actions'];
+export const FIELD_KINDS = ['attack', 'save', 'multiattack', 'use-attack'];
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const WORD_NUMBER = Object.fromEntries(NUMBER_WORDS.map((w, i) => [w, i]));
+const word = (n) => NUMBER_WORDS[n] ?? String(n);
+const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+/** a row's name without its gate or cost: "Fire Breath (Recharge 5-6)" → "Fire Breath" */
+export const bareName = (name) => String(name ?? '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+const article = (w) => (/^[aeiou]/i.test(w) ? 'an' : 'a');
+const listAnd = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`);
+const listOr = (xs) => (xs.length < 3 ? xs.join(' or ') : `${xs.slice(0, -1).join(', ')}, or ${xs[xs.length - 1]}`);
+
+// ---------------------------------------------------------------- ids
+const LEGACY_LISTS = ['abilities', 'actions', 'bonus_actions', 'reactions', 'legendary_actions'];
+/** every row of a sheet in either page shape */
+export const rowsOfSheet = (sheet) => (sheet?.sections
+  ? Object.values(sheet.sections).flat()
+  : LEGACY_LISTS.flatMap((k) => sheet?.[k] ?? [])).filter(Boolean);
+
+/**
+ * Gives every row without an id a short one ("r7"), unique on its sheet. An id never changes, and is never given
+ * again on the same sheet: `row_seq` on the sheet keeps the next number, so a deleted row's id is not reused.
+ * Calling it twice changes nothing. Mutates and returns the sheet.
+ */
+export function ensureRowIds(sheet) {
+  if (!sheet) return sheet;
+  const rows = rowsOfSheet(sheet);
+  const numbers = rows.map((r) => /^r(\d+)$/.exec(String(r.id ?? ''))?.[1]).filter(Boolean).map(Number);
+  let next = Math.max(Number(sheet.row_seq) || 1, numbers.length ? Math.max(...numbers) + 1 : 1);
+  const seen = new Set();
+  for (const r of rows) {
+    if (!r.id || seen.has(r.id)) { r.id = `r${next}`; next += 1; }
+    seen.add(r.id);
+  }
+  sheet.row_seq = next;
+  return sheet;
+}
+
+// ---------------------------------------------------------------- the sheet a row is read and written against
+/**
+ * The phrase a sheet's rows use for the monster mid-sentence. The engine records it as `inline` ("Marta", "the
+ * lady"); a sheet without one (a published monster) is read the way its own rows already say it: the subject its
+ * rows open with ("The dragon makes…"). Else "the creature", the engine's own placeholder.
+ */
+export function inlineOf(sheet) {
+  if (sheet?.inline) return String(sheet.inline);
+  const counts = new Map();
+  for (const r of rowsOfSheet(sheet)) {
+    for (const m of String(r.text ?? r.description ?? '').matchAll(/(?:^|[.:] )The ([a-z][\w'-]*(?: [a-z][\w'-]*)?) (?:makes|uses|can|moves|casts|exhales|targets|beats|emits|teleports)\b/g)) {
+      const k = `the ${m[1]}`; counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+  }
+  const best = [...counts].sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : 'the creature';
+}
+
+/**
+ * Everything a row is read and written against. `edition` is the sheet's: a sheet with `sections` that came from
+ * `fromLegacyModel` passes '2014' explicitly.
+ */
+export function rowContext(sheet, { edition = null } = {}) {
+  const ed = edition ?? (sheet?.format === '2014' ? '2014' : sheet?.sections ? '2024' : '2014');
+  const rows = rowsOfSheet(sheet);
+  const byName = new Map();
+  for (const r of rows) { const k = bareName(r.name).toLowerCase(); if (k && !byName.has(k)) byName.set(k, r); }
+  const byId = new Map(rows.filter((r) => r.id).map((r) => [r.id, r]));
+  const num = numbersContext(sheet);
+  // which ability each attack row is built on, by the page's own ladder (edit-help.mjs, Part E3)
+  const textOf = (r) => String(r.text ?? r.description ?? '');
+  const atkRows = rows.filter((r) => r.id && /Attack(?: Roll)?:/.test(textOf(r)));
+  let abilities = new Map();
+  try {
+    abilities = inferAbilities({ rows: atkRows.map((r) => ({ id: r.id, text: textOf(r), recorded: r.ability ?? r.fields?.ability ?? null })), scores: num.stats ?? {}, pb: num.pb, hasSpellcasting: rows.some((r) => /^Spellcasting/i.test(r.name ?? '')) });
+  } catch { abilities = new Map(); }
+  return { ...num, edition: ed, inline: inlineOf(sheet), byName, byId, abilityOf: (r) => abilities.get(r.id)?.ability ?? null };
+}
+
+// ---------------------------------------------------------------- damage, both ways
+const SIGN = '[+\\-−–]';
+const DMG_DICE = new RegExp(`^(\\d+) \\((\\d+)d(\\d+)(?: (${SIGN}) (\\d+))?\\) ([A-Za-z]+) damage`);
+const DMG_FLAT = /^(\d+) ([A-Za-z]+) damage/;
+const signOf = (s) => (s === '+' ? 1 : -1);
+
+/**
+ * A chain of damage at the start of `s`: "13 (1d10 + 8) Slashing damage plus 5 (2d4) Fire damage". A "plus …" that
+ * is followed by "if"/"when"/"while" is conditional and is left in the rest, as the damage read leaves it out of the
+ * round. A printed average that is not its dice's average is not read. Returns { lines, rest } or null.
+ */
+function parseChain(s) {
+  const lines = []; let rest = s;
+  for (;;) {
+    const d = DMG_DICE.exec(rest); const f = d ? null : DMG_FLAT.exec(rest);
+    const m = d ?? f; if (!m) break;
+    const type = TYPE_BY_LOWER[(d ? d[6] : f[2]).toLowerCase()]; if (!type) return lines.length ? { lines, rest } : null;
+    const line = d ? { n: Number(d[2]), die: Number(d[3]), flat: d[4] ? signOf(d[4]) * Number(d[5]) : 0, type } : { n: 0, die: 0, flat: Number(f[1]), type };
+    const avg = line.n ? Math.floor((line.n * (line.die + 1)) / 2) + line.flat : line.flat;
+    if (avg !== Number(m[1])) return { bad: 'average-not-the-dice' };
+    const after = rest.slice(m[0].length);
+    if (lines.length && /^ (?:if|when|while|on)\b/i.test(after)) break; // conditional rider: stays in the rest
+    lines.push(line); rest = after;
+    if (!/^ plus /.test(rest)) break;
+    const next = rest.slice(6);
+    if (!DMG_DICE.test(next) && !DMG_FLAT.test(next)) break;
+    rest = next;
+    // a "plus" whose line turns out conditional is put back
+    const probe = DMG_DICE.exec(rest) ?? DMG_FLAT.exec(rest);
+    if (probe && /^ (?:if|when|while|on)\b/i.test(rest.slice(probe[0].length))) { rest = ` plus ${rest}`; break; }
+  }
+  return lines.length ? { lines, rest } : null;
+}
+
+/**
+ * DAMAGE THE FORM HAS NO FIELD FOR (4 December, found on the first measurement): dice left in the free text after the
+ * damage the fields hold. A row with any is not read, so no damage is ever dropped from the check: "plus 7 (2d6)
+ * damage of the type chosen for the Draconic Origin trait" (no type from the rules' list), the Stirge's drain "at the
+ * start of each of the stirge's turns", a save rider's damage. The one exception is a conditional "plus N (dice) …
+ * damage if/when …" rider, which the damage read leaves out of the round today as well.
+ */
+const CONDITIONAL_RIDER = new RegExp(`,? plus \\d+ \\(\\d+d\\d+(?: ${SIGN} \\d+)?\\) [A-Za-z]+ damage (?:if|when|while|on) [^.]*`, 'g');
+const leftoverDamage = (text) => /\d+ \(\d+d\d+/.test(String(text ?? '').replace(CONDITIONAL_RIDER, ''));
+const ALTERNATIVE = /^,? ?(?:or|[—–-]\s*or) \d+ \(/;
+
+/** one damage line in print's form; `flat` is the resolved number */
+function damageText(line, avg, flat, edition) {
+  const type = edition === '2014' ? line.type.toLowerCase() : line.type;
+  if (!line.n) return `${flat} ${type} damage`;
+  const minus = edition === '2014' ? '−' : '-';
+  const f = flat ? ` ${flat > 0 ? '+' : minus} ${Math.abs(flat)}` : '';
+  return `${avg} (${line.n}d${line.die}${f}) ${type} damage`;
+}
+const chainText = (fields, numbers, edition) => numbers.damage.map((d, i) => damageText(fields.damage[i], d.avg, d.flat, edition)).join(' plus ');
+
+// ---------------------------------------------------------------- reading each form
+const MK = '\\*{0,2}';
+
+/** the attack form, 2024: "*Melee Attack Roll:* +6, reach 5 ft. 10 (2d6 + 3) Slashing damage." */
+const ATTACK_2024 = new RegExp(`^${MK}(Melee|Ranged|Melee or Ranged) Attack Roll:${MK} (${SIGN})(\\d+), (reach (\\d+) ft\\.)?(?: or )?(range (\\d+)(?:/(\\d+))? ft\\.)?([\\s\\S]*)$`);
+/** the attack form, 2014: "*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 10 (2d6 + 3) slashing damage." */
+const ATTACK_2014 = new RegExp(`^${MK}(Melee|Ranged|Melee or ${MK}Ranged) (Weapon|Spell) Attack:${MK} (${SIGN})(\\d+) to hit, (reach (\\d+) ft\\.)?(?:,? or )?(range (\\d+)(?:/(\\d+))? ft\\.)?, ([^.]+)\\. ${MK}Hit:${MK} ([\\s\\S]*)$`);
+
+function readAttack(text, row, ctx) {
+  const is14 = ctx.edition === '2014';
+  const m = (is14 ? ATTACK_2014 : ATTACK_2024).exec(text);
+  if (!m) return null;
+  const [formWord, signS, atkS, reachG, reachN, rangeG, r1, r2] = is14 ? [m[1], m[3], m[4], m[5], m[6], m[7], m[8], m[9]] : [m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8]];
+  const form = /or/.test(formWord) ? 'either' : /Ranged/.test(formWord) ? 'ranged' : 'melee';
+  if ((form === 'melee' && (!reachG || rangeG)) || (form === 'ranged' && (reachG || !rangeG)) || (form === 'either' && !(reachG && rangeG))) return { unread: 'attack: reach or range does not fit its form' };
+  const atk = signOf(signS) * Number(atkS);
+  let body = is14 ? m[11] : m[9];
+  if (!is14) { if (!/^ /.test(body) && body !== '') return { unread: 'attack: text between the bonus and the damage' }; body = body.replace(/^ /, ''); }
+  let damage = []; let tail = body;
+  const chain = parseChain(body);
+  if (chain?.bad) return { unread: `attack: ${chain.bad}` };
+  if (chain) { damage = chain.lines; tail = chain.rest; }
+  if (damage.length && ALTERNATIVE.test(tail)) return { unread: 'attack: an alternative damage ("or N if …")' };
+  if (leftoverDamage(tail)) return { unread: 'attack: damage in the free text the form has no field for' };
+  // the ability, by the page's ladder; never guessed: no fit leaves it empty and the bonus carries the number
+  const ability = ctx.abilityOf(row);
+  const mod = ability && ctx.stats?.[ability] != null ? modOf(ctx.stats[ability]) : 0;
+  const bonus = atk - ctx.pb - mod;
+  const dmgFields = damage.map((d, i) => (i === 0 && ability && d.n && d.flat === mod + bonus ? { ...d, flat: 'ability' } : d));
+  const fields = { kind: 'attack', form, ability: ability ?? null, bonus, damage: dmgFields, also: damage.length ? (tail === '.' ? '' : tail) : tail };
+  if (form !== 'ranged') fields.reach = Number(reachN);
+  if (form !== 'melee') fields.range = r2 ? [Number(r1), Number(r2)] : [Number(r1)];
+  if (is14) { fields.weapon = m[2].toLowerCase(); fields.target = m[10]; }
+  return { fields };
+}
+
+function writeAttack(f, ctx) {
+  const n = numbersOf(f, ctx); const is14 = ctx.edition === '2014';
+  const sign = n.atk < 0 ? '-' : '+';
+  const reach = `reach ${f.reach} ft.`; const range = `range ${(f.range ?? []).join('/')} ft.`;
+  const where = f.form === 'melee' ? reach : f.form === 'ranged' ? range : `${reach} or ${range}`;
+  const formWord = f.form === 'either' ? 'Melee or Ranged' : cap(f.form);
+  const chain = chainText(f, n, ctx.edition);
+  if (is14) {
+    const head = `*${formWord} ${cap(f.weapon ?? 'weapon')} Attack:* ${sign}${Math.abs(n.atk)} to hit, ${where}, ${f.target ?? 'one target'}. *Hit:* `;
+    return chain ? `${head}${chain}${f.also || '.'}` : `${head}${f.also ?? ''}`;
+  }
+  const head = `*${formWord} Attack Roll:* ${sign}${Math.abs(n.atk)}, ${where}`;
+  return chain ? `${head} ${chain}${f.also || '.'}` : `${head}${f.also ? (/^[ .,]/.test(f.also) ? f.also : ` ${f.also}`) : ''}`;
+}
+
+// the area and target phrases print writes after a save's DC (2024)
+const WHO_AREA = /^each creature in an? (\d+)-foot(?:(-radius)|-long, (\d+)-foot-wide|-radius, (\d+)-foot-high)? (Cone|Cube|Cylinder|Emanation|Line|Sphere)([\s\S]*)$/;
+const WHO_WITHIN = /^each creature within (\d+) feet([\s\S]*)$/;
+const WHO_ONE = /^one creature (?:(.+?) can see )?within (\d+) feet([\s\S]*)$/;
+
+function readWho(s, ctx) {
+  let m = WHO_AREA.exec(s);
+  if (m) {
+    const who = { type: 'area', shape: m[5], size: Number(m[1]), tail: m[6] };
+    if (m[2]) who.radius = true;
+    if (m[3]) who.width = Number(m[3]);
+    if (m[4]) { who.radius = true; who.height = Number(m[4]); }
+    return who;
+  }
+  m = WHO_WITHIN.exec(s); if (m) return { type: 'within', range: Number(m[1]), tail: m[2] };
+  m = WHO_ONE.exec(s);
+  if (m) {
+    if (m[1] && m[1].toLowerCase() !== ctx.inline.toLowerCase()) return null;
+    return { type: 'one', range: Number(m[2]), sees: !!m[1], tail: m[3] };
+  }
+  return null;
+}
+function writeWho(w, ctx) {
+  if (w.type === 'area') {
+    const a = (n) => (/^(8|11|18)/.test(String(n)) ? 'an' : 'a');
+    const size = w.width ? `${w.size}-foot-long, ${w.width}-foot-wide` : w.height ? `${w.size}-foot-radius, ${w.height}-foot-high` : w.radius ? `${w.size}-foot-radius` : `${w.size}-foot`;
+    return `each creature in ${a(w.size)} ${size} ${w.shape}${w.tail ?? ''}`;
+  }
+  if (w.type === 'within') return `each creature within ${w.range} feet${w.tail ?? ''}`;
+  return `one creature ${w.sees ? `${ctx.inline} can see ` : ''}within ${w.range} feet${w.tail ?? ''}`;
+}
+
+const conditionEnd = (ends, ctx) => (ends === 'start-of-your-next-turn' ? `the start of ${ctx.inline}'s next turn` : 'the end of its next turn');
+function readCondition(s, ctx, lead) {
+  const m = new RegExp(`^${lead}the target has the (\\w+) condition until (the end of its next turn|the start of ${esc(ctx.inline)}'s next turn)\\.$`, 'i').exec(s);
+  if (!m || !CONDITIONS.includes(cap(m[1]))) return null;
+  return { name: cap(m[1]), ends: /^the end/.test(m[2]) ? 'end-of-its-next-turn' : 'start-of-your-next-turn' };
+}
+
+/** the save form, 2024: "*Dexterity Saving Throw*: DC 14, each creature in a 30-foot Cone. *Failure:* … *Success:* Half damage." */
+const SAVE_2024 = new RegExp(`^${MK}(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw${MK}:?${MK} DC (\\d+), ([^]*?)\\. ${MK}Failure:${MK}\\s+([^]*?)(?:\\s+${MK}Success:${MK}\\s+([^]*))?$`);
+
+function readSave2024(text, row, ctx) {
+  const m = SAVE_2024.exec(text);
+  if (!m) return null;
+  const who = readWho(m[3], ctx);
+  if (!who) return { unread: 'save: who it targets is not one of the forms (an area, within N feet, one creature)' };
+  const fields = { kind: 'save', save: ABILITY_BY_NAME[m[1].toLowerCase()], dc: dcFields(Number(m[2]), ctx), who, damage: [], half: false, condition: null, failureAlso: '', success: '' };
+  const fail = m[4].replace(/\s+$/, '');
+  const chain = parseChain(fail);
+  if (chain?.bad) return { unread: `save: ${chain.bad}` };
+  let rest = fail;
+  if (chain) { fields.damage = chain.lines; rest = chain.rest; }
+  if (chain && rest === '.') rest = '';
+  if (leftoverDamage(rest)) return { unread: 'save: damage on a failure the form has no field for' };
+  const cond = rest && readCondition(rest, ctx, chain ? ', and ' : '');
+  if (cond) fields.condition = cond; else fields.failureAlso = rest;
+  if (m[5] != null) {
+    const succ = m[5].replace(/\s+$/, '');
+    if (/^Half damage(?: only)?\.$/.test(succ) && fields.damage.length) fields.half = true;
+    else if (leftoverDamage(succ)) return { unread: 'save: damage on a success the form has no field for' };
+    else fields.success = succ;
+  }
+  return { fields };
+}
+function dcFields(dc, ctx) {
+  const fits = ABILITY_KEYS.filter((k) => ctx.stats?.[k] != null && 8 + ctx.pb + modOf(ctx.stats[k]) === dc);
+  return fits.length === 1 ? { ability: fits[0] } : { value: dc };
+}
+
+function writeSave2024(f, ctx) {
+  const n = numbersOf(f, ctx);
+  const chain = chainText(f, n, '2024');
+  let fail = '';
+  if (f.condition) fail = chain ? `${chain}, and the target has the ${f.condition.name} condition until ${conditionEnd(f.condition.ends, ctx)}.` : `The target has the ${f.condition.name} condition until ${conditionEnd(f.condition.ends, ctx)}.`;
+  else fail = chain ? `${chain}${f.failureAlso || '.'}` : f.failureAlso;
+  const more = !!(f.condition || f.failureAlso);
+  const succ = f.half ? (more ? 'Half damage only.' : 'Half damage.') : f.success;
+  return `*${ABILITY_NAMES[f.save]} Saving Throw*: DC ${n.dc}, ${writeWho(f.who, ctx)}. *Failure:* ${fail}${succ ? ` *Success:* ${succ}` : ''}`;
+}
+
+/**
+ * THE SAVE IN 2014'S WORDING, from the same fields (stage 0, 4 December). 2014 print is not read: every one of its
+ * 168 save rows puts the area in a free-written lead ("The dragon exhales fire in a 60-foot cone. Each creature in
+ * that area…"), which no field holds. But every save the fields hold can be written in 2014's own idiom:
+ *   damage, half on a success  → "…must make a DC 21 Dexterity saving throw, taking 59 (17d6) fire damage on a failed
+ *                                 save, or half as much damage on a successful one."
+ *   damage, nothing on success → "…must succeed on a DC 21 Dexterity saving throw or take 59 (17d6) fire damage."
+ *   a condition only           → "…must succeed on a DC 13 Wisdom saving throw or be frightened until the end of its
+ *                                 next turn."
+ *   damage and a condition     → "…must make a DC 14 Dexterity saving throw. On a failed save, the target takes 21
+ *                                 (6d6) poison damage and is restrained until the end of its next turn. On a
+ *                                 successful save, the target takes half as much damage and isn't restrained."
+ * Free text (`failureAlso`, `success`, `also`) is the GM's own words and is carried as written.
+ */
+const COND_2014 = { Prone: 'knocked prone', Exhaustion: 'exhausted' };
+const condWord = (c) => COND_2014[c] ?? c.toLowerCase();
+const lowerFirst = (t) => String(t ?? '').replace(/^\s*([A-Z])/, (m, c) => c.toLowerCase());
+function who2014(w, ctx) {
+  if (w.type === 'area') {
+    if (w.shape === 'Emanation') return `Each creature within ${w.size} feet of ${ctx.inline}${/^ originating from /i.test(w.tail ?? '') ? '' : (w.tail ?? '')}`;
+    const shape = w.width ? `${w.size}-foot line that is ${w.width} feet wide` : w.height ? `${w.size}-foot-radius, ${w.height}-foot-high cylinder` : w.radius ? `${w.size}-foot-radius ${w.shape.toLowerCase()}` : `${w.size}-foot ${w.shape.toLowerCase()}`;
+    return `Each creature in ${/^(8|11|18)/.test(String(w.size)) ? 'an' : 'a'} ${shape}${w.tail ?? ''}`;
+  }
+  if (w.type === 'within') return `Each creature within ${w.range} feet of ${ctx.inline}${w.tail ?? ''}`;
+  return w.sees ? `One creature ${ctx.inline} can see within ${w.range} feet of it${w.tail ?? ''}` : `One creature within ${w.range} feet of ${ctx.inline}${w.tail ?? ''}`;
+}
+function writeSave2014(f, ctx) {
+  const n = numbersOf(f, ctx);
+  const chain = n.damage.length ? chainText(f, n, '2014') : '';
+  const save = `a DC ${n.dc} ${ABILITY_NAMES[f.save]} saving throw`;
+  const ends = f.condition ? ` until ${conditionEnd(f.condition.ends, ctx)}` : '';
+  const who = who2014(f.who, ctx);
+  let s;
+  if (chain && !f.condition && !f.failureAlso && f.half && !f.success) s = `${who} must make ${save}, taking ${chain} on a failed save, or half as much damage on a successful one.`;
+  else if (chain && !f.condition && !f.failureAlso && !f.half && !f.success) s = `${who} must succeed on ${save} or take ${chain}.`;
+  else if (!chain && f.condition && !f.failureAlso && !f.success) s = `${who} must succeed on ${save} or be ${condWord(f.condition.name)}${ends}.`;
+  else {
+    const fail = chain
+      ? `the target takes ${chain}${f.condition ? ` and is ${condWord(f.condition.name)}${ends}.` : f.failureAlso || '.'}`
+      : f.condition ? `the target is ${condWord(f.condition.name)}${ends}.` : lowerFirst(f.failureAlso);
+    const succ = f.half ? ` On a successful save, the target takes half as much damage${f.condition ? ` and isn't ${condWord(f.condition.name)}` : ''}.` : f.success ? ` On a successful save, ${lowerFirst(f.success)}` : '';
+    s = `${who} must make ${save}. On a failed save, ${fail}${succ}`;
+  }
+  return `${s}${f.also ?? ''}`;
+}
+
+/**
+ * THE 2014 SAVE READER reads exactly the forms the 2014 writer writes, with the area in the same sentence. Print's own
+ * 2014 saves never take them (their area is in a free-written lead); our 2014 sheets sometimes do.
+ */
+const COND_FROM_2014 = { 'knocked prone': 'Prone', exhausted: 'Exhaustion' };
+function readSave2014(text, row, ctx) {
+  const inl = esc(ctx.inline);
+  const WHO = `Each creature in an? (\\d+)-foot(-radius)? (cone|cube|sphere|cylinder)|Each creature in an? (\\d+)-foot line that is (\\d+) feet wide|Each creature within (\\d+) feet of ${inl}|One creature ${inl} can see within (\\d+) feet of it|One creature within (\\d+) feet of ${inl}`;
+  const SAVE = '(\\d+) (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw';
+  const forms = [
+    ['half', new RegExp(`^(?:${WHO}) must make a DC ${SAVE}, taking (.+?) on a failed save, or half as much damage on a successful one\\.([^]*)$`)],
+    ['take', new RegExp(`^(?:${WHO}) must succeed on a DC ${SAVE} or take (.+?)\\.([^]*)$`)],
+    ['be', new RegExp(`^(?:${WHO}) must succeed on a DC ${SAVE} or be ([a-z ]+?) until (the end of its next turn|the start of ${inl}'s next turn)\\.([^]*)$`)],
+  ];
+  for (const [form, re] of forms) {
+    const m = re.exec(text);
+    if (!m) continue;
+    const who = m[1] ? { type: 'area', shape: cap(m[3]), size: Number(m[1]), tail: '', ...(m[2] ? { radius: true } : {}) }
+      : m[4] ? { type: 'area', shape: 'Line', size: Number(m[4]), width: Number(m[5]), tail: '' }
+        : m[6] ? { type: 'within', range: Number(m[6]), tail: '' }
+          : m[7] ? { type: 'one', range: Number(m[7]), sees: true, tail: '' } : { type: 'one', range: Number(m[8]), sees: false, tail: '' };
+    const fields = { kind: 'save', save: ABILITY_BY_NAME[m[10].toLowerCase()], dc: dcFields(Number(m[9]), ctx), who, damage: [], half: form === 'half', condition: null, failureAlso: '', success: '', also: '' };
+    if (form === 'be') {
+      const word = m[11]; const name = COND_FROM_2014[word] ?? cap(word);
+      if (!CONDITIONS.includes(name)) return { unread: 'save (2014): a condition outside the rules\' list' };
+      fields.condition = { name, ends: /^the end/.test(m[12]) ? 'end-of-its-next-turn' : 'start-of-your-next-turn' };
+      fields.also = m[13];
+    } else {
+      const chain = parseChain(m[11]);
+      if (!chain || chain.bad || chain.rest !== '') return { unread: 'save (2014): the damage is not a plain chain' };
+      fields.damage = chain.lines; fields.also = m[12];
+    }
+    if (leftoverDamage(fields.also)) return { unread: 'save (2014): damage in the free text the form has no field for' };
+    return { fields };
+  }
+  return { unread: 'save (2014): print writes the area in a free-written lead, which no field holds' };
+}
+
+// ---------------------------------------------------------------- the Multiattack
+/** a row on the sheet by the name a sentence uses; 2014 writes it lower case, and plural for more than one */
+function rowByWord(w, ctx) {
+  const k = String(w).toLowerCase().trim();
+  return ctx.byName.get(k) ?? ctx.byName.get(k.replace(/es$/, '')) ?? ctx.byName.get(k.replace(/s$/, '')) ?? null;
+}
+const nameOfId = (id, ctx) => bareName(ctx.byId.get(id)?.name ?? '');
+const isAttackRow = (r) => r?.fields?.kind === 'attack' || /Attack(?: Roll)?:/.test(String(r?.text ?? r?.description ?? ''));
+const plural2014 = (w) => (/(s|sh|ch|x)$/.test(w) ? `${w}es` : `${w}s`);
+
+function readMultiattack(text, row, ctx) {
+  const subj = esc(cap(ctx.inline));
+  let t = text.trim(); const fields = { kind: 'multiattack', lines: [], replace: null, also: null };
+  if (ctx.edition === '2014') {
+    let m = new RegExp(`^${subj} can use its ([^.]+)\\. It then makes `).exec(t);
+    if (m) { const r = rowByWord(m[1], ctx); if (!r) return { unread: 'multiattack (2014): the row it uses is not on the sheet' }; fields.also = r.id; t = `${cap(ctx.inline)} makes ${t.slice(m[0].length)}`; }
+    m = new RegExp(`^${subj} makes (\\w+) attacks: (.+)\\.$`).exec(t);
+    if (m) {
+      const parts = m[2].split(/, and |, | and /);
+      for (const p of parts) {
+        const pm = /^(\w+) with its ([\w' -]+)$/.exec(p);
+        const r = pm && rowByWord(pm[2], ctx);
+        if (!pm || !r || WORD_NUMBER[pm[1]] == null) return { unread: 'multiattack (2014): a part is not "N with its X" for a row on the sheet' };
+        fields.lines.push({ count: WORD_NUMBER[pm[1]], rows: [r.id] });
+      }
+      if (fields.lines.reduce((a, l) => a + l.count, 0) !== WORD_NUMBER[m[1]]) return { unread: 'multiattack (2014): the parts do not add up to the count' };
+      return { fields };
+    }
+    m = new RegExp(`^${subj} makes (\\w+) ([\\w' -]+?) attacks?\\.$`).exec(t);
+    const r = m && rowByWord(m[2], ctx);
+    if (m && r && WORD_NUMBER[m[1]] != null) { fields.lines.push({ count: WORD_NUMBER[m[1]], rows: [r.id] }); return { fields }; }
+    return { unread: 'multiattack (2014): not one of the forms ("makes N X attacks", "makes N attacks: N with its X and …")' };
+  }
+  // 2024: the tail sentences first
+  let m = /\s+It can replace one attack with a use of ([^.]+)\.$/.exec(t);
+  if (m) { const r = rowByWord(m[1], ctx); if (!r) return { unread: 'multiattack: "replace one attack with" a row not on the sheet (or a spell named in it)' }; fields.replace = r.id; t = t.slice(0, m.index); }
+  m = !fields.replace && /\s+It can replace one attack with an? ([^.]+?) attack\.$/.exec(t);
+  if (m) { const r = rowByWord(m[1], ctx); if (!r) return { unread: 'multiattack: "replace one attack with" a row not on the sheet' }; fields.replace = r.id; t = t.slice(0, m.index); }
+  m = new RegExp(`^${subj} makes (.+?)(?: and uses ([^.]+?))?\\.$`).exec(t);
+  if (!m) return { unread: 'multiattack: not "<the monster> makes …"' };
+  if (m[2]) { const r = rowByWord(m[2], ctx); if (!r) return { unread: 'multiattack: "and uses" a row not on the sheet' }; fields.also = r.id; }
+  const body = m[1];
+  const choice = /^(\w+) attacks, using (.+) in any combination$/.exec(body);
+  if (choice) {
+    const names = choice[2].split(/, or |, | or /);
+    const rows = names.map((n) => rowByWord(n, ctx));
+    if (WORD_NUMBER[choice[1]] == null || rows.some((r) => !r)) return { unread: 'multiattack: a choice names a row not on the sheet' };
+    fields.lines.push({ count: WORD_NUMBER[choice[1]], rows: rows.map((r) => r.id) });
+    return { fields };
+  }
+  for (const p of body.split(/, and |, | and /)) {
+    const pm = /^(\w+) ([\w' -]+?) attacks?$/.exec(p);
+    const r = pm && rowByWord(pm[2], ctx);
+    if (!pm || !r || WORD_NUMBER[pm[1]] == null) return { unread: 'multiattack: a part is not "N X attacks" for a row on the sheet' };
+    fields.lines.push({ count: WORD_NUMBER[pm[1]], rows: [r.id] });
+  }
+  return { fields };
+}
+
+/** "It can replace one attack with …": an attack row by its name ("a Bite attack"), anything else as a use of it */
+function replaceText(id, ctx, lower = false) {
+  const r = ctx.byId.get(id); const n = bareName(r?.name); const w = lower ? n.toLowerCase() : n;
+  return isAttackRow(r) ? ` It can replace one attack with ${article(w)} ${w} attack.` : ` It can replace one attack with a use of ${n}.`;
+}
+function writeMultiattack(f, ctx) {
+  const subj = cap(ctx.inline);
+  const names = (l) => l.rows.map((id) => nameOfId(id, ctx));
+  if (ctx.edition === '2014') {
+    const lead = f.also ? `${subj} can use its ${nameOfId(f.also, ctx)}. It then makes` : `${subj} makes`;
+    if (f.lines.length === 1 && f.lines[0].rows.length === 1) return `${lead} ${word(f.lines[0].count)} ${names(f.lines[0])[0].toLowerCase()} attacks.`;
+    // a choice: 2014 print has no fixed idiom for it; this names every attack the line allows
+    if (f.lines.length === 1) return `${lead} ${word(f.lines[0].count)} attacks with its ${listOr(names(f.lines[0]).map((w) => w.toLowerCase()))} in any combination.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
+    const total = f.lines.reduce((a, l) => a + l.count, 0);
+    const parts2 = f.lines.map((l) => { const w = listOr(names(l).map((x) => x.toLowerCase())); return `${word(l.count)} with its ${l.count > 1 && l.rows.length === 1 ? plural2014(w) : w}`; });
+    return `${lead} ${word(total)} attacks: ${listAnd(parts2)}.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
+  }
+  let body;
+  if (f.lines.length === 1 && f.lines[0].rows.length > 1) body = `${word(f.lines[0].count)} attacks, using ${listOr(names(f.lines[0]))} in any combination`;
+  else body = listAnd(f.lines.map((l) => `${word(l.count)} ${names(l)[0]} attack${l.count > 1 ? 's' : ''}`));
+  let s = `${subj} makes ${body}${f.also ? ` and uses ${nameOfId(f.also, ctx)}` : ''}.`;
+  if (f.replace) s += replaceText(f.replace, ctx);
+  return s;
+}
+
+// ---------------------------------------------------------------- a legendary action that uses an attack
+function readUseAttack(text, row, ctx) {
+  const subj = esc(cap(ctx.inline));
+  const m = new RegExp(`^${subj} (?:([^.]+?) )?makes (one|two|three|a|an) ([\\w' -]+?) attacks?\\.$`).exec(text.trim());
+  if (!m) return null;
+  const r = rowByWord(m[3], ctx);
+  if (!r || !isAttackRow(r)) return { unread: 'use an attack: the attack it names is not on the sheet' };
+  const count = m[2] === 'a' || m[2] === 'an' ? 1 : WORD_NUMBER[m[2]];
+  return { fields: { kind: 'use-attack', count, row: r.id, before: m[1] ?? '' } };
+}
+function writeUseAttack(f, ctx) {
+  const name = nameOfId(f.row, ctx);
+  const subj = cap(ctx.inline); const before = f.before ? `${f.before} ` : '';
+  if (ctx.edition === '2014') return `${subj} ${before}makes ${f.count === 1 ? article(name) : word(f.count)} ${name.toLowerCase()} attack${f.count > 1 ? 's' : ''}.`;
+  return `${subj} ${before}makes ${word(f.count)} ${name} attack${f.count > 1 ? 's' : ''}.`;
+}
+
+// ---------------------------------------------------------------- the two entry points
+const ONCE = (ctx) => new RegExp(`\\s*${esc(cap(ctx.inline))} can't take this action again until the start of its next turn\\.$`);
+const TRIGGER = new RegExp(`^${MK}Trigger:${MK}\\s+([^]+?)\\s+${MK}Response:${MK}\\s+([^]*)$`);
+
+/**
+ * A row's fields, read from its sentence, or `{ unread: reason }` when the sentence is not one print's forms this
+ * stage reads, or null when the row is not an attack, a save, a Multiattack or a legendary "use an attack".
+ * @param row { name, text } (a 2014 legacy row's `description` is read the same)
+ * @param section the row's section ('Actions', 'Legendary Actions', …)
+ * @returns { fields, cost?, once?, trigger? } | { unread } | null
+ */
+export function readRow(row, section, ctx) {
+  let text = String(row?.text ?? row?.description ?? '').trim();
+  if (!text || !ACTION_SECTIONS.includes(section)) return null;
+  const extra = {};
+  if (section === 'Legendary Actions') {
+    const cost = /\(Costs (\d+) Actions?\)/i.exec(row.name ?? '');
+    extra.cost = cost ? Number(cost[1]) : 1;
+    const once = ONCE(ctx).exec(text);
+    extra.once = !!once; if (once) text = text.slice(0, once.index);
+  }
+  if (section === 'Reactions') {
+    const t = TRIGGER.exec(text);
+    if (t) { extra.trigger = t[1]; text = t[2]; }
+  }
+  let out = null;
+  if (/^Multiattack$/i.test(bareName(row.name)) && section === 'Actions') out = readMultiattack(text, row, ctx);
+  else if (/Attack(?: Roll)?:/.test(text)) out = readAttack(text, row, ctx);
+  else if (section === 'Legendary Actions' && /\bmakes (?:one|two|three|a|an) [\w' -]+? attacks?\.$/.test(text)) out = readUseAttack(text, row, ctx);
+  else if (/Saving Throw|saving throw/.test(text)) out = ctx.edition === '2014' ? readSave2014(text, row, ctx) : readSave2024(text, row, ctx);
+  if (!out) return null;
+  if (out.unread) return out;
+  return { ...out, ...extra };
+}
+
+/**
+ * The sentence a row's fields stand for, in print's wording for `ctx.edition`, or null when the fields cannot be
+ * written in that edition's form. `row` carries the fields and, beside them, a legendary row's `once` and a
+ * reaction's `trigger`.
+ */
+export function writeRow(row, ctx) {
+  const f = row?.fields; if (!f) return null;
+  let s = null;
+  if (f.kind === 'attack') s = writeAttack(f, ctx);
+  else if (f.kind === 'save') s = ctx.edition === '2014' ? writeSave2014(f, ctx) : writeSave2024(f, ctx);
+  else if (f.kind === 'multiattack') s = writeMultiattack(f, ctx);
+  else if (f.kind === 'use-attack') s = writeUseAttack(f, ctx);
+  if (s == null) return null;
+  if (row.trigger) s = `*Trigger:* ${row.trigger} *Response:* ${s}`;
+  if (row.once) s = `${s} ${cap(ctx.inline)} can't take this action again until the start of its next turn.`;
+  return s;
+}
+
+/**
+ * Reads every action row of a sheet into fields where it can, and writes each read row's sentence from its fields.
+ * Gives ids first. A row that is not read is left exactly as it was. Mutates and returns the sheet, with a report:
+ * [{ section, name, id, result: 'read' | 'unread' | 'none', reason? }].
+ */
+export function readSheet(sheet, { edition = null, write = true } = {}) {
+  ensureRowIds(sheet);
+  const ctx = rowContext(sheet, { edition });
+  const report = [];
+  const sections = sheet.sections ?? { Actions: sheet.actions, 'Bonus Actions': sheet.bonus_actions, Reactions: sheet.reactions, 'Legendary Actions': sheet.legendary_actions };
+  // attacks and saves first, so a Multiattack or a legendary row can point at a row already read
+  const order = (r) => (/^Multiattack$/i.test(bareName(r.name)) ? 1 : 0);
+  for (const section of ACTION_SECTIONS) {
+    for (const row of [...(sections[section] ?? [])].sort((a, b) => order(a) - order(b))) {
+      const res = readRow(row, section, ctx);
+      if (!res) { report.push({ section, name: row.name, id: row.id, result: 'none' }); continue; }
+      if (res.unread) { report.push({ section, name: row.name, id: row.id, result: 'unread', reason: res.unread }); continue; }
+      const next = { ...row, fields: res.fields, ...(res.cost != null ? { cost: res.cost } : {}), ...(res.once ? { once: true } : {}), ...(res.trigger ? { trigger: res.trigger } : {}) };
+      const text = write ? writeRow(next, ctx) : null;
+      if (write && text == null) { report.push({ section, name: row.name, id: row.id, result: 'unread', reason: 'cannot be written in this edition\'s form' }); continue; }
+      Object.assign(row, { fields: res.fields }, res.cost != null ? { cost: res.cost } : {}, res.once ? { once: true } : {}, res.trigger ? { trigger: res.trigger } : {});
+      delete row.ability; // the attack's fields hold the one copy of its ability
+      if (write) { if ('text' in row || !('description' in row)) row.text = text; else row.description = text; }
+      report.push({ section, name: row.name, id: row.id, result: 'read' });
+    }
+  }
+  return { sheet, report };
+}

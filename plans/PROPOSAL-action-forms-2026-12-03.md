@@ -77,6 +77,33 @@ Each field below is there because print uses it; the shares are from the measure
   name, level, and its damage (average, area or one target) or "no damage". With it every picked spell is known to
   the check, and "spells not counted" is left for a spell name the GM types by hand.
 
+## 4b. Reactions and legendary actions (the owner's question, 4 December)
+
+Measured on SRD 2024 (329 monsters), 4 December.
+
+**Reactions: 22 rows, 2 deal damage** (the Pirate Captain's Riposte, the Stone Giant's Deflect Missile). The rest are
+Parry, Shield and the like.
+- The section gets the same buttons at its foot: Add attack, Add save, Other. Nearly every reaction is "Other".
+- An attack or save placed under Reactions gains one field, **Trigger**, and prints in the edition's form (2024:
+  "*Trigger:* … *Response:* …").
+- **Damage per round does not count reactions,** today or under this proposal: a reaction waits on a trigger the
+  monster does not control. The page already says so on the row.
+
+**Legendary actions: 82 rows on 30 monsters, in three kinds.**
+
+| Kind | Rows | How it is made |
+|---|---|---|
+| "The dragon makes one Claw attack" | 27 | **Use an attack:** a pointer at an attack row on the sheet, the same link the Multiattack uses. *This form was missing from section 4.* |
+| Its own damage or save | 21 | The Save form, with "Goes in: Legendary Actions" |
+| Neither (move, teleport, detect) | 34 | Other (freehand) |
+
+- Every legendary row has two extra fields: **Costs N actions** (default 1) and **once a round** ("can't take this
+  action again until the start of its next turn").
+- The section's first line, how many uses a round (3), is a number field on the section.
+- **Damage per round counts legendary actions today:** the single best option, as many times as the uses allow (3
+  uses at cost 1 is three times; "once a round" is once), added to every round. With fields that count is read, not
+  parsed from the name and the sentence.
+
 ## 5. The Multiattack: attacks first, and a quick attack when there are none
 
 The owner asked which way round. **Both, and they are the same thing underneath: the Multiattack never holds an
@@ -182,6 +209,11 @@ Each stage is one order, shippable on its own.
    reading at all. This belongs with the generator order.
 
 ## 8. The owner's decisions
+
+**Ruled 4 December, after the mockup** (`https://claude.ai/artifact/KKqNhPDkQuyXYCBjXBwH36`; "it looks good"):
+points 1, 2, 3 and 5 below go as Fable recommended. The rule is restated as: the card always shows what will print;
+plain fields are edited in place; structured rows are edited in a form. Stage 0 is ordered in
+`HANDOFF-action-forms-stage-0-2026-12-04.md`.
 
 0. **Ruled 3 December:** this is part of the maker; Add attack and Add save always show; a Multiattack and a spell
    block are added once, then edited or removed (section 6b). Deployment is the owner's call, "when things feel good and smooth
