@@ -35,23 +35,26 @@
             <!-- {{ ' ' }} defeats Vue's whitespace condensing between the
                  label element and the value (same trick as the entries). -->
             <span><strong>{{ L.ac }}</strong>{{ ' ' }}<template v-if="!isEditing">{{ monster.ac }}</template>
-              <input v-else ref="acInput" v-model.number="edited.ac" type="number" :min="FLOOR.ac"
+              <span v-else class="sb24-edit__field">
+              <input ref="acInput" v-model.number="edited.ac" type="number" :min="FLOOR.ac"
                 class="sb24-edit__input sb24-edit__input--num" data-testid="edit-ac" aria-label="Armor Class"
                 @keydown="blockSignKeys" @change="edited.ac = holdFloor(edited.ac, FLOOR.ac)" />
-              <span v-if="isEditing && editStat('ac')" class="sb24-edit__fieldline" :class="`sb24-edit__fieldline--${toneOf(editStat('ac'), !!editCheck?.unflagged)}`"
-                :data-testid="`field-line-ac`" :data-verdict="editStat('ac').verdict"><ParTooltip v-if="isOut(editStat('ac'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="sb24-edit__fieldline-term">{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</template></span>
+              <span v-if="editStat('ac')" class="sb24-edit__fieldline" :class="`sb24-edit__fieldline--${toneOf(editStat('ac'), !!editCheck?.unflagged)}`"
+                :data-testid="`field-line-ac`" :data-verdict="editStat('ac').verdict"><ParTooltip v-if="isOut(editStat('ac'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="sb24-edit__fieldline-term">{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</template></span></span>
             </span>
             <span><strong>{{ L.initiative }}</strong> {{ signed(displayInitiativeBonus) }} ({{ 10 + displayInitiativeBonus }})</span>
           </p>
           <p class="sb24-line"><strong>{{ L.hp }}</strong>{{ ' ' }}<template v-if="!isEditing">{{ monster.hp }}<template v-if="monster.hp_formula"> ({{ monster.hp_formula }})</template></template>
-            <template v-else>
+            <span v-else class="sb24-edit__field">
+              <span class="sb24-edit__field-row">
               <input ref="hpInput" v-model.number="edited.hp" type="number" :min="FLOOR.hp"
                 class="sb24-edit__input sb24-edit__input--num" data-testid="edit-hp" aria-label="Hit Points"
                 @keydown="blockSignKeys" @change="edited.hp = holdFloor(edited.hp, FLOOR.hp)" />
               (<input v-model="edited.hp_formula" class="sb24-edit__input sb24-edit__input--short" aria-label="HP formula" />)
-              <span v-if="isEditing && editStat('hp')" class="sb24-edit__fieldline" :class="`sb24-edit__fieldline--${toneOf(editStat('hp'), !!editCheck?.unflagged)}`"
+              </span>
+              <span v-if="editStat('hp')" class="sb24-edit__fieldline" :class="`sb24-edit__fieldline--${toneOf(editStat('hp'), !!editCheck?.unflagged)}`"
                 :data-testid="`field-line-hp`" :data-verdict="editStat('hp').verdict"><ParTooltip v-if="isOut(editStat('hp'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="sb24-edit__fieldline-term">{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</template></span>
-            </template>
+            </span>
           </p>
           <div v-if="isEditing && hpFinding" class="sb24-edit__inline" data-testid="hp-finding">
             <p class="sb24-edit__inline-msg">{{ hpFinding.message }}</p>
@@ -159,6 +162,7 @@
                   :data-testid="`actions-line-${st.key}`" :data-verdict="st.verdict">
                   {{ st.label }} {{ st.value == null ? '' : show(st, st.value) }} · {{ fieldLine(st, !!editCheck?.unflagged) }}
                 </p>
+                <p v-if="actionStats.some((st) => st.spellsNotCounted)" class="sb24-edit__actions-rounds" data-testid="actions-line-caveat">{{ SPELLS_NOT_COUNTED }}</p>
                 <p v-if="damageRounds" class="sb24-edit__actions-rounds">Best three rounds: {{ damageRounds }}</p>
               </template>
               <p v-else class="sb24-edit__actions-stat sb24-edit__fieldline--neutral">Attack bonus, save DC and damage: not enough info yet</p>
@@ -189,7 +193,7 @@
                 :data-testid="`entry-finding-${section.name}-${i}`">{{ f.message }}
                 <button v-if="f.rule === 'damage-dice'" type="button" class="sb24-edit__btn" @click="entry.text = fixDamageAverages(entry.text)">Set to {{ f.expected }}</button></p>
               <p v-if="rowTags(section.name, entry).length" class="sb24-edit__tags" :data-testid="`row-tags-${section.name}-${i}`">
-                <template v-for="t in rowTags(section.name, entry)" :key="t.kind">
+                <template v-for="(t, ti) in rowTags(section.name, entry)" :key="t.kind"><span v-if="ti" class="sb24-edit__tag-sep" aria-hidden="true"> · </span>
                   <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="sb24-edit__tag sb24-edit__tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
                   <span v-else class="sb24-edit__tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
                 </template>
@@ -253,7 +257,7 @@ import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-ch
 import { changeCr2024, CR_KEYS, xpAt, crKeyOf } from '@/tools/statblock-generator/format-2024/cr-change.mjs';
 import { hpFixes, inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES, FLOOR, holdFloor, blockSignKeys } from '@/tools/statblock-generator/format-2024/edit-help.mjs';
 import { ParTooltip } from '@/parchment';
-import { show, isOut, toneOf, fieldLine, tagText, tagsAt } from '@/tools/statblock-generator/components/balance-words.mjs';
+import { show, isOut, toneOf, fieldLine, tagText, tagsAt, SPELLS_NOT_COUNTED } from '@/tools/statblock-generator/components/balance-words.mjs';
 
 // A ROW NAME THAT ENDS IN ITS OWN PUNCTUATION TAKES NO FULL STOP (forty #4, #33).
 // The card hard-coded `{{ name }}.` and shipped "Who Swings?." — `render.mjs` has
@@ -926,7 +930,11 @@ defineExpose({ startEdit, saveEdit, cancelEdit, isEditing, hasUnsavedChanges, fo
 }
 .sb24-edit__inline-note { font-style: italic; color: var(--par-color-text-secondary); }
 /* the balance check beside the fields (3 December): quiet inside the band, tinted outside, far beyond the books */
-.sb24-edit__fieldline { display: inline-block; margin-left: 0.6rem; font-size: 1.25rem; font-style: italic; }
+.sb24-edit__field { display: inline-flex; flex-direction: column; align-items: flex-start; vertical-align: baseline; } /* the label lines up with the input's text */
+.sb24-edit__field-row { display: inline-flex; align-items: center; gap: 0.2rem; }
+/* THE NOTE UNDER A FIELD (the owner, 3 December: "isn't inline info below a form field?"): the system's form hint
+   (ParField's), under the input and on its left edge; an outside-the-band note keeps its tone */
+.sb24-edit__fieldline { display: block; margin-top: 0.2rem; font-family: var(--par-font-serif); font-size: 1.2rem; font-style: italic; line-height: 1.35; color: var(--par-color-text-secondary); }
 .sb24-edit__fieldline--quiet, .sb24-edit__fieldline--neutral { color: var(--par-color-text-secondary); }
 .sb24-edit__fieldline--off { color: var(--par-color-verdict-off-text); font-weight: 600; }
 .sb24-edit__fieldline--far { color: var(--par-color-verdict-far-text); font-weight: 600; }
@@ -935,9 +943,12 @@ defineExpose({ startEdit, saveEdit, cancelEdit, isEditing, hasUnsavedChanges, fo
 .sb24-edit__actions-line:focus { outline: 2px solid var(--color-action-rest); outline-offset: 2px; }
 .sb24-edit__actions-stat { margin: 0.1rem 0; }
 .sb24-edit__actions-rounds { margin: 0.3rem 0 0; font-style: italic; color: var(--par-color-text-secondary); }
-.sb24-edit__tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0.6rem; }
-.sb24-edit__tag { padding: 0.1rem 0.6rem; border-radius: var(--par-radius-sm); font: inherit; font-size: 1.2rem; border: 0; background: var(--par-color-verdict-neutral-bg); color: var(--par-color-text); }
-.sb24-edit__tag--muted { background: none; color: var(--par-color-text-secondary); text-decoration: underline dotted; cursor: help; }
+/* A ROW'S PART IN THE NUMBERS, as a note under the row (the owner, 3 December: the filled chips "almost look like a
+   button"): one plain line in the form hint's style, tags joined with " · "; only "not counted" is underlined, because
+   it has a tooltip */
+.sb24-edit__tags { margin: 0.2rem 0 0.6rem; font-family: var(--par-font-serif); font-size: 1.2rem; font-style: italic; line-height: 1.35; color: var(--par-color-text-secondary); list-style: none; }
+.sb24-edit__tag { padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+.sb24-edit__tag--muted { text-decoration: underline dotted; text-underline-offset: 0.3rem; cursor: help; }
 
 /* a row whose numbers just followed its ability score flashes once (the owner, 2 December) */
 .edit-flash { animation: edit-flash 1.2s ease-out; }

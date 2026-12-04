@@ -201,3 +201,41 @@ test.describe('Statblock Generator — edit mode, round two', () => {
     expect((await rect(page.getByTestId('check-strip'))).height).toBe(before);
   });
 });
+
+/**
+ * THE CASTER CAVEAT AND THE NOTES UNDER FIELDS (scripts/smoke-evidence/HANDOFF-caster-damage-caveat-report-2026-12-03.md): a caster raised
+ * several CRs keeps an Offense level and every damage reading carries the flag; the armor class and hit point notes sit
+ * under their inputs, on the input's left edge. Data and layout only.
+ */
+const srd2024 = JSON.parse(fs.readFileSync(path.join(here, '../../src/data/srd52-monsters.json'), 'utf8'));
+const deva = { ...(Array.isArray(srd2024) ? srd2024 : Object.values(srd2024)).find((m) => m.name === 'Deva'), format: '2024' }; // CR 10, spells not priced
+
+test.describe('Statblock Generator — the caster caveat and the notes under fields', () => {
+  test('a caster raised from CR 10 to CR 18 keeps an Offense level, and the damage reading is flagged in the table, the strip and the Actions line', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, deva);
+    await page.getByTestId('edit-statblock').click();
+    await pickCr(page, '18');
+    await expect(page.getByTestId('strip-verdict')).toHaveAttribute('data-cr', '18');
+    const panel = page.getByTestId('sidebar-check');
+    expect(await panel.getByTestId('badge-offense').getAttribute('data-level')).not.toBe('unknown');
+    await expect(panel.getByTestId('check-dpr')).toHaveAttribute('data-spells-not-counted', 'true');
+    await expect(panel.getByTestId('spells-not-counted')).toBeVisible();
+    await expect(page.getByTestId('strip-dpr')).toHaveAttribute('data-spells-not-counted', 'true');
+    await expect(page.getByTestId('actions-line-caveat')).toBeVisible();
+    await pickCr(page, '10');
+    await expect(panel.getByTestId('check-dpr')).not.toHaveAttribute('data-spells-not-counted', 'true');
+  });
+  for (const [ed, sheet, hp] of [['2024', tobias, 'edit-hp'], ['2014', iress, 'edit-hp-line']]) {
+    test(`${ed}: the armor class and hit point notes sit under their inputs, on the input's left edge`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open(page, sheet);
+      await page.getByTestId('edit-statblock').click();
+      for (const [input, note] of [['edit-ac', 'field-line-ac'], [hp, 'field-line-hp']]) {
+        const i = await rect(page.getByTestId(input)); const n = await rect(page.getByTestId(note));
+        expect([note, n.top >= i.bottom - 1, Math.abs(n.left - i.left) <= 1]).toEqual([note, true, true]);
+      }
+    });
+  }
+});
+

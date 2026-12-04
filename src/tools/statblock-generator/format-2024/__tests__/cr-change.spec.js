@@ -101,3 +101,20 @@ test('the CR list runs lowest first: 0, 1/8, 1/4, 1/2, 1 … 30', () => {
   expect(CR_KEYS.slice(0, 6)).toEqual(['0', '1/8', '1/4', '1/2', '1', '2']);
   expect(CR_KEYS.at(-1)).toBe('30');
 });
+
+// THE CASE THAT STARTED THE CASTER CAVEAT (3 December): raising a caster's CR used to blank its Offense
+test('moved to CR 18, no sheet whose Offense was readable at its own CR loses it (both SRDs and the forties)', async () => {
+  const { balanceCheck } = await import('../balance-check.mjs');
+  const lost = []; let n = 0;
+  const sheets = [...print2024.map((s) => ['2024', s]), ...print2014.map((s) => ['2014', s]), ...forties.map((s) => [s.sections ? '2024' : '2014', s])];
+  for (const [ed, s] of sheets) {
+    const key = crKeyOf(s.sections ? (s.cr_str ?? s.cr) : s.challenge_rating);
+    if (!key || key === '18') continue;
+    if (!balanceCheck(s, { edition: ed }).badges.offense) continue;
+    n += 1;
+    const moved = (s.sections ? changeCr2024 : changeCr2014)(s, '18', {}).sheet;
+    if (!balanceCheck(moved, { edition: ed }).badges.offense) lost.push(`${s.name} (CR ${key})`);
+  }
+  expect(lost).toEqual([]);
+  expect(n).toBeGreaterThan(600);
+});

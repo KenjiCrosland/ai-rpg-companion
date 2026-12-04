@@ -40,7 +40,8 @@
       </thead>
       <tbody>
         <template v-for="st in result.stats" :key="st.key">
-          <tr class="bc__row" :data-testid="`check-${st.key}`" :data-value="st.value ?? ''" :data-typical="st.band?.typical ?? ''">
+          <tr class="bc__row" :data-testid="`check-${st.key}`" :data-value="st.value ?? ''" :data-typical="st.band?.typical ?? ''"
+            :data-spells-not-counted="st.spellsNotCounted ? 'true' : null">
             <th scope="row" class="bc__stat">
               <button v-if="editing" type="button" class="bc__jump" :data-testid="`check-jump-${st.key}`" @click="$emit('jump', st.key)"><template v-if="narrow"><span aria-hidden="true">{{ STRIP_LABEL[st.key] }}</span><span class="bc__sr">{{ st.label }}</span></template><template v-else>{{ st.label }}</template></button>
               <template v-else-if="narrow"><span aria-hidden="true">{{ STRIP_LABEL[st.key] }}</span><span class="bc__sr">{{ st.label }}</span></template>
@@ -57,6 +58,12 @@
           </tr>
           <tr v-if="isFar(st) && !result.unflagged" class="bc__note-row">
             <td colspan="4" class="bc__reading-note">Beyond any SRD monster at CR 1 or higher</td>
+          </tr>
+          <tr v-if="st.spellsNotCounted" class="bc__note-row">
+            <td colspan="4" class="bc__caveat" data-testid="spells-not-counted">
+              <ParTooltip v-if="unpricedSpellsTip(st)" :text="unpricedSpellsTip(st)"><button type="button" class="bc__term">{{ SPELLS_NOT_COUNTED }}</button></ParTooltip>
+              <template v-else>{{ SPELLS_NOT_COUNTED }}</template>
+            </td>
           </tr>
           <tr v-if="st.key === 'dpr' && damageRounds" class="bc__working-row">
             <td colspan="4" class="bc__working" data-testid="damage-working">Best three rounds: {{ damageRounds }}</td>
@@ -85,7 +92,7 @@
       </template>
       <li v-if="result.source.hpFrom">Hit points: the 2024 card's formula ({{ cardHp }} at CR {{ result.cr }}), because the 2018 card's runs about a third below the SRD monsters at CR 21 and up.</li>
       <li>The usual range (the tooltip on each typical number): {{ widthText }} That is how far eight in ten SRD monsters sit from their own CR's typical value, measured across every CR with {{ result.source.richMin }} or more SRD monsters. Attack bonus and save DC count as normal within 2 points. The same ends are used at every CR.</li>
-      <li>Damage per round: the best three rounds of a fight, divided by three. Each round is the creature's attacks, a limited ability (a Recharge, a once-a-day breath) or one use of a spell; each use counts once, legendary damage is added to every round, and an area spell or ability counts two targets. Spell damage is each spell's average at its own level, from the SRD; a cantrip grows with the caster's level.</li>
+      <li>Damage per round: the best three rounds of a fight, divided by three. Each round is the creature's attacks, a limited ability (a Recharge, a once-a-day breath) or one use of a spell; each use counts once, legendary damage is added to every round, and an area spell or ability counts two targets. Spell damage is each spell's average at its own level, from the SRD; a cantrip grows with the caster's level. A spell the table has no damage for counts as nothing; when that leaves a caster under typical, the damage row says its spells were not counted.</li>
       <li v-if="beyondText">Beyond the books: {{ beyondText }}. No SRD monster at CR 1 or higher is that far from typical, so a sheet past one of these lines reads unbalanced, whatever its other stats. Damage per round is not judged this way yet.</li>
       <li v-if="srd">Outside is not wrong: {{ srd.with_outside }} of {{ srd.scored }} SRD monsters in this edition have a stat outside typical, and {{ srd.with_outside_on_target }} of those read on target overall.</li>
       <li>Advisory only. Your sheet saves either way.</li>
@@ -99,7 +106,7 @@ import { ref, computed } from 'vue';
 import { ParButton, ParTooltip } from '@/parchment';
 import { SOURCES, cardTypical } from '../format-2024/expected-values.mjs';
 import { hpFixes, parseHpLine, applySheetFix, modOf } from '../format-2024/edit-help.mjs';
-import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL } from './balance-words.mjs';
+import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip } from './balance-words.mjs';
 
 const props = defineProps({
   /** one `balanceCheck` result: the saved sheet's in read mode, the live edit copy's in edit mode */
@@ -245,6 +252,8 @@ const FACT_LABEL = { 'hp-formula': 'Hit points', 'damage-dice': 'Damage', pb: 'P
 .bc__reading--off { color: var(--par-color-verdict-off-text); font-weight: 600; }
 .bc__reading--far { color: var(--par-color-verdict-far-text); font-weight: 600; }
 .bc__reading--neutral { color: var(--par-color-text-secondary); }
+/* the caster caveat: a note in the secondary ink, not the far-out tone */
+.bc__table td.bc__caveat { padding-top: 0; font-size: 1.25rem; font-style: italic; color: var(--par-color-text-secondary); white-space: normal; }
 .bc__table td.bc__reading-note { padding-top: 0; font-size: 1.25rem; font-style: italic; color: var(--par-color-verdict-far-text); }
 .bc__table td.bc__working { padding-top: 0; font-size: 1.3rem; font-style: italic; color: var(--par-color-text-secondary); }
 /* last: the quiet lines, and how typical was set (on demand) */

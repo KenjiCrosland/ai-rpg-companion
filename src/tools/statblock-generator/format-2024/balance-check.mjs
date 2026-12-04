@@ -91,11 +91,15 @@ export function balanceCheck(sheet, { edition = null } = {}) {
   // Measured: 193 of 329 official 2024 monsters have no save DC, which is not a gap in the check.
   const hasRows = !!model && Object.values(model.sections ?? {}).some((es) => (es ?? []).length);
   const stats = BALANCE_STATS.map(({ key, label }) => {
-    const { value, band, verdict: v, score } = j.stats.find((x) => x.key === key);
+    const { value, band, verdict: v, score, spellsNotCounted } = j.stats.find((x) => x.key === key);
     const none = value == null && hasRows && (key === 'atk' || key === 'dc');
     const verdict = none ? 'none' : v ?? 'unknown';
     const judged = verdict !== 'none' && verdict !== 'unknown';
-    return { key, label, value, band, verdict, score: judged ? score : null, position: judged ? positionOf(value, band) : null, offset: judged ? offsetOf(key, value, band) : null };
+    const out = { key, label, value, band, verdict, score: judged ? score : null, position: judged ? positionOf(value, band) : null, offset: judged ? offsetOf(key, value, band) : null };
+    // a caster's damage under the band, its spells not priced: the reading stands with a caveat, and the spells the
+    // read could not price, by name, from the read's own list (3 December)
+    if (spellsNotCounted) { out.spellsNotCounted = true; out.unpricedSpells = dmg?.best?.unpriced ?? []; }
+    return out;
   });
   let arithmetic = null;
   if (model) {

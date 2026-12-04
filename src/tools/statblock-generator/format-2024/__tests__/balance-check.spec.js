@@ -193,12 +193,33 @@ describe('the scoring: Defense, Offense, Overall', () => {
 describe('a caster whose damage reads far under', () => {
   const at6 = (sections) => balanceCheck({ name: 'T', cr: 6, hp: 120, ac: 15, sections }, { edition: '2024' });
   const dagger = { name: 'Dagger', text: '*Melee Attack Roll:* +5, reach 5 ft. 4 (1d4 + 2) Piercing damage.' };
-  test('with a Spellcasting row it is "not enough info", not "under"; without one, the same numbers read under', () => {
+  // THE CASTER CAVEAT (3 December, the owner: "Go with a"): the verdict stands, flagged; it used to be "not enough info"
+  test('a caster none of whose spells is priced, reading under, keeps "below" with the flag, and Offense and Overall are judged; without the Spellcasting row the same verdict has no flag', () => {
     const caster = at6({ Actions: [dagger, { name: 'Spellcasting', text: 'The mage casts one of the following spells.' }] });
-    expect(caster.stats.find((x) => x.key === 'dpr').verdict).toBe('unknown');
-    expect(caster.badges.offense).toBeNull();
-    const fighter = at6({ Actions: [dagger] });
-    expect(fighter.stats.find((x) => x.key === 'dpr').verdict).toBe('below');
+    const dpr = caster.stats.find((x) => x.key === 'dpr');
+    expect([dpr.verdict, dpr.spellsNotCounted]).toEqual(['below', true]);
+    expect(caster.badges.offense).not.toBeNull();
+    expect(caster.badges.overall).not.toBeNull();
+    const fighter = at6({ Actions: [dagger] }).stats.find((x) => x.key === 'dpr');
+    expect([fighter.verdict, fighter.spellsNotCounted]).toEqual(['below', undefined]);
+  });
+  test('no flag on a caster inside or above the band, nor on a caster whose spells are priced', () => {
+    const hard = { name: 'Greatsword', text: '*Melee Attack Roll:* +7, reach 5 ft. 40 (8d6 + 12) Slashing damage.' };
+    const spell = { name: 'Spellcasting', text: 'The mage casts one of the following spells.' };
+    expect(at6({ Actions: [hard, spell] }).stats.find((x) => x.key === 'dpr').spellsNotCounted).toBeUndefined();
+    const priced = balanceCheck(as2014Page(PRINT_2014_RAW.find((m) => m.name === 'Mage')), { edition: '2014' }).stats.find((x) => x.key === 'dpr');
+    expect(priced.spellsNotCounted).toBeUndefined();
+  });
+  test('the flag carries the spells the read could not price, by name', () => {
+    const caster = at6({ Actions: [dagger, { name: 'Spellcasting', text: 'The mage casts one of the following spells:\n- **At Will:** *Lightning Lure*, *Unseen Servant*' }] });
+    const dpr = caster.stats.find((x) => x.key === 'dpr');
+    expect(dpr.spellsNotCounted).toBe(true);
+    expect(dpr.unpricedSpells.length).toBeGreaterThan(0);
+  });
+  test('the three SRD monsters that gain a verdict, with their Overall levels (Fable\'s measurement of 3 December)', () => {
+    const at = (ed, name) => balanceCheck(ed === '2024' ? print2024.find((m) => m.name === name) : as2014Page(PRINT_2014_RAW.find((m) => m.name === name)), { edition: ed });
+    const got = [['2024', 'Couatl'], ['2024', 'Glabrezu'], ['2014', 'Gynosphinx']].map(([ed, n]) => { const r = at(ed, n); return [n, r.stats.find((x) => x.key === 'dpr').spellsNotCounted, r.badges.offense?.level, r.badges.overall?.level]; });
+    expect(got).toEqual([['Couatl', true, 'on', 'on'], ['Glabrezu', true, 'on', 'on'], ['Gynosphinx', true, 'slightly-under', 'slightly-under']]);
   });
   test('a caster whose spells are priced is judged on its best three rounds, and the page gets the rounds that made it', () => {
     const r14 = balanceCheck(as2014Page(PRINT_2014_RAW.find((m) => m.name === 'Mage')), { edition: '2014' });
@@ -349,5 +370,7 @@ describe('the generated sample (the recorded forties)', () => {
 // damage per round as a fifth stat and the ruled ±2 for attack bonus and save DC. "Inside" is inside the band on every
 // judged stat; rich counts every published monster at a rich CR, beasts included (a beast sheet is judged
 // too). 2014 sparse is low because the generator's 2014 path builds to the DMG table, not the 2018 card.
-const CALIBRATION = { 2024: { all: 329, allInside: 217, rich: 224, richInside: 135 }, 2014: { all: 327, allInside: 183, rich: 202, richInside: 104 } };
+// allInside moved 217 → 216 (2024) and 183 → 182 (2014) on 3 December: a caster whose spells are not priced and whose
+// damage reads under now reads "under" with a caveat, not "not enough info" (Glabrezu; Gynosphinx)
+const CALIBRATION = { 2024: { all: 329, allInside: 216, rich: 224, richInside: 135 }, 2014: { all: 327, allInside: 182, rich: 202, richInside: 104 } };
 const GENERATED_SAMPLE = { '2014 card': [7, 14], '2014 srd': [17, 20], '2024 card': [19, 23], '2024 srd': [19, 23] };

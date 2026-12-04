@@ -110,9 +110,10 @@ export const readMonster = (m, type, edition = '2024') => {
   return { name: m.name, type, cr: crKeyOf(m.cr), hp: Number(m.hp) || null, ac: Number(m.ac) || null, atk: maxAttackBonusOf(m), dc: dcs.length ? Math.max(...dcs) : null, dpr: dmg.dpr, legendary: hasLegendary(m), spellcaster: dmg.spellsUnpriced };
 };
 /**
- * A SHEET'S DAMAGE PER ROUND FOR THE CHECK, and whether it is a caster none of whose spells the table prices (its
- * damage then reads "not enough info" when it falls below the band: a control caster's spells are not damage, and a
- * spell the table lacks is not guessed).
+ * A SHEET'S DAMAGE PER ROUND FOR THE CHECK, and whether it is a caster none of whose spells the table prices. Such a
+ * caster's damage, when it reads below the band, keeps its verdict and is flagged "spells not counted" (3 December): a
+ * control spell is not damage, and a damage spell the table lacks is not guessed, so the page says the figure may be
+ * low rather than hiding it.
  */
 export function damageOf(m, edition = '2024') {
   const b = bestThreeRounds(m, edition);
@@ -263,10 +264,11 @@ export function judge(values, table, crKey) {
     const value = values[key] ?? null;
     let verdict = value == null || !band ? null : unflagged ? 'in' : value < band.low ? 'below' : value > band.high ? 'above' : 'in';
     if (verdict && !unflagged && crValue(crKey) >= BEYOND_MIN_CR) verdict = beyondOf(key, value, typical) ?? verdict;
-    // A CASTER NONE OF WHOSE SPELLS DEAL DAMAGE, READING UNDER, IS NOT ENOUGH INFO (Part A, the order's own words;
-    // narrowed 2 December once spells were priced): its spells may be control, or a damage spell the table lacks.
-    if (key === 'dpr' && verdict === 'below' && values.spellcaster) verdict = null;
-    return { key, value, band, verdict, score: verdict ? scoreOf(value, band) : null };
+    // A CASTER NONE OF WHOSE SPELLS THE TABLE PRICES, READING UNDER, KEEPS ITS VERDICT WITH A CAVEAT (the owner, 3
+    // December, reversing the 2 December "not enough info"): its spells may add damage the read does not count, and the
+    // page says so; Offense and Overall are judged as for any sheet. Raising a caster's CR used to blank its Offense.
+    const spellsNotCounted = key === 'dpr' && verdict === 'below' && !!values.spellcaster;
+    return { key, value, band, verdict, score: verdict ? scoreOf(value, band) : null, ...(spellsNotCounted ? { spellsNotCounted } : {}) };
   });
   const z = Object.fromEntries(stats.map((x) => [x.key, x.score]));
   const defense = z.hp != null && z.ac != null ? sideOf([z.hp, z.ac]) : null;

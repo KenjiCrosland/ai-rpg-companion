@@ -87,5 +87,13 @@ export function crChangeText(s) {
   if (s.saves) moved.push(several(s.saves, 'saving throw', 'saving throws'));
   return `CR ${s.cr}: proficiency +${s.pbFrom} to +${s.pbTo}. Moved ${moved.slice(0, -1).join(', ')}${moved.length > 1 ? ' and ' : ''}${moved[moved.length - 1]}. Hit points, armor class and damage are unchanged.`;
 }
+/**
+ * THE CASTER CAVEAT (3 December): a caster's damage reads under, but none of its spells is priced. One wording for
+ * every place the damage reading shows: the full check's line under the damage row, the card's Actions line, the
+ * strip cell's tooltip.
+ */
+export const SPELLS_NOT_COUNTED = 'Spells not counted as damage, so it may hit harder than this.';
+/** the tooltip naming the spells the read could not price, when it has any */
+export const unpricedSpellsTip = (s) => (s?.unpricedSpells?.length ? `Not counted: ${s.unpricedSpells.join(', ')}.` : '');
 /** the tags for one row of a result, by its place */
 export const tagsAt = (result, loc) => (result?.rowTags ?? []).find((x) => x.loc.section === loc.section && x.loc.entry === loc.entry)?.tags ?? [];

@@ -22,6 +22,7 @@
         <span class="sheet-bar__strip-offsets" data-testid="strip-offsets">
           <button v-for="st in result.stats" :key="st.key" type="button" class="sheet-bar__cell sheet-bar__cell--stat"
             :class="`sheet-bar__cell--${toneOf(st, !!result.unflagged)}`" :data-testid="`strip-${st.key}`" :data-verdict="st.verdict"
+            :data-spells-not-counted="st.spellsNotCounted ? 'true' : null" :title="st.spellsNotCounted ? SPELLS_NOT_COUNTED : null"
             @click="$emit('jump', st.key)">
             <span class="sheet-bar__cell-label">{{ STRIP_LABEL[st.key] }}</span>
             <span class="sheet-bar__cell-reading">{{ stripText(st, !!result.unflagged) }}</span>
@@ -67,7 +68,7 @@ import { ParButton } from '@/parchment';
 import { balanceCheck } from '../format-2024/balance-check.mjs';
 import { useStatblockExport, ROLL20_EXTENSION_URL } from './useStatblockExport.mjs';
 import BalanceDetails from './BalanceDetails.vue';
-import { toneOf, stripText, overallWord, overallShort, STRIP_LABEL } from './balance-words.mjs';
+import { toneOf, stripText, overallWord, overallShort, STRIP_LABEL, SPELLS_NOT_COUNTED } from './balance-words.mjs';
 
 const props = defineProps({
   /** the sheet as saved: the 2024 shape, or the 2014 legacy shape on the 2014 tab */

@@ -25,23 +25,27 @@
                     <h4>Armor Class</h4>
                     <p>{{ monster.armor_class }}</p>
                 </div>
-                <div :class="propertyLineClass" v-else>
+                <div :class="propertyLineClass" class="property-line--field" v-else>
                     <h4>Armor Class</h4>
+                    <div class="edit-field">
                     <input ref="acInput" v-model="editedMonster.armor_class" aria-label="Armor Class" data-testid="edit-ac"
                         @input="editedMonster.armor_class = floorLeading(editedMonster.armor_class, FLOOR.ac)" />
                     <span v-if="editStat('ac')" class="edit-fieldline" :class="`edit-fieldline--${toneOf(editStat('ac'), !!editCheck?.unflagged)}`"
                         :data-testid="`field-line-ac`" :data-verdict="editStat('ac').verdict"><ParTooltip v-if="isOut(editStat('ac'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="edit-fieldline__term">{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('ac'), !!editCheck?.unflagged) }}</template></span>
+                    </div>
                 </div>
                 <div :class="propertyLineClass" v-if="!isEditing">
                     <h4>Hit Points: </h4>
                     <p>{{ monster.hit_points }}</p>
                 </div>
-                <div :class="propertyLineClass" v-else>
+                <div :class="propertyLineClass" class="property-line--field" v-else>
                     <h4>Hit Points: </h4>
+                    <div class="edit-field">
                     <input ref="hpInput" v-model="editedMonster.hit_points" data-testid="edit-hp-line" aria-label="Hit Points"
                         @input="editedMonster.hit_points = floorLeading(editedMonster.hit_points, FLOOR.hp)" />
                     <span v-if="editStat('hp')" class="edit-fieldline" :class="`edit-fieldline--${toneOf(editStat('hp'), !!editCheck?.unflagged)}`"
                         :data-testid="`field-line-hp`" :data-verdict="editStat('hp').verdict"><ParTooltip v-if="isOut(editStat('hp'), !!editCheck?.unflagged) && reassure" :text="reassure"><button type="button" class="edit-fieldline__term">{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</button></ParTooltip><template v-else>{{ fieldLine(editStat('hp'), !!editCheck?.unflagged) }}</template></span>
+                    </div>
                 </div>
                 <div v-if="isEditing && hpFinding" class="edit-inline" data-testid="hp-finding">
                     <p class="edit-inline__msg">{{ hpFinding.message }}</p>
@@ -183,7 +187,7 @@
                             :data-testid="`entry-finding-Traits-${index}`">{{ f.message }}
                             <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="ability.description = fixDamageAverages(ability.description)">Set to {{ f.expected }}</button></p>
                         <p v-if="rowTags('Traits', ability).length" class="edit-tags" :data-testid="`row-tags-Traits-${index}`">
-                            <template v-for="t in rowTags('Traits', ability)" :key="t.kind">
+                            <template v-for="(t, ti) in rowTags('Traits', ability)" :key="t.kind"><span v-if="ti" class="edit-tag-sep" aria-hidden="true"> · </span>
                                 <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="edit-tag edit-tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
                                 <span v-else class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
                             </template>
@@ -219,6 +223,7 @@
                                 :data-testid="`actions-line-${st.key}`" :data-verdict="st.verdict">
                                 {{ st.label }} {{ st.value == null ? '' : show(st, st.value) }} · {{ fieldLine(st, !!editCheck?.unflagged) }}
                             </p>
+                            <p v-if="actionStats.some((st) => st.spellsNotCounted)" class="edit-actions-line__rounds" data-testid="actions-line-caveat">{{ SPELLS_NOT_COUNTED }}</p>
                             <p v-if="damageRounds" class="edit-actions-line__rounds">Best three rounds: {{ damageRounds }}</p>
                         </template>
                         <p v-else class="edit-actions-line__stat edit-fieldline--neutral">Attack bonus, save DC and damage: not enough info yet</p>
@@ -252,7 +257,7 @@
                             :data-testid="`entry-finding-Actions-${index}`">{{ f.message }}
                             <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="action.description = fixDamageAverages(action.description)">Set to {{ f.expected }}</button></p>
                         <p v-if="rowTags('Actions', action).length" class="edit-tags" :data-testid="`row-tags-Actions-${index}`">
-                            <template v-for="t in rowTags('Actions', action)" :key="t.kind">
+                            <template v-for="(t, ti) in rowTags('Actions', action)" :key="t.kind"><span v-if="ti" class="edit-tag-sep" aria-hidden="true"> · </span>
                                 <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="edit-tag edit-tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
                                 <span v-else class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
                             </template>
@@ -317,7 +322,7 @@
                                     :data-testid="`entry-finding-Legendary Actions-${index}`">{{ f.message }}
                                     <button v-if="f.rule === 'damage-dice'" type="button" class="entry-btn" @click="action.description = fixDamageAverages(action.description)">Set to {{ f.expected }}</button></p>
                                 <p v-if="rowTags('Legendary Actions', action).length" class="edit-tags" :data-testid="`row-tags-Legendary Actions-${index}`">
-                                    <template v-for="t in rowTags('Legendary Actions', action)" :key="t.kind">
+                                    <template v-for="(t, ti) in rowTags('Legendary Actions', action)" :key="t.kind"><span v-if="ti" class="edit-tag-sep" aria-hidden="true"> · </span>
                                         <ParTooltip v-if="tagText(t).title" :text="tagText(t).title"><button type="button" class="edit-tag edit-tag--muted" :data-tag="t.kind">{{ tagText(t).text }}</button></ParTooltip>
                                         <span v-else class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span>
                                     </template>
@@ -407,7 +412,7 @@ import { rerollEntry, rerollSection, fromLegacyModel } from "@/tools/statblock-g
 import { balanceCheck } from "@/tools/statblock-generator/format-2024/balance-check.mjs";
 import { changeCr2014, crKeyOf, crOption2014 } from "@/tools/statblock-generator/format-2024/cr-change.mjs";
 import { hpFixes, inferAbilities, relinkText, parseHpLine, formatHpLine, fixDamageAverages, placeOf2014, clampScore, ABILITIES, FLOOR, floorLeading, blockSignKeys } from "@/tools/statblock-generator/format-2024/edit-help.mjs";
-import { show, isOut, toneOf, fieldLine, tagText, tagsAt } from "@/tools/statblock-generator/components/balance-words.mjs";
+import { show, isOut, toneOf, fieldLine, tagText, tagsAt, SPELLS_NOT_COUNTED } from "@/tools/statblock-generator/components/balance-words.mjs";
 import StatblockSkeletonPtOne from './StatblockSkeletonPtOne.vue';
 import StatblockSkeletonPtTwo from './StatblockSkeletonPtTwo.vue';
 import StatblockAbilitiesSkeleton from './skeletons/StatblockAbilitiesSkeleton.vue';
@@ -1046,7 +1051,12 @@ textarea {
 }
 .edit-inline__note { font-style: italic; color: var(--par-color-text-secondary); }
 /* the balance check beside the fields (3 December): quiet inside the band, tinted outside, far beyond the books */
-.edit-fieldline { display: block; margin: 0.2rem 0 0.4rem; font-size: 1.25rem; font-style: italic; }
+/* THE NOTE UNDER A FIELD (the owner, 3 December): the input and its note share one growing column, so the note sits
+   under the input on its left edge, in the form hint's style (ParField's); an outside-the-band note keeps its tone */
+/* the label lines up with the input's text, not the middle of the input and its note */
+.property-line.editing.property-line--field { align-items: baseline; }
+.edit-field { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.edit-fieldline { display: block; margin: 0.2rem 0 0; font-family: var(--par-font-serif); font-size: 1.2rem; font-style: italic; line-height: 1.35; color: var(--par-color-text-secondary); }
 .edit-fieldline--quiet, .edit-fieldline--neutral { color: var(--par-color-text-secondary); }
 .edit-fieldline--off { color: var(--par-color-verdict-off-text); font-weight: 600; }
 .edit-fieldline--far { color: var(--par-color-verdict-far-text); font-weight: 600; }
@@ -1055,9 +1065,12 @@ textarea {
 .edit-actions-line:focus { outline: 2px solid var(--color-action-rest); outline-offset: 2px; }
 .edit-actions-line__stat { margin: 0.1rem 0; }
 .edit-actions-line__rounds { margin: 0.3rem 0 0; font-style: italic; color: var(--par-color-text-secondary); }
-.edit-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0.6rem; list-style: none; }
-.edit-tag { padding: 0.1rem 0.6rem; border-radius: var(--par-radius-sm); font: inherit; font-size: 1.2rem; border: 0; background: var(--par-color-verdict-neutral-bg); color: var(--par-color-text); }
-.edit-tag--muted { background: none; color: var(--par-color-text-secondary); text-decoration: underline dotted; cursor: help; }
+/* A ROW'S PART IN THE NUMBERS, as a note under the row (the owner, 3 December: the filled chips "almost look like a
+   button"): one plain line in the form hint's style, tags joined with " · "; only "not counted" is underlined, because
+   it has a tooltip */
+.edit-tags { margin: 0.2rem 0 0.6rem; font-family: var(--par-font-serif); font-size: 1.2rem; font-style: italic; line-height: 1.35; color: var(--par-color-text-secondary); list-style: none; }
+.edit-tag { padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+.edit-tag--muted { text-decoration: underline dotted; text-underline-offset: 0.3rem; cursor: help; }
 /* a row whose numbers just followed its ability score flashes once (the owner, 2 December) */
 .edit-flash { animation: edit-flash 1.2s ease-out; }
 @keyframes edit-flash { from { background-color: var(--par-color-verdict-off-bg); } to { background-color: transparent; } }
