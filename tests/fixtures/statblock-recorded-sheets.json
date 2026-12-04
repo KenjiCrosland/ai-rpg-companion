@@ -1,0 +1,1450 @@
+{
+ "iress": {
+  "pinned_from": "gm40-2026-11-25/23-captain-iress-vane.json as committed at 332d8183",
+  "sheet": {
+   "name": "Captain Iress Vane",
+   "inline": "Iress",
+   "type_and_alignment": "Medium humanoid, neutral",
+   "armor_class": "17 (splint)",
+   "hit_points": "110 (15d8 + 45)",
+   "speed": "30 ft., swim 30 ft., climb 30 ft.",
+   "attributes": "STR 16 (+3), DEX 14 (+2), CON 16 (+3), INT 15 (+2), WIS 20 (+5), CHA 18 (+4)",
+   "saving_throws": "CON +7, CHA +8",
+   "skills": "Athletics +7, Persuasion +8",
+   "senses": "passive Perception 15",
+   "languages": "Common, Elvish",
+   "challenge_rating": "9 (5,000 XP)",
+   "proficiency_bonus": "+4",
+   "abilities": [
+    {
+     "name": "Braced in the Rigging",
+     "description": "While within reach of a rigging line, mast, rail, or similar fixture, Iress climbs it without a check and clings to it with one hand, leaving the other free for her rapier or pistol, and she has advantage on saving throws against being knocked prone or moved against her will."
+    },
+    {
+     "name": "Aura of Authority",
+     "description": "While in a 10-foot radius originating from Iress, Iress and its allies have advantage on attack rolls and saving throws, provided Iress is not incapacitated."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "description": "Iress makes three attacks, using Rapier, Kick, or Pistol."
+    },
+    {
+     "name": "Rapier",
+     "description": "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 21 (4d8 + 3) piercing damage, and Iress has advantage on its next attack roll against the target before the end of its next turn."
+    },
+    {
+     "name": "Pistol",
+     "description": "Ranged Weapon Attack: +6 to hit, range 30/90 ft., one target. Hit: 13 (2d10 + 2) piercing damage."
+    },
+    {
+     "name": "Kick",
+     "description": "Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 21 (4d8 + 3) bludgeoning damage, and the target must succeed on a DC 17 Strength saving throw or be knocked prone.",
+     "imposes": "Prone"
+    }
+   ],
+   "format": "2014",
+   "archetype": "defender",
+   "archetype_source": "auto",
+   "generation": {
+    "path": "reskin",
+    "mind_tiers": {
+     "tiers": {
+      "INT": "capable",
+      "WIS": "formidable",
+      "CHA": "formidable"
+     },
+     "moved": {
+      "INT": 15,
+      "WIS": 20
+     },
+     "held": [
+      "CHA: the card's save DC 16 derives from CHA 18 and from no physical score"
+     ]
+    },
+    "hold_shape": "none",
+    "pipeline": {
+     "path": "homebrew",
+     "print_body": null,
+     "relation": null,
+     "class": null,
+     "species": null,
+     "by": "call"
+    },
+    "donor": "defender-8-leader",
+    "archetype": "defender",
+    "holds": false,
+    "creatureOnly": false,
+    "unplaced": [
+     {
+      "clause": "Has a crew",
+      "where": "description",
+      "bySort": true
+     },
+     {
+      "clause": "half-elf",
+      "where": "description",
+      "text": "half-elf"
+     },
+     {
+      "clause": "ex-navy",
+      "where": "description",
+      "text": "ex-navy"
+     },
+     {
+      "clause": "kind of thing",
+      "where": "description",
+      "text": "kind of thing"
+     },
+     {
+      "clause": "I'll stat them separately",
+      "where": "description",
+      "text": "I'll stat them separately"
+     }
+    ],
+    "userConcept": "Captain Iress Vane — Airship captain, half-elf, ex-navy. Rapier and pistol. She's a duelist who uses the terrain, swings on ropes, kicks barrels, that kind of thing. Has a crew but I'll stat them separately. AC 17, around 110 HP, should get 3 attacks.",
+    "clauses": [
+     {
+      "id": "cl_lgcxls",
+      "text": "Captain Iress Vane — Airship captain",
+      "kind": "descriptive",
+      "head": true
+     },
+     {
+      "id": "cl_1y48ikl",
+      "text": "half-elf",
+      "kind": "descriptive"
+     },
+     {
+      "id": "cl_1ccv8gg",
+      "text": "ex-navy",
+      "kind": "descriptive"
+     },
+     {
+      "id": "cl_18pb5ij",
+      "text": "Rapier and pistol",
+      "kind": "mechanical",
+      "askShape": "attack"
+     },
+     {
+      "id": "cl_1otpb9",
+      "text": "She's a duelist who uses the terrain",
+      "kind": "descriptive"
+     },
+     {
+      "id": "cl_1c9gudn",
+      "text": "swings on ropes",
+      "kind": "mechanical",
+      "askShape": "movement",
+      "askMechanic": "climb",
+      "askMechanicWhy": "swings on ropes"
+     },
+     {
+      "id": "cl_2zuica",
+      "text": "kicks barrels",
+      "kind": "mechanical",
+      "askShape": "save_single",
+      "askMechanic": "shove",
+      "askMechanicWhy": "kicks barrels"
+     },
+     {
+      "id": "cl_9wh4dt",
+      "text": "kind of thing",
+      "kind": "descriptive"
+     },
+     {
+      "id": "cl_1lzhrty",
+      "text": "Has a crew",
+      "kind": "mechanical"
+     },
+     {
+      "id": "cl_b4suq2",
+      "text": "I'll stat them separately",
+      "kind": "descriptive"
+     },
+     {
+      "id": "cl_10y3ms",
+      "text": "AC 17",
+      "kind": "header"
+     },
+     {
+      "id": "cl_h7jkqz",
+      "text": "around 110 HP",
+      "kind": "header"
+     },
+     {
+      "id": "cl_147islj",
+      "text": "should get 3 attacks",
+      "kind": "header"
+     }
+    ],
+    "invented": true,
+    "free_rows": 1,
+    "free_row_templates": [
+     "unknown"
+    ],
+    "decoration_rows": 0,
+    "expressed_rows": 1,
+    "audit_dismissed_on_print": [],
+    "signature_rows": 0,
+    "seed_rows": 0,
+    "gap_vetoed": "1 of 1",
+    "gap_missing_unstated": 0,
+    "gap_death_sites": "1x the call named no template for the pick",
+    "answered_in_prose": [
+     "Has a crew"
+    ],
+    "sorted": {
+     "on_sheet": [
+      {
+       "request": "swings on ropes",
+       "row": "Braced in the Rigging"
+      }
+     ],
+     "not_a_row": [
+      "Has a crew"
+     ],
+     "handed": [],
+     "not_reached": []
+    },
+    "credit_check": [
+     {
+      "request": "Rapier and pistol",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Rapier"
+      ]
+     },
+     {
+      "request": "swings on ropes",
+      "verdict": "part",
+      "missing": "no rope-swinging for movement or attacks; trait only covers climbing and clinging",
+      "rows": [
+       "Braced in the Rigging"
+      ]
+     },
+     {
+      "request": "kicks barrels",
+      "verdict": "part",
+      "missing": "kick knocks a creature prone but has no barrel interaction or kick-driven object",
+      "rows": [
+       "Kick"
+      ]
+     }
+    ],
+    "answered_by_existing": [
+     "swings on ropes -> Braced in the Rigging"
+    ],
+    "signature": "dropped",
+    "declared": {
+     "ac": 17,
+     "hp": 110
+    },
+    "ledger": [
+     {
+      "clause": "Captain Iress Vane — Airship captain",
+      "status": "header"
+     },
+     {
+      "clause": "Rapier and pistol",
+      "status": "answered",
+      "asked": {
+       "when": null,
+       "often": null,
+       "mechanic": null
+      },
+      "row": "Rapier",
+      "boundBy": "anchor"
+     },
+     {
+      "clause": "swings on ropes",
+      "status": "answered",
+      "asked": {
+       "when": null,
+       "often": null,
+       "mechanic": "climb"
+      },
+      "row": "Braced in the Rigging",
+      "boundBy": "sort"
+     },
+     {
+      "clause": "kicks barrels",
+      "status": "answered",
+      "asked": {
+       "when": null,
+       "often": null,
+       "mechanic": "shove"
+      },
+      "row": "Kick",
+      "boundBy": "anchor"
+     },
+     {
+      "clause": "Has a crew",
+      "status": "not_a_row",
+      "asked": {
+       "when": null,
+       "often": null,
+       "mechanic": null
+      }
+     },
+     {
+      "clause": "AC 17",
+      "kind": "fact",
+      "field": "ac",
+      "typed": 17,
+      "onSheet": 17,
+      "status": "answered"
+     },
+     {
+      "clause": "around 110 HP",
+      "kind": "fact",
+      "field": "hp",
+      "typed": 110,
+      "onSheet": 110,
+      "status": "answered"
+     },
+     {
+      "clause": "should get 3 attacks",
+      "kind": "fact",
+      "field": "attacks",
+      "typed": 3,
+      "onSheet": 3,
+      "status": "answered"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "swings on ropes",
+      "from": "part",
+      "missing": "no rope-swinging for movement or attacks; trait only covers climbing and clinging"
+     },
+     {
+      "request": "kicks barrels",
+      "from": "part",
+      "missing": "kick knocks a creature prone but has no barrel interaction or kick-driven object"
+     }
+    ]
+   },
+   "other_edition": {
+    "name": "Captain Iress Vane",
+    "inline": "Iress",
+    "format": "2024",
+    "cr": 9,
+    "cr_str": "9",
+    "xp": 5000,
+    "challenge_rating": "9 (XP 5,000; PB +4)",
+    "type": "Humanoid",
+    "size": "Medium",
+    "alignment": "Neutral",
+    "ac": 17,
+    "hp": 110,
+    "hp_formula": "15d8 + 45",
+    "pb": 4,
+    "speed": "30 ft., Swim 30 ft., Climb 30 ft.",
+    "stats": {
+     "STR": 16,
+     "DEX": 14,
+     "CON": 16,
+     "INT": 15,
+     "WIS": 20,
+     "CHA": 18
+    },
+    "saves": {
+     "STR": 3,
+     "DEX": 2,
+     "CON": 7,
+     "INT": 2,
+     "WIS": 5,
+     "CHA": 8
+    },
+    "skills": "Athletics +7, Persuasion +8",
+    "senses": "Passive Perception 15",
+    "languages": "Common, Elvish",
+    "initiative_bonus": 2,
+    "initiative_score": 12,
+    "sections": {
+     "Traits": [
+      {
+       "name": "Braced in the Rigging",
+       "text": "While within reach of a rigging line, mast, rail, or similar fixture, Iress climbs it without a check and clings to it with one hand, leaving the other free for her Rapier or Pistol, and she has Advantage on saving throws against being knocked Prone or moved against her will.",
+       "authored": true,
+       "clause": "Iress treats the deck as her quarterdeck: while she is within reach of a rigging line, mast, rail, or other fixture she ",
+       "conditionRelation": "immune",
+       "authoredSeat": true,
+       "freeRow": true,
+       "expresses": "swinging on ropes and using terrain",
+       "bound": false,
+       "boundKeys": [],
+       "clauseIds": [
+        "cl_1c9gudn"
+       ],
+       "sortedAnswers": [
+        "swings on ropes"
+       ],
+       "answersAlso": [
+        "swings on ropes"
+       ],
+       "expressedQuote": "Iress climbs it without a check and clings to it with one hand"
+      },
+      {
+       "name": "Aura of Authority",
+       "rules": true,
+       "text": "While in a 10-foot Emanation originating from Iress, Iress and its allies have Advantage on attack rolls and saving throws, provided Iress doesn't have the Incapacitated condition."
+      }
+     ],
+     "Actions": [
+      {
+       "name": "Multiattack",
+       "text": "Iress makes three attacks, using Rapier, Kick, or Pistol in any combination."
+      },
+      {
+       "name": "Rapier",
+       "text": "*Melee Attack Roll:* +7, reach 5 ft. 21 (4d8 + 3) Piercing damage, and Iress has Advantage on its next attack roll against the target before the end of its next turn.",
+       "part": true,
+       "weapon": "rapier",
+       "authored": true,
+       "clause": "Rapier and pistol",
+       "feature": "Vex",
+       "clauseId": "cl_18pb5ij",
+       "attacksPerRound": 3
+      },
+      {
+       "name": "Pistol",
+       "text": "*Ranged Attack Roll:* +6, range 30/90 ft. 13 (2d10 + 2) Piercing damage.",
+       "gmArmed": true,
+       "weapon": "pistol",
+       "attacksPerRound": 3
+      },
+      {
+       "name": "Kick",
+       "text": "*Melee Attack Roll:* +7, reach 5 ft. 21 (4d8 + 3) Bludgeoning damage, and the target has the Prone condition.",
+       "authored": true,
+       "part": true,
+       "imposes": "Prone",
+       "clause": "kicks barrels",
+       "clauseId": "cl_2zuica",
+       "attacksPerRound": 3
+      }
+     ]
+    },
+    "lore": "A half-elf court-martialed out of the navy she once served, Iress Vane now commands the sky-ship Barrier Gale, raiding the ports that cheered her and dueling the officers she blames for stealing her admiral's sash.",
+    "inline_kind": "person",
+    "generation": {
+     "path": "reskin",
+     "mind_tiers": {
+      "tiers": {
+       "INT": "capable",
+       "WIS": "formidable",
+       "CHA": "formidable"
+      },
+      "moved": {
+       "INT": 15,
+       "WIS": 20
+      },
+      "held": [
+       "CHA: the card's save DC 16 derives from CHA 18 and from no physical score"
+      ]
+     },
+     "hold_shape": "none",
+     "pipeline": {
+      "path": "homebrew",
+      "print_body": null,
+      "relation": null,
+      "class": null,
+      "species": null,
+      "by": "call"
+     },
+     "donor": "defender-8-leader",
+     "archetype": "defender",
+     "holds": false,
+     "creatureOnly": false,
+     "unplaced": [
+      {
+       "clause": "Has a crew",
+       "where": "description",
+       "bySort": true
+      },
+      {
+       "clause": "half-elf",
+       "where": "description",
+       "text": "half-elf"
+      },
+      {
+       "clause": "ex-navy",
+       "where": "description",
+       "text": "ex-navy"
+      },
+      {
+       "clause": "kind of thing",
+       "where": "description",
+       "text": "kind of thing"
+      },
+      {
+       "clause": "I'll stat them separately",
+       "where": "description",
+       "text": "I'll stat them separately"
+      }
+     ],
+     "userConcept": "Captain Iress Vane — Airship captain, half-elf, ex-navy. Rapier and pistol. She's a duelist who uses the terrain, swings on ropes, kicks barrels, that kind of thing. Has a crew but I'll stat them separately. AC 17, around 110 HP, should get 3 attacks.",
+     "clauses": [
+      {
+       "id": "cl_lgcxls",
+       "text": "Captain Iress Vane — Airship captain",
+       "kind": "descriptive",
+       "head": true
+      },
+      {
+       "id": "cl_1y48ikl",
+       "text": "half-elf",
+       "kind": "descriptive"
+      },
+      {
+       "id": "cl_1ccv8gg",
+       "text": "ex-navy",
+       "kind": "descriptive"
+      },
+      {
+       "id": "cl_18pb5ij",
+       "text": "Rapier and pistol",
+       "kind": "mechanical",
+       "askShape": "attack"
+      },
+      {
+       "id": "cl_1otpb9",
+       "text": "She's a duelist who uses the terrain",
+       "kind": "descriptive"
+      },
+      {
+       "id": "cl_1c9gudn",
+       "text": "swings on ropes",
+       "kind": "mechanical",
+       "askShape": "movement",
+       "askMechanic": "climb",
+       "askMechanicWhy": "swings on ropes"
+      },
+      {
+       "id": "cl_2zuica",
+       "text": "kicks barrels",
+       "kind": "mechanical",
+       "askShape": "save_single",
+       "askMechanic": "shove",
+       "askMechanicWhy": "kicks barrels"
+      },
+      {
+       "id": "cl_9wh4dt",
+       "text": "kind of thing",
+       "kind": "descriptive"
+      },
+      {
+       "id": "cl_1lzhrty",
+       "text": "Has a crew",
+       "kind": "mechanical"
+      },
+      {
+       "id": "cl_b4suq2",
+       "text": "I'll stat them separately",
+       "kind": "descriptive"
+      },
+      {
+       "id": "cl_10y3ms",
+       "text": "AC 17",
+       "kind": "header"
+      },
+      {
+       "id": "cl_h7jkqz",
+       "text": "around 110 HP",
+       "kind": "header"
+      },
+      {
+       "id": "cl_147islj",
+       "text": "should get 3 attacks",
+       "kind": "header"
+      }
+     ],
+     "invented": true,
+     "free_rows": 1,
+     "free_row_templates": [
+      "unknown"
+     ],
+     "decoration_rows": 0,
+     "expressed_rows": 1,
+     "audit_dismissed_on_print": [],
+     "signature_rows": 0,
+     "seed_rows": 0,
+     "gap_vetoed": "1 of 1",
+     "gap_missing_unstated": 0,
+     "gap_death_sites": "1x the call named no template for the pick",
+     "answered_in_prose": [
+      "Has a crew"
+     ],
+     "sorted": {
+      "on_sheet": [
+       {
+        "request": "swings on ropes",
+        "row": "Braced in the Rigging"
+       }
+      ],
+      "not_a_row": [
+       "Has a crew"
+      ],
+      "handed": [],
+      "not_reached": []
+     },
+     "credit_check": [
+      {
+       "request": "Rapier and pistol",
+       "verdict": "yes",
+       "missing": "",
+       "rows": [
+        "Rapier"
+       ]
+      },
+      {
+       "request": "swings on ropes",
+       "verdict": "part",
+       "missing": "no rope-swinging for movement or attacks; trait only covers climbing and clinging",
+       "rows": [
+        "Braced in the Rigging"
+       ]
+      },
+      {
+       "request": "kicks barrels",
+       "verdict": "part",
+       "missing": "kick knocks a creature prone but has no barrel interaction or kick-driven object",
+       "rows": [
+        "Kick"
+       ]
+      }
+     ],
+     "answered_by_existing": [
+      "swings on ropes -> Braced in the Rigging"
+     ],
+     "signature": "dropped",
+     "declared": {
+      "ac": 17,
+      "hp": 110
+     },
+     "ledger": [
+      {
+       "clause": "Captain Iress Vane — Airship captain",
+       "status": "header"
+      },
+      {
+       "clause": "Rapier and pistol",
+       "status": "answered",
+       "asked": {
+        "when": null,
+        "often": null,
+        "mechanic": null
+       },
+       "row": "Rapier",
+       "boundBy": "anchor"
+      },
+      {
+       "clause": "swings on ropes",
+       "status": "answered",
+       "asked": {
+        "when": null,
+        "often": null,
+        "mechanic": "climb"
+       },
+       "row": "Braced in the Rigging",
+       "boundBy": "sort"
+      },
+      {
+       "clause": "kicks barrels",
+       "status": "answered",
+       "asked": {
+        "when": null,
+        "often": null,
+        "mechanic": "shove"
+       },
+       "row": "Kick",
+       "boundBy": "anchor"
+      },
+      {
+       "clause": "Has a crew",
+       "status": "not_a_row",
+       "asked": {
+        "when": null,
+        "often": null,
+        "mechanic": null
+       }
+      },
+      {
+       "clause": "AC 17",
+       "kind": "fact",
+       "field": "ac",
+       "typed": 17,
+       "onSheet": 17,
+       "status": "answered"
+      },
+      {
+       "clause": "around 110 HP",
+       "kind": "fact",
+       "field": "hp",
+       "typed": 110,
+       "onSheet": 110,
+       "status": "answered"
+      },
+      {
+       "clause": "should get 3 attacks",
+       "kind": "fact",
+       "field": "attacks",
+       "typed": 3,
+       "onSheet": 3,
+       "status": "answered"
+      }
+     ],
+     "not_statted": [
+      {
+       "request": "swings on ropes",
+       "from": "part",
+       "missing": "no rope-swinging for movement or attacks; trait only covers climbing and clinging"
+      },
+      {
+       "request": "kicks barrels",
+       "from": "part",
+       "missing": "kick knocks a creature prone but has no barrel interaction or kick-driven object"
+      }
+     ]
+    },
+    "archetype": "defender",
+    "archetype_source": "auto",
+    "lint_findings": [
+     "prone-vocab: Traits/Braced in the Rigging: \"falls/knocked Prone\" is 2014 phrasing — 2024 writes \"has the Prone condition\""
+    ]
+   },
+   "monsterDescription": "Airship captain, half-elf, ex-navy. Rapier and pistol. She's a duelist who uses the terrain, swings on ropes, kicks barrels, that kind of thing. Has a crew but I'll stat them separately. AC 17, around 110 HP, should get 3 attacks.",
+   "selectedChallengeRating": "9",
+   "monsterName": "Captain Iress Vane",
+   "caster": false
+  }
+ },
+ "dragon": {
+  "pinned_from": "gm40-2026-11-25/17-young-black-dragon.json as committed at 332d8183",
+  "sheet": {
+   "name": "Young Black Dragon",
+   "inline": "the dragon",
+   "format": "2024",
+   "cr": 9,
+   "cr_str": "9",
+   "xp": 5000,
+   "challenge_rating": "9 (XP 5,000; PB +4)",
+   "type": "Undead",
+   "size": "Large",
+   "alignment": "Chaotic Evil",
+   "ac": 18,
+   "hp": 136,
+   "hp_formula": "16d10 + 48",
+   "pb": 4,
+   "speed": "40 ft., Fly 80 ft., Swim 40 ft.",
+   "stats": {
+    "STR": 19,
+    "DEX": 14,
+    "CON": 17,
+    "INT": 12,
+    "WIS": 11,
+    "CHA": 15
+   },
+   "saves": {
+    "STR": 4,
+    "DEX": 6,
+    "CON": 3,
+    "INT": 1,
+    "WIS": 4,
+    "CHA": 2
+   },
+   "skills": "Perception +4, Stealth +6",
+   "senses": "blindsight 30 ft., darkvision 120 ft.; Passive Perception 14",
+   "languages": "Common, Draconic",
+   "initiative_bonus": 2,
+   "initiative_score": 12,
+   "sections": {
+    "Actions": [
+     {
+      "name": "Multiattack",
+      "text": "The dragon makes three Rend attacks."
+     },
+     {
+      "name": "Rend",
+      "text": "*Melee Attack Roll:* +8, reach 10 ft. 11 (2d6 + 4) Slashing damage plus 3 (1d6) Acid damage.",
+      "weapon": null,
+      "weldedRiders": [],
+      "print": true,
+      "printNamed": true,
+      "attacksPerRound": 3
+     },
+     {
+      "name": "Necrotic Breath (Recharge 5-6)",
+      "text": "*Dexterity Saving Throw*: DC 15, each creature in a 30-foot-long, 5-foot-wide Line. *Failure:*  49 (14d6) Necrotic damage. *Success:*  Half damage.",
+      "rules": true,
+      "print": true,
+      "clause": "breath is necrotic",
+      "clauseBy": "receipt",
+      "clauseId": "cl_1v9vhy3"
+     }
+    ],
+    "Traits": [
+     {
+      "name": "Amphibious",
+      "text": "The dragon can breathe air and water.",
+      "rules": true,
+      "print": true
+     }
+    ]
+   },
+   "lore": "A drowned-bog dragon that refused to finish dying, it haunts its stagnant lair and hungers to watch everything that once feared it rot down to bone.",
+   "inline_kind": "kind",
+   "inline_overridden": "kind",
+   "generation": {
+    "path": "reskin",
+    "hold_shape": "none",
+    "pipeline": {
+     "path": "twist",
+     "print_body": "Young Black Dragon",
+     "relation": "is",
+     "class": null,
+     "species": null,
+     "by": "code"
+    },
+    "donor": "dragon-8",
+    "archetype": "dragon",
+    "holds": false,
+    "creatureOnly": false,
+    "unplaced": [],
+    "userConcept": "Young Black Dragon — undead, breath is necrotic",
+    "clauses": [
+     {
+      "id": "cl_14sxgbx",
+      "text": "Young Black Dragon — undead",
+      "kind": "descriptive",
+      "head": true
+     },
+     {
+      "id": "cl_1v9vhy3",
+      "text": "breath is necrotic",
+      "kind": "mechanical",
+      "askWhen": "at_will",
+      "askWhenWhy": "breath is necrotic",
+      "askShape": "save_area",
+      "askMechanic": "breath",
+      "askMechanicWhy": "breath is necrotic"
+     }
+    ],
+    "body": "dragon",
+    "cite": "composition across the ten young dragons (CR 6-10)",
+    "free_rows": 0,
+    "free_row_templates": [],
+    "print_changes": {
+     "kept": [
+      {
+       "row": "Acid Breath",
+       "change": "damage_type",
+       "to": "Necrotic",
+       "quote": "breath is necrotic",
+       "section": "Actions",
+       "from": "Acid"
+      }
+     ],
+     "refused": []
+    },
+    "decoration_rows": 0,
+    "expressed_rows": 0,
+    "audit_dismissed_on_print": [
+     {
+      "section": "Actions",
+      "row": "Necrotic Breath (Recharge 5-6)",
+      "message": "The statblock is typed Undead but nothing in its body, traits, or resistance/immunity line reflects undeath — Immunities still list Acid only, a living black dragon default — so the 'undead' ask survives in the type line alone and contradicts the poison-blooded acid chassis. — Have the undead conversion express itself in the defensive line (e.g. add a condition or damage immunity and change the acid immunity to reflect a corpse-dragon), and rename the breath to match. (about: \"49 (14d6) Necrotic damage\")",
+      "defect": "undelivered",
+      "principle": 3
+     },
+     {
+      "section": "Actions",
+      "row": "Necrotic Breath (Recharge 5-6)",
+      "message": "The line has a length and width but no origin point — nothing says it originates from the dragon — leaving the GM unable to place the area. — State that the line originates from the dragon (e.g. 'in a 30-foot-long, 5-foot-wide Line originating from the dragon'). (about: \"*Dexterity Saving Throw*: DC 15, each creature in a 30-foot-long, 5-foot-wide Line.\")",
+      "defect": "untrackable",
+      "principle": 2
+     },
+     {
+      "section": "Actions",
+      "row": "Necrotic Breath (Recharge 5-6)",
+      "message": "Necrotic Breath deals Necrotic damage but the creature name and every other row of the block (Rend's acid rider, Acid immunity) are pure black-dragon acid, so the two damage identities sit unreconciled on one body. — Carry the necrotic theme into the Chassis (or explicitly frame the breath as an undead corruption of the acid breath) so the block tells one story. (about: \"Necrotic Breath (Recharge 5-6).\")",
+      "defect": "other",
+      "principle": 3
+     }
+    ],
+    "signature_rows": 0,
+    "seed_rows": 0,
+    "gap_vetoed": "2 of 2",
+    "gap_missing_unstated": 0,
+    "gap_death_sites": "2x the call named no template for the pick",
+    "credit_check": [
+     {
+      "request": "breath is necrotic",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Necrotic Breath"
+      ]
+     }
+    ],
+    "signature": "dropped",
+    "ledger": [
+     {
+      "clause": "Young Black Dragon — undead",
+      "status": "header"
+     },
+     {
+      "clause": "breath is necrotic",
+      "status": "answered",
+      "asked": {
+       "when": "at_will",
+       "often": null,
+       "mechanic": "breath"
+      },
+      "row": "Necrotic Breath",
+      "boundBy": "receipt"
+     }
+    ],
+    "not_statted": []
+   },
+   "archetype": "dragon",
+   "archetype_source": "auto",
+   "immunities": "Acid",
+   "lint_findings": [],
+   "monsterDescription": "undead, breath is necrotic",
+   "selectedChallengeRating": "9",
+   "monsterName": "Young Black Dragon",
+   "caster": false
+  }
+ },
+ "zolga": {
+  "pinned_from": "gm40-2026-11-25/28-madame-zolga.json as committed at 332d8183",
+  "sheet": {
+   "name": "Madame Zolga",
+   "inline": "Madame Zolga",
+   "type_and_alignment": "Medium humanoid, neutral",
+   "armor_class": "15",
+   "hit_points": "135 (30d8)",
+   "speed": "30 ft.",
+   "attributes": "STR 9 (-1), DEX 14 (+2), CON 11 (+0), INT 18 (+4), WIS 12 (+1), CHA 11 (+0)",
+   "saving_throws": "INT +7, WIS +4",
+   "skills": "Arcana +7, Perception +4",
+   "senses": "passive Perception 14",
+   "languages": "Common and any three languages",
+   "challenge_rating": "8 (3,900 XP)",
+   "proficiency_bonus": "+3",
+   "abilities": [
+    {
+     "name": "Fate's Favor",
+     "description": "When an attack roll is made against Madame Zolga, Madame Zolga can force the attacker to reroll the attack roll once per round, and the attacker must use the new roll."
+    },
+    {
+     "name": "Misty Step (3/Day) (Bonus Action)",
+     "description": "Madame Zolga casts *Misty Step*, using the same spellcasting ability as Spellcasting."
+    },
+    {
+     "name": "Protective Magic (3/Day) (Reaction)",
+     "description": "When Madame Zolga is hit by an attack roll, Madame Zolga casts *Shield* in response, gaining a +5 bonus to AC until the start of its next turn, including against the triggering attack."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "description": "Madame Zolga makes three Arcane Burst attacks. It can replace one attack with a use of The Cut Deck."
+    },
+    {
+     "name": "Arcane Burst",
+     "description": "Melee or Ranged Spell Attack: +7 to hit, reach 5 ft. or range 120 ft., one target. Hit: 17 (3d8 + 4) force damage."
+    },
+    {
+     "name": "Spellcasting",
+     "description": "Madame Zolga casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 15): - **At will:** *Detect Magic*, *Light*, *Mage Armor*, *Mage Hand*, *Prestidigitation*\n**2/day each:** *Fireball*, *Invisibility*\n**1/day each:** *Cone of Cold*, *Fly*, *Hold Person*, *Mirror Image*"
+    },
+    {
+     "name": "The Cut Deck",
+     "description": "One creature within 60 feet must succeed on a DC 15 Wisdom saving throw or be charmed until the end of its next turn.",
+     "imposes": "Charmed"
+    }
+   ],
+   "format": "2014",
+   "archetype": "artillery",
+   "archetype_source": "auto",
+   "condition_immunities": "charmed",
+   "generation": {
+    "path": "reskin",
+    "hold_shape": "none",
+    "pipeline": {
+     "path": "class_npc",
+     "print_body": "Mage",
+     "relation": null,
+     "class": "mage",
+     "species": null,
+     "by": "call"
+    },
+    "donor": "caster-6",
+    "archetype": "caster",
+    "class_kit": {
+     "key": "mage",
+     "clause": "fortune teller",
+     "landed": 0,
+     "yielded": 0,
+     "stood_down": "already_answered"
+    },
+    "holds": false,
+    "creatureOnly": false,
+    "unplaced": [],
+    "userConcept": "Madame Zolga — fortune teller. legendary actions: 3. can reroll one attack against her per round. casts hold person and mirror image. immune to charm",
+    "clauses": [
+     {
+      "id": "cl_1bqoqq7",
+      "text": "Madame Zolga — fortune teller",
+      "kind": "descriptive",
+      "head": true
+     },
+     {
+      "id": "cl_jeunqt",
+      "text": "legendary actions: 3",
+      "kind": "mechanical",
+      "askOften": "at_will",
+      "askOftenWhy": "legendary actions"
+     },
+     {
+      "id": "cl_10b6hlv",
+      "text": "can reroll one attack against her per round",
+      "kind": "mechanical",
+      "askWhen": "on_being_hit",
+      "askWhenWhy": "one attack against her",
+      "askOften": "once_per_turn",
+      "askOftenWhy": "per round",
+      "askShape": "buff_self"
+     },
+     {
+      "id": "cl_558kc9",
+      "text": "casts hold person and mirror image",
+      "kind": "mechanical",
+      "askWhen": "at_will",
+      "askWhenWhy": "casts",
+      "askShape": "condition"
+     },
+     {
+      "id": "cl_g6fgtr",
+      "text": "immune to charm",
+      "kind": "header"
+     }
+    ],
+    "menu_role": "artillery",
+    "cite": "composition after Mage (CR 6) — three Arcane Bursts and the utility list",
+    "free_rows": 0,
+    "free_row_templates": [],
+    "decoration_rows": 0,
+    "expressed_rows": 0,
+    "audit_dismissed_on_print": [],
+    "signature_rows": 0,
+    "seed_rows": 0,
+    "gap_vetoed": "1 of 1",
+    "gap_missing_unstated": 0,
+    "gap_death_sites": "1x the call named no template for the pick",
+    "sorted": {
+     "on_sheet": [
+      {
+       "request": "casts hold person and mirror image",
+       "row": "Spellcasting"
+      }
+     ],
+     "not_a_row": [],
+     "handed": [
+      "legendary actions: 3",
+      "can reroll one attack against her per round"
+     ],
+     "not_reached": [],
+     "reopened": [
+      "can reroll one attack against her per round"
+     ]
+    },
+    "credit_check": [
+     {
+      "request": "legendary actions: 3",
+      "verdict": "no",
+      "missing": "no legendary actions section or legendary action count",
+      "rows": []
+     },
+     {
+      "request": "can reroll one attack against her per round",
+      "verdict": "no",
+      "missing": "no reroll of attacks against her",
+      "rows": [
+       "The Cut Deck"
+      ]
+     },
+     {
+      "request": "casts hold person and mirror image",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Spellcasting"
+      ]
+     }
+    ],
+    "answered_by_existing": [
+     "casts hold person and mirror image -> Spellcasting",
+     "legendary actions: 3 -> Multiattack"
+    ],
+    "signature": "library",
+    "ledger": [
+     {
+      "clause": "Madame Zolga — fortune teller",
+      "status": "header"
+     },
+     {
+      "clause": "legendary actions: 3",
+      "status": "answered",
+      "asked": {
+       "when": null,
+       "often": "at_will",
+       "mechanic": null
+      },
+      "row": "Multiattack",
+      "boundBy": "anchor"
+     },
+     {
+      "clause": "can reroll one attack against her per round",
+      "status": "mismatch",
+      "asked": {
+       "when": "on_being_hit",
+       "often": "once_per_turn",
+       "mechanic": null
+      },
+      "row": "Fate's Favor",
+      "boundBy": "anchor",
+      "detail": "trigger: asked on_being_hit, row reads at_will; limit: asked once_per_turn, row reads at_will"
+     },
+     {
+      "clause": "casts hold person and mirror image",
+      "status": "answered",
+      "asked": {
+       "when": "at_will",
+       "often": null,
+       "mechanic": null
+      },
+      "row": "Spellcasting",
+      "boundBy": "sort"
+     },
+     {
+      "clause": "immune to charm",
+      "kind": "fact",
+      "field": "immune",
+      "typed": "Charmed",
+      "onSheet": "Charmed",
+      "status": "answered"
+     }
+    ],
+    "not_statted": []
+   },
+   "other_edition": {
+    "name": "Madame Zolga",
+    "inline": "Madame Zolga",
+    "format": "2024",
+    "cr": 8,
+    "cr_str": "8",
+    "xp": 3900,
+    "challenge_rating": "8 (XP 3,900; PB +3)",
+    "type": "Humanoid",
+    "size": "Medium",
+    "alignment": "Neutral",
+    "ac": 15,
+    "hp": 135,
+    "hp_formula": "30d8",
+    "pb": 3,
+    "speed": "30 ft.",
+    "stats": {
+     "STR": 9,
+     "DEX": 14,
+     "CON": 11,
+     "INT": 18,
+     "WIS": 12,
+     "CHA": 11
+    },
+    "saves": {
+     "STR": -1,
+     "DEX": 2,
+     "CON": 0,
+     "INT": 7,
+     "WIS": 4,
+     "CHA": 0
+    },
+    "skills": "Arcana +7, Perception +4",
+    "senses": "Passive Perception 14",
+    "languages": "Common and any three languages",
+    "initiative_bonus": 2,
+    "initiative_score": 12,
+    "sections": {
+     "Actions": [
+      {
+       "name": "Multiattack",
+       "text": "Madame Zolga makes three Arcane Burst attacks. It can replace one attack with a use of The Cut Deck.",
+       "clause": "legendary actions: 3",
+       "answersAlso": [
+        "legendary actions: 3"
+       ],
+       "claimedClause": "legendary actions: 3",
+       "clauseId": "cl_jeunqt"
+      },
+      {
+       "name": "Arcane Burst",
+       "text": "*Melee or Ranged Attack Roll:* +7, reach 5 ft. or range 120 ft. 17 (3d8 + 4) Force damage.",
+       "weapon": null,
+       "weldedRiders": [],
+       "print": true,
+       "printNamed": true,
+       "attacksPerRound": 3
+      },
+      {
+       "name": "Spellcasting",
+       "rules": true,
+       "text": "Madame Zolga casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 15):\n\n- **At Will:** *Detect Magic*, *Light*, *Mage Armor*, *Mage Hand*, *Prestidigitation*\n- **2/Day Each:** *Fireball*, *Invisibility*\n- **1/Day Each:** *Cone of Cold*, *Fly*, *Hold Person*, *Mirror Image*",
+       "clauseIds": [
+        "cl_558kc9"
+       ],
+       "sortedAnswers": [
+        "casts hold person and mirror image"
+       ],
+       "answersAlso": [
+        "casts hold person and mirror image"
+       ],
+       "print": true
+      },
+      {
+       "name": "The Cut Deck",
+       "text": "*Wisdom Saving Throw*: DC 15, one creature within 60 feet. *Failure:* The target has the Charmed condition until the end of its next turn.",
+       "authored": true,
+       "clause": "cuts the deck and deals one card face-down before a creature she can see; that creature must make a Wisdom saving throw.",
+       "imposes": "Charmed",
+       "authoredSeat": true,
+       "clauseId": "cl_10b6hlv",
+       "boundKeys": [],
+       "ideaEffect": "condition",
+       "creditWithdrawn": [
+        "can reroll one attack against her per round"
+       ],
+       "replacementClause": true
+      }
+     ],
+     "Reactions": [
+      {
+       "name": "Protective Magic (3/Day)",
+       "rules": true,
+       "text": "*Trigger:* Madame Zolga is hit by an attack roll. *Response:* Madame Zolga casts *Shield* in response, gaining a +5 bonus to AC until the start of its next turn, including against the triggering attack.",
+       "gate": "3/Day",
+       "kit": "mage",
+       "clause": "fortune teller",
+       "clauseId": "cl_1bqoqq7"
+      }
+     ],
+     "Traits": [
+      {
+       "name": "Fate's Favor",
+       "text": "When an attack roll is made against Madame Zolga, Madame Zolga can force the attacker to reroll the attack roll once per round, and the attacker must use the new roll.",
+       "authored": true,
+       "clause": "can reroll one attack against her per round",
+       "conditionRelation": "none",
+       "repairWrote": true,
+       "clauseId": "cl_10b6hlv"
+      }
+     ],
+     "Bonus Actions": [
+      {
+       "name": "Misty Step (3/Day)",
+       "text": "Madame Zolga casts *Misty Step*, using the same spellcasting ability as Spellcasting.",
+       "rules": true,
+       "print": true
+      }
+     ]
+    },
+    "lore": "Madame Zolga sold her true fortune to something that answers only when the cards are cut, and now she wanders the fairgrounds and back alleys telling paying customers a future she has already arranged for them.",
+    "inline_kind": "person",
+    "generation": {
+     "path": "reskin",
+     "hold_shape": "none",
+     "pipeline": {
+      "path": "class_npc",
+      "print_body": "Mage",
+      "relation": null,
+      "class": "mage",
+      "species": null,
+      "by": "call"
+     },
+     "donor": "caster-6",
+     "archetype": "caster",
+     "class_kit": {
+      "key": "mage",
+      "clause": "fortune teller",
+      "landed": 0,
+      "yielded": 0,
+      "stood_down": "already_answered"
+     },
+     "holds": false,
+     "creatureOnly": false,
+     "unplaced": [],
+     "userConcept": "Madame Zolga — fortune teller. legendary actions: 3. can reroll one attack against her per round. casts hold person and mirror image. immune to charm",
+     "clauses": [
+      {
+       "id": "cl_1bqoqq7",
+       "text": "Madame Zolga — fortune teller",
+       "kind": "descriptive",
+       "head": true
+      },
+      {
+       "id": "cl_jeunqt",
+       "text": "legendary actions: 3",
+       "kind": "mechanical",
+       "askOften": "at_will",
+       "askOftenWhy": "legendary actions"
+      },
+      {
+       "id": "cl_10b6hlv",
+       "text": "can reroll one attack against her per round",
+       "kind": "mechanical",
+       "askWhen": "on_being_hit",
+       "askWhenWhy": "one attack against her",
+       "askOften": "once_per_turn",
+       "askOftenWhy": "per round",
+       "askShape": "buff_self"
+      },
+      {
+       "id": "cl_558kc9",
+       "text": "casts hold person and mirror image",
+       "kind": "mechanical",
+       "askWhen": "at_will",
+       "askWhenWhy": "casts",
+       "askShape": "condition"
+      },
+      {
+       "id": "cl_g6fgtr",
+       "text": "immune to charm",
+       "kind": "header"
+      }
+     ],
+     "menu_role": "artillery",
+     "cite": "composition after Mage (CR 6) — three Arcane Bursts and the utility list",
+     "free_rows": 0,
+     "free_row_templates": [],
+     "decoration_rows": 0,
+     "expressed_rows": 0,
+     "audit_dismissed_on_print": [],
+     "signature_rows": 0,
+     "seed_rows": 0,
+     "gap_vetoed": "1 of 1",
+     "gap_missing_unstated": 0,
+     "gap_death_sites": "1x the call named no template for the pick",
+     "sorted": {
+      "on_sheet": [
+       {
+        "request": "casts hold person and mirror image",
+        "row": "Spellcasting"
+       }
+      ],
+      "not_a_row": [],
+      "handed": [
+       "legendary actions: 3",
+       "can reroll one attack against her per round"
+      ],
+      "not_reached": [],
+      "reopened": [
+       "can reroll one attack against her per round"
+      ]
+     },
+     "credit_check": [
+      {
+       "request": "legendary actions: 3",
+       "verdict": "no",
+       "missing": "no legendary actions section or legendary action count",
+       "rows": []
+      },
+      {
+       "request": "can reroll one attack against her per round",
+       "verdict": "no",
+       "missing": "no reroll of attacks against her",
+       "rows": [
+        "The Cut Deck"
+       ]
+      },
+      {
+       "request": "casts hold person and mirror image",
+       "verdict": "yes",
+       "missing": "",
+       "rows": [
+        "Spellcasting"
+       ]
+      }
+     ],
+     "answered_by_existing": [
+      "casts hold person and mirror image -> Spellcasting",
+      "legendary actions: 3 -> Multiattack"
+     ],
+     "signature": "library",
+     "ledger": [
+      {
+       "clause": "Madame Zolga — fortune teller",
+       "status": "header"
+      },
+      {
+       "clause": "legendary actions: 3",
+       "status": "answered",
+       "asked": {
+        "when": null,
+        "often": "at_will",
+        "mechanic": null
+       },
+       "row": "Multiattack",
+       "boundBy": "anchor"
+      },
+      {
+       "clause": "can reroll one attack against her per round",
+       "status": "mismatch",
+       "asked": {
+        "when": "on_being_hit",
+        "often": "once_per_turn",
+        "mechanic": null
+       },
+       "row": "Fate's Favor",
+       "boundBy": "anchor",
+       "detail": "trigger: asked on_being_hit, row reads at_will; limit: asked once_per_turn, row reads at_will"
+      },
+      {
+       "clause": "casts hold person and mirror image",
+       "status": "answered",
+       "asked": {
+        "when": "at_will",
+        "often": null,
+        "mechanic": null
+       },
+       "row": "Spellcasting",
+       "boundBy": "sort"
+      },
+      {
+       "clause": "immune to charm",
+       "kind": "fact",
+       "field": "immune",
+       "typed": "Charmed",
+       "onSheet": "Charmed",
+       "status": "answered"
+      }
+     ],
+     "not_statted": []
+    },
+    "archetype": "artillery",
+    "archetype_source": "auto",
+    "lint_findings": [],
+    "immunities": "Charmed"
+   },
+   "monsterDescription": "fortune teller. legendary actions: 3. can reroll one attack against her per round. casts hold person and mirror image. immune to charm",
+   "selectedChallengeRating": "8",
+   "monsterName": "Madame Zolga",
+   "caster": false
+  }
+ }
+}

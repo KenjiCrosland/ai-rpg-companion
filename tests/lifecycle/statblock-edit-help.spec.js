@@ -12,8 +12,9 @@ import { seedStorage } from '../helpers/storage.js';
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { withoutNote: tobias } = JSON.parse(fs.readFileSync(path.join(here, '../fixtures/statblock-not-statted.json'), 'utf8'));
-const REC = path.join(here, '../../src/tools/statblock-generator/reskin/__tests__/fixtures/recordings/gm40-2026-11-25');
-const iress = JSON.parse(fs.readFileSync(path.join(REC, fs.readdirSync(REC).find((f) => f.startsWith('23-'))), 'utf8')).sheet;
+// PINNED (3 December): the sheets these tests read, as committed before the generator order's re-record
+const PINNED = JSON.parse(fs.readFileSync(path.join(here, '../fixtures/statblock-recorded-sheets.json'), 'utf8'));
+const iress = PINNED.iress.sheet;
 
 // a dice formula's average, as print floors it: the stored hit points must equal it
 const average = (formula) => {

@@ -1,0 +1,778 @@
+{
+ "pinned_from": "gm40-2026-11-25/20-lady-in-the-reeds.json as committed at 332d8183",
+ "sheet": {
+  "name": "Lady in the Reeds",
+  "inline": "the lady",
+  "type_and_alignment": "Medium fey, neutral",
+  "armor_class": "12",
+  "hit_points": "97 (13d8 + 39)",
+  "speed": "5 ft., fly 60 ft. (hover), swim 30 ft.",
+  "attributes": "STR 6 (-2), DEX 16 (+3), CON 16 (+3), INT 15 (+2), WIS 18 (+4), CHA 18 (+4)",
+  "saving_throws": "DEX +6",
+  "skills": "Stealth +6",
+  "senses": "darkvision 60 ft., passive Perception 14",
+  "languages": "Common",
+  "challenge_rating": "5 (1,800 XP)",
+  "proficiency_bonus": "+3",
+  "abilities": [
+   {
+    "name": "Incorporeal Movement",
+    "description": "The lady can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) force damage if it ends its turn inside an object."
+   },
+   {
+    "name": "Sunlight Sensitivity",
+    "description": "While in sunlight, the lady has disadvantage on ability checks and attack rolls."
+   },
+   {
+    "name": "Mist Form (2/Day) (Reaction)",
+    "description": "When the lady takes damage, the lady becomes a cloud of mist until the start of its next turn. While in mist form, it can't take any actions, speak, or manipulate objects, it can enter an enemy's space and stop there, and if air can pass through a space, the mist can do so, but it can't pass through liquid. It has Resistance to all damage."
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "description": "The lady makes two Reaching Reed attacks. It can replace one attack with a use of Beloved's Face."
+   },
+   {
+    "name": "Reaching Reed",
+    "description": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 16 (3d8 + 3) slashing damage."
+   },
+   {
+    "name": "Beloved's Face",
+    "description": "One creature within 60 feet that can see or hear her must make a DC 15 Wisdom saving throw. On a failed save, the target is charmed until the end of the lady's next turn. While charmed this way, if the target is more than 5 feet from the lady, the target moves on its turn toward the lady by the most direct route, trying to get within 5 feet of the lady. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the lady, the target repeats the save, ending the effect on itself on a success.",
+    "imposes": "Charmed"
+   }
+  ],
+  "format": "2014",
+  "archetype": "lurker",
+  "archetype_source": "auto",
+  "damage_resistances": "bludgeoning, piercing, slashing",
+  "damage_immunities": "poison",
+  "condition_immunities": "charmed, exhaustion, grappled, paralyzed, petrified, poisoned, prone, restrained",
+  "generation": {
+   "path": "reskin",
+   "mind_tiers": {
+    "tiers": {
+     "INT": "capable",
+     "WIS": "formidable",
+     "CHA": "formidable"
+    },
+    "moved": {
+     "INT": 15,
+     "WIS": 18,
+     "CHA": 18
+    },
+    "held": []
+   },
+   "hold_shape": "contain",
+   "pipeline": {
+    "path": "homebrew",
+    "print_body": null,
+    "relation": null,
+    "class": null,
+    "species": null,
+    "by": "call"
+   },
+   "donor": "lurker-5-phantom",
+   "archetype": "lurker",
+   "holds": true,
+   "creatureOnly": false,
+   "unplaced": [
+    {
+     "clause": "takes the shape of whoever the victim misses most",
+     "where": "description",
+     "bySort": true
+    },
+    {
+     "clause": "drowning",
+     "where": "description",
+     "text": "Those who follow her into the river drown, their last breath spent on her name."
+    },
+    {
+     "clause": "Not evil exactly",
+     "where": "description",
+     "text": "Not evil exactly"
+    },
+    {
+     "clause": "just lonely",
+     "where": "description",
+     "text": "just lonely"
+    },
+    {
+     "clause": "Should be a social encounter first",
+     "where": "description",
+     "text": "Should be a social encounter first"
+    },
+    {
+     "clause": "a fight only if it goes wrong",
+     "where": "description",
+     "text": "a fight only if it goes wrong"
+    }
+   ],
+   "userConcept": "The Lady in the Reeds — River spirit that takes the shape of whoever the victim misses most. Lures people into the water. Not evil exactly, just lonely. Can't leave the river. Should be a social encounter first and a fight only if it goes wrong. Charm, drowning, turns to mist when hurt.",
+   "clauses": [
+    {
+     "id": "cl_ihao2b",
+     "text": "The Lady in the Reeds — River spirit",
+     "kind": "descriptive",
+     "head": true
+    },
+    {
+     "id": "cl_1uk6wbf",
+     "text": "takes the shape of whoever the victim misses most",
+     "kind": "mechanical",
+     "askShape": "condition",
+     "askMechanic": "disguise",
+     "askMechanicWhy": "takes the shape of whoever the victim misses most"
+    },
+    {
+     "id": "cl_1mnf4i8",
+     "text": "Lures people into the water",
+     "kind": "mechanical",
+     "askWhen": "at_will",
+     "askWhenWhy": "Lures people into the water",
+     "askShape": "condition",
+     "askMechanic": "charm",
+     "askMechanicWhy": "lures people into the water"
+    },
+    {
+     "id": "cl_1unjvrh",
+     "text": "Not evil exactly",
+     "kind": "descriptive"
+    },
+    {
+     "id": "cl_nf8svv",
+     "text": "just lonely",
+     "kind": "descriptive"
+    },
+    {
+     "id": "cl_1nrihwx",
+     "text": "Can't leave the river",
+     "kind": "mechanical",
+     "askShape": "condition",
+     "askMechanic": "disguise",
+     "askMechanicWhy": "takes the shape of whoever the victim misses most",
+     "polarity": "lacks",
+     "takes": "flight",
+     "lackQuote": "Can't leave the river"
+    },
+    {
+     "id": "cl_17f7w7z",
+     "text": "Should be a social encounter first",
+     "kind": "descriptive"
+    },
+    {
+     "id": "cl_9wamca",
+     "text": "a fight only if it goes wrong",
+     "kind": "descriptive"
+    },
+    {
+     "id": "cl_12qp4n",
+     "text": "Charm",
+     "kind": "mechanical",
+     "askShape": "condition",
+     "askMechanic": "charm",
+     "askMechanicWhy": "charm"
+    },
+    {
+     "id": "cl_1rzwalm",
+     "text": "drowning",
+     "kind": "mechanical",
+     "askShape": "condition",
+     "askMechanic": "snare",
+     "askMechanicWhy": "drowning"
+    },
+    {
+     "id": "cl_1xfi9l9",
+     "text": "turns to mist when hurt",
+     "kind": "mechanical",
+     "askWhen": "on_being_hit",
+     "askWhenWhy": "when hurt",
+     "askShape": "movement",
+     "askMechanic": "teleport",
+     "askMechanicWhy": "turns to mist when hurt"
+    }
+   ],
+   "cite": "composition after Wraith (CR 5) — Life Drain under the sunlight bane",
+   "free_rows": 0,
+   "free_row_templates": [],
+   "decoration_rows": 0,
+   "expressed_rows": 0,
+   "audit_dismissed_on_print": [],
+   "signature_rows": 2,
+   "seed_rows": 0,
+   "answered_in_prose": [
+    "takes the shape of whoever the victim misses most",
+    "drowning"
+   ],
+   "sorted": {
+    "on_sheet": [
+     {
+      "request": "Charm",
+      "row": "Beloved's Face"
+     }
+    ],
+    "not_a_row": [
+     "takes the shape of whoever the victim misses most"
+    ],
+    "handed": [
+     "Lures people into the water",
+     "drowning"
+    ],
+    "not_reached": []
+   },
+   "credit_check": [
+    {
+     "request": "Lures people into the water",
+     "verdict": "part",
+     "missing": "draws victims toward her, not into the water",
+     "rows": []
+    },
+    {
+     "request": "Can't leave the river",
+     "verdict": "no",
+     "missing": "no restriction against leaving the river; it has a 60 ft. fly speed",
+     "rows": []
+    },
+    {
+     "request": "Charm",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Beloved's Face"
+     ]
+    },
+    {
+     "request": "drowning",
+     "verdict": "no",
+     "missing": "no drowning or suffocation effect",
+     "rows": []
+    },
+    {
+     "request": "turns to mist when hurt",
+     "verdict": "part",
+     "missing": "reaction triggered by any damage, only 2/day, and the mist cannot pass through liquid",
+     "rows": [
+      "Mist Form"
+     ]
+    }
+   ],
+   "answered_by_existing": [
+    "Charm -> Beloved's Face",
+    "Lures people into the water -> Beloved's Face"
+   ],
+   "signature": "library",
+   "lacks_took_nothing": [
+    "Can't leave the river"
+   ],
+   "ledger": [
+    {
+     "clause": "The Lady in the Reeds — River spirit",
+     "status": "header"
+    },
+    {
+     "clause": "takes the shape of whoever the victim misses most",
+     "status": "not_a_row",
+     "asked": {
+      "when": null,
+      "often": null,
+      "mechanic": "disguise"
+     }
+    },
+    {
+     "clause": "Lures people into the water",
+     "status": "answered",
+     "asked": {
+      "when": "at_will",
+      "often": null,
+      "mechanic": "charm"
+     },
+     "row": "Beloved's Face",
+     "boundBy": "anchor"
+    },
+    {
+     "clause": "Can't leave the river",
+     "status": "open",
+     "asked": {
+      "when": null,
+      "often": null,
+      "mechanic": "disguise"
+     },
+     "reason": "never-written"
+    },
+    {
+     "clause": "Charm",
+     "status": "answered",
+     "asked": {
+      "when": null,
+      "often": null,
+      "mechanic": "charm"
+     },
+     "row": "Beloved's Face",
+     "boundBy": "sort"
+    },
+    {
+     "clause": "drowning",
+     "status": "open",
+     "asked": {
+      "when": null,
+      "often": null,
+      "mechanic": "snare"
+     },
+     "reason": "never-written"
+    },
+    {
+     "clause": "turns to mist when hurt",
+     "status": "answered",
+     "asked": {
+      "when": "on_being_hit",
+      "often": null,
+      "mechanic": "teleport"
+     },
+     "row": "Mist Form",
+     "boundBy": "pick"
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "drowning",
+     "from": "open",
+     "missing": "no drowning or suffocation effect"
+    },
+    {
+     "request": "Can't leave the river",
+     "from": "lack",
+     "missing": "no restriction against leaving the river; it has a 60 ft. fly speed"
+    },
+    {
+     "request": "turns to mist when hurt",
+     "from": "part",
+     "missing": "reaction triggered by any damage, only 2/day, and the mist cannot pass through liquid"
+    }
+   ]
+  },
+  "other_edition": {
+   "name": "Lady in the Reeds",
+   "inline": "the lady",
+   "format": "2024",
+   "cr": 5,
+   "cr_str": "5",
+   "xp": 1800,
+   "challenge_rating": "5 (XP 1,800; PB +3)",
+   "type": "Fey",
+   "size": "Medium",
+   "alignment": "Neutral",
+   "ac": 12,
+   "hp": 97,
+   "hp_formula": "13d8 + 39",
+   "pb": 3,
+   "speed": "5 ft., Fly 60 ft. (hover), Swim 30 ft.",
+   "stats": {
+    "STR": 6,
+    "DEX": 16,
+    "CON": 16,
+    "INT": 15,
+    "WIS": 18,
+    "CHA": 18
+   },
+   "saves": {
+    "STR": -2,
+    "DEX": 6,
+    "CON": 3,
+    "INT": 2,
+    "WIS": 4,
+    "CHA": 4
+   },
+   "skills": "Stealth +6",
+   "senses": "darkvision 60 ft.; Passive Perception 14",
+   "languages": "Common",
+   "initiative_bonus": 3,
+   "initiative_score": 13,
+   "sections": {
+    "Traits": [
+     {
+      "name": "Incorporeal Movement",
+      "rules": true,
+      "text": "The lady can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object."
+     },
+     {
+      "name": "Sunlight Sensitivity",
+      "rules": true,
+      "text": "While in sunlight, the lady has Disadvantage on ability checks and attack rolls."
+     }
+    ],
+    "Actions": [
+     {
+      "name": "Multiattack",
+      "text": "The lady makes two Reaching Reed attacks. It can replace one attack with a use of Beloved's Face."
+     },
+     {
+      "name": "Reaching Reed",
+      "text": "*Melee Attack Roll:* +6, reach 5 ft. 16 (3d8 + 3) Slashing damage.",
+      "weapon": null,
+      "attacksPerRound": 2
+     },
+     {
+      "name": "Beloved's Face",
+      "text": "*Wisdom Saving Throw:* DC 15, one creature within 60 feet that can see or hear her. *Failure:* The target has the Charmed condition until the end of the lady's next turn. While Charmed this way, if the target is more than 5 feet from the lady, the target moves on its turn toward the lady by the most direct route, trying to get within 5 feet of the lady. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than the lady, the target repeats the save, ending the effect on itself on a success.",
+      "library": true,
+      "template": "lure",
+      "imposes": "Charmed",
+      "boundKeys": [
+       "lure"
+      ],
+      "gmQuote": "lures people into the water",
+      "duration": "source_end",
+      "ideaEffect": "condition",
+      "clauseIds": [
+       "cl_12qp4n"
+      ],
+      "sortedAnswers": [
+       "Charm"
+      ],
+      "answersAlso": [
+       "Charm",
+       "Lures people into the water"
+      ],
+      "clause": "Lures people into the water",
+      "claimedClause": "Lures people into the water",
+      "replacementClause": true,
+      "clauseId": "cl_1mnf4i8"
+     }
+    ],
+    "Reactions": [
+     {
+      "name": "Mist Form (2/Day)",
+      "gate": "2/Day",
+      "text": "*Trigger:* The lady takes damage. *Response:* The lady becomes a cloud of mist until the start of its next turn. While in mist form, it can't take any actions, speak, or manipulate objects, it can enter an enemy's space and stop there, and if air can pass through a space, the mist can do so, but it can't pass through liquid. It has Resistance to all damage.",
+      "library": true,
+      "template": "mist-form",
+      "boundKeys": [],
+      "gmQuote": "turns to mist when hurt",
+      "clause": "turns to mist when hurt",
+      "clauseBy": "pick",
+      "picked": true,
+      "ideaEffect": "defense",
+      "clauseId": "cl_1xfi9l9",
+      "expresses": "dissolving into mist when hurt",
+      "bound": false
+     }
+    ]
+   },
+   "lore": "She was a river's grief given a body — a spirit of the reeds that could never leave the water and so learned to call the living into it, keeping the shape of anyone a drowning heart has ever ached for.",
+   "inline_kind": "kind",
+   "inline_overridden": "kind",
+   "generation": {
+    "path": "reskin",
+    "mind_tiers": {
+     "tiers": {
+      "INT": "capable",
+      "WIS": "formidable",
+      "CHA": "formidable"
+     },
+     "moved": {
+      "INT": 15,
+      "WIS": 18,
+      "CHA": 18
+     },
+     "held": []
+    },
+    "hold_shape": "contain",
+    "pipeline": {
+     "path": "homebrew",
+     "print_body": null,
+     "relation": null,
+     "class": null,
+     "species": null,
+     "by": "call"
+    },
+    "donor": "lurker-5-phantom",
+    "archetype": "lurker",
+    "holds": true,
+    "creatureOnly": false,
+    "unplaced": [
+     {
+      "clause": "takes the shape of whoever the victim misses most",
+      "where": "description",
+      "bySort": true
+     },
+     {
+      "clause": "drowning",
+      "where": "description",
+      "text": "Those who follow her into the river drown, their last breath spent on her name."
+     },
+     {
+      "clause": "Not evil exactly",
+      "where": "description",
+      "text": "Not evil exactly"
+     },
+     {
+      "clause": "just lonely",
+      "where": "description",
+      "text": "just lonely"
+     },
+     {
+      "clause": "Should be a social encounter first",
+      "where": "description",
+      "text": "Should be a social encounter first"
+     },
+     {
+      "clause": "a fight only if it goes wrong",
+      "where": "description",
+      "text": "a fight only if it goes wrong"
+     }
+    ],
+    "userConcept": "The Lady in the Reeds — River spirit that takes the shape of whoever the victim misses most. Lures people into the water. Not evil exactly, just lonely. Can't leave the river. Should be a social encounter first and a fight only if it goes wrong. Charm, drowning, turns to mist when hurt.",
+    "clauses": [
+     {
+      "id": "cl_ihao2b",
+      "text": "The Lady in the Reeds — River spirit",
+      "kind": "descriptive",
+      "head": true
+     },
+     {
+      "id": "cl_1uk6wbf",
+      "text": "takes the shape of whoever the victim misses most",
+      "kind": "mechanical",
+      "askShape": "condition",
+      "askMechanic": "disguise",
+      "askMechanicWhy": "takes the shape of whoever the victim misses most"
+     },
+     {
+      "id": "cl_1mnf4i8",
+      "text": "Lures people into the water",
+      "kind": "mechanical",
+      "askWhen": "at_will",
+      "askWhenWhy": "Lures people into the water",
+      "askShape": "condition",
+      "askMechanic": "charm",
+      "askMechanicWhy": "lures people into the water"
+     },
+     {
+      "id": "cl_1unjvrh",
+      "text": "Not evil exactly",
+      "kind": "descriptive"
+     },
+     {
+      "id": "cl_nf8svv",
+      "text": "just lonely",
+      "kind": "descriptive"
+     },
+     {
+      "id": "cl_1nrihwx",
+      "text": "Can't leave the river",
+      "kind": "mechanical",
+      "askShape": "condition",
+      "askMechanic": "disguise",
+      "askMechanicWhy": "takes the shape of whoever the victim misses most",
+      "polarity": "lacks",
+      "takes": "flight",
+      "lackQuote": "Can't leave the river"
+     },
+     {
+      "id": "cl_17f7w7z",
+      "text": "Should be a social encounter first",
+      "kind": "descriptive"
+     },
+     {
+      "id": "cl_9wamca",
+      "text": "a fight only if it goes wrong",
+      "kind": "descriptive"
+     },
+     {
+      "id": "cl_12qp4n",
+      "text": "Charm",
+      "kind": "mechanical",
+      "askShape": "condition",
+      "askMechanic": "charm",
+      "askMechanicWhy": "charm"
+     },
+     {
+      "id": "cl_1rzwalm",
+      "text": "drowning",
+      "kind": "mechanical",
+      "askShape": "condition",
+      "askMechanic": "snare",
+      "askMechanicWhy": "drowning"
+     },
+     {
+      "id": "cl_1xfi9l9",
+      "text": "turns to mist when hurt",
+      "kind": "mechanical",
+      "askWhen": "on_being_hit",
+      "askWhenWhy": "when hurt",
+      "askShape": "movement",
+      "askMechanic": "teleport",
+      "askMechanicWhy": "turns to mist when hurt"
+     }
+    ],
+    "cite": "composition after Wraith (CR 5) — Life Drain under the sunlight bane",
+    "free_rows": 0,
+    "free_row_templates": [],
+    "decoration_rows": 0,
+    "expressed_rows": 0,
+    "audit_dismissed_on_print": [],
+    "signature_rows": 2,
+    "seed_rows": 0,
+    "answered_in_prose": [
+     "takes the shape of whoever the victim misses most",
+     "drowning"
+    ],
+    "sorted": {
+     "on_sheet": [
+      {
+       "request": "Charm",
+       "row": "Beloved's Face"
+      }
+     ],
+     "not_a_row": [
+      "takes the shape of whoever the victim misses most"
+     ],
+     "handed": [
+      "Lures people into the water",
+      "drowning"
+     ],
+     "not_reached": []
+    },
+    "credit_check": [
+     {
+      "request": "Lures people into the water",
+      "verdict": "part",
+      "missing": "draws victims toward her, not into the water",
+      "rows": []
+     },
+     {
+      "request": "Can't leave the river",
+      "verdict": "no",
+      "missing": "no restriction against leaving the river; it has a 60 ft. fly speed",
+      "rows": []
+     },
+     {
+      "request": "Charm",
+      "verdict": "yes",
+      "missing": "",
+      "rows": [
+       "Beloved's Face"
+      ]
+     },
+     {
+      "request": "drowning",
+      "verdict": "no",
+      "missing": "no drowning or suffocation effect",
+      "rows": []
+     },
+     {
+      "request": "turns to mist when hurt",
+      "verdict": "part",
+      "missing": "reaction triggered by any damage, only 2/day, and the mist cannot pass through liquid",
+      "rows": [
+       "Mist Form"
+      ]
+     }
+    ],
+    "answered_by_existing": [
+     "Charm -> Beloved's Face",
+     "Lures people into the water -> Beloved's Face"
+    ],
+    "signature": "library",
+    "lacks_took_nothing": [
+     "Can't leave the river"
+    ],
+    "ledger": [
+     {
+      "clause": "The Lady in the Reeds — River spirit",
+      "status": "header"
+     },
+     {
+      "clause": "takes the shape of whoever the victim misses most",
+      "status": "not_a_row",
+      "asked": {
+       "when": null,
+       "often": null,
+       "mechanic": "disguise"
+      }
+     },
+     {
+      "clause": "Lures people into the water",
+      "status": "answered",
+      "asked": {
+       "when": "at_will",
+       "often": null,
+       "mechanic": "charm"
+      },
+      "row": "Beloved's Face",
+      "boundBy": "anchor"
+     },
+     {
+      "clause": "Can't leave the river",
+      "status": "open",
+      "asked": {
+       "when": null,
+       "often": null,
+       "mechanic": "disguise"
+      },
+      "reason": "never-written"
+     },
+     {
+      "clause": "Charm",
+      "status": "answered",
+      "asked": {
+       "when": null,
+       "often": null,
+       "mechanic": "charm"
+      },
+      "row": "Beloved's Face",
+      "boundBy": "sort"
+     },
+     {
+      "clause": "drowning",
+      "status": "open",
+      "asked": {
+       "when": null,
+       "often": null,
+       "mechanic": "snare"
+      },
+      "reason": "never-written"
+     },
+     {
+      "clause": "turns to mist when hurt",
+      "status": "answered",
+      "asked": {
+       "when": "on_being_hit",
+       "often": null,
+       "mechanic": "teleport"
+      },
+      "row": "Mist Form",
+      "boundBy": "pick"
+     }
+    ],
+    "not_statted": [
+     {
+      "request": "drowning",
+      "from": "open",
+      "missing": "no drowning or suffocation effect"
+     },
+     {
+      "request": "Can't leave the river",
+      "from": "lack",
+      "missing": "no restriction against leaving the river; it has a 60 ft. fly speed"
+     },
+     {
+      "request": "turns to mist when hurt",
+      "from": "part",
+      "missing": "reaction triggered by any damage, only 2/day, and the mist cannot pass through liquid"
+     }
+    ]
+   },
+   "archetype": "lurker",
+   "archetype_source": "auto",
+   "immunities": "Poison; Charmed, Exhaustion, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained",
+   "resistances": "Bludgeoning, Piercing, Slashing",
+   "lint_findings": []
+  },
+  "monsterDescription": "River spirit that takes the shape of whoever the victim misses most. Lures people into the water. Not evil exactly, just lonely. Can't leave the river. Should be a social encounter first and a fight only if it goes wrong. Charm, drowning, turns to mist when hurt.",
+  "selectedChallengeRating": "5",
+  "monsterName": "The Lady in the Reeds",
+  "caster": false
+ }
+}

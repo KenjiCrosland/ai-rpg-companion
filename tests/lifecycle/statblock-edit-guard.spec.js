@@ -12,11 +12,11 @@ import { seedStorage } from '../helpers/storage.js';
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { withoutNote: tobias } = JSON.parse(fs.readFileSync(path.join(here, '../fixtures/statblock-not-statted.json'), 'utf8'));
-const REC = path.join(here, '../../src/tools/statblock-generator/reskin/__tests__/fixtures/recordings/gm40-2026-11-25');
-const pick = (p) => JSON.parse(fs.readFileSync(path.join(REC, fs.readdirSync(REC).find((f) => f.startsWith(p))), 'utf8')).sheet;
-const dragon = pick('17-'); // 2024
-const iress = pick('23-'); // 2014
-const zolga = pick('28-'); // 2014
+// PINNED (3 December): the sheets these tests read, as committed before the generator order's re-record
+const PINNED = JSON.parse(fs.readFileSync(path.join(here, '../fixtures/statblock-recorded-sheets.json'), 'utf8'));
+const dragon = PINNED.dragon.sheet; // 2024
+const iress = PINNED.iress.sheet; // 2014
+const zolga = PINNED.zolga.sheet; // 2014
 
 const library = (page) => page.evaluate(() => Object.fromEntries(Object.values(JSON.parse(localStorage.getItem('monsters') || '{}')).filter(Array.isArray).flat().map((m) => [m.name, m])));
 const hpOf = (m) => (m.sections ? m.hp : m.hit_points);

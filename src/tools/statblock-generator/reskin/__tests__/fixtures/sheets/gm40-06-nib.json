@@ -1,0 +1,222 @@
+{
+ "pinned_from": "gm40-2026-11-25/06-nib.json as committed at 332d8183",
+ "sheet": {
+  "name": "Nib",
+  "inline": "Nib",
+  "format": "2024",
+  "cr": 0.5,
+  "cr_str": "1/2",
+  "xp": 100,
+  "challenge_rating": "0.5 (XP 100; PB +2)",
+  "type": "Fey",
+  "size": "Tiny",
+  "alignment": "Neutral",
+  "ac": 13,
+  "hp": 16,
+  "ac_gear": "leather",
+  "hp_formula": "3d8 + 3",
+  "pb": 2,
+  "speed": "30 ft.",
+  "stats": {
+   "STR": 11,
+   "DEX": 14,
+   "CON": 12,
+   "INT": 11,
+   "WIS": 13,
+   "CHA": 11
+  },
+  "saves": {
+   "STR": 0,
+   "DEX": 2,
+   "CON": 1,
+   "INT": 0,
+   "WIS": 1,
+   "CHA": 0
+  },
+  "skills": "Nature +4, Perception +5, Stealth +6, Survival +5",
+  "senses": "darkvision 60 ft.; Passive Perception 15",
+  "languages": "Common plus one other language",
+  "initiative_bonus": 2,
+  "initiative_score": 12,
+  "sections": {
+   "Traits": [
+    {
+     "name": "Wisp-Light",
+     "text": "While Nib is in an area of Dim Light or Darkness, Nib sheds Dim Light in a 5-foot radius and has the Invisible condition; the light gutters and the Invisible condition ends until the end of her next turn if she takes Radiant damage.",
+     "authored": true,
+     "clause": "Nib's body is a mote of dancing light that sheds dim light in a small radius and renders her invisible while she is in a",
+     "conditionRelation": "self",
+     "authoredSeat": true,
+     "freeRow": true,
+     "expresses": "a body of living, dancing light",
+     "clauseId": "cl_i34sto",
+     "bound": false,
+     "boundKeys": [],
+     "expressedQuote": "Nib sheds Dim Light in a 5-foot radius"
+    },
+    {
+     "name": "Light Fingers",
+     "text": "Once on each of its turns when Nib hits a creature with a melee attack, it can take one object weighing 10 pounds or less that the target is wearing or carrying but isn't holding, and it can then move up to half its Speed without provoking Opportunity Attacks.",
+     "library": true,
+     "template": "light-fingers",
+     "clause": "steals one thing and runs",
+     "clauseBy": "pick-partial",
+     "clauseId": "cl_1wvbu61",
+     "pickedPartial": true
+    }
+   ],
+   "Actions": [
+    {
+     "name": "Multiattack",
+     "text": "Nib makes two attacks, using Shortsword or Shortbow in any combination. It can replace one attack with a use of Snatch and Skitter."
+    },
+    {
+     "name": "Shortsword",
+     "text": "*Melee Attack Roll:* +4, reach 5 ft. 5 (1d6 + 2) Piercing damage.",
+     "weapon": "shortsword",
+     "weldedRiders": [],
+     "print": true,
+     "printNamed": true,
+     "attacksPerRound": 2
+    },
+    {
+     "name": "Shortbow",
+     "text": "*Ranged Attack Roll:* +4, range 80/320 ft. 6 (1d8 + 2) Piercing damage.",
+     "weapon": "shortbow",
+     "print": true,
+     "printNamed": true,
+     "classArmed": true,
+     "attacksPerRound": 2
+    },
+    {
+     "name": "Snatch and Skitter",
+     "authored": true,
+     "authoredSeat": true,
+     "strike": true,
+     "strikeHost": "Shortsword",
+     "text": "Nib makes one Shortsword attack. If it hits a creature, that creature is subjected to the following effect. *Wisdom Saving Throw*: DC 12. *Failure:* The target has the Frightened condition until the end of its next turn.",
+     "imposes": "Frightened",
+     "clauseId": "cl_1wvbu61",
+     "clause": "steals one thing and runs",
+     "boundKeys": [],
+     "ideaEffect": "condition",
+     "creditWithdrawn": [
+      "steals one thing and runs"
+     ],
+     "replacementClause": true
+    }
+   ],
+   "Bonus Actions": [
+    {
+     "name": "Nimble Escape",
+     "text": "Nib takes the Disengage or Hide action.",
+     "kit": "rogue",
+     "clause": "thief",
+     "free": true,
+     "clauseId": "cl_i34sto"
+    }
+   ]
+  },
+  "lore": "A courtless fey pickpocket, born from a stray gleam of light caught in a hedge-thorn, who lives to own for one glorious second whatever is shiniest in a traveler's pocket — and to hear them notice it missing.",
+  "inline_kind": "person",
+  "generation": {
+   "path": "reskin",
+   "hold_shape": "none",
+   "pipeline": {
+    "path": "class_npc",
+    "print_body": "Scout",
+    "relation": null,
+    "class": "rogue",
+    "species": null,
+    "by": "call"
+   },
+   "donor": "skirmisher-1",
+   "archetype": "skirmisher",
+   "class_kit": {
+    "key": "rogue",
+    "clause": "thief",
+    "landed": 1,
+    "yielded": 0,
+    "stood_down": null
+   },
+   "holds": false,
+   "creatureOnly": false,
+   "unplaced": [],
+   "userConcept": "Nib — pixie thief, steals one thing and runs",
+   "clauses": [
+    {
+     "id": "cl_i34sto",
+     "text": "Nib — pixie thief",
+     "kind": "descriptive",
+     "head": true
+    },
+    {
+     "id": "cl_1wvbu61",
+     "text": "steals one thing and runs",
+     "kind": "mechanical",
+     "askShape": "condition",
+     "askMechanic": "relic",
+     "askMechanicWhy": "steals one thing"
+    }
+   ],
+   "cite": "composition after Goblin Warrior / Spy (CR 1/4-1)",
+   "free_rows": 1,
+   "free_row_templates": [
+    "unknown"
+   ],
+   "decoration_rows": 0,
+   "expressed_rows": 1,
+   "audit_dismissed_on_print": [],
+   "signature_rows": 1,
+   "seed_rows": 0,
+   "sorted": {
+    "on_sheet": [],
+    "not_a_row": [],
+    "handed": [],
+    "not_reached": [],
+    "reopened": [
+     "steals one thing and runs"
+    ],
+    "placed_by_pick": [
+     "steals one thing and runs"
+    ]
+   },
+   "credit_check": [
+    {
+     "request": "steals one thing and runs",
+     "verdict": "no",
+     "missing": "no theft or object-stealing ability; nothing lets Nib snatch an item and flee with it",
+     "rows": [
+      "Snatch and Skitter"
+     ]
+    }
+   ],
+   "signature": "library",
+   "ledger": [
+    {
+     "clause": "Nib — pixie thief",
+     "status": "header"
+    },
+    {
+     "clause": "steals one thing and runs",
+     "status": "answered",
+     "asked": {
+      "when": null,
+      "often": null,
+      "mechanic": "relic"
+     },
+     "row": "Light Fingers",
+     "boundBy": "pick-partial"
+    }
+   ],
+   "not_statted": []
+  },
+  "archetype": "skirmisher",
+  "archetype_source": "auto",
+  "lint_findings": [],
+  "monsterDescription": "pixie thief, steals one thing and runs",
+  "selectedChallengeRating": "1/2",
+  "monsterName": "Nib",
+  "caster": false
+ }
+}

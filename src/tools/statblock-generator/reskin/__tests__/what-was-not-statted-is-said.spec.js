@@ -65,10 +65,12 @@ describe('the list builder', () => {
 
 // THE BUILDER ON THE RECORDED SHEETS (the GM forty as re-recorded on 13 December). Each sheet's tape saves the
 // engine's own records; the builder is run on them, so the test reads what the engine knew, not what it printed.
-const REC = path.resolve(__dirname, 'fixtures/recordings/gm40-2026-11-25');
+// PINNED (3 December): the generator order re-records the forties, which puts other monsters behind these prefixes;
+// the sheets as committed before that are kept in fixtures/sheets, and the tests read them
+const PINNED_DIR = path.resolve(__dirname, 'fixtures/sheets');
 const recorded = (prefix) => {
-  const f = fs.readdirSync(REC).find((x) => x.startsWith(prefix));
-  const s = JSON.parse(fs.readFileSync(path.join(REC, f), 'utf8')).sheet;
+  const f = fs.readdirSync(PINNED_DIR).find((x) => x.startsWith(`gm40-${prefix}`));
+  const s = JSON.parse(fs.readFileSync(path.join(PINNED_DIR, f), 'utf8')).sheet;
   const g = s.generation ?? s.other_edition?.generation ?? {};
   return { g, built: notStattedFrom({ ledger: g.ledger ?? [], credit: g.credit_check ?? [], clauses: g.clauses ?? [], lacks: g.lacks_took_nothing ?? [] }) };
 };

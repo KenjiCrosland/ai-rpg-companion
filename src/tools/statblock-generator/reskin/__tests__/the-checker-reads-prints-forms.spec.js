@@ -17,7 +17,7 @@ const tape = (dir, prefix) => { const d = path.resolve(__dirname, 'fixtures/reco
 // replaced the rows these tests are about (Vashka's "The Red Wall", Bramwel's "Servitor Arm Detachment"). The
 // sheets as committed before that re-record are kept in fixtures/sheets, and the tests read them.
 const pinned = (name) => JSON.parse(fs.readFileSync(path.resolve(__dirname, 'fixtures/sheets', name), 'utf8')).sheet;
-const PINNED = { 'baseline-2026-11-25/11': 'canary-11-vampire.json', 'baseline-2026-11-25/17': 'canary-17-pit-fiend.json', 'baseline-2026-11-25/23': 'canary-23-vashka.json', 'gm40-2026-11-25/07': 'gm40-07-bramwel.json' };
+const PINNED = { 'baseline-2026-11-25/11': 'canary-11-vampire.json', 'baseline-2026-11-25/17': 'canary-17-pit-fiend.json', 'baseline-2026-11-25/23': 'canary-23-vashka.json', 'gm40-2026-11-25/07': 'gm40-07-bramwel.json', 'gm40-2026-11-25/01': 'gm40-01-old-marta.json', 'gm40-2026-11-25/14': 'gm40-14-mimic.json' };
 const sheetOf = (dir, n) => (PINNED[`${dir}/${n}`] ? pinned(PINNED[`${dir}/${n}`]) : tape(dir, n));
 const rules = (sheet) => Object.values(checkBlock(sheet).gates).flatMap((g) => g.findings ?? []).filter((f) => f.severity === 'fail').map((f) => f.rule);
 const as2024 = (sheet) => (sheet.sections ? sheet : sheet.other_edition);
@@ -38,7 +38,7 @@ describe('a save aimed at "the triggering creature" in a row with a trigger has 
 
 describe('a cited row name may carry punctuation', () => {
   test('Old Marta: "a use of Duck, You Fool" cites the row "Duck, You Fool"', () => {
-    expect(rules(tape('gm40-2026-11-25', '01'))).not.toContain('dangling-ref');
+    expect(rules(sheetOf('gm40-2026-11-25', '01'))).not.toContain('dangling-ref');
   });
 });
 
@@ -58,11 +58,11 @@ describe('a citation that runs past a real row name cites that row', () => {
 
 describe('an "—or N (dice) … if …—" alternative is one hit', () => {
   test("the Mimic's Bite reads its larger alternative plus its rider, not both alternatives", () => {
-    const bite = attackRowsOf(as2024(tape('gm40-2026-11-25', '14'))).find((a) => a.name === 'Bite');
+    const bite = attackRowsOf(as2024(sheetOf('gm40-2026-11-25', '14'))).find((a) => a.name === 'Bite');
     // the tape as re-recorded 13 December: Part 2 of that order priced print's Bite with the round, so it reads
     // "8 (1d8 + 4) Piercing damage—or 16 (3d8 + 3) Piercing damage if … Grappled—plus 4 (1d8) Acid damage"
     expect(bite.avg).toBe(16 + 4);
-    expect(rules(tape('gm40-2026-11-25', '14'))).not.toContain('per-attack-ceiling');
+    expect(rules(sheetOf('gm40-2026-11-25', '14'))).not.toContain('per-attack-ceiling');
   });
   test("print's own two rows read the larger alternative", () => {
     const d = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../../data/srd52-monsters.json'), 'utf8'));

@@ -1,0 +1,180 @@
+{
+ "pinned_from": "gm40-2026-11-25/14-mimic.json as committed at 841d441f",
+ "sheet": {
+  "name": "Mimic",
+  "inline": "the mimic",
+  "format": "2024",
+  "cr": 9,
+  "cr_str": "9",
+  "xp": 5000,
+  "challenge_rating": "9 (XP 5,000; PB +4)",
+  "type": "Monstrosity",
+  "size": "Huge",
+  "alignment": "Neutral",
+  "ac": 16,
+  "hp": 127,
+  "hp_formula": "15d12 + 30",
+  "pb": 4,
+  "speed": "20 ft.",
+  "stats": {
+   "STR": 18,
+   "DEX": 18,
+   "CON": 15,
+   "INT": 5,
+   "WIS": 13,
+   "CHA": 8
+  },
+  "saves": {
+   "STR": 4,
+   "DEX": 8,
+   "CON": 2,
+   "INT": 1,
+   "WIS": 1,
+   "CHA": -1
+  },
+  "skills": "Perception +5, Stealth +12",
+  "senses": "darkvision 60 ft.; Passive Perception 15",
+  "languages": "None",
+  "initiative_bonus": 4,
+  "initiative_score": 14,
+  "sections": {
+   "Actions": [
+    {
+     "name": "Multiattack",
+     "text": "The mimic makes three attacks, using Bite or Pseudopod in any combination. It can replace one attack with a use of Swallow."
+    },
+    {
+     "name": "Bite",
+     "text": "*Melee Attack Roll:* +8 (with Advantage if the target is Grappled by the mimic), reach 5 ft. 8 (1d8 + 4) Piercing damage—or 16 (3d8 + 3) Piercing damage if the target is Grappled by the mimic—plus 4 (1d8) Acid damage.",
+     "weapon": null,
+     "weldedRiders": [],
+     "print": true,
+     "printNamed": true,
+     "attacksPerRound": 3
+    },
+    {
+     "name": "Pseudopod",
+     "text": "*Melee Attack Roll:* +8, reach 5 ft. 8 (1d8 + 4) Bludgeoning damage plus 3 (1d6) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 16). Ability checks made to escape this grapple have Disadvantage.",
+     "weapon": null,
+     "print": true,
+     "attacksPerRound": 3
+    },
+    {
+     "name": "Swallow",
+     "text": "*Dexterity Saving Throw*: DC 15, one Medium or smaller creature within 5 feet that the mimic hit with a melee attack this turn. *Failure:* The target is swallowed. A swallowed creature has the Blinded and Restrained conditions, has Total Cover against attacks and other effects outside the mimic, and takes 14 (4d6) Acid damage at the start of each of the mimic's turns. If the mimic takes 20 damage or more on a single turn from a creature inside it, it must succeed on a DC 15 Constitution saving throw at the end of that turn or regurgitate all swallowed creatures, each of which falls in a space within 5 feet of the mimic and has the Prone condition. If the mimic dies, a swallowed creature is no longer Restrained and can escape from the corpse using 10 feet of movement, exiting with the Prone condition.",
+     "library": true,
+     "template": "swallow",
+     "imposes": [
+      "Prone",
+      "Blinded",
+      "Restrained"
+     ],
+     "boundKeys": [
+      "whole",
+      "swallow",
+      "swallows",
+      "swallowed"
+     ],
+     "gmQuote": "mimic but it's a whole house",
+     "ideaEffect": "condition",
+     "replacementClause": true,
+     "clause": "it's a whole house",
+     "clauseBy": "receipt",
+     "clauseId": "cl_ad2rn3"
+    }
+   ],
+   "Bonus Actions": [
+    {
+     "name": "Shape-Shift",
+     "text": "The mimic shape-shifts to resemble a Medium or Small object while retaining its game statistics, or it returns to its true blob form. Any equipment it is wearing or carrying isn't transformed.",
+     "rules": true,
+     "print": true
+    }
+   ],
+   "Traits": [
+    {
+     "name": "Acidic Gullet",
+     "text": "At the end of each of the mimic's turns, each creature in a 5-foot Emanation originating from the mimic takes 7 (2d6) Acid damage.",
+     "library": true,
+     "template": "composed:zone:damage",
+     "boundKeys": [],
+     "freeRow": true,
+     "expresses": "the house that is really a mouth",
+     "clauseId": "cl_ad2rn3",
+     "bound": false,
+     "expressedQuote": "each creature in a 5-foot Emanation originating from the mimic takes 7 (2d6) Acid damage"
+    },
+    {
+     "name": "Adhesive (Object Form Only)",
+     "text": "The mimic adheres to anything that touches it. A Huge or smaller creature adhered to the mimic has the Grappled condition (escape DC 16). Ability checks made to escape this grapple have Disadvantage.",
+     "rules": true,
+     "print": true
+    }
+   ]
+  },
+  "lore": "A Mimic grown too large to move on, it squats by trade roads wearing an eaten homestead, waiting for travelers to mistake its hunger for hospitality.",
+  "inline_kind": "kind",
+  "inline_overridden": "kind",
+  "generation": {
+   "path": "reskin",
+   "hold_shape": "contain",
+   "pipeline": {
+    "path": "twist",
+    "print_body": "Mimic",
+    "relation": "is",
+    "class": null,
+    "species": null,
+    "by": "code"
+   },
+   "donor": "lurker-8",
+   "archetype": "lurker",
+   "holds": true,
+   "creatureOnly": false,
+   "unplaced": [],
+   "userConcept": "Mimic — but it's a whole house",
+   "clauses": [
+    {
+     "id": "cl_194c5rz",
+     "text": "Mimic —",
+     "kind": "descriptive",
+     "head": true
+    },
+    {
+     "id": "cl_ad2rn3",
+     "text": "it's a whole house",
+     "kind": "descriptive"
+    }
+   ],
+   "cite": "composition after Assassin (CR 8) — the rider-heavy burst and the expertise Stealth",
+   "free_rows": 1,
+   "free_row_templates": [
+    "composed:zone:damage"
+   ],
+   "print_changes": {
+    "kept": [],
+    "refused": []
+   },
+   "decoration_rows": 0,
+   "expressed_rows": 1,
+   "audit_dismissed_on_print": [],
+   "signature_rows": 2,
+   "seed_rows": 0,
+   "signature": "library",
+   "ledger": [
+    {
+     "clause": "Mimic —",
+     "status": "header"
+    }
+   ],
+   "not_statted": []
+  },
+  "archetype": "lurker",
+  "archetype_source": "auto",
+  "immunities": "Acid; Prone",
+  "lint_findings": [],
+  "monsterDescription": "but it's a whole house",
+  "selectedChallengeRating": "9",
+  "monsterName": "Mimic",
+  "caster": false
+ }
+}

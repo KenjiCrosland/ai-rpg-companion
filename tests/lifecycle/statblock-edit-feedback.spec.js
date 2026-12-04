@@ -13,8 +13,9 @@ import { seedStorage } from '../helpers/storage.js';
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { withoutNote: tobias } = JSON.parse(fs.readFileSync(path.join(here, '../fixtures/statblock-not-statted.json'), 'utf8'));
-const REC = path.join(here, '../../src/tools/statblock-generator/reskin/__tests__/fixtures/recordings/gm40-2026-11-25');
-const iress = JSON.parse(fs.readFileSync(path.join(REC, fs.readdirSync(REC).find((f) => f.startsWith('23-'))), 'utf8')).sheet;
+// PINNED (3 December): the sheets these tests read, as committed before the generator order's re-record
+const PINNED = JSON.parse(fs.readFileSync(path.join(here, '../fixtures/statblock-recorded-sheets.json'), 'utf8'));
+const iress = PINNED.iress.sheet;
 
 async function open(page, sheet, { phone = false } = {}) {
   await seedStorage(page, 'monsters', { Feedback: [sheet] });
@@ -90,7 +91,7 @@ test.describe('Statblock Generator — balance feedback while editing', () => {
  * side panel without scrolling, no number field takes a negative, a CR change re-judges the sheet and changes back
  * exactly, and the strip is one row. Values, verdicts and layout only.
  */
-const dragon = JSON.parse(fs.readFileSync(path.join(REC, fs.readdirSync(REC).find((f) => f.startsWith('17-'))), 'utf8')).sheet; // 2024 CR 9, a breath weapon in its best three
+const dragon = PINNED.dragon.sheet; // 2024 CR 9, a breath weapon in its best three
 const stored = (page, name) => page.evaluate((n) => Object.values(JSON.parse(localStorage.getItem('monsters') || '{}')).flat().find((m) => m.name === n), name);
 // the CR dropdown's option for a CR: its value is the CR on the 2024 card and "9 (5,000 XP)" on the 2014 card
 const pickCr = (page, cr) => page.getByTestId('edit-cr').evaluate((sel, c) => {

@@ -1,0 +1,224 @@
+{
+ "pinned_from": "gm40-2026-11-25/31-skulktaker.json as committed at 332d8183",
+ "sheet": {
+  "name": "Skulktaker",
+  "inline": "the skulktaker",
+  "format": "2024",
+  "cr": 9,
+  "cr_str": "9",
+  "xp": 5000,
+  "challenge_rating": "9 (XP 5,000; PB +4)",
+  "type": "Monstrosity",
+  "size": "Medium",
+  "alignment": "Neutral",
+  "ac": 16,
+  "hp": 127,
+  "hp_formula": "17d8 + 51",
+  "pb": 4,
+  "speed": "30 ft., Climb 30 ft.",
+  "stats": {
+   "STR": 12,
+   "DEX": 18,
+   "CON": 16,
+   "INT": 15,
+   "WIS": 20,
+   "CHA": 11
+  },
+  "saves": {
+   "STR": 1,
+   "DEX": 8,
+   "CON": 3,
+   "INT": 6,
+   "WIS": 5,
+   "CHA": 0
+  },
+  "skills": "Perception +9, Stealth +12",
+  "senses": "darkvision 120 ft.; Passive Perception 19",
+  "languages": "Common",
+  "initiative_bonus": 4,
+  "initiative_score": 14,
+  "sections": {
+   "Actions": [
+    {
+     "name": "Multiattack",
+     "text": "The skulktaker makes three attacks, using Claw or Force Cannon in any combination."
+    },
+    {
+     "name": "Claw",
+     "text": "*Melee Attack Roll:* +8, reach 5 ft. 22 (4d8 + 4) Slashing damage.",
+     "weapon": null,
+     "attacksPerRound": 3
+    },
+    {
+     "name": "Force Cannon",
+     "text": "*Ranged Attack Roll:* +8, range 80/320 ft. 17 (3d8 + 4) Force damage.",
+     "clauseIds": [
+      "cl_5i6edt"
+     ],
+     "sortedAnswers": [
+      "invisible hunter with a shoulder cannon"
+     ],
+     "answersAlso": [
+      "invisible hunter with a shoulder cannon"
+     ],
+     "weapon": null,
+     "attacksPerRound": 3
+    }
+   ],
+   "Bonus Actions": [
+    {
+     "name": "Umbral Step",
+     "rules": true,
+     "text": "While in Dim Light or Darkness, the skulktaker takes the Hide action."
+    }
+   ]
+  },
+  "lore": "A hunting-thing grown from a world's killing instinct, it crossed the dark between stars for worthy prey and wears the skulls of its best kills as proof of its own worth.",
+  "inline_kind": "kind",
+  "inline_overridden": "kind",
+  "generation": {
+   "path": "reskin",
+   "mind_tiers": {
+    "tiers": {
+     "INT": "capable",
+     "WIS": "formidable",
+     "CHA": "ordinary"
+    },
+    "moved": {
+     "INT": 15,
+     "WIS": 20
+    },
+    "held": [
+     "CHA: the card's 11 is already ordinary"
+    ]
+   },
+   "hold_shape": "none",
+   "pipeline": {
+    "path": "homebrew",
+    "print_body": null,
+    "relation": null,
+    "class": null,
+    "species": null,
+    "by": "call"
+   },
+   "donor": "lurker-8",
+   "archetype": "lurker",
+   "holds": false,
+   "creatureOnly": false,
+   "unplaced": [
+    {
+     "clause": "collects trophies",
+     "where": "description",
+     "bySort": true
+    }
+   ],
+   "userConcept": "like the predator, invisible hunter with a shoulder cannon, collects trophies",
+   "clauses": [
+    {
+     "id": "cl_17v2qwf",
+     "text": "like the predator",
+     "kind": "descriptive",
+     "head": true
+    },
+    {
+     "id": "cl_5i6edt",
+     "text": "invisible hunter with a shoulder cannon",
+     "kind": "mechanical",
+     "askShape": "buff_self",
+     "askMechanic": "disguise",
+     "askMechanicWhy": "invisible hunter"
+    },
+    {
+     "id": "cl_skhg91",
+     "text": "collects trophies",
+     "kind": "mechanical",
+     "askWhen": "on_death",
+     "askWhenWhy": "collects trophies",
+     "askMechanic": "harvest",
+     "askMechanicWhy": "collects trophies"
+    }
+   ],
+   "cite": "composition after Assassin (CR 8) — the rider-heavy burst and the expertise Stealth",
+   "free_rows": 0,
+   "free_row_templates": [],
+   "decoration_rows": 0,
+   "expressed_rows": 0,
+   "audit_dismissed_on_print": [],
+   "signature_rows": 0,
+   "seed_rows": 0,
+   "gap_vetoed": "1 of 1",
+   "gap_missing_unstated": 0,
+   "gap_death_sites": "1x the call named no template for the pick",
+   "answered_in_prose": [
+    "collects trophies"
+   ],
+   "sorted": {
+    "on_sheet": [
+     {
+      "request": "invisible hunter with a shoulder cannon",
+      "row": "Force Cannon"
+     }
+    ],
+    "not_a_row": [
+     "collects trophies"
+    ],
+    "handed": [],
+    "not_reached": []
+   },
+   "credit_check": [
+    {
+     "request": "invisible hunter with a shoulder cannon",
+     "verdict": "part",
+     "missing": "invisibility; Umbral Step only lets it Hide in dim light or darkness, and it has a Force Cannon rather than a shoulder-mounted one",
+     "rows": [
+      "Force Cannon"
+     ]
+    }
+   ],
+   "answered_by_existing": [
+    "invisible hunter with a shoulder cannon -> Force Cannon"
+   ],
+   "signature": "dropped",
+   "ledger": [
+    {
+     "clause": "like the predator",
+     "status": "header"
+    },
+    {
+     "clause": "invisible hunter with a shoulder cannon",
+     "status": "answered",
+     "asked": {
+      "when": null,
+      "often": null,
+      "mechanic": "disguise"
+     },
+     "row": "Force Cannon",
+     "boundBy": "sort"
+    },
+    {
+     "clause": "collects trophies",
+     "status": "not_a_row",
+     "asked": {
+      "when": "on_death",
+      "often": null,
+      "mechanic": "harvest"
+     }
+    }
+   ],
+   "not_statted": [
+    {
+     "request": "invisible hunter with a shoulder cannon",
+     "from": "part",
+     "missing": "invisibility; Umbral Step only lets it Hide in dim light or darkness, and it has a Force Cannon rather than a shoulder-mounted one"
+    }
+   ]
+  },
+  "archetype": "lurker",
+  "archetype_source": "auto",
+  "lint_findings": [],
+  "monsterDescription": "like the predator, invisible hunter with a shoulder cannon, collects trophies",
+  "selectedChallengeRating": "9",
+  "monsterName": "Skulktaker",
+  "caster": false
+ }
+}

@@ -1,0 +1,237 @@
+{
+ "pinned_from": "gm40-2026-11-25/04-tobias-crane.json as committed at 332d8183",
+ "sheet": {
+  "name": "Tobias Crane",
+  "inline": "Tobias",
+  "format": "2024",
+  "cr": 5,
+  "cr_str": "5",
+  "xp": 1800,
+  "challenge_rating": "5 (XP 1,800; PB +3)",
+  "type": "Humanoid",
+  "size": "Medium",
+  "alignment": "Neutral",
+  "ac": 16,
+  "hp": 91,
+  "hp_formula": "14d8 + 28",
+  "pb": 3,
+  "speed": "30 ft.",
+  "stats": {
+   "STR": 15,
+   "DEX": 16,
+   "CON": 14,
+   "INT": 14,
+   "WIS": 11,
+   "CHA": 14
+  },
+  "saves": {
+   "STR": 2,
+   "DEX": 6,
+   "CON": 2,
+   "INT": 2,
+   "WIS": 0,
+   "CHA": 2
+  },
+  "skills": "Perception +3, Stealth +6",
+  "senses": "Passive Perception 13",
+  "languages": "Common, Thieves' cant",
+  "initiative_bonus": 3,
+  "initiative_score": 13,
+  "sections": {
+   "Traits": [
+    {
+     "name": "Debt's Eye",
+     "text": "When Tobias makes a ranged attack roll with Hand Crossbow or Net against a target that is obscured, Prone, Restrained, or using cover, Tobias ignores the Disadvantage imposed by the target being obscured or Prone, and his Hand Crossbow and Net attacks ignore the target's cover from being Prone, Restrained, or fleeing.",
+     "authored": true,
+     "clause": "A mark in flight does not escape Tobias: his Hand Crossbow ignores the Disadvantage imposed by the target being obscured",
+     "conditionRelation": "none",
+     "authoredSeat": true,
+     "freeRow": true,
+     "expresses": "the hand crossbow",
+     "clauseId": "cl_gtyo06",
+     "bound": false,
+     "boundKeys": [],
+     "expressedQuote": "When Tobias makes a ranged attack roll with Hand Crossbow or Net"
+    },
+    {
+     "name": "Evasion",
+     "text": "If Tobias is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, Tobias instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.",
+     "kit": "rogue",
+     "clause": "bounty hunter",
+     "free": true,
+     "template": "evasion",
+     "clauseId": "cl_gtyo06"
+    }
+   ],
+   "Actions": [
+    {
+     "name": "Multiattack",
+     "text": "Tobias makes two attacks, using Hand Crossbow, Net, or Shortsword in any combination."
+    },
+    {
+     "name": "Shortsword",
+     "text": "*Melee Attack Roll:* +6, reach 5 ft. 16 (3d8 + 3) Piercing damage.",
+     "weapon": "shortsword",
+     "weldedRiders": [],
+     "print": true,
+     "printNamed": true,
+     "classArmed": true,
+     "attacksPerRound": 2
+    },
+    {
+     "name": "Hand Crossbow",
+     "text": "*Ranged Attack Roll:* +6, range 30/120 ft. 17 (4d6 + 3) Piercing damage, and Tobias has Advantage on its next attack roll against the target before the end of its next turn.",
+     "part": true,
+     "weapon": "hand crossbow",
+     "authored": true,
+     "clause": "nets and a hand crossbow",
+     "feature": "Vex",
+     "clauseId": "cl_1gqmmy1",
+     "attacksPerRound": 2
+    },
+    {
+     "name": "Net",
+     "text": "*Ranged Attack Roll:* +6, range 5/15 ft. If the target is Large or smaller, it has the Restrained condition until it escapes (escape DC 13).",
+     "authored": true,
+     "part": true,
+     "weapon": "net",
+     "imposes": "Restrained",
+     "clause": "nets and a hand crossbow",
+     "clauseId": "cl_1gqmmy1",
+     "attacksPerRound": 2
+    }
+   ],
+   "Bonus Actions": [
+    {
+     "name": "Cunning Action",
+     "text": "Tobias takes the Dash, Disengage, or Hide action.",
+     "kit": "rogue",
+     "clause": "bounty hunter",
+     "free": true,
+     "clauseId": "cl_gtyo06"
+    }
+   ],
+   "Reactions": [
+    {
+     "name": "Parry",
+     "text": "*Trigger:* Tobias is hit by a melee attack roll while holding a weapon. *Response:* Tobias adds 2 to its AC against that attack, possibly causing it to miss.",
+     "rules": true,
+     "print": true
+    }
+   ]
+  },
+  "lore": "A licensed bounty hunter out of a river-town guildhall, Tobias Crane works the back roads for coin and reputation, and he considers every mark a debt to be collected alive and delivered whole.",
+  "inline_kind": "person",
+  "generation": {
+   "path": "reskin",
+   "hold_shape": "reach",
+   "pipeline": {
+    "path": "class_npc",
+    "print_body": "Bandit Captain",
+    "relation": null,
+    "class": "rogue",
+    "species": null,
+    "by": "call"
+   },
+   "donor": "skirmisher-3",
+   "archetype": "skirmisher",
+   "class_kit": {
+    "key": "rogue",
+    "clause": "bounty hunter",
+    "landed": 2,
+    "yielded": 0,
+    "stood_down": null
+   },
+   "holds": true,
+   "creatureOnly": false,
+   "unplaced": [
+    {
+     "clause": "takes people alive",
+     "where": "description",
+     "text": "Tobias Crane takes people alive; he brings them in breathing, to be settled up with later."
+    }
+   ],
+   "userConcept": "Tobias Crane — bounty hunter, nets and a hand crossbow, takes people alive",
+   "clauses": [
+    {
+     "id": "cl_gtyo06",
+     "text": "Tobias Crane — bounty hunter",
+     "kind": "descriptive",
+     "head": true
+    },
+    {
+     "id": "cl_1gqmmy1",
+     "text": "nets and a hand crossbow",
+     "kind": "mechanical",
+     "askShape": "attack"
+    },
+    {
+     "id": "cl_xhsgcw",
+     "text": "takes people alive",
+     "kind": "descriptive"
+    }
+   ],
+   "cite": "composition after Vampire Familiar (CR 3)",
+   "free_rows": 1,
+   "free_row_templates": [
+    "unknown"
+   ],
+   "decoration_rows": 0,
+   "expressed_rows": 1,
+   "audit_dismissed_on_print": [],
+   "signature_rows": 1,
+   "seed_rows": 0,
+   "gap_vetoed": "1 of 1",
+   "gap_missing_unstated": 0,
+   "gap_death_sites": "1x the call named no template for the pick",
+   "answered_in_prose": [
+    "takes people alive"
+   ],
+   "sorted": {
+    "on_sheet": [],
+    "not_a_row": [],
+    "handed": [
+     "takes people alive"
+    ],
+    "not_reached": []
+   },
+   "credit_check": [
+    {
+     "request": "nets and a hand crossbow",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Hand Crossbow",
+      "Net"
+     ]
+    }
+   ],
+   "signature": "dropped",
+   "ledger": [
+    {
+     "clause": "Tobias Crane — bounty hunter",
+     "status": "header"
+    },
+    {
+     "clause": "nets and a hand crossbow",
+     "status": "answered",
+     "asked": {
+      "when": null,
+      "often": null,
+      "mechanic": null
+     },
+     "row": "Hand Crossbow",
+     "boundBy": "anchor"
+    }
+   ],
+   "not_statted": []
+  },
+  "archetype": "skirmisher",
+  "archetype_source": "auto",
+  "lint_findings": [],
+  "monsterDescription": "bounty hunter, nets and a hand crossbow, takes people alive",
+  "selectedChallengeRating": "5",
+  "monsterName": "Tobias Crane",
+  "caster": false
+ }
+}

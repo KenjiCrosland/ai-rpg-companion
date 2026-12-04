@@ -1,0 +1,200 @@
+{
+ "pinned_from": "gm40-2026-11-25/01-old-marta.json as committed at 332d8183",
+ "sheet": {
+  "name": "Old Marta",
+  "inline": "Marta",
+  "format": "2024",
+  "cr": 3,
+  "cr_str": "3",
+  "xp": 700,
+  "challenge_rating": "3 (XP 700; PB +2)",
+  "type": "Humanoid",
+  "size": "Medium",
+  "alignment": "Neutral Good",
+  "ac": 15,
+  "hp": 60,
+  "hp_formula": "11d8 + 11",
+  "pb": 2,
+  "speed": "30 ft.",
+  "stats": {
+   "STR": 11,
+   "DEX": 16,
+   "CON": 13,
+   "INT": 15,
+   "WIS": 14,
+   "CHA": 15
+  },
+  "saves": {
+   "STR": 0,
+   "DEX": 5,
+   "CON": 1,
+   "INT": 2,
+   "WIS": 2,
+   "CHA": 2
+  },
+  "skills": "Perception +4, Stealth +5",
+  "senses": "Passive Perception 14",
+  "languages": "Common",
+  "initiative_bonus": 3,
+  "initiative_score": 13,
+  "sections": {
+   "Traits": [
+    {
+     "name": "Slippery Footing",
+     "text": "Marta ignores Difficult Terrain, and Opportunity Attacks against it are made with Disadvantage."
+    }
+   ],
+   "Actions": [
+    {
+     "name": "Multiattack",
+     "text": "Marta makes two attacks, using Crossbow or Kettle Blow in any combination. It can replace one attack with a use of Duck and Cover."
+    },
+    {
+     "name": "Kettle Blow",
+     "text": "*Melee Attack Roll:* +5, reach 5 ft. 12 (2d8 + 3) Bludgeoning damage.",
+     "weapon": null,
+     "attacksPerRound": 2
+    },
+    {
+     "name": "Crossbow",
+     "text": "*Ranged Attack Roll:* +5, range 80/320 ft. 12 (2d8 + 3) Piercing damage, and Marta has Advantage on its next attack roll against the target before the end of its next turn.",
+     "part": true,
+     "weapon": "crossbow",
+     "authored": true,
+     "clause": "keeps a crossbow under the bar",
+     "feature": "Vex",
+     "clauseId": "cl_1j4tjef",
+     "attacksPerRound": 2
+    },
+    {
+     "name": "Duck and Cover",
+     "text": "*Dexterity Saving Throw*: DC 12, one creature within 60 feet. *Failure:* 6 (1d12) Bludgeoning damage, and the target has the Prone condition.",
+     "authored": true,
+     "clause": "Marta barks a warning that snaps one creature she can see within earshot into diving for cover — the target must succeed",
+     "imposes": "Prone",
+     "authoredSeat": true,
+     "freeRow": true,
+     "expresses": null,
+     "widened": true,
+     "boundKeys": [],
+     "ideaEffect": "condition",
+     "replacementClause": true
+    }
+   ],
+   "Bonus Actions": [
+    {
+     "name": "Fleet Agility",
+     "text": "Marta takes the Dash or Disengage action.",
+     "rules": true
+    }
+   ]
+  },
+  "lore": "Old Marta hung up her adventuring gear years ago and bought a failing roadhouse, and she wants only to keep her hearth, her regulars, and her cellar-stock out of the hands of whatever trouble walks through her door — but she has kept the crossbow under the bar loaded all these years, just in case.",
+  "inline_kind": "person",
+  "generation": {
+   "path": "reskin",
+   "mind_tiers": {
+    "tiers": {
+     "INT": "capable",
+     "WIS": "formidable",
+     "CHA": "capable"
+    },
+    "moved": {
+     "INT": 15,
+     "CHA": 15
+    },
+    "held": [
+     "WIS: the card's save DC 12 derives from WIS 14 and from no physical score"
+    ]
+   },
+   "hold_shape": "none",
+   "pipeline": {
+    "path": "homebrew",
+    "print_body": null,
+    "relation": null,
+    "class": null,
+    "species": null,
+    "by": "call"
+   },
+   "donor": "skirmisher-3-archer",
+   "archetype": "skirmisher",
+   "holds": false,
+   "creatureOnly": false,
+   "unplaced": [
+    {
+     "clause": "retired adventurer",
+     "where": "description",
+     "text": "retired adventurer"
+    }
+   ],
+   "userConcept": "Old Marta — innkeeper, retired adventurer, keeps a crossbow under the bar",
+   "clauses": [
+    {
+     "id": "cl_17lvk5d",
+     "text": "Old Marta — innkeeper",
+     "kind": "descriptive",
+     "head": true
+    },
+    {
+     "id": "cl_1eryjw9",
+     "text": "retired adventurer",
+     "kind": "descriptive"
+    },
+    {
+     "id": "cl_1j4tjef",
+     "text": "keeps a crossbow under the bar",
+     "kind": "mechanical",
+     "askWhen": "at_will",
+     "askWhenWhy": "keeps a crossbow under the bar",
+     "askShape": "attack"
+    }
+   ],
+   "cite": "composition after Scout (CR 1/2, Shortsword + Longbow 150/600) and Spy (CR 1, Cunning Action) scaled to the CR 3 card",
+   "free_rows": 1,
+   "free_row_templates": [
+    "unknown"
+   ],
+   "decoration_rows": 0,
+   "expressed_rows": 1,
+   "audit_dismissed_on_print": [],
+   "signature_rows": 0,
+   "seed_rows": 0,
+   "credit_check": [
+    {
+     "request": "keeps a crossbow under the bar",
+     "verdict": "yes",
+     "missing": "",
+     "rows": [
+      "Crossbow"
+     ]
+    }
+   ],
+   "signature": "library",
+   "ledger": [
+    {
+     "clause": "Old Marta — innkeeper",
+     "status": "header"
+    },
+    {
+     "clause": "keeps a crossbow under the bar",
+     "status": "answered",
+     "asked": {
+      "when": "at_will",
+      "often": null,
+      "mechanic": null
+     },
+     "row": "Crossbow",
+     "boundBy": "anchor"
+    }
+   ],
+   "not_statted": []
+  },
+  "archetype": "skirmisher",
+  "archetype_source": "auto",
+  "lint_findings": [],
+  "monsterDescription": "innkeeper, retired adventurer, keeps a crossbow under the bar",
+  "selectedChallengeRating": "3",
+  "monsterName": "Old Marta",
+  "caster": false
+ }
+}

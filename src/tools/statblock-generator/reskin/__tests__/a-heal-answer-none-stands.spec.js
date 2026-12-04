@@ -25,6 +25,8 @@ const OTHER_WHY = /no printed monster heals on/;
 
 // every trait or reaction a writer returned in a recording, with the answer as recorded
 const recordedRows = (file) => {
+  // a re-record can rename or replace a tape (the generator order, 3 December); the rows quoted below stand in for it
+  if (!fs.existsSync(path.join(REC, file))) return [];
   const r = JSON.parse(fs.readFileSync(path.join(REC, file), 'utf8'));
   return r.calls.flatMap((c) => {
     if (!c.prompt.includes('"heal_when": one of')) return [];
