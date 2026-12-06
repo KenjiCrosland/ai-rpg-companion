@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ACTION FORMS, STAGE 0: THE MEASUREMENT THAT DECIDES (plans/HANDOFF-action-forms-stage-0-2026-12-04.md, section 8).
+ * ACTION FORMS, STAGE 0: THE MEASUREMENT THAT DECIDES (scripts/smoke-evidence/HANDOFF-action-forms-stage-0-report-2026-12-04.md, section 3).
  *
  * Every row under Actions, Bonus Actions, Reactions and Legendary Actions of SRD 2024, SRD 2014 and the 80 recorded
  * sheets: read into fields, written back, compared with the original.
@@ -125,7 +125,7 @@ for (const [src, sheets] of Object.entries(sources)) {
 const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '–');
 const L = [];
 L.push('# Measurement: action forms, stage 0 — the round trip (Opus, 4 December)', '');
-L.push(`Order: \`plans/HANDOFF-action-forms-stage-0-2026-12-04.md\`, section 8. Script: \`scripts/measure-action-forms-roundtrip.mjs\`. Sources: SRD 2024 (${sources['SRD 2024'].length} monsters), SRD 2014 (${sources['SRD 2014'].length}), the recorded forties (${sources.Forties.length} sheets).`, '');
+L.push(`Report: \`scripts/smoke-evidence/HANDOFF-action-forms-stage-0-report-2026-12-04.md\`, section 3. Script: \`scripts/measure-action-forms-roundtrip.mjs\`. Sources: SRD 2024 (${sources['SRD 2024'].length} monsters), SRD 2014 (${sources['SRD 2014'].length}), the recorded forties (${sources.Forties.length} sheets).`, '');
 L.push('## 1. The round trip', '');
 L.push('| Source | Kind | Rows | Exact | Same but for markup or spacing | Differs | Not read |', '|---|---|---|---|---|---|---|');
 for (const [src, t] of Object.entries(results)) for (const k of KINDS) {

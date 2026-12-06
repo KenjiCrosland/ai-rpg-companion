@@ -17,6 +17,7 @@ import { templatesFor, renderTemplate, rankByVerb, valueCheck, templateMenuLines
 import { LINES } from '../reskin/route.mjs';
 import { canWear, canShield } from '../reskin/classes.mjs';
 import { IMMUNITY_ON_SUCCESS, EDITION_TERMS_2024_TO_2014 } from './lint.mjs'; // one definition: Krennik's own 24-hour immunity clause, read by the lint already
+import { writeFieldRows, inlineForPage } from './row-fields.mjs'; // a row with fields is written, never converted by a model (action forms, stage 1)
 import { imposedCondition } from '../reskin/author.mjs'; // one definition: the condition a finished row imposes // 4a: armour proficiency is a closed fact from the rules
 import { seedLeakTokens, rollNameBans, TYPE_ESSENCES } from './concept-seeds.mjs';
 import spec from '@/data/archetype-chassis-spec.json';
@@ -1155,7 +1156,8 @@ export function toLegacyModel(m) {
   // italics survive the gate; only the bullets and the 2024 Multiattack
   // idiom scrub
   const plain = (t) => String(t ?? '').replace(/^[ \t]*-[ \t]*$\n?/gm, '') /* a bullet marker with nothing on it printed a stray "-" line in the 2014 spell block (critic's blockers audit 2026-10-03) */.replace(/^- /gm, '').replace(/ in any combination\b/, '').replace(/\*?Hit or Miss:\*?\s*/g, ''); // exports keep 2024 wording; the 2014 grammar pass runs on the CONVERSION path alone (checker 2026-10-02)
-  const entryList = (name) => (m.sections?.[name] ?? []).map((e) => ({ name: e.name, description: plain(e.text), ...(e.imposes ? { imposes: e.imposes } : {}), ...rowKeysOf(e) })); // a row's `flavor` field is a holding slot for the pipeline, never printed inside a row (owner 2026-10-04: it routes to Languages or the description)
+  // a row with fields keeps the sentence the writer wrote for it: no scrub may change it (action forms, stage 1)
+  const entryList = (name) => (m.sections?.[name] ?? []).map((e) => ({ name: e.name, description: e.fields ? e.text : plain(e.text), ...(e.imposes ? { imposes: e.imposes } : {}), ...rowKeysOf(e) })); // a row's `flavor` field is a holding slot for the pipeline, never printed inside a row (owner 2026-10-04: it routes to Languages or the description)
   // Split merged 2024-style defense lines into 2014's damage vs condition
   // fields. Classification is by token against the known condition
   // vocabulary, NOT by the semicolon — the LLM doesn't always emit the
@@ -1182,6 +1184,7 @@ export function toLegacyModel(m) {
     const best = Math.max(0, ...Object.values(mods));
     const dc = 8 + Number(m.pb ?? 2) + best;
     return (list ?? []).map((e) => {
+      if (e.fields) return e; // a row with fields is the writer's (action forms, stage 1)
       // ONE DEFINITION, EVERY READER: the row's record when it has one, else a
       // parse of our own canonical output. Measured reach before this: the gate
       // fired on 0 of 6 bodily rows and 1 of 13 prone rows, because most carry
@@ -1884,6 +1887,13 @@ Return ONLY a JSON object with the SAME sections, SAME entry order, SAME entry n
       [s, es.map((e, i) => ({ ...e, name: target === '2014' ? String(e.name).replace(/\bBloodied\b/g, 'Wounded') : e.name, text: target === '2014' ? (/^Multiattack/.test(e.name ?? '') ? multiattack2014(e.text) : to2014Grammar(answerFor(e, s, i))) : answerFor(e, s, i) }))])), /* the Multiattack is rendered from the 2024 row; every other row, print's included, is the conversion model's — the by-rule print conversion left 2024 idiom on the Kraken and the dragon (critic's step-8 read); the conversion-dropped-half gate watches the model */ // a 2024 term in a row NAME goes too ("Bloodied Burst" → "Wounded Burst")
   };
 
+  // A ROW WITH FIELDS NEVER KEEPS A SENTENCE A MODEL WROTE (action forms, stage 1, 4 December): the writer writes it
+  // for the target edition, here, before the phrasing lint can ask for a rewrite, and again after the corrections
+  const inlineHere = monster.inline ?? model.inline ?? inlineForPage(model);
+  writeFieldRows(converted, target, inlineHere);
+  // the phrasing lint judges what a model wrote; a row with fields is the writer's, so no finding on it asks for a rewrite
+  const onFieldRow = (f) => (converted.sections?.[f.loc?.section] ?? []).some((e) => e.fields && e.name === f.loc?.entry);
+
   let ctx2;
   try { ctx2 = buildContext(model.cr, chassisRoleOf(model) ?? 'balanced'); }
   catch { ctx2 = buildContext(model.cr, 'balanced'); } // saved reskin blocks carry internal family names ('caster') — never crash a conversion on vocabulary (2026-09-14)
@@ -1936,12 +1946,12 @@ Return ONLY a JSON object with the SAME sections, SAME entry order, SAME entry n
       converted.sections[sec] = es.filter((e) => (e.text ?? '').trim());
     }
   }
-  let rejects = phrasingFindings(converted).filter((f) => f.severity === 'reject');
+  let rejects = phrasingFindings(converted).filter((f) => f.severity === 'reject' && !onFieldRow(f));
   if (rejects.length) {
     converted = await rewriteFlaggedEntries(
       converted, rejects, { edition: target, chassis, plan, cr: model.cr }, callLLM
     );
-    rejects = phrasingFindings(converted).filter((f) => f.severity === 'reject');
+    rejects = phrasingFindings(converted).filter((f) => f.severity === 'reject' && !onFieldRow(f));
     if (rejects.length) {
       if (degraded) {
         logger.warn('Degraded-model mode: conversion shipped with phrasing warts:', rejects.map((f) => f.rule));
@@ -1957,6 +1967,7 @@ Return ONLY a JSON object with the SAME sections, SAME entry order, SAME entry n
   for (const k of ['monsterName', 'monsterDescription', 'selectedChallengeRating', 'caster', 'monsterType', 'concept_seed']) {
     if (monster[k] !== undefined) meta[k] = monster[k];
   }
+  writeFieldRows(converted, target, inlineHere);
 
   if (target === '2014') return { ...toLegacyModel(converted), ...meta };
   if ((converted.sections['Legendary Actions'] ?? []).length && !converted.legendary_uses) {

@@ -1,6 +1,6 @@
 # Measurement: action forms, stage 0 — the round trip (Opus, 4 December)
 
-Order: `plans/HANDOFF-action-forms-stage-0-2026-12-04.md`, section 8. Script: `scripts/measure-action-forms-roundtrip.mjs`. Sources: SRD 2024 (329 monsters), SRD 2014 (327), the recorded forties (80 sheets).
+Report: `scripts/smoke-evidence/HANDOFF-action-forms-stage-0-report-2026-12-04.md`, section 3. Script: `scripts/measure-action-forms-roundtrip.mjs`. Sources: SRD 2024 (329 monsters), SRD 2014 (327), the recorded forties (80 sheets).
 
 ## 1. The round trip
 
@@ -16,7 +16,7 @@ Order: `plans/HANDOFF-action-forms-stage-0-2026-12-04.md`, section 8. Script: `s
 | SRD 2014 | use-attack | 24 | 20 (83%) | 0 (0%) | 3 (13%) | 1 (4%) |
 | Forties | attack | 119 | 68 (57%) | 45 (38%) | 0 (0%) | 6 (5%) |
 | Forties | save | 72 | 27 (38%) | 9 (13%) | 2 (3%) | 34 (47%) |
-| Forties | multiattack | 76 | 41 (54%) | 0 (0%) | 9 (12%) | 26 (34%) |
+| Forties | multiattack | 76 | 41 (54%) | 0 (0%) | 17 (22%) | 18 (24%) |
 | Forties | use-attack | 6 | 4 (67%) | 0 (0%) | 2 (33%) | 0 (0%) |
 
 **What "same but for markup or spacing" ignored** (asterisks, runs of spaces, the minus sign's glyph):
@@ -41,7 +41,7 @@ Every row read, written in the other edition's wording (stop rule 5: a form whos
 |---|---|---|---|
 | SRD 2024 | 649 | 649 | 649 |
 | SRD 2014 | 560 | 560 | 560 |
-| Forties | 207 | 207 | 207 |
+| Forties | 215 | 215 | 215 |
 
 ## 3. The balance check, before and after
 
@@ -195,11 +195,11 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - **38** · SRD 2014 · attack: damage in the free text the form has no field for — e.g. Aboleth: Tentacle; Assassin: Shortsword
 - **35** · SRD 2024 · save: who it targets is not one of the forms (an area, within N feet, one creature) — e.g. Adult Gold Dragon: Weakening Breath; Air Elemental: Whirlwind (Recharge 4-6)
 - **25** · Forties · save (2014): print writes the area in a free-written lead, which no field holds — e.g. gm40 02 Sergeant Dunmore: Verbal Arrest; gm40 13 Emberspit Broodspider: Seargout Spray (1/Day)
-- **23** · Forties · multiattack (2014): not one of the forms ("makes N X attacks", "makes N attacks: N with its X and …") — e.g. gm40 02 Sergeant Dunmore: Multiattack; gm40 08 Whisperclaw: Multiattack
 - **20** · SRD 2024 · attack: damage in the free text the form has no field for — e.g. Animated Rug of Smothering: Smother; Bearded Devil: Infernal Glaive
 - **19** · SRD 2024 · multiattack: "replace one attack with" a row not on the sheet (or a spell named in it) — e.g. Adult Black Dragon: Multiattack; Adult Blue Dragon: Multiattack
 - **19** · SRD 2014 · attack: an alternative damage ("or N if …") — e.g. Azer: Warhammer; Drider: Longsword
 - **16** · SRD 2024 · multiattack: a part is not "N X attacks" for a row on the sheet — e.g. Barbed Devil: Multiattack; Bugbear Stalker: Multiattack
+- **13** · Forties · multiattack (2014): not one of the forms ("makes N X attacks", "makes N attacks: N with its X and …") — e.g. gm40 02 Sergeant Dunmore: Multiattack; gm40 08 Whisperclaw: Multiattack
 - **12** · SRD 2014 · multiattack (2014): a part is not "N with its X" for a row on the sheet — e.g. Behir: Multiattack; Centaur: Multiattack
 - **10** · SRD 2024 · attack: an alternative damage ("or N if …") — e.g. Chimera: Bite; Swarm of Crawling Claws: Swarm of Grasping Hands
 - **7** · Forties · save: who it targets is not one of the forms (an area, within N feet, one creature) — e.g. gm40 03 Yx'theral: Web Snare (Recharge 5-6); gm40 14 Mimic: Swallow
@@ -211,10 +211,11 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - **2** · SRD 2024 · multiattack: a choice names a row not on the sheet — e.g. Bandit Captain: Multiattack; Scout: Multiattack
 - **2** · SRD 2024 · use an attack: the attack it names is not on the sheet — e.g. Mummy Lord: Necrotic Strike; Tarrasque: Onslaught
 - **2** · Forties · save: damage on a failure the form has no field for — e.g. gm40 01 Old Marta: Named Warning; base 09 Stone Golem: Weeping Visage
+- **2** · Forties · multiattack (2014): "replace one attack with" a row not on the sheet — e.g. gm40 11 Mordraxis Fenn: Multiattack; base 15 Adult Red Dragon: Multiattack
 - **1** · SRD 2014 · use an attack: the attack it names is not on the sheet — e.g. Tarrasque: Attack
 - **1** · Forties · attack: an alternative damage ("or N if …") — e.g. base 29 Swarm of Funeral Bells: Toll
 
-### Differs (18)
+### Differs (26)
 
 - SRD 2024 · save · Adult Copper Dragon: Acid Breath (Recharge 5-6)
   - original: Dexterity Saving Throw: DC 18, each creature in an 60-foot-long, 5-foot-wide Line. Failure: 54 (12d8) Acid damage. Success: Half damage.
@@ -237,6 +238,12 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - Forties · multiattack · gm40 13 Emberspit Broodspider: Multiattack
   - original: The broodspider makes two Bite attacks.
   - written:  The broodspider makes two bite attacks.
+- Forties · multiattack · gm40 16 Gelatinous Cube: Multiattack
+  - original: The cube makes two Pseudopod attacks. It can replace one attack with a use of Bone Splinter.
+  - written:  The cube makes two pseudopod attacks. It can replace one attack with a use of Bone Splinter.
+- Forties · multiattack · gm40 20 Lady in the Reeds: Multiattack
+  - original: The lady makes two Strike attacks. It can replace one attack with a use of Luring Presence.
+  - written:  The lady makes two strike attacks. It can replace one attack with a use of Luring Presence.
 - Forties · multiattack · gm40 21 Gorrak Splitjaw: Multiattack
   - original: Gorrak makes two attacks, using Flail or Longbow or Free Bite in any combination. It can replace one attack with a use of Shield Bash.
   - written:  Gorrak makes two attacks, using Flail, Longbow, or Free Bite in any combination. It can replace one attack with a use of Shield Bash.
@@ -252,9 +259,18 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - Forties · multiattack · gm40 39 Sovereign Bog Toad: Multiattack
   - original: The bog toad makes two Bite attacks.
   - written:  The bog toad makes two bite attacks.
+- Forties · multiattack · base 02 Bog Hound: Multiattack
+  - original: The bog hound makes two Bite attacks. It can replace one attack with a use of Mire Slam.
+  - written:  The bog hound makes two bite attacks. It can replace one attack with a use of Mire Slam.
 - Forties · multiattack · base 03 Owlbear: Multiattack
   - original: The owlbear makes two Rend attacks.
   - written:  The owlbear makes two rend attacks.
+- Forties · multiattack · base 06 Scree Piler: Multiattack
+  - original: The piler makes two Avalanche attacks. It can replace one attack with a use of Grave Tide.
+  - written:  The piler makes two avalanche attacks. It can replace one attack with a use of Grave Tide.
+- Forties · multiattack · base 10 Drowned Antiphon: Multiattack
+  - original: The antiphon makes two Hymn attacks. It can replace one attack with a use of Drowning Verse.
+  - written:  The antiphon makes two hymn attacks. It can replace one attack with a use of Drowning Verse.
 - Forties · use-attack · base 11 Vampire: Deathless Strike
   - original: The vampire moves up to half its Speed, and it makes one Grave Strike attack.
   - written:  The vampire moves up to half its Speed, and it makes a grave strike attack.
@@ -267,6 +283,15 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - Forties · save · base 16 Brass Tyrant: Furnace Vent (Recharge 5-6)
   - original: Constitution Saving Throw: DC 19, each creature in a 60-foot Cone. Failure: 66 (12d10) Fire damage. Success: Half damage only.
   - written:  Constitution Saving Throw: DC 19, each creature in a 60-foot Cone. Failure: 66 (12d10) Fire damage. Success: Half damage.
+- Forties · multiattack · base 25 Oath-Iron Sentinel: Multiattack
+  - original: The oath-iron sentinel makes two Slam attacks. It can replace one attack with a use of Iron Shoulder.
+  - written:  The oath-iron sentinel makes two slam attacks. It can replace one attack with a use of Iron Shoulder.
+- Forties · multiattack · base 28 Ilvareth Dusksong: Multiattack
+  - original: Ilvareth makes four Arcane Burst attacks. It can replace one attack with a use of Dusksong Abduction.
+  - written:  Ilvareth makes four arcane burst attacks. It can replace one attack with a use of Dusksong Abduction.
 - Forties · multiattack · base 30 Vault-Slick Devourer: Multiattack
   - original: The devourer makes two Pseudopod attacks.
   - written:  The devourer makes two pseudopod attacks.
+- Forties · multiattack · base 39 Hired Hand: Multiattack
+  - original: The hired hand makes three Shortsword attacks. It can replace one attack with a use of Handaxe.
+  - written:  The hired hand makes three shortsword attacks. It can replace one attack with a handaxe attack.

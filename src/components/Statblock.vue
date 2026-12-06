@@ -230,6 +230,10 @@
                             > 0 ?
                             'Re-roll all actions' : 'Generate actions' }}</ParButton>
                     <li v-for="(action, index) in editedActions" :key="'action-' + index">
+                        <!-- THE MULTIATTACK (action forms, stage 1): its sentence with Edit when a form wrote it or the reader reads it -->
+                        <MultiattackRow v-if="maShown('Actions', index)" :state="ma.state" :text="action.description"
+                            @edit="openMa(false)" @remove="removeAction(index)" @hand-edit="maHand = true" />
+                        <template v-else>
                         <div class="entry-bar">
                             <input v-model="action.name" class="entry-name" />
                             <button class="entry-btn" :disabled="loadingActionIndices.has(index)"
@@ -256,6 +260,9 @@
                         <p v-if="rowTags('Actions', action).length" class="edit-tags" :data-testid="`row-tags-Actions-${index}`">
                             <template v-for="(t, ti) in rowTags('Actions', action)" :key="t.kind">{{ ti ? ' ' : '' }}<span class="edit-tag" :data-tag="t.kind">{{ tagText(t).text }}</span></template>
                         </p>
+                        <button v-if="index === ma.index" type="button" class="entry-btn" data-testid="ma-build" @click="openMa(ma.state === 'unread')">
+                            {{ ma.state === 'unread' ? 'Build with the form' : 'Back to the form' }}</button>
+                        </template>
                     </li>
                 </div>
                 <div v-if="loadingActions">
@@ -263,6 +270,7 @@
                 </div>
             </ul>
             <button class="add-button" v-if="isEditing && !loadingActions" @click="addAction">+ Add Action</button>
+            <button class="add-button" v-if="isEditing && !loadingActions && ma.state === 'none'" type="button" data-testid="ma-add" @click="openMa(true)">+ Add multiattack</button>
             <div>
                 <h3 v-if="editedLegendaryActions.length > 0 || isEditing">Legendary Actions</h3>
                 <!-- Official 2014 convention: 3 uses per round regardless of
@@ -377,13 +385,23 @@
                 Delete
             </CardFooterAction>
         </div>
+        <MultiattackDialog v-if="maOpen" :opened="maOpen" :sheet="maSheet" :initial="maInitial" :ask-inline="!editedMonster.inline"
+            :inline-prefill="maPrefill" :can-remove="ma.state !== 'none'" @save="onMaSave" @cancel="maOpen = false" @remove="onMaRemove" />
+        <ParConfirm :opened="!!maDrop" :title="maDrop ? `Remove ${maDrop.row.name}?` : ''" destructive confirm-label="Remove"
+            :message="maDrop ? (maDrop.info.empties ? 'The Multiattack uses only this attack, so the Multiattack is removed too.' : 'The Multiattack uses it. It will be taken out of the Multiattack, and the Multiattack\'s sentence written again.') : ''"
+            @confirm="onMaDropConfirm" @cancel="maDrop = null" />
     </div>
 </template>
 
 <script setup>
-import { ParButton, ParTooltip } from "@/parchment";
+import { ParButton, ParTooltip, ParConfirm } from "@/parchment";
+import { multiattackState, applyMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow } from "@/tools/statblock-generator/format-2024/multiattack-edit.mjs";
+import { inlineForPage } from "@/tools/statblock-generator/format-2024/row-fields.mjs";
 import { logger } from "@/util/logger.mjs";
-import { ref, computed, defineProps, onMounted, onBeforeUnmount, watch } from 'vue';
+import { ref, computed, defineProps, onMounted, onBeforeUnmount, watch, defineAsyncComponent } from 'vue';
+// the Multiattack form loads with edit mode, not with every tool that shows a card (action forms, stage 1)
+const MultiattackRow = defineAsyncComponent(() => import('@/tools/statblock-generator/components/MultiattackRow.vue'));
+const MultiattackDialog = defineAsyncComponent(() => import('@/tools/statblock-generator/components/MultiattackDialog.vue'));
 import CardFooterAction from './CardFooterAction.vue';
 import CRtoXP from '../data/cr-to-xp.json';
 
@@ -536,8 +554,56 @@ const removeAbility = (index) => {
 };
 
 const removeAction = (index) => {
+    const row = editedActions.value[index];
+    // a row the Multiattack uses asks first (section 6); the Multiattack itself goes without a question
+    const info = !isMultiattackRow(row) && pointersTo(legacyNow(), row);
+    if (info) { maDrop.value = { row, info }; return; }
     editedActions.value.splice(index, 1);
+    if (isMultiattackRow(row)) maHand.value = false;
 };
+
+// ---------------------------------------------------------------- the Multiattack (action forms, stage 1)
+const maHand = ref(false); // a row read from the text, edited by hand instead
+const maOpen = ref(false);
+const maSheet = ref(null);
+const maInitial = ref(null);
+const maDrop = ref(null); // the row waiting on "Remove it from the Multiattack too?"
+const ma = computed(() => (isEditing.value ? multiattackState(legacyNow()) : { state: 'none', index: -1 }));
+const maShown = (group, i) => group === 'Actions' && i === ma.value.index && (ma.value.state === 'fields' || (ma.value.state === 'read' && !maHand.value));
+const maPrefill = computed(() => inlineForPage(legacyNow()));
+// the edit state as one sheet: its row lists are the card's own arrays, so a change made through it lands in them;
+// the sheet-level keys it gives (the next row id, the name in sentences) are copied back
+const keepSheetKeys = (w) => { editedMonster.value.row_seq = w.row_seq; if (w.inline) editedMonster.value.inline = w.inline; };
+function openMa(empty) {
+    maSheet.value = JSON.parse(JSON.stringify(legacyNow()));
+    maInitial.value = empty ? null : (ma.value.fields ?? null);
+    maOpen.value = true;
+}
+function onMaSave({ fields, inline }) {
+    const w = legacyNow();
+    applyMultiattack(w, fields, { inline });
+    keepSheetKeys(w);
+    maHand.value = false;
+    maOpen.value = false;
+}
+function onMaRemove() {
+    removeMultiattack(legacyNow());
+    maHand.value = false;
+    maOpen.value = false;
+}
+function onMaDropConfirm() {
+    const { row } = maDrop.value;
+    const w = legacyNow();
+    dropPointer(w, row);
+    keepSheetKeys(w);
+    const i = editedActions.value.indexOf(row); // by the row, not its place: removing the Multiattack moves the rows after it
+    if (i >= 0) editedActions.value.splice(i, 1);
+    maDrop.value = null;
+}
+// a rename keeps the sentence true: a Multiattack with fields is written again (its price does not change)
+watch(() => (isEditing.value ? editedActions.value.map((e) => e.name).join('\u0000') : null), (now, was) => {
+    if (now != null && was != null && now !== was && ma.value.state === 'fields') refreshSentences(legacyNow());
+});
 
 const removeLegendaryAction = (index) => {
     editedLegendaryActions.value.splice(index, 1);
@@ -647,9 +713,11 @@ watch(() => editedAttributes.value.map((x) => x.base).join(','), () => {
 // the sheet bar's Edit calls this (Release 1, Part C); the card keeps its own edit state
 const enterEditMode = () => {
     // the rows are copied, so a working field (or a cancelled edit) never touches the saved monster's own rows
-    editedAbilities.value = editedAbilities.value.map((e) => ({ ...e }));
-    editedActions.value = editedActions.value.map((e) => ({ ...e }));
-    editedLegendaryActions.value = editedLegendaryActions.value.map((e) => ({ ...e }));
+    // a deep copy (stage 1): a row's fields are objects, and a shallow copy would let an edit reach the saved sheet
+    editedAbilities.value = editedAbilities.value.map((e) => JSON.parse(JSON.stringify(e)));
+    editedActions.value = editedActions.value.map((e) => JSON.parse(JSON.stringify(e)));
+    editedLegendaryActions.value = editedLegendaryActions.value.map((e) => JSON.parse(JSON.stringify(e)));
+    maHand.value = false;
     linkAttackRows();
     crMemo = {};
     editSnapshot = editSig();
@@ -716,6 +784,8 @@ const saveChanges = () => {
 
 const cancelChanges = () => {
     isEditing.value = false;
+    maOpen.value = false;
+    maDrop.value = null;
     loadFrom(props.monster);
 };
 async function generateLegendaryActions() {

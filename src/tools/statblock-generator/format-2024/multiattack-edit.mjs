@@ -1,0 +1,122 @@
+/**
+ * THE MULTIATTACK IN EDIT MODE (action forms, stage 1: plans/HANDOFF-action-forms-stage-1-2026-12-04.md).
+ *
+ * Plain functions both cards call on their edit copy, in either page shape: the 2024 sheet (`sections`) or the 2014
+ * page sheet (`actions[]` with `description`). The form component (`MultiattackForm.vue`) and the cards hold no rules
+ * of their own; they call these.
+ *
+ * Ids are given only when the GM saves a form (`applyMultiattack`): entering and leaving edit mode without one writes
+ * none. Reading for display works on a copy.
+ */
+import { ensureRowIds, readRow, rowContext, inlineForPage, writeFieldRows, bareName, rowsOfSheet } from './row-fields.mjs';
+import { attackRowsOf } from '../reskin/damage-read.mjs';
+import { fromLegacyModel } from './generate.mjs';
+
+const clone = (x) => JSON.parse(JSON.stringify(x));
+export const isMultiattackRow = (r) => /^Multiattack$/i.test(bareName(r?.name));
+export const editionOfSheet = (sheet) => (sheet?.sections ? '2024' : '2014');
+/** a sheet's Actions list, in either page shape (made empty when it has none) */
+export const actionsOf = (sheet) => (sheet.sections ? (sheet.sections.Actions ??= []) : (sheet.actions ??= []));
+const textOf = (r) => String(r?.text ?? r?.description ?? '');
+const pageCtx = (sheet, inline) => rowContext(sheet, { edition: editionOfSheet(sheet), inline: inline ?? inlineForPage(sheet) });
+
+/**
+ * WHAT THE MULTIATTACK ROW IS (section 3 of the order), read on a copy:
+ *   none   — the sheet has no Multiattack;
+ *   fields — it carries fields (a form wrote it);
+ *   read   — no fields, but its sentence is one the reader reads: `fields` holds what it found;
+ *   unread — no fields, and the reader does not read it (`reason`).
+ * `ids` are the copy's: they are the ids `applyMultiattack` gives the real sheet, which has the same rows.
+ */
+export function multiattackState(sheet) {
+  const copy = clone(sheet);
+  ensureRowIds(copy);
+  const rows = actionsOf(copy);
+  const index = rows.findIndex(isMultiattackRow);
+  if (index < 0) return { state: 'none', index: -1 };
+  const row = rows[index];
+  if (row.fields?.kind === 'multiattack') return { state: 'fields', index, fields: row.fields, text: textOf(row) };
+  const res = readRow({ ...row, text: textOf(row) }, 'Actions', pageCtx(copy));
+  if (res?.fields) return { state: 'read', index, fields: res.fields, text: textOf(row) };
+  return { state: 'unread', index, reason: res?.unread ?? null, text: textOf(row) };
+}
+
+/** the attack rows a line can use, with their damage: the Actions section's attack rows */
+export function attackChoices(sheet) {
+  const copy = clone(sheet);
+  ensureRowIds(copy);
+  const model = copy.sections ? copy : fromLegacyModel(copy);
+  return attackRowsOf(model).filter((r) => r.sec === 'Actions' && r.e.id).map((r) => ({ id: r.e.id, name: bareName(r.e.name), avg: Math.round(r.avg) }));
+}
+/** the other Actions rows "replace one attack with" and "also uses" can name */
+export function otherActionChoices(sheet) {
+  const copy = clone(sheet);
+  ensureRowIds(copy);
+  return actionsOf(copy).filter((r) => !isMultiattackRow(r) && r.id && String(r.name ?? '').trim()).map((r) => ({ id: r.id, name: bareName(r.name) }));
+}
+
+/**
+ * Saves a form onto the sheet: ids, the Multiattack's fields (a new row at the top of Actions when there is none), the
+ * monster's name in sentences when the GM gave one, and every field row's sentence. Mutates and returns the row.
+ */
+export function applyMultiattack(sheet, fields, { inline = null } = {}) {
+  if (inline) sheet.inline = inline;
+  const rows = actionsOf(sheet);
+  let row = rows.find(isMultiattackRow);
+  if (!row) { row = sheet.sections ? { name: 'Multiattack', text: '' } : { name: 'Multiattack', description: '' }; rows.unshift(row); }
+  ensureRowIds(sheet);
+  row.fields = clone(fields);
+  delete row.ability;
+  writeFieldRows(sheet, editionOfSheet(sheet), inlineForPage(sheet));
+  return row;
+}
+
+/** the sentence a draft would print, without touching the sheet */
+export function previewMultiattack(sheet, fields, { inline = null } = {}) {
+  const copy = clone(sheet);
+  const row = applyMultiattack(copy, fields, { inline });
+  return { text: textOf(row), sheet: copy };
+}
+
+export function removeMultiattack(sheet) {
+  const rows = actionsOf(sheet);
+  const i = rows.findIndex(isMultiattackRow);
+  if (i >= 0) rows.splice(i, 1);
+}
+
+/** after a rename: every row with fields is written again (its price does not change) */
+export const refreshSentences = (sheet) => writeFieldRows(sheet, editionOfSheet(sheet), inlineForPage(sheet));
+
+/**
+ * WHAT REMOVING A ROW WOULD DO TO THE MULTIATTACK (section 6): null when the Multiattack does not point at it; else
+ * { multiattack: its name, empties: true when the routine would be left with no lines }.
+ */
+export function pointersTo(sheet, row) {
+  if (!row?.id) return null;
+  const multi = actionsOf(sheet).find(isMultiattackRow);
+  const f = multi?.fields;
+  if (f?.kind !== 'multiattack') return null;
+  const inLines = (f.lines ?? []).some((l) => l.rows.includes(row.id));
+  if (!inLines && f.replace !== row.id && f.also !== row.id) return null;
+  const left = (f.lines ?? []).map((l) => l.rows.filter((id) => id !== row.id)).filter((rs) => rs.length);
+  return { multiattack: multi.name, empties: !left.length };
+}
+
+/**
+ * Takes a row out of the Multiattack before the row is removed: its lines lose it (an emptied line is dropped), and a
+ * replace or "also uses" naming it is cleared. A routine left with no lines is removed. Returns 'removed' | 'kept'.
+ */
+export function dropPointer(sheet, row) {
+  const multi = actionsOf(sheet).find(isMultiattackRow);
+  const f = multi?.fields;
+  if (!row?.id || f?.kind !== 'multiattack') return 'kept';
+  f.lines = (f.lines ?? []).map((l) => ({ ...l, rows: l.rows.filter((id) => id !== row.id) })).filter((l) => l.rows.length);
+  if (f.replace === row.id) f.replace = null;
+  if (f.also === row.id) f.also = null;
+  if (!f.lines.length) { removeMultiattack(sheet); return 'removed'; }
+  refreshSentences(sheet);
+  return 'kept';
+}
+
+/** every row of the sheet, for a card that needs to find one by object */
+export const allRowsOf = rowsOfSheet;

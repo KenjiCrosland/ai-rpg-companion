@@ -1,5 +1,5 @@
 /**
- * ACTION ROWS AS FIELDS (action forms, stage 0: plans/HANDOFF-action-forms-stage-0-2026-12-04.md; the proposal is
+ * ACTION ROWS AS FIELDS (action forms, stage 0: scripts/smoke-evidence/HANDOFF-action-forms-stage-0-report-2026-12-04.md; the proposal is
  * plans/PROPOSAL-action-forms-2026-12-03.md).
  *
  * The fields are the truth; the sentence is written from them. This module holds:
@@ -87,10 +87,25 @@ export function inlineOf(sheet) {
 }
 
 /**
- * Everything a row is read and written against. `edition` is the sheet's: a sheet with `sections` that came from
- * `fromLegacyModel` passes '2014' explicitly.
+ * THE PAGE'S NAME FOR THE MONSTER IN A SENTENCE (stage 1, the owner's ruling of 4 December: a saved sheet is never named
+ * by a word list). The sheet's own `inline`; else the subject of its Multiattack, read only from the Multiattack's own
+ * fixed forms ("<subject> makes …", 2014's "<subject> can use its …"); else "the creature". The page asks the GM to
+ * confirm it; `inlineOf` above is for the published-monster measurement and the page never reaches it.
  */
-export function rowContext(sheet, { edition = null } = {}) {
+export function inlineForPage(sheet) {
+  if (sheet?.inline) return String(sheet.inline);
+  const multi = rowsOfSheet(sheet).find((r) => /^Multiattack$/i.test(bareName(r.name)));
+  const m = /^(.+?) (?:makes|can use its) /.exec(String(multi?.text ?? multi?.description ?? '').trim());
+  if (!m || m[1].split(' ').length > 5) return 'the creature';
+  return /^The /.test(m[1]) ? `the${m[1].slice(3)}` : m[1];
+}
+
+/**
+ * Everything a row is read and written against. `edition` is the sheet's: a sheet with `sections` that came from
+ * `fromLegacyModel` passes '2014' explicitly. `inline`, when given, is the monster's name in a sentence and nothing
+ * is inferred; the page always gives it (`inlineForPage`).
+ */
+export function rowContext(sheet, { edition = null, inline = null } = {}) {
   const ed = edition ?? (sheet?.format === '2014' ? '2014' : sheet?.sections ? '2024' : '2014');
   const rows = rowsOfSheet(sheet);
   const byName = new Map();
@@ -104,7 +119,7 @@ export function rowContext(sheet, { edition = null } = {}) {
   try {
     abilities = inferAbilities({ rows: atkRows.map((r) => ({ id: r.id, text: textOf(r), recorded: r.ability ?? r.fields?.ability ?? null })), scores: num.stats ?? {}, pb: num.pb, hasSpellcasting: rows.some((r) => /^Spellcasting/i.test(r.name ?? '')) });
   } catch { abilities = new Map(); }
-  return { ...num, edition: ed, inline: inlineOf(sheet), byName, byId, abilityOf: (r) => abilities.get(r.id)?.ability ?? null };
+  return { ...num, edition: ed, inline: inline ?? inlineOf(sheet), byName, byId, abilityOf: (r) => abilities.get(r.id)?.ability ?? null };
 }
 
 // ---------------------------------------------------------------- damage, both ways
@@ -392,8 +407,19 @@ function readMultiattack(text, row, ctx) {
   const subj = esc(cap(ctx.inline));
   let t = text.trim(); const fields = { kind: 'multiattack', lines: [], replace: null, also: null };
   if (ctx.edition === '2014') {
+    // the tail the 2014 writer writes after the routine (the same sentence 2024 uses)
+    let rm = /\s+It can replace one attack with (?:a use of ([^.]+)|an? ([^.]+?) attack)\.$/.exec(t);
+    if (rm) { const r = rowByWord(rm[1] ?? rm[2], ctx); if (!r) return { unread: 'multiattack (2014): "replace one attack with" a row not on the sheet' }; fields.replace = r.id; t = t.slice(0, rm.index); }
     let m = new RegExp(`^${subj} can use its ([^.]+)\\. It then makes `).exec(t);
     if (m) { const r = rowByWord(m[1], ctx); if (!r) return { unread: 'multiattack (2014): the row it uses is not on the sheet' }; fields.also = r.id; t = `${cap(ctx.inline)} makes ${t.slice(m[0].length)}`; }
+    // a choice, as the 2014 writer writes it: "makes two attacks with its handaxe or rend in any combination."
+    m = new RegExp(`^${subj} makes (\\w+) attacks with its (.+) in any combination\\.$`).exec(t);
+    if (m) {
+      const rows = m[2].split(/, or |, | or /).map((n) => rowByWord(n, ctx));
+      if (WORD_NUMBER[m[1]] == null || rows.some((r) => !r)) return { unread: 'multiattack (2014): a choice names a row not on the sheet' };
+      fields.lines.push({ count: WORD_NUMBER[m[1]], rows: rows.map((r) => r.id) });
+      return { fields };
+    }
     m = new RegExp(`^${subj} makes (\\w+) attacks: (.+)\\.$`).exec(t);
     if (m) {
       const parts = m[2].split(/, and |, | and /);
@@ -447,7 +473,7 @@ function writeMultiattack(f, ctx) {
   const names = (l) => l.rows.map((id) => nameOfId(id, ctx));
   if (ctx.edition === '2014') {
     const lead = f.also ? `${subj} can use its ${nameOfId(f.also, ctx)}. It then makes` : `${subj} makes`;
-    if (f.lines.length === 1 && f.lines[0].rows.length === 1) return `${lead} ${word(f.lines[0].count)} ${names(f.lines[0])[0].toLowerCase()} attacks.`;
+    if (f.lines.length === 1 && f.lines[0].rows.length === 1) return `${lead} ${word(f.lines[0].count)} ${names(f.lines[0])[0].toLowerCase()} attacks.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
     // a choice: 2014 print has no fixed idiom for it; this names every attack the line allows
     if (f.lines.length === 1) return `${lead} ${word(f.lines[0].count)} attacks with its ${listOr(names(f.lines[0]).map((w) => w.toLowerCase()))} in any combination.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
     const total = f.lines.reduce((a, l) => a + l.count, 0);
@@ -530,6 +556,22 @@ export function writeRow(row, ctx) {
   if (row.trigger) s = `*Trigger:* ${row.trigger} *Response:* ${s}`;
   if (row.once) s = `${s} ${cap(ctx.inline)} can't take this action again until the start of its next turn.`;
   return s;
+}
+
+/**
+ * EVERY ROW WITH FIELDS GETS THE WRITER'S SENTENCE for `edition` (stage 1, 4 December): after a model rewrote the
+ * sheet's text (the edition conversion), and after a rename. A row with fields never keeps a sentence a model wrote.
+ * Works on either page shape; `inline` as `rowContext` takes it (the page passes `inlineForPage`).
+ */
+export function writeFieldRows(sheet, edition, inline) {
+  const ctx = rowContext(sheet, { edition, inline: inline ?? inlineForPage(sheet) });
+  for (const r of rowsOfSheet(sheet)) {
+    if (!r.fields) continue;
+    const t = writeRow(r, ctx);
+    if (t == null) continue;
+    if ('description' in r && !('text' in r)) r.description = t; else r.text = t;
+  }
+  return sheet;
 }
 
 /**

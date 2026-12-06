@@ -167,7 +167,11 @@
               </template>
               <p v-else class="sb24-edit__actions-stat sb24-edit__fieldline--neutral">Attack bonus, save DC and damage: not enough info yet</p>
             </div>
-            <div v-for="(entry, i) in edited.sections[section.name]" :key="i" class="sb24-edit__entry">
+            <template v-for="(entry, i) in edited.sections[section.name]" :key="i">
+            <!-- THE MULTIATTACK (action forms, stage 1): its sentence with Edit when a form wrote it or the reader reads it -->
+            <MultiattackRow v-if="maShown(section.name, i)" :state="ma.state" :text="entry.text"
+              @edit="openMa(false)" @remove="removeEntry(section.name, i)" @hand-edit="maHand = true" />
+            <div v-else class="sb24-edit__entry">
               <div class="sb24-edit__entry-bar">
                 <input v-model="entry.name" class="sb24-edit__input sb24-edit__input--entry-name" />
                 <button class="sb24-edit__btn" :disabled="rerollingKeys.has(`${section.name}:${i}`)"
@@ -195,8 +199,12 @@
               <p v-if="rowTags(section.name, entry).length" class="sb24-edit__tags" :data-testid="`row-tags-${section.name}-${i}`">
                 <template v-for="(t, ti) in rowTags(section.name, entry)" :key="t.kind">{{ ti ? ' ' : '' }}<span class="sb24-edit__tag" :data-tag="t.kind">{{ tagText(t).text }}</span></template>
               </p>
+              <button v-if="section.name === 'Actions' && i === ma.index" type="button" class="sb24-edit__btn" data-testid="ma-build" @click="openMa(ma.state === 'unread')">
+                {{ ma.state === 'unread' ? 'Build with the form' : 'Back to the form' }}</button>
             </div>
+            </template>
             <button class="sb24-edit__btn sb24-edit__add" @click="addEntry(section.name)">+ Add to {{ section.name }}</button>
+            <button v-if="section.name === 'Actions' && ma.state === 'none'" type="button" class="sb24-edit__btn sb24-edit__add" data-testid="ma-add" @click="openMa(true)">+ Add multiattack</button>
           </template>
         </section>
       </div>
@@ -239,11 +247,16 @@
       </div>
       </div>
     </template>
+    <MultiattackDialog v-if="maOpen" :opened="maOpen" :sheet="maSheet" :initial="maInitial" :ask-inline="!edited?.inline"
+      :inline-prefill="maPrefill" :can-remove="ma.state !== 'none'" @save="onMaSave" @cancel="maOpen = false" @remove="onMaRemove" />
+    <ParConfirm :opened="!!maDrop" :title="maDrop ? `Remove ${maDrop.row.name}?` : ''" destructive confirm-label="Remove"
+      :message="maDrop ? (maDrop.info.empties ? 'The Multiattack uses only this attack, so the Multiattack is removed too.' : 'The Multiattack uses it. It will be taken out of the Multiattack, and the Multiattack\'s sentence written again.') : ''"
+      @confirm="onMaDropConfirm" @cancel="maDrop = null" />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue';
 import CardFooterAction from './CardFooterAction.vue';
 import Statblock2024Skeleton from './skeletons/Statblock2024Skeleton.vue';
 import { logger } from '@/util/logger.mjs';
@@ -253,7 +266,12 @@ import { rerollEntry, rerollSection } from '@/tools/statblock-generator/format-2
 import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
 import { changeCr2024, CR_KEYS, xpAt, crKeyOf } from '@/tools/statblock-generator/format-2024/cr-change.mjs';
 import { hpFixes, inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES, FLOOR, holdFloor, blockSignKeys } from '@/tools/statblock-generator/format-2024/edit-help.mjs';
-import { ParTooltip } from '@/parchment';
+import { ParTooltip, ParConfirm } from '@/parchment';
+import { multiattackState, applyMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow } from '@/tools/statblock-generator/format-2024/multiattack-edit.mjs';
+import { inlineForPage } from '@/tools/statblock-generator/format-2024/row-fields.mjs';
+// the Multiattack form loads with edit mode, not with every tool that shows a card (action forms, stage 1)
+const MultiattackRow = defineAsyncComponent(() => import('@/tools/statblock-generator/components/MultiattackRow.vue'));
+const MultiattackDialog = defineAsyncComponent(() => import('@/tools/statblock-generator/components/MultiattackDialog.vue'));
 import { show, isOut, toneOf, fieldLine, tagText, tagsAt, SPELLS_NOT_COUNTED, damageSum } from '@/tools/statblock-generator/components/balance-words.mjs';
 
 // A ROW NAME THAT ENDS IN ITS OWN PUNCTUATION TAKES NO FULL STOP (forty #4, #33).
@@ -384,6 +402,7 @@ function startEdit() {
   ));
   linkAttackRows(edited.value);
   crMemo = {};
+  maHand.value = false;
   editSnapshot = editSig(edited.value);
   isEditing.value = true;
 }
@@ -413,6 +432,8 @@ function onCrChange(key) {
 function cancelEdit() {
   isEditing.value = false;
   edited.value = null;
+  maOpen.value = false;
+  maDrop.value = null;
 }
 
 // THE NUMBERS SAVE DERIVES FROM THE SCORES (saves, initiative), in one place: Save writes them, and the live check reads
@@ -529,8 +550,50 @@ function addEntry(section) {
 }
 
 function removeEntry(section, index) {
+  const row = edited.value.sections[section][index];
+  // a row the Multiattack uses asks first (section 6); the Multiattack itself goes without a question
+  const info = !isMultiattackRow(row) && pointersTo(edited.value, row);
+  if (info) { maDrop.value = { section, row, info }; return; }
   edited.value.sections[section].splice(index, 1);
+  if (isMultiattackRow(row)) maHand.value = false;
 }
+
+// ---------------------------------------------------------------- the Multiattack (action forms, stage 1)
+const maHand = ref(false); // a row read from the text, edited by hand instead
+const maOpen = ref(false);
+const maSheet = ref(null);
+const maInitial = ref(null);
+const maDrop = ref(null); // the row waiting on "Remove it from the Multiattack too?"
+const ma = computed(() => (isEditing.value && edited.value ? multiattackState(edited.value) : { state: 'none', index: -1 }));
+const maShown = (section, i) => section === 'Actions' && i === ma.value.index && (ma.value.state === 'fields' || (ma.value.state === 'read' && !maHand.value));
+const maPrefill = computed(() => (edited.value ? inlineForPage(edited.value) : 'the creature'));
+function openMa(empty) {
+  maSheet.value = liveSheet();
+  maInitial.value = empty ? null : (ma.value.fields ?? null);
+  maOpen.value = true;
+}
+function onMaSave({ fields, inline }) {
+  applyMultiattack(edited.value, fields, { inline });
+  maHand.value = false;
+  maOpen.value = false;
+}
+function onMaRemove() {
+  removeMultiattack(edited.value);
+  maHand.value = false;
+  maOpen.value = false;
+}
+function onMaDropConfirm() {
+  const { section, row } = maDrop.value;
+  dropPointer(edited.value, row);
+  const list = edited.value.sections[section];
+  const i = list.indexOf(row); // by the row, not its place: removing the Multiattack moves the rows after it
+  if (i >= 0) list.splice(i, 1);
+  maDrop.value = null;
+}
+// a rename keeps the sentence true: a Multiattack with fields is written again (its price does not change)
+watch(() => (isEditing.value && edited.value ? (edited.value.sections.Actions ?? []).map((e) => e.name).join('\u0000') : null), (now, was) => {
+  if (now != null && was != null && now !== was && ma.value.state === 'fields') refreshSentences(edited.value);
+});
 
 async function rerollEntryAt(section, index) {
   if (!props.premium) {

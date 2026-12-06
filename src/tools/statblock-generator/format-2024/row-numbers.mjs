@@ -1,5 +1,5 @@
 /**
- * A ROW'S NUMBERS FROM ITS FIELDS (action forms, stage 0: plans/HANDOFF-action-forms-stage-0-2026-12-04.md).
+ * A ROW'S NUMBERS FROM ITS FIELDS (action forms, stage 0: scripts/smoke-evidence/HANDOFF-action-forms-stage-0-report-2026-12-04.md).
  *
  * The fields are the truth; the sentence is written from them (`row-fields.mjs`). Every number a row with fields
  * prints, and every number the balance check reads from it, comes from here: one place, so the card and the check
@@ -14,7 +14,9 @@ export const modOf = (score) => Math.floor((Number(score) - 10) / 2);
 
 /** what the numbers of a row depend on: the sheet's scores and proficiency bonus */
 export function numbersContext(sheet) {
-  const stats = sheet?.stats ?? (sheet?.str != null ? { STR: sheet.str, DEX: sheet.dex, CON: sheet.con, INT: sheet.int, WIS: sheet.wis, CHA: sheet.cha } : {});
+  // a 2024 sheet's `stats`; the SRD 2014 record's `str`…`cha`; the 2014 page sheet's `attributes` ("STR 16 (+3), …")
+  const fromAttributes = () => Object.fromEntries([...String(sheet?.attributes ?? '').matchAll(/\b(STR|DEX|CON|INT|WIS|CHA)\s+(\d+)/g)].map((m) => [m[1], Number(m[2])]));
+  const stats = sheet?.stats ?? (sheet?.str != null ? { STR: sheet.str, DEX: sheet.dex, CON: sheet.con, INT: sheet.int, WIS: sheet.wis, CHA: sheet.cha } : fromAttributes());
   const pb = Number(sheet?.pb ?? String(sheet?.proficiency_bonus ?? '').replace(/[^\d-]/g, '')) || pbForCr(sheet?.cr ?? sheet?.challenge_rating);
   return { stats, pb };
 }

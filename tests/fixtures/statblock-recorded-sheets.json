@@ -1446,5 +1446,357 @@
    "monsterName": "Madame Zolga",
    "caster": false
   }
+ },
+ "pitfiend": {
+  "pinned_from": "baseline-2026-11-25/17-pit-fiend.json as committed at 4f7239fa",
+  "sheet": {
+   "name": "Pit Fiend",
+   "inline": "the pit fiend",
+   "format": "2024",
+   "cr": 20,
+   "cr_str": "20",
+   "xp": 25000,
+   "challenge_rating": "20 (XP 25,000; PB +6)",
+   "type": "Fiend",
+   "size": "Large",
+   "alignment": "Lawful Evil",
+   "ac": 21,
+   "hp": 337,
+   "hp_formula": "27d10 + 189",
+   "pb": 6,
+   "speed": "30 ft., Fly 60 ft. (hover)",
+   "stats": {
+    "STR": 26,
+    "DEX": 14,
+    "CON": 24,
+    "INT": 22,
+    "WIS": 18,
+    "CHA": 24
+   },
+   "saves": {
+    "STR": 8,
+    "DEX": 8,
+    "CON": 7,
+    "INT": 6,
+    "WIS": 10,
+    "CHA": 7
+   },
+   "skills": "Perception +10, Persuasion +19",
+   "senses": "darkvision 120 ft.; Passive Perception 20",
+   "languages": "Infernal; telepathy 120 ft.",
+   "initiative_bonus": 2,
+   "initiative_score": 12,
+   "sections": {
+    "Traits": [
+     {
+      "name": "Gathered Oaths",
+      "text": "When a creature within 10 feet of the pit fiend drops to 0 Hit Points, the pit fiend gains 13 (3d8) Temporary Hit Points as the dying oath is folded into its chain.",
+      "authored": true,
+      "clause": "collects the oaths of dying knights",
+      "conditionRelation": "none",
+      "repairWrote": true,
+      "clauseId": "cl_1m4bjkz"
+     },
+     {
+      "name": "Ashen Retribution",
+      "text": "When a creature within 10 feet hits the pit fiend with a melee attack, the attacker takes 13 (3d8) Fire damage as the abyssal ash flares against it.",
+      "authored": true,
+      "clause": "The pit fiend's body is a furnace of abyssal ash, smoldering with heat that gnaws at those who strike it. Whenever a cre",
+      "conditionRelation": "none",
+      "authoredSeat": true,
+      "freeRow": true,
+      "expresses": null,
+      "clauseId": "cl_1m4bjkz",
+      "bound": false,
+      "boundKeys": [],
+      "creditWithdrawn": [
+       "collects the oaths of dying knights"
+      ]
+     },
+     {
+      "name": "Legendary Resistance (3/Day)",
+      "text": "If the pit fiend fails a saving throw, it can choose to succeed instead.",
+      "gate": "3/Day"
+     },
+     {
+      "name": "Diabolical Restoration",
+      "text": "If the pit fiend dies outside the Nine Hells, its body disappears in sulfurous smoke, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Nine Hells.",
+      "rules": true,
+      "print": true
+     },
+     {
+      "name": "Fear Aura",
+      "text": "The pit fiend emanates an aura in a 20-foot Emanation while it doesn't have the Incapacitated condition. *Wisdom Saving Throw*: DC 21, any enemy that starts its turn in the aura. *Failure:*  The target has the Frightened condition until the start of its next turn. *Success:*  The target is immune to this pit fiend's aura for 24 hours.",
+      "rules": true,
+      "print": true
+     },
+     {
+      "name": "Magic Resistance",
+      "text": "The pit fiend has Advantage on saving throws against spells and other magical effects.",
+      "rules": true,
+      "print": true
+     }
+    ],
+    "Actions": [
+     {
+      "name": "Multiattack",
+      "text": "The pit fiend makes one Bite attack, two Devilish Claw attacks, and one Fiery Mace attack. It can replace one attack with a use of Oathburn."
+     },
+     {
+      "name": "Bite",
+      "text": "*Melee Attack Roll:* +14, reach 10 ft. 18 (3d6 + 8) Piercing damage. If the target is a creature, it must make the following saving throw. *Constitution Saving Throw*: DC 21. *Failure:*  The target has the Poisoned condition. While Poisoned, the target can't regain Hit Points and takes 21 (6d6) Poison damage at the start of each of its turns, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.",
+      "weapon": null,
+      "weldedRiders": [],
+      "print": true,
+      "printNamed": true,
+      "attacksPerRound": 1
+     },
+     {
+      "name": "Fiery Mace",
+      "text": "*Melee Attack Roll:* +14, reach 10 ft. 22 (4d6 + 8) Force damage plus 21 (6d6) Fire damage.",
+      "weapon": "mace",
+      "print": true,
+      "attacksPerRound": 1
+     },
+     {
+      "name": "Devilish Claw",
+      "text": "*Melee Attack Roll:* +14, reach 10 ft. 26 (4d8 + 8) Necrotic damage.",
+      "weapon": null,
+      "print": true,
+      "attacksPerRound": 1
+     },
+     {
+      "name": "Oathburn",
+      "text": "*Charisma Saving Throw:* DC 21, one creature within 60 feet. *Failure:* 24 (7d6) Fire damage, and the target is cursed. While cursed, the target can't regain Hit Points.",
+      "library": true,
+      "template": "curse-debt",
+      "boundKeys": [
+       "oath",
+       "curse"
+      ],
+      "gmQuote": "who collects the oaths of dying knights",
+      "ideaEffect": "condition",
+      "replacementClause": true,
+      "clause": "collects the oaths of dying knights",
+      "clauseBy": "receipt",
+      "clauseId": "cl_1m4bjkz"
+     },
+     {
+      "name": "Hellfire Spellcasting (Recharge 4-6)",
+      "text": "The pit fiend casts *Fireball* (level 5 version) twice, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21). It can replace one *Fireball* with *Hold Monster* (level 7 version) or *Wall of Fire*.",
+      "rules": true,
+      "print": true
+     }
+    ]
+   },
+   "lore": "Forged in the ash-pits beneath a battlefield that never stopped burning, it descends to the dying line to buy last breaths with promised glory, and every oath it collects becomes another link in the chain of lesser devils it commands.",
+   "inline_kind": "kind",
+   "inline_overridden": "kind",
+   "generation": {
+    "path": "reskin",
+    "hold_shape": "none",
+    "pipeline": {
+     "path": "twist",
+     "print_body": "Pit Fiend",
+     "relation": "is",
+     "class": null,
+     "species": null,
+     "by": "code"
+    },
+    "donor": "defender-17",
+    "archetype": "defender",
+    "holds": false,
+    "creatureOnly": false,
+    "unplaced": [],
+    "userConcept": "Pit Fiend — who collects the oaths of dying knights",
+    "clauses": [
+     {
+      "id": "cl_5q4z8n",
+      "text": "Pit Fiend —",
+      "kind": "descriptive",
+      "head": true
+     },
+     {
+      "id": "cl_1m4bjkz",
+      "text": "collects the oaths of dying knights",
+      "kind": "mechanical",
+      "askShape": "condition",
+      "askMechanic": "curse",
+      "askMechanicWhy": "collects the oaths"
+     }
+    ],
+    "invented": true,
+    "free_rows": 1,
+    "free_row_templates": [
+     "unknown"
+    ],
+    "print_changes": {
+     "kept": [],
+     "refused": []
+    },
+    "decoration_rows": 0,
+    "expressed_rows": 1,
+    "audit_dismissed_on_print": [],
+    "signature_rows": 1,
+    "seed_rows": 0,
+    "sorted": {
+     "on_sheet": [],
+     "not_a_row": [],
+     "handed": [
+      "collects the oaths of dying knights"
+     ],
+     "not_reached": [],
+     "reopened": [
+      "collects the oaths of dying knights"
+     ]
+    },
+    "credit_check": [
+     {
+      "request": "collects the oaths of dying knights",
+      "verdict": "no",
+      "missing": "nothing collects oaths from dying knights; Oathchain and Oathmark are only names, and nothing interacts with oaths or dying or knightly creatures",
+      "rows": [
+       "Ashen Retribution"
+      ]
+     }
+    ],
+    "signature": "library",
+    "ledger": [
+     {
+      "clause": "Pit Fiend —",
+      "status": "header"
+     },
+     {
+      "clause": "collects the oaths of dying knights",
+      "status": "answered",
+      "asked": {
+       "when": null,
+       "often": null,
+       "mechanic": "curse"
+      },
+      "row": "Gathered Oaths",
+      "boundBy": "anchor"
+     }
+    ],
+    "not_statted": []
+   },
+   "archetype": "defender",
+   "archetype_source": "auto",
+   "immunities": "Fire, Poison; Poisoned",
+   "resistances": "Cold",
+   "lint_findings": [],
+   "monsterDescription": "who collects the oaths of dying knights",
+   "selectedChallengeRating": "20",
+   "monsterName": "Pit Fiend",
+   "caster": false
+  }
+ },
+ "golddragon": {
+  "pinned_from": "baseline-2026-11-25/19-ancient-gold-dragon.json as committed at 4f7239fa",
+  "sheet": {
+   "name": "Ancient Gold Dragon",
+   "format": "2014",
+   "type_and_alignment": "Gargantuan dragon, lawful good",
+   "attributes": "STR 30, DEX 14, CON 29, INT 18, WIS 17, CHA 28",
+   "armor_class": "22 (Natural Armor)",
+   "hit_points": "546 (28d20 + 252)",
+   "speed": "40 ft., fly 80 ft., swim 40 ft.",
+   "str": 30,
+   "dex": 14,
+   "con": 29,
+   "int": 18,
+   "wis": 17,
+   "cha": 28,
+   "saving_throws": "DEX +9, CON +16, WIS +10, CHA +16",
+   "skills": "Insight +10, Perception +17, Persuasion +16, Stealth +9",
+   "damage_vulnerabilities": "",
+   "damage_resistances": "",
+   "damage_immunities": "Fire",
+   "condition_immunities": "",
+   "senses": "Blindsight 60 ft., Darkvision 120 ft., Passive Perception 27",
+   "languages": "Common, Draconic",
+   "challenge_rating": "24",
+   "proficiency_bonus": "+7",
+   "abilities": [
+    {
+     "name": "Amphibious",
+     "description": "The dragon can breathe air and water."
+    },
+    {
+     "name": "Legendary Resistance (3/Day)",
+     "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+    }
+   ],
+   "actions": [
+    {
+     "name": "Multiattack",
+     "description": "The dragon can use its Frightful Presence. It then makes three attacks: one with its bite and two with its claws."
+    },
+    {
+     "name": "Bite",
+     "description": "*Melee Weapon Attack:* +17 to hit, reach 15 ft., one target. *Hit:* 21 (2d10 + 10) piercing damage."
+    },
+    {
+     "name": "Claw",
+     "description": "*Melee Weapon Attack:* +17 to hit, reach 10 ft., one target. *Hit:* 17 (2d6 + 10) slashing damage."
+    },
+    {
+     "name": "Tail",
+     "description": "*Melee Weapon Attack:* +17 to hit, reach 20 ft., one target. *Hit:* 19 (2d8 + 10) bludgeoning damage."
+    },
+    {
+     "name": "Frightful Presence",
+     "description": "Each creature of the dragon's choice that is within 120 feet of the dragon and aware of it must succeed on a DC 24 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a creature's saving throw is successful or the effect ends for it, the creature is immune to the dragon's Frightful Presence for the next 24 hours."
+    },
+    {
+     "name": "Breath Weapons (Recharge 5–6)",
+     "description": "The dragon uses one of the following breath weapons."
+    },
+    {
+     "name": "Fire Breath",
+     "description": "The dragon exhales fire in a 90-foot cone. Each creature in that area must make a DC 24 Dexterity saving throw, taking 71 (13d10) fire damage on a failed save, or half as much damage on a successful one."
+    },
+    {
+     "name": "Weakening Breath",
+     "description": "The dragon exhales gas in a 90-foot cone. Each creature in that area must succeed on a DC 24 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+    },
+    {
+     "name": "Change Shape",
+     "description": "The dragon magically polymorphs into a humanoid or beast that has a challenge rating no higher than its own, or back into its true form. It reverts to its true form if it dies. Any equipment it is wearing or carrying is absorbed or borne by the new form (the dragon's choice).\n\nIn a new form, the dragon retains its alignment, hit points, Hit Dice, ability to speak, proficiencies, Legendary Resistance, lair actions, and Intelligence, Wisdom, and Charisma scores, as well as this action. Its statistics and capabilities are otherwise replaced by those of the new form, except any class features or legendary actions of that form."
+    }
+   ],
+   "reactions": [],
+   "legendary_actions": [
+    {
+     "name": "Detect",
+     "description": "The dragon makes a Wisdom (Perception) check."
+    },
+    {
+     "name": "Tail Attack",
+     "description": "The dragon makes a tail attack."
+    },
+    {
+     "name": "Wing Attack (Costs 2 Actions)",
+     "description": "The dragon beats its wings. Each creature within 15 feet of the dragon must succeed on a DC 25 Dexterity saving throw or take 17 (2d6 + 10) bludgeoning damage and be knocked prone. The dragon can then fly up to half its flying speed."
+    }
+   ],
+   "generation": {
+    "path": "reskin",
+    "pipeline": {
+     "path": "exact",
+     "print_body": "Ancient Gold Dragon",
+     "relation": "is",
+     "class": null,
+     "species": null,
+     "by": "code"
+    },
+    "source": "srd-5.1",
+    "calls": 0
+   },
+   "monsterDescription": "",
+   "selectedChallengeRating": "24",
+   "monsterName": "Ancient Gold Dragon",
+   "caster": false
+  }
  }
 }

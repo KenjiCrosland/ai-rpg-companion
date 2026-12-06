@@ -1,6 +1,6 @@
 # Report: action forms, stage 0, the ground (Opus, 4 December)
 
-Work order: `plans/HANDOFF-action-forms-stage-0-2026-12-04.md`. Measurement:
+Work order: `plans/HANDOFF-action-forms-stage-0-2026-12-04.md` (retired with this report; git keeps it). Measurement:
 `scripts/smoke-evidence/MEASURE-action-forms-roundtrip-2026-12-04.md` (script: `scripts/measure-action-forms-roundtrip.mjs`).
 
 **Built. No stop rule tripped.** No screen changes. The forms can say what print says for most attacks, 2024 saves

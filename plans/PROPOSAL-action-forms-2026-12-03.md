@@ -212,8 +212,13 @@ Each stage is one order, shippable on its own.
 
 **Ruled 4 December, after the mockup** (`https://claude.ai/artifact/KKqNhPDkQuyXYCBjXBwH36`; "it looks good"):
 points 1, 2, 3 and 5 below go as Fable recommended. The rule is restated as: the card always shows what will print;
-plain fields are edited in place; structured rows are edited in a form. Stage 0 is ordered in
-`HANDOFF-action-forms-stage-0-2026-12-04.md`.
+plain fields are edited in place; structured rows are edited in a form.
+
+**Stage 0 is built** (`b57345a9`; report `scripts/smoke-evidence/HANDOFF-action-forms-stage-0-report-2026-12-04.md`): the forms can say what print says, and no number moves. After it the
+owner ruled: **follow print's wording** where our engine differs (2014 attack names in lower case; "Half damage." on a
+save that only deals damage); a saved sheet with no name-in-sentence is asked for one, never read by a word list; a
+deleted attack a Multiattack uses is asked about first. **Stage 1, the Multiattack form, is ordered in
+`HANDOFF-action-forms-stage-1-2026-12-04.md`.** The quick attack moves to stage 2, with the Attack form.
 
 0. **Ruled 3 December:** this is part of the maker; Add attack and Add save always show; a Multiattack and a spell
    block are added once, then edited or removed (section 6b). Deployment is the owner's call, "when things feel good and smooth

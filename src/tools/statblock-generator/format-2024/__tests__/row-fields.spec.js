@@ -1,5 +1,5 @@
 /**
- * ACTION ROWS AS FIELDS, STAGE 0 (plans/HANDOFF-action-forms-stage-0-2026-12-04.md, section 9).
+ * ACTION ROWS AS FIELDS, STAGE 0 (scripts/smoke-evidence/HANDOFF-action-forms-stage-0-report-2026-12-04.md, section 6).
  * The fields are the truth; the sentence is written from them; the balance check reads the fields.
  * Behaviour only: the only wording these tests compare is print's own (a published row read and written back).
  */
@@ -114,7 +114,9 @@ describe('2. the corpus law: no read row changes a number', () => {
   const MEASURED = {
     'SRD 2024': { read: 649, exact: 536, spacing: 111, differs: 2, unread: 120 },
     'SRD 2014': { read: 560, exact: 538, spacing: 19, differs: 3, unread: 283 },
-    Forties: { read: 207, exact: 140, spacing: 54, differs: 13, unread: 66 },
+    // stage 1 (4 December): the 2014 Multiattack reader reads the writer's "replace one attack with" tail: 8 more
+    // recorded rows read, each differing only by print's lower-case attack names (the owner's ruling: follow print)
+    Forties: { read: 215, exact: 140, spacing: 54, differs: 21, unread: 58 },
   };
   const SOURCES = {
     'SRD 2024': SRD_2024.map((m) => ({ sheet: m, edition: '2024' })),
