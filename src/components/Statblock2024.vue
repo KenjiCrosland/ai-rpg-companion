@@ -4,7 +4,7 @@
       <Statblock2024Skeleton :chassis="chassisPreview" />
     </div>
 
-    <!-- EDIT MODE IS THE SHEET EDITOR (plans/HANDOFF-sheet-editor-2026-12-06.md): one column of labelled fields in place
+    <!-- EDIT MODE IS THE SHEET EDITOR (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md): one column of labelled fields in place
          of the card, the same for both editions. The card keeps its edit state's name and its exposed calls. -->
     <SheetEditor v-else-if="monster && isEditing" ref="editorRef" :monster="monster" :premium="premium"
       @save="onEditorSave" @cancel="endEdit" @live-check="(r) => emit('live-check', r)" @cr-change="(s) => emit('cr-change', s)" />
@@ -198,7 +198,7 @@ const orderedSections = computed(() =>
 );
 
 // ---------------------------------------------------------------------------
-// EDIT MODE (plans/HANDOFF-sheet-editor-2026-12-06.md): the card hands the sheet to the sheet editor and keeps only
+// EDIT MODE (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md): the card hands the sheet to the sheet editor and keeps only
 // the calls the page makes on it (the bar's Edit and Save, the guard's unsaved-changes question, the check's jumps).
 // ---------------------------------------------------------------------------
 const isEditing = ref(false);

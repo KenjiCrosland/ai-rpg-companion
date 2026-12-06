@@ -1,5 +1,5 @@
 /**
- * THE SHEET EDITOR'S FIELDS, PER EDITION (plans/HANDOFF-sheet-editor-2026-12-06.md, section 3.3).
+ * THE SHEET EDITOR'S FIELDS, PER EDITION (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md).
  *
  * The sheet editor (`components/SheetEditor.vue`) edits a saved sheet IN ITS OWN SHAPE: a 2024 sheet (`sections`,
  * `stats`, `ac`, `hp`) or a 2014 page sheet (`abilities` / `actions` / `legendary_actions` of { name, description },
@@ -27,7 +27,7 @@ const present = (v) => v != null && String(v).trim() !== '' && String(v).trim() 
 // ---------------------------------------------------------------- what the editor shows
 
 /**
- * THE FIELDS, laid out as board 1 of the mockup (the order, section 10): the name as the form's title; size, type and
+ * THE FIELDS, laid out as board 1 of the mockup (the sheet editor report, section 10): the name as the form's title; size, type and
  * alignment as one italic line under it; armor class, hit points, speed and CR on one line; the six scores; the detail
  * lines two across. A field reads and writes `sheet[key]`.
  *   kind: text | number (a whole number with a floor) | line (a 2014 text line whose leading number has a floor)
@@ -37,7 +37,7 @@ const present = (v) => v != null && String(v).trim() !== '' && String(v).trim() 
  */
 const NAME = { key: 'name', label: 'Name', kind: 'text', testid: 'edit-name' };
 // the detail lines. An `optional` line is hidden while empty and added with its own small button (the styling pass,
-// section 11.5); the others always show.
+// the sheet editor report, section 11); the others always show.
 const DETAILS_2024 = [['skills', 'Skills', false], ['senses', 'Senses', false], ['languages', 'Languages', false],
   ['resistances', 'Resistances', true], ['immunities', 'Immunities', true], ['vulnerabilities', 'Vulnerabilities', true],
   ['gear', 'Gear', true]]
@@ -227,7 +227,7 @@ export function finishEdit(st) {
     const had = st.edition === '2024' ? sec.key in (st.open.sections ?? {}) : sec.key in st.open;
     if (rows.length || had) holder[sec.key] = rows; else delete holder[sec.key];
   }
-  // an optional line added in this edit and left empty stores nothing (section 11.5)
+  // an optional line added in this edit and left empty stores nothing (the sheet editor report, section 11)
   for (const f of fieldsOf(st.edition)) if (f.optional && !(f.key in st.open) && !String(m[f.key] ?? '').trim()) delete m[f.key];
   return m;
 }

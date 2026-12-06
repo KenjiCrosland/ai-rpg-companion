@@ -30,7 +30,7 @@
 
 <script setup>
 /**
- * THE MULTIATTACK DIALOG (action forms, stage 1; the by-hand switch: plans/HANDOFF-sheet-editor-2026-12-06.md,
+ * THE MULTIATTACK DIALOG (action forms, stage 1; the by-hand switch: scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md,
  * section 5). Escape, the × and a click outside are Cancel. A two-way switch at the top: the form, or writing the
  * sentence by hand. Saving the form emits `save` ({ fields, inline }); saving by hand emits `save-text` ({ text }), and
  * the editor stores the text with no fields. Switching sides loses nothing until Save: to the hand side shows the

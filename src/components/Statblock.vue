@@ -1,6 +1,6 @@
 <template>
     <div ref="containerRef" :style="widthStyle" :class="isEditing ? 'editor-host' : `container ${columns}`">
-        <!-- EDIT MODE IS THE SHEET EDITOR (plans/HANDOFF-sheet-editor-2026-12-06.md): one column of labelled fields in
+        <!-- EDIT MODE IS THE SHEET EDITOR (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md): one column of labelled fields in
              place of the card, the same for both editions. -->
         <SheetEditor v-if="isEditing" ref="editorRef" :monster="monster" :premium="premium"
             @save="onEditorSave" @cancel="endEdit" @live-check="(r) => emit('live-check', r)" @cr-change="(s) => emit('cr-change', s)" />
@@ -263,7 +263,7 @@ const legendaryOwnerName = computed(() => {
 });
 
 // ---------------------------------------------------------------------------
-// EDIT MODE (plans/HANDOFF-sheet-editor-2026-12-06.md): the card hands the sheet to the sheet editor and keeps only
+// EDIT MODE (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md): the card hands the sheet to the sheet editor and keeps only
 // the calls the page makes on it (the bar's Edit and Save, the guard's unsaved-changes question, the check's jumps).
 // ---------------------------------------------------------------------------
 const isEditing = ref(false);
@@ -319,7 +319,7 @@ const columns = computed(() => {
 
 
 <style scoped lang="scss">
-/* while editing, the sheet editor takes the card's place (plans/HANDOFF-sheet-editor-2026-12-06.md) */
+/* while editing, the sheet editor takes the card's place (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md) */
 .editor-host {
     width: 100%;
 }

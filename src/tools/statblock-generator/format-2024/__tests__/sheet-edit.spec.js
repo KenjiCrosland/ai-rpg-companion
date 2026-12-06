@@ -1,5 +1,5 @@
 /**
- * THE SHEET EDITOR'S EDIT STATE (plans/HANDOFF-sheet-editor-2026-12-06.md, sections 3.3 and 6). Storage only: what a
+ * THE SHEET EDITOR'S EDIT STATE (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md). Storage only: what a
  * sheet stores after the editor opens it, a field is written, or a CR moves. No test reads wording we wrote.
  */
 import fs from 'node:fs';
@@ -157,7 +157,7 @@ describe('the derived numbers', () => {
   });
 });
 
-describe('an optional line added in this edit (section 11.5)', () => {
+describe('an optional line added in this edit (the sheet editor report, section 11)', () => {
   // a line the pinned sheet does not have, per edition
   const missing = (sheet) => fieldsOf(sheet.sections ? '2024' : '2014').find((f) => f.optional && !(f.key in sheet));
   test('added and left empty: no key is stored and it is not an unsaved change', () => {

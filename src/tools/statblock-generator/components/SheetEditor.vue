@@ -1,6 +1,6 @@
 <template>
   <div ref="rootEl" class="sheet-editor parchment" data-testid="sheet-editor" :data-edition="ed">
-    <!-- THE LAYOUT IS BOARD 1 OF THE MOCKUP, THE LOOK IS BOARD 8 (the order, sections 3, 10 and 11): one column of
+    <!-- THE LAYOUT IS BOARD 1 OF THE MOCKUP, THE LOOK IS BOARD 8 (the sheet editor report, sections 10 and 11): one column of
          lines. The header: the name as the form's title; size, type and alignment labelled, with suggestions. -->
     <header class="sheet-editor__head" data-edit-line>
       <ParInput :model-value="draft.name" aria-label="Name" data-testid="edit-name" class="sheet-editor__name"
@@ -167,7 +167,7 @@
 
 <script setup>
 /**
- * THE SHEET EDITOR (plans/HANDOFF-sheet-editor-2026-12-06.md): the whole sheet in edit mode, one column of labelled
+ * THE SHEET EDITOR (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md): the whole sheet in edit mode, one column of labelled
  * fields, the same for a 2024 sheet and a 2014 sheet. Both cards mount it in place of their body while editing; it
  * edits a copy of the sheet in the sheet's own shape (`format-2024/sheet-edit.mjs` holds the fields per edition) and
  * emits `save` with the sheet to store, or `cancel`. The live balance check goes up as `live-check` (the bar above the
@@ -398,7 +398,7 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 
 <style scoped>
 /* THE SHEET EDITOR'S LOOK IS BOARD 8 OF THE MOCKUP ("The sheet editor, tightened"; the owner, 6 December: "looks much
-   more crisp"; the order, section 11). Board 1 laid it out; board 8 made the parts distinct: solid field edges, larger
+   more crisp"; the sheet editor report, section 11). Board 1 laid it out; board 8 made the parts distinct: solid field edges, larger
    headings, the scores set apart in a tinted panel, bold numbers. Board 8's colours map to tokens:
      card edge #c9b99a → --par-color-border-strong · field edge #b8a685 → --par-color-border-deep
      field fill #F7F1E3 → --par-color-callout-bg-light (#F8F2E3) · score panel #f3ebda → --par-color-callout-bg

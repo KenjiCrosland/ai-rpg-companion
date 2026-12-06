@@ -88,7 +88,7 @@ export function removeMultiattack(sheet) {
 }
 
 /**
- * THE MULTIATTACK WRITTEN BY HAND (the sheet editor's switch in the dialog, plans/HANDOFF-sheet-editor-2026-12-06.md,
+ * THE MULTIATTACK WRITTEN BY HAND (the sheet editor's switch in the dialog, scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md,
  * section 5). The sentence is the truth again: the row keeps its id and loses its fields. A sheet with none gets one at
  * the top of Actions, as the form adds it.
  */

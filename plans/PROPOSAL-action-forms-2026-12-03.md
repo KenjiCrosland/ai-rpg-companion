@@ -202,7 +202,8 @@ Each stage is one order, shippable on its own.
 1. **Multiattack.** The smallest form and the biggest error. Old rows are read once into lines (by the attack names
    they use) and marked "read from the text, please check".
    **Built** (`33270c1d`, fix-ups `5d83a140`).
-1b. **The sheet editor** (added 6 December; `plans/HANDOFF-sheet-editor-2026-12-06.md`). Edit mode becomes one
+1b. **The sheet editor** (added 6 December; built, order retired; report
+   `scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md`). Edit mode becomes one
    single-column form shared by both editions, and hand-editing a Multiattack moves into the dialog as a switch.
    It comes before the attack form so that form's Edit buttons are wired once. Built (`68cc2dac`); its styling
    pass (section 11 of that order, board 8 of the mockup) is ordered.
@@ -210,7 +211,8 @@ Each stage is one order, shippable on its own.
    good", on board 8). Each item a chip with a ✕ and an "Add…" slot with suggestions from the closed lists of damage
    types and conditions; an item off the lists is still allowed; the sheet still stores the line of text, written in
    the edition's own format, and an untouched line is not rewritten. Measured: 228 of 231 such lines on SRD 2024 are
-   only listed damage types and conditions (53 of 54 and 30 of 31 on generated sheets). Not yet ordered.
+   only listed damage types and conditions (53 of 54 and 30 of 31 on generated sheets). Ordered:
+   `plans/HANDOFF-detail-chips-2026-12-06.md`.
 2. **Attack.**
 3. **Save.**
 4. **Spell block,** with the SRD spell list written as a data file.

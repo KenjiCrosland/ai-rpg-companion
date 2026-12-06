@@ -1,6 +1,6 @@
 # Report: the sheet editor, a single-column edit form (Opus, 6 December)
 
-Work order: `plans/HANDOFF-sheet-editor-2026-12-06.md`. **Built on both cards. No stop rule tripped.**
+Work order: `plans/HANDOFF-sheet-editor-2026-12-06.md` (retired 6 December once built and read; `git show 0084ea59:plans/HANDOFF-sheet-editor-2026-12-06.md`). Sections 10, 11 and 12 below report the order's sections 10, 11 and 12. **Built on both cards. No stop rule tripped.**
 Screenshots: `scripts/smoke-evidence/sheet-editor-2026-12-06/`.
 
 ## 1. Headline

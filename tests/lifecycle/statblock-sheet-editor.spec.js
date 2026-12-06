@@ -6,7 +6,7 @@ import { gotoTool } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 
 /**
- * THE SHEET EDITOR, END TO END (plans/HANDOFF-sheet-editor-2026-12-06.md, section 6, tests 4 and 5): edit mode is one
+ * THE SHEET EDITOR, END TO END (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md): edit mode is one
  * column on a 2024 sheet and a 2014 sheet, at a laptop's width and a phone's; and an edit to a top field, a score and
  * a row is what a reload finds stored, with nothing else changed. Layout and storage only.
  */
@@ -90,7 +90,7 @@ test.describe('Statblock Generator — the sheet editor', () => {
     });
   }
 
-  // THE STYLING PASS (the order, section 11.9)
+  // THE STYLING PASS (the sheet editor report, section 11)
   for (const [ed, sheet] of [['2024', dragon], ['2014', iress]]) {
     test(`${ed}: every text box, select and number field in the editor has a name a screen reader can read`, async ({ page }) => {
       await open(page, sheet);

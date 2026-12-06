@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DOES A SAVED SHEET SURVIVE A TRIP THROUGH THE OTHER EDITION'S SHAPE AND BACK? (plans/HANDOFF-sheet-editor-2026-12-06.md,
+ * DOES A SAVED SHEET SURVIVE A TRIP THROUGH THE OTHER EDITION'S SHAPE AND BACK? (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md,
  * section 2.) Every recorded sheet of both forties, their cached other editions, and the pinned sheets. Counted only
  * on what a GM can edit: the top fields and each row's section, name and text, whatever order the rows come back in.
  * Usage: node --import ./scripts/alias-loader.mjs scripts/measure-sheet-shape-roundtrip.mjs "$PWD"
