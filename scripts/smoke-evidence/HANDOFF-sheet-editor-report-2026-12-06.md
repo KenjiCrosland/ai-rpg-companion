@@ -236,3 +236,64 @@ statblock: the sheet editor — edit mode is one single-column form on both card
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+
+## 11. Section 11 built: the styling pass, board 8 (Opus, 6 December)
+
+**The picture to judge it by: `sheet-editor-2026-12-06/board8-beside-built.png`**, board 8 (rendered from its markup)
+beside the built editor at 760 wide, top to the first section. The other screenshots in that folder are retaken.
+
+**What changed**
+- Fields: a full 1 px border in the deeper tan, a solid fill, 36 px high, 15 px text; labels sans 11 px weight 600;
+  notes sans 12 px upright. Done in the editor's own styles; `ParInput`, `ParSelect`, `ParTextarea` and `ParField` are
+  unchanged.
+- The card: the stronger tan edge and a soft shadow; 22 px between the form's parts.
+- Header: the name 28 px burgundy, 48 px high. **Size, type and alignment are labelled** (2014: one labelled field,
+  "Size, type and alignment"). On a 2024 sheet the three suggest as the GM types, from `SIZES` and `TYPES` in
+  `reskin/facts.mjs` and a new `ALIGNMENTS` beside them (the 10 distinct alignments on SRD 2024's monsters). Free text
+  stays allowed.
+- AC, hit points, speed and CR stay on the plain card, one line. AC is 13 rem so its note fits one line.
+- The ability scores alone in a tinted panel with a 1 px edge, under a visible "Ability scores" heading. Score labels
+  12 px weight 700; scores 44 px high, 20 px, weight 600, on cream; under each, "mod **+8**" and "save **+8**" on two
+  centred lines, 13.5 px, the numbers bold (2014: the mod line only). Initiative in the same style.
+- **Empty optional lines are hidden**, each behind its own small dashed button ("+ Gear", "+ Vulnerabilities"; on a 2014
+  sheet "+ Damage resistances" and the rest). Pressing one shows the field and puts the cursor in it. A line added and
+  left empty stores nothing and is not an unsaved change. A 2014 sheet can now add a line it lacked.
+- Sections: serif small caps 20 px over a 2 px rule; no divider above the first row, a darker divider between rows; row
+  names 16 px weight 600; "Built on" as a note with a 30 px select; the dashed "+ Add" buttons 34 px; the footer's Save
+  filled burgundy beside a quiet Cancel, over a divider.
+
+**Token map** (board 8's colours → tokens; also in the component's style comment): card edge → `--par-color-border-strong`;
+field edge → `--par-color-border-deep` (exact); field fill `#F7F1E3` → `--par-color-callout-bg-light` (`#F8F2E3`); score
+panel → `--par-color-callout-bg` (exact); score boxes → `--par-color-surface-card` (exact); row divider `#d9cfb8` →
+`--par-color-border-strong`; panel edge `#e0d3b4` → `--par-color-callout-bg-deep`; burgundy → `--par-color-title`; lapis →
+`--par-color-action-primary`; notes → `--par-color-text-secondary`; the bold score notes → `--par-color-text`. The card's
+shadow is the board's value written out (the system's `--par-color-card-shadow` is fainter than the board's).
+
+**One departure the order did not list — for Fable and the owner.** Board 8 sets the name and the headings at serif
+weight 700. The design system loads Source Serif 4 at 400, 500 and 600 only (`tokens.css`: real weights, no faux
+bolds), so 700 rendered as 600 for the name and as a browser-made faux bold for the headings. I set all three to 600.
+In `board8-beside-built.png` the name is visibly lighter than the board's. Matching it means loading the 700 file
+site-wide (one line in `App.vue` and one in `wordpress/functions.php`), a design-system change this order told me not to
+make. Say if you want it.
+
+**Found by the new tests**
+- The "Built on" selects had no accessible name: `ParSelect` puts attributes on its wrapper, so the `aria-label` never
+  reached the select (the old cards wrapped it in a label). They are wrapped in a label again.
+
+**Numbers**
+- Unit 6,894 passed (26 skipped): one fewer than before, because the per-field test now covers only the lines a pinned
+  sheet shows when opened. Test 1 (119 sheets saved back identical) holds.
+- Build clean (the editor chunk 35.2 kB, 11.9 kB gzipped). `npm run test:e2e:mocked`: **152 passed** (6 new).
+
+**New tests, each proven by removing its subject**
+| Test | Removed | Result |
+|---|---|---|
+| unit: a line added and left empty stores no key, and is no change | the deletion in `finishEdit` | red |
+| unit: a line added and filled is stored | (the same field write as test 2) | green both ways, by design |
+| e2e: every input, select and text box has a name | (it failed on the unlabelled "Built on" selects before the fix) | red, then green |
+| e2e: a hidden line's button shows the field and focuses it | the focus call | 2 of 2 red |
+| e2e: nothing on the AC line is cut off or wrapped at 760 | AC back to 8 rem | red |
+
+The AC test first stayed green with the narrow field: it counted a note's boxes, and a block reports one box however
+many lines it wraps to. It now compares the note's height with one line. A second instance of an inert check caught by
+the mutation run.

@@ -279,3 +279,138 @@ Read board 1's markup for the exact sizes (`project/Main.dc.html` in the canvas)
   the built editor's top at 760 wide in the report, so the match can be judged by eye.
 - Stop and report if a field cannot fit its line at 760 wide without clipping, or if matching the board would need a
   new input style the system does not have.
+
+## 11. The styling pass: build board 8 (Fable, 6 December)
+
+The owner, on the built editor: "styling isn't as tight as it could be… needs more differentiation between the form
+parts. looks washed out." He then went through a new board with Fable, change by change, and approved it ("looks much
+more crisp", "looks good").
+
+**Board 8 is the target**: "8 · The sheet editor, tightened", `project/EditorTight.dc.html` on the canvas
+(`https://claude.ai/artifact/KKqNhPDkQuyXYCBjXBwH36`). Read its markup with the Artifact tool and take sizes, weights
+and spacing from it. This section was checked against that markup line by line; **where the two disagree, board 8
+wins, except for the departures in 11.8.** Board 8 hard-codes colours; use tokens, the nearest where there is no exact
+one, and list the mapping in the report.
+
+Why it looked washed out (all three came from board 1, which the build matched): section headings were the same
+11 px label as field labels; field borders were hairlines on a half-transparent fill; a row's name had no weight.
+
+### 11.1 The card and its fields
+
+- The card: a 1 px border in the stronger tan (`--par-color-border-strong`) and a soft shadow.
+- Every field inside the editor: a full 1 px border in the deeper tan (`--par-color-border-deep`), a solid fill (the
+  board's `#F7F1E3`; `--par-color-callout-bg-light` is the nearest token), 36 px high, 15 px text. This is a local
+  override in the editor's own styles. Do not change `ParInput`, `ParSelect` or `ParTextarea` themselves.
+- Field labels: 11 px, weight 600.
+- Notes under fields (the balance notes, a row's tags): sans, 12 px, upright, secondary text colour. The balance notes
+  keep their wording and their tone colours outside the band.
+- More space between the form's parts (22 px) than inside one.
+
+### 11.2 The header
+
+- Name: 28 px, weight 700, burgundy, 48 px high, no visible label (it is the form's title).
+- **Size, type and alignment get visible labels** (the owner: "generally best practice is to have a label yeah?"). 2024:
+  three labelled fields on one line, size the narrowest. 2014: one labelled field, "Size, type and alignment". Text
+  italic.
+- **Suggestions as the GM types** on the three 2024 fields, by the browser's own `<datalist>` (the `list` attribute
+  falls through `ParInput` to its input). Free text stays allowed.
+  - Sizes and creature types: `SIZES` and `TYPES` in `reskin/facts.mjs`. Reuse them; do not copy them.
+  - Alignments: the distinct `alignment` values of `src/data/srd52-monsters.json`, written out once as a closed list
+    beside those two (10 today). A closed fact from print, not a word rule.
+  - No suggestions on the 2014 line: it is three values in one box.
+- The 2 px burgundy rule under the header stays.
+
+### 11.3 AC, hit points, speed, CR
+
+- One line on the plain card, **not** in the tinted panel (the owner asked for the scores to be set apart from these).
+- Widths in the board's proportions: AC narrow, hit points a short number with its dice box, CR just wide enough for
+  "20 (PB +6)", speed the rest. Nothing clipped at 760 wide on either edition; the 2014 text lines stay as wide as they
+  need.
+
+### 11.4 The ability scores
+
+- Alone in a tinted panel (`--par-color-callout-bg`) with a 1 px border, 16 px padding.
+- A visible heading, "Ability scores": serif small caps, 18 px, weight 700, burgundy.
+- Score labels 12 px, weight 700. Score inputs 44 px high, 20 px text, weight 600, the card's cream fill so they stand
+  out of the tint.
+- Under each score, two centred lines: "mod +8", then "save +8" (2014: the mod line only). 13.5 px, darker than a note,
+  **the numbers bold**. The owner: "mod save is too faint".
+- Initiative (2024) at the foot of the panel in the same style, its bonus bold.
+
+### 11.5 The detail lines
+
+- Two across, as built.
+- **Empty optional lines are hidden** (the owner asked what the empty Gear box was; no generated sheet has gear).
+  - 2024: Skills, Senses and Languages always show. Resistances, Immunities, Vulnerabilities and Gear show when the
+    sheet has them.
+  - 2014: Senses and Languages always show. The other six show when the sheet has them, as now.
+- **For each hidden line, a small dashed button after the fields: "+ Gear", "+ Vulnerabilities".** Pressing one shows
+  that field, empty, and puts focus in it. (Board 8 draws one button naming them all; one button a line needs no menu.)
+  This lets a 2014 sheet add a line it lacks, which the old card could not; the keys are the ones the 2014 card
+  already prints.
+- A line added and left empty stores nothing: the saved sheet has no such key, and it is not an unsaved change.
+- A line the sheet had, emptied by the GM, stays on screen for this edit.
+
+### 11.6 Sections and rows
+
+- Section heading: serif small caps, 20 px, weight 700, burgundy, with a 2 px rule under it
+  (`--par-color-border-deep`). Re-roll all sits on the heading's line, outlined burgundy. It keeps `section-<id>` and
+  its focus ring.
+- No divider above a section's first row (the heading's rule does that); a 1 px divider above every later row, a step
+  darker than now.
+- A row's name: 16 px, weight 600. Re-roll quiet, the icon ✕, a text box two rows high: as built.
+- "Built on": its label is a note; its select is 30 px high.
+- The dashed "+ Add" buttons: 34 px high.
+- Footer: Cancel quiet, Save changes filled burgundy, above a divider.
+
+### 11.7 Not in this section
+
+- **Chips for resistances and immunities.** Board 8 draws them and the owner approved them, as their own order after
+  this one. Here those lines stay text boxes.
+- Any change to the Multiattack dialog, to view mode, or to what a field stores (but for 11.5's empty added line).
+
+### 11.8 Departures from board 8
+
+| Board 8 | Build |
+|---|---|
+| Chips in Resistances and Immunities | Text boxes (11.7) |
+| One "+ Add a line: Gear, Vulnerabilities" button | One small button a line (11.5) |
+| Hex colours | Tokens |
+| "typical 21" under AC | The real note, "typical 21 · on typical" |
+| A 2024 sheet only | 2014 follows the same rules with its own fields |
+
+### 11.9 Tests and judging
+
+- Test 1 still holds for all 119 sheets (a sheet saved with no edit is stored unchanged).
+- New, unit: a line added and left empty stores no key and is not an unsaved change; a line added and filled is stored
+  under its key, on both editions.
+- New, end to end: every text input, select and text box in the editor has a label element or an accessible name (count
+  the ones with neither: zero); a hidden line's button shows its field and focuses it; at 760 wide no field on the AC
+  line is clipped (its scroll width is no more than its client width) on the pinned 2024 and 2014 sheets.
+- The single-column tests keep passing. No test reads a label's or a note's wording.
+- Unit, build and `npm run test:e2e:mocked` green. No replay.
+- **One picture in the report: board 8 and the built editor at 760 wide, side by side**, top to the end of the first
+  section. New screenshots over the old ones in `scripts/smoke-evidence/sheet-editor-2026-12-06/`.
+- Stop and report if matching board 8 needs a change to a design-system component, or if a field cannot fit its line
+  at 760 wide.
+
+## 12. Three small gaps left after the styling pass (Fable's read, 6 December)
+
+Found by setting `board8-beside-built.png` against the code. All three are places the build is still fainter or looser
+than board 8.
+
+1. **Text boxes are a row too tall.** `ParTextarea` has `min-height: 8rem`, which overrides the two rows the editor
+   asks for. In the editor's own textarea rule, set `min-height: 0`. Do not change `ParTextarea`.
+2. **The buttons are still washed out.** `ParCardButton`'s `affirmative` and `muted` variants rest on the palest
+   border (`--par-color-border`). Inside the editor only:
+   - "Re-roll all" (and "Generate"): a burgundy border at rest (`--par-color-title`), as board 8 draws it.
+   - A row's "Re-roll", and the footer's Cancel: the deeper tan border (`--par-color-border-deep`) and secondary text
+     colour, matching the ✕ beside them.
+   Do not change `ParCardButton`.
+3. **Only if the owner says yes: load Source Serif 4 at weight 700**, in `src/App.vue` and `wordpress/functions.php`
+   (add `0,700` and `1,700` to the weights), update the comment in `tokens.css` that lists the weights, and set the
+   editor's name and its two heading styles back to 700 as board 8 has them. Measured: 39 `.vue` files already ask for
+   weight 700 or bold, the printed 2024 card's name and section titles among them, and get a browser-made bold today.
+
+Judging: the single-column and section 11 tests stay green; retake `board8-beside-built.png`; unit, build and
+`npm run test:e2e:mocked` green. No new tests: these are appearance only.

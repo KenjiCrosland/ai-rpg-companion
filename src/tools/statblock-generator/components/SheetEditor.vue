@@ -1,14 +1,20 @@
 <template>
   <div ref="rootEl" class="sheet-editor parchment" data-testid="sheet-editor" :data-edition="ed">
-    <!-- THE LAYOUT IS BOARD 1 OF THE MOCKUP (the order, sections 3 and 10): one column of lines. -->
-    <!-- the header: the name as the form's title, then size, type and alignment as one italic line -->
+    <!-- THE LAYOUT IS BOARD 1 OF THE MOCKUP, THE LOOK IS BOARD 8 (the order, sections 3, 10 and 11): one column of
+         lines. The header: the name as the form's title; size, type and alignment labelled, with suggestions. -->
     <header class="sheet-editor__head" data-edit-line>
       <ParInput :model-value="draft.name" aria-label="Name" data-testid="edit-name" class="sheet-editor__name"
         @update:model-value="(v) => (draft.name = v)" />
       <div class="sheet-editor__kind">
-        <ParInput v-for="f in FIELDS[ed].kind" :key="f.key" :model-value="draft[f.key]" :aria-label="f.label" :placeholder="f.label"
-          :class="['sheet-editor__kind-input', `sheet-editor__kind-input--${f.key}`]" @update:model-value="(v) => (draft[f.key] = v)" />
+        <ParField v-for="f in FIELDS[ed].kind" :key="f.key" :label="f.label" :class="['sheet-editor__kind-field', `sheet-editor__kind-field--${f.key}`]">
+          <ParInput :model-value="draft[f.key]" :list="KIND_LISTS[f.key] ? `sheet-editor-${f.key}s` : undefined" :data-testid="`edit-${f.key}`"
+            class="sheet-editor__kind-input" @update:model-value="(v) => (draft[f.key] = v)" />
+        </ParField>
       </div>
+      <!-- suggestions as the GM types, from print's closed lists; free text stays allowed -->
+      <datalist v-for="(list, key) in KIND_LISTS" :id="`sheet-editor-${key}s`" :key="key">
+        <option v-for="o in list" :key="o" :value="o" />
+      </datalist>
     </header>
 
     <!-- armor class, hit points, speed and CR on one line; each balance note under its own input -->
@@ -36,7 +42,7 @@
           @update:model-value="(v) => (draft[f.key] = v)" />
         <!-- the balance check under its field (3 December): quiet inside the band, tinted outside it -->
         <template v-if="f.stat && editStat(f.stat)" #hint>
-          <span class="sheet-editor__fieldline" :class="`sheet-editor__fieldline--${toneOf(editStat(f.stat), unflagged)}`"
+          <span :class="`sheet-editor__fieldline--${toneOf(editStat(f.stat), unflagged)}`"
             :data-testid="`field-line-${f.stat}`" :data-verdict="editStat(f.stat).verdict">
             <ParTooltip v-if="isOut(editStat(f.stat), unflagged) && reassure" :text="reassure"><button type="button" class="sheet-editor__term">{{ fieldLine(editStat(f.stat), unflagged) }}</button></ParTooltip>
             <template v-else>{{ fieldLine(editStat(f.stat), unflagged) }}</template>
@@ -55,27 +61,31 @@
       </template>
     </div>
 
-    <!-- the six ability scores in a tinted panel: six across (three on a narrow screen); each modifier, and the 2024
-         save, follow live -->
-    <fieldset class="sheet-editor__scores" data-edit-line>
-      <legend class="sheet-editor__sr">Ability scores</legend>
+    <!-- the six ability scores alone in a tinted panel (the owner: set apart from AC and hit points), six across (three
+         on a narrow screen); each modifier, and the 2024 save, follow live -->
+    <div class="sheet-editor__scores" role="group" aria-labelledby="sheet-editor-scores-title" data-edit-line>
+      <h3 id="sheet-editor-scores-title" class="sheet-editor__group-title">Ability scores</h3>
       <div class="sheet-editor__score-grid">
         <label v-for="k in scoreKeys(st)" :key="k" class="sheet-editor__score">
           <span class="sheet-editor__score-name">{{ k }}</span>
           <ParInput type="number" min="1" max="30" :model-value="scoreOf(st, k)" :data-testid="`edit-${k}`" :aria-label="k"
             class="sheet-editor__score-input" @keydown="blockSignKeys"
             @update:model-value="(v) => setScore(st, k, looseNumber(v))" @change="setScore(st, k, clampScore(scoreOf(st, k)))" />
-          <span class="sheet-editor__score-note">mod {{ signed(scoreMod(st, k)) }}<template v-if="ed === '2024'"> · save {{ signed(liveSave(k)) }}</template></span>
+          <span class="sheet-editor__score-note">mod <b>{{ signed(scoreMod(st, k)) }}</b><template v-if="ed === '2024'"><br>save <b>{{ signed(liveSave(k)) }}</b></template></span>
         </label>
       </div>
-      <p v-if="ed === '2024'" class="sheet-editor__score-foot" data-testid="edit-initiative">Initiative {{ signed(liveInitiative) }} ({{ 10 + liveInitiative }})</p>
-    </fieldset>
+      <p v-if="ed === '2024'" class="sheet-editor__score-foot" data-testid="edit-initiative">Initiative <b>{{ signed(liveInitiative) }}</b> ({{ 10 + liveInitiative }})</p>
+    </div>
 
-    <!-- the detail lines, two across -->
+    <!-- the detail lines, two across; an optional line the sheet has nothing in waits behind its own small button -->
     <div class="sheet-editor__details" data-edit-line>
       <ParField v-for="f in detailFields" :key="f.key" :label="f.label">
-        <ParInput :model-value="draft[f.key]" :aria-label="f.label" @update:model-value="(v) => (draft[f.key] = v)" />
+        <ParInput :model-value="draft[f.key]" :data-testid="`edit-${f.key}`" @update:model-value="(v) => (draft[f.key] = v)" />
       </ParField>
+      <div v-if="hiddenFields.length" class="sheet-editor__more">
+        <ParAddNewButton v-for="f in hiddenFields" :key="f.key" class="sheet-editor__add sheet-editor__add--line"
+          :data-testid="`add-line-${f.key}`" @click="addLine(f)">+ {{ f.label }}</ParAddNewButton>
+      </div>
     </div>
 
     <!-- an arithmetic finding with no place of its own -->
@@ -116,10 +126,11 @@
             @update:model-value="(v) => (row[tk] = v)" />
           <!-- an attack row's ability: its numbers follow that score (Part E3) -->
           <div v-if="row._link" class="sheet-editor__inline" :data-testid="`attack-link-${sec.id}-${i}`">
-            <span class="sheet-editor__inline-label">Built on</span>
-            <ParSelect :model-value="row._link.ability ?? (row._link.none ? 'none' : '')" :options="abilityOptions(row)"
-              :data-testid="`attack-ability-${sec.id}-${i}`" aria-label="Built on" class="sheet-editor__ability"
-              @update:model-value="(v) => setAbility(row, v)" />
+            <!-- a label around it names the select (ParSelect puts attributes on its wrapper, not on the select) -->
+            <label class="sheet-editor__inline-label"><span class="sheet-editor__note">Built on</span>
+              <ParSelect :model-value="row._link.ability ?? (row._link.none ? 'none' : '')" :options="abilityOptions(row)"
+                :data-testid="`attack-ability-${sec.id}-${i}`" class="sheet-editor__ability"
+                @update:model-value="(v) => setAbility(row, v)" /></label>
             <span v-if="row._link.note" :key="row._link.flashes" class="sheet-editor__inline-note edit-flash" :data-testid="`attack-note-${sec.id}-${i}`">{{ row._link.note }}</span>
           </div>
           <p v-for="f in findingsFor(sec, row)" :key="f.message" class="sheet-editor__finding sheet-editor__finding-msg"
@@ -141,8 +152,8 @@
     </section>
 
     <div class="sheet-editor__footer">
-      <ParCardButton variant="muted" data-testid="cancel-edit" @click="$emit('cancel')">Cancel</ParCardButton>
-      <ParCardButton variant="primary" data-testid="save-edit" @click="save">Save changes</ParCardButton>
+      <ParCardButton variant="muted" class="sheet-editor__foot-btn" data-testid="cancel-edit" @click="$emit('cancel')">Cancel</ParCardButton>
+      <ParCardButton variant="primary" class="sheet-editor__foot-btn" data-testid="save-edit" @click="save">Save changes</ParCardButton>
     </div>
 
     <MultiattackDialog v-if="maOpen" :opened="maOpen" :sheet="maSheet" :initial="maInitial" :ask-inline="!draft.inline"
@@ -162,7 +173,7 @@
  * emits `save` with the sheet to store, or `cancel`. The live balance check goes up as `live-check` (the bar above the
  * sheet and the Balance check panel read it); a CR change goes up as `cr-change` (the page's toast).
  */
-import { ref, computed, watch, defineAsyncComponent } from 'vue';
+import { ref, computed, watch, nextTick, defineAsyncComponent } from 'vue';
 import { ParField, ParInput, ParSelect, ParTextarea, ParCardButton, ParAddNewButton, ParTooltip, ParConfirm } from '@/parchment';
 import { logger } from '@/util/logger.mjs';
 import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
@@ -170,7 +181,8 @@ import { rerollEntry, rerollSection } from '../format-2024/generate.mjs';
 import { balanceCheck } from '../format-2024/balance-check.mjs';
 import { inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES, holdFloor, floorLeading, blockSignKeys } from '../format-2024/edit-help.mjs';
 import { modOf } from '../format-2024/row-numbers.mjs';
-import { FIELDS, SECTIONS, openEdit, finishEdit, liveSheet, editSignature, rowsOf, setRows, textKey, newRow, rowFromReroll, rowsFromReroll,
+import { SIZES, TYPES, ALIGNMENTS } from '../reskin/facts.mjs';
+import { FIELDS, SECTIONS, shownAtOpen, openEdit, finishEdit, liveSheet, editSignature, rowsOf, setRows, textKey, newRow, rowFromReroll, rowsFromReroll,
   scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix } from '../format-2024/sheet-edit.mjs';
 import { multiattackState, applyMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow, setMultiattackText } from '../format-2024/multiattack-edit.mjs';
 import { inlineForPage } from '../format-2024/row-fields.mjs';
@@ -190,7 +202,17 @@ const st = ref(openEdit(props.monster));
 const ed = st.value.edition;
 const tk = textKey(ed);
 const draft = computed(() => st.value.draft);
-const detailFields = FIELDS[ed].details.filter((f) => !f.when || f.when(st.value.open));
+// the detail lines: what shows now (an optional line the GM added in this edit stays shown), and what waits behind a button
+const added = ref(new Set());
+const detailFields = computed(() => FIELDS[ed].details.filter((f) => shownAtOpen(f, st.value.open) || added.value.has(f.key)));
+const hiddenFields = computed(() => FIELDS[ed].details.filter((f) => !shownAtOpen(f, st.value.open) && !added.value.has(f.key)));
+async function addLine(f) {
+  added.value = new Set([...added.value, f.key]);
+  await nextTick();
+  rootEl.value?.querySelector(`[data-testid="edit-${f.key}"]`)?.focus();
+}
+// the header's suggestions (2024 only: a 2014 sheet keeps size, type and alignment in one line)
+const KIND_LISTS = ed === '2024' ? { size: SIZES, type: TYPES, alignment: ALIGNMENTS } : {};
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
 // a number field's value as the card's v-model.number gave it: a number when it reads as one, else what was typed
 const looseNumber = (v) => { const n = parseFloat(v); return Number.isNaN(n) ? v : n; };
@@ -375,107 +397,146 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 </script>
 
 <style scoped>
-/* BOARD 1 OF THE MOCKUP (the owner, 6 December: "it doesn't look like the mockup"; the order, section 10). One column
-   of lines, at most 760 px, centred where the card was, on a cream editorial surface with the system's form parts. A
-   container query, not the window, decides when a line stacks. */
+/* THE SHEET EDITOR'S LOOK IS BOARD 8 OF THE MOCKUP ("The sheet editor, tightened"; the owner, 6 December: "looks much
+   more crisp"; the order, section 11). Board 1 laid it out; board 8 made the parts distinct: solid field edges, larger
+   headings, the scores set apart in a tinted panel, bold numbers. Board 8's colours map to tokens:
+     card edge #c9b99a → --par-color-border-strong · field edge #b8a685 → --par-color-border-deep
+     field fill #F7F1E3 → --par-color-callout-bg-light (#F8F2E3) · score panel #f3ebda → --par-color-callout-bg
+     score boxes and chips #FEFBF4 → --par-color-surface-card · row divider #d9cfb8 → --par-color-border-strong
+     panel edge #e0d3b4 → --par-color-callout-bg-deep · burgundy #7a1f1f → --par-color-title
+     lapis #2A4D70 → --par-color-action-primary · notes #555 → --par-color-text-secondary · strong notes #333 → --par-color-text
+   Board 8's serif weight 700 is 600 here: the system loads Source Serif 4 at 400/500/600 only (tokens.css), and a 700
+   would be a faux bold. A container query, not the window, decides when a line stacks. */
 .sheet-editor {
   container-type: inline-size;
   box-sizing: border-box;
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: 2.8rem 3.2rem 2.4rem;
+  padding: 2.8rem 3.2rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 2.2rem;
   background: var(--par-color-surface-card);
-  border: 1px solid var(--par-color-border);
+  border: 1px solid var(--par-color-border-strong);
   border-radius: var(--par-radius-md);
+  box-shadow: 0 2px 6px rgba(90, 60, 30, 0.1);
   font-family: var(--par-font-serif);
   color: var(--par-color-text);
 }
 @container (max-width: 480px) { .sheet-editor { padding: 2rem 1.6rem; } }
-/* the editor's gaps space the lines, so a field brings no margin of its own */
-.sheet-editor :deep(.par-field) { margin: 0; }
-.sheet-editor__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* the header: the name as the title, the kind line in italics, a burgundy rule under both */
-.sheet-editor__head { display: flex; flex-direction: column; gap: 0.8rem; padding-bottom: 1.6rem; border-bottom: 2px solid var(--par-color-title); }
-.sheet-editor .sheet-editor__name { width: 100%; box-sizing: border-box; height: 4.6rem; font-size: 2.8rem; font-weight: 600; color: var(--par-color-title); }
-.sheet-editor__kind { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.sheet-editor .sheet-editor__kind-input { flex: 1 1 12rem; min-width: 0; box-sizing: border-box; height: 3.4rem; font-style: italic; color: var(--par-color-text-secondary); }
-.sheet-editor .sheet-editor__kind-input--size { flex: 0 1 11rem; }
+/* ---- the system's form parts, tightened here only (ParInput, ParSelect, ParTextarea and ParField are unchanged) ---- */
+.sheet-editor :deep(.par-field) { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.sheet-editor :deep(.par-field__label) {
+  margin: 0; font-family: var(--par-font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--par-color-action-primary);
+}
+.sheet-editor :deep(.par-field__hint) { margin: 0; font-family: var(--par-font-sans); font-size: 12px; font-style: normal; line-height: 1.4; color: var(--par-color-text-secondary); }
+.sheet-editor :deep(.par-input),
+.sheet-editor :deep(.par-select),
+.sheet-editor :deep(.par-textarea) {
+  box-sizing: border-box; border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md);
+  background: var(--par-color-callout-bg-light); font-family: var(--par-font-serif); font-size: 15px; color: var(--par-color-text);
+}
+.sheet-editor :deep(.par-input), .sheet-editor :deep(.par-select) { height: 36px; padding: 0 1rem; }
+.sheet-editor :deep(.par-select) { padding-right: 2.8rem; }
+.sheet-editor :deep(.par-textarea) { padding: 0.8rem 1rem; line-height: 1.5; }
+.sheet-editor :deep(.par-input:focus), .sheet-editor :deep(.par-select:focus), .sheet-editor :deep(.par-textarea:focus) {
+  border-color: var(--par-color-action-primary); outline: 2px solid var(--par-color-action-primary-hover-bg); outline-offset: 0;
+}
+.sheet-editor__note { margin: 0; font-family: var(--par-font-sans); font-size: 12px; line-height: 1.4; color: var(--par-color-text-secondary); }
 
-/* armor class, hit points, speed and CR on one line; speed takes what is left; the line wraps when it cannot fit */
-.sheet-editor__vitals { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 1.6rem; }
-.sheet-editor__vital { flex: 0 0 auto; min-width: 0; }
+/* ---- the header: the name as the title, size / type / alignment labelled under it, a burgundy rule ---- */
+.sheet-editor__head { display: flex; flex-direction: column; gap: 1.2rem; padding-bottom: 1.8rem; border-bottom: 2px solid var(--par-color-title); }
+.sheet-editor .sheet-editor__name { width: 100%; height: 48px; font-size: 28px; font-weight: 600; color: var(--par-color-title); }
+.sheet-editor__kind { display: flex; gap: 1rem; }
+.sheet-editor__kind-field { flex: 1 1 0; }
+.sheet-editor__kind-field--size { flex: 0 0 12rem; }
+.sheet-editor .sheet-editor__kind-input { width: 100%; height: 34px; font-style: italic; color: var(--par-color-text-secondary); }
+@container (max-width: 480px) { .sheet-editor__kind { flex-wrap: wrap; } .sheet-editor__kind-field, .sheet-editor__kind-field--size { flex: 1 1 100%; } }
+
+/* ---- AC, hit points, speed and CR: one line on the plain card ---- */
+.sheet-editor__vitals { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 1.4rem; }
+.sheet-editor__vital { flex: 0 0 auto; }
 /* AC is wide enough for its note on one line ("typical 21 · on typical"); a 2014 sheet's armor class and hit points
-   are text lines ("17 (splint)", "110 (15d8 + 45)"); CR reads "20 (PB +6)" */
-.sheet-editor__vital--2024-ac { flex-basis: 11rem; }
-.sheet-editor__vital--2024-hp { flex-basis: 20rem; }
+   are text lines ("17 (splint)", "110 (15d8 + 45)"); CR reads "20 (PB +6)"; speed takes the rest */
+.sheet-editor__vital--2024-ac { flex-basis: 13rem; }
+.sheet-editor__vital--2024-hp { flex-basis: 19rem; }
 .sheet-editor__vital--2014-armor_class { flex-basis: 13rem; }
 .sheet-editor__vital--2014-hit_points { flex-basis: 15rem; }
 .sheet-editor__vital--2024-speed, .sheet-editor__vital--2014-speed { flex: 1 1 16rem; }
 .sheet-editor__vital--2024-cr, .sheet-editor__vital--2014-challenge_rating { flex-basis: 12rem; }
-.sheet-editor__vital :deep(.par-input) { width: 100%; box-sizing: border-box; }
+.sheet-editor__vital :deep(.par-input) { width: 100%; }
 @container (max-width: 480px) { .sheet-editor__vital { flex: 1 1 100%; } }
 .sheet-editor__hp { display: flex; gap: 0.6rem; }
-.sheet-editor .sheet-editor__hp-number { flex: 0 0 8rem; }
+.sheet-editor .sheet-editor__hp-number { flex: 0 0 7rem; }
 .sheet-editor .sheet-editor__hp-dice { flex: 1 1 auto; min-width: 0; }
 
-/* the note under a field: the form hint's place and style, its tone outside the band */
-.sheet-editor__fieldline { font-style: italic; }
+/* the note under a field: upright, quiet; its tone outside the band */
 .sheet-editor__fieldline--off { color: var(--par-color-verdict-off-text); font-weight: 600; }
 .sheet-editor__fieldline--far { color: var(--par-color-verdict-far-text); font-weight: 600; }
 .sheet-editor__term { padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 0.3rem; }
 
 .sheet-editor__finding { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin: 0; }
-.sheet-editor__finding-msg { margin: 0; padding: 0.3rem 0.6rem; border-radius: var(--par-radius-sm); background: var(--par-color-verdict-off-bg); color: var(--par-color-verdict-off-text); font-size: 1.4rem; }
+.sheet-editor__finding-msg { margin: 0; padding: 0.3rem 0.6rem; border-radius: var(--par-radius-sm); background: var(--par-color-verdict-off-bg); color: var(--par-color-verdict-off-text); font-family: var(--par-font-sans); font-size: 13px; }
 
-/* the six scores in a tinted panel */
-.sheet-editor__scores { margin: 0; padding: 1.2rem; border: 0; min-width: 0; border-radius: var(--par-radius-md); background: var(--par-color-callout-bg-light); }
-.sheet-editor__score-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.8rem; }
+/* ---- the ability scores, alone in a tinted panel under their own heading ---- */
+.sheet-editor__scores {
+  padding: 1.6rem; min-width: 0; display: flex; flex-direction: column; gap: 1.4rem;
+  border: 1px solid var(--par-color-callout-bg-deep); border-radius: var(--par-radius-md); background: var(--par-color-callout-bg);
+}
+.sheet-editor__group-title { margin: 0; font-family: var(--par-font-serif); font-size: 18px; font-weight: 600; font-variant: small-caps; letter-spacing: 0.04em; color: var(--par-color-title); }
+.sheet-editor__score-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
 @container (max-width: 480px) { .sheet-editor__score-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.sheet-editor__score { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 0; }
+.sheet-editor__score { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; min-width: 0; }
 .sheet-editor__score-name {
-  font-family: var(--par-font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.12em;
+  font-family: var(--par-font-sans); font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--par-color-action-primary);
 }
-.sheet-editor .sheet-editor__score-input { width: 100%; box-sizing: border-box; text-align: center; }
-.sheet-editor__score-note, .sheet-editor__score-foot { font-family: var(--par-font-sans); font-size: 12px; color: var(--par-color-text-secondary); }
+.sheet-editor .sheet-editor__score-input { width: 100%; height: 44px; padding: 0 0.4rem; text-align: center; font-size: 20px; font-weight: 600; background: var(--par-color-surface-card); }
+.sheet-editor__score-note, .sheet-editor__score-foot { font-family: var(--par-font-sans); font-size: 13.5px; line-height: 1.45; color: var(--par-color-text); }
 .sheet-editor__score-note { text-align: center; }
-.sheet-editor__score-foot { margin: 0.8rem 0 0; }
+.sheet-editor__score-note b, .sheet-editor__score-foot b { font-weight: 700; }
+.sheet-editor__score-foot { margin: 0; }
 
-/* the detail lines, two across (one on a phone) */
-.sheet-editor__details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.6rem; }
+/* ---- the detail lines, two across (one on a phone); an empty optional line waits behind a small button ---- */
+.sheet-editor__details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.6rem; }
 @container (max-width: 480px) { .sheet-editor__details { grid-template-columns: 1fr; } }
+.sheet-editor__details :deep(.par-input) { width: 100%; }
+.sheet-editor__more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.8rem; }
 
-/* a section: the system's small label as its heading, a divider above each row */
+/* ---- a section: a serif small-caps heading over a rule; a divider between rows, none above the first ---- */
 .sheet-editor__section { display: flex; flex-direction: column; gap: 0.6rem; }
-.sheet-editor__section-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.sheet-editor__section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.2rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--par-color-border-deep); }
 .sheet-editor__section-title {
-  margin: 0; font-family: var(--par-font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.18em;
-  text-transform: uppercase; color: var(--par-color-title);
+  margin: 0; font-family: var(--par-font-serif); font-size: 20px; font-weight: 600; font-variant: small-caps;
+  letter-spacing: 0.04em; line-height: 1.1; color: var(--par-color-title);
 }
 .sheet-editor__section-title:focus { outline: 2px solid var(--par-color-action-primary); outline-offset: 2px; }
-.sheet-editor__note { margin: 0; font-family: var(--par-font-sans); font-size: 13px; color: var(--par-color-text-secondary); }
 .sheet-editor__rows { display: flex; flex-direction: column; }
-.sheet-editor__row { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.2rem 0; border-top: 1px solid var(--par-color-divider); }
+.sheet-editor__row { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.2rem 0; border-top: 1px solid var(--par-color-border-strong); }
+.sheet-editor__rows > :first-child { border-top: 0; }
 .sheet-editor__row-bar { display: flex; align-items: center; gap: 0.8rem; }
-.sheet-editor .sheet-editor__row-name { flex: 1; min-width: 0; box-sizing: border-box; height: 3.4rem; }
+.sheet-editor .sheet-editor__row-name { flex: 1; min-width: 0; height: 34px; font-size: 16px; font-weight: 600; }
 .sheet-editor .sheet-editor__row-btn { height: 30px; }
-.sheet-editor__x { flex-shrink: 0; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--par-color-border-strong); border-radius: var(--par-radius-sm); background: transparent; color: var(--par-color-text-secondary); cursor: pointer; }
+.sheet-editor__x { flex-shrink: 0; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); background: transparent; color: var(--par-color-text-secondary); cursor: pointer; }
 .sheet-editor__x:hover { background: var(--par-color-action-destructive-hover); color: var(--par-color-destructive); }
-.sheet-editor__row :deep(.par-textarea) { width: 100%; box-sizing: border-box; line-height: 1.5; resize: vertical; }
-.sheet-editor__inline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; font-size: 1.3rem; }
-.sheet-editor__inline-label { color: var(--par-color-text-secondary); }
-.sheet-editor__ability { width: 10rem; }
-.sheet-editor__inline-note { font-style: italic; color: var(--par-color-text-secondary); }
-.sheet-editor__tags { margin: 0; font-size: 1.2rem; font-style: italic; line-height: 1.35; color: var(--par-color-text-secondary); }
+.sheet-editor__x:focus-visible { outline: 2px solid var(--par-color-action-primary); outline-offset: 2px; }
+.sheet-editor__row :deep(.par-textarea) { width: 100%; resize: vertical; }
+.sheet-editor__inline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
+.sheet-editor__inline-label { display: inline-flex; align-items: center; gap: 0.8rem; }
+.sheet-editor__ability { width: 9rem; }
+.sheet-editor__ability :deep(.par-select) { height: 30px; font-size: 14px; }
+.sheet-editor__inline-note { font-family: var(--par-font-sans); font-size: 12px; color: var(--par-color-text-secondary); }
+.sheet-editor__tags { margin: 0; font-family: var(--par-font-sans); font-size: 12px; line-height: 1.4; color: var(--par-color-text-secondary); }
 .sheet-editor__adds { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 0.4rem; }
 /* the system's dashed "+ Add" button, sized to its words beside the others */
-.sheet-editor .sheet-editor__add { display: inline-block; width: auto; padding: 0.8rem 1.4rem; }
-.sheet-editor__footer { display: flex; justify-content: flex-end; gap: 0.6rem; padding-top: 1.2rem; border-top: 1px solid var(--par-color-divider); }
+.sheet-editor .sheet-editor__add { display: inline-flex; align-items: center; width: auto; height: 34px; padding: 0 1.2rem; font-size: 13px; }
+.sheet-editor .sheet-editor__add--line { height: 30px; }
+
+.sheet-editor__footer { display: flex; justify-content: flex-end; gap: 0.8rem; padding-top: 1.6rem; border-top: 1px solid var(--par-color-border-strong); }
+.sheet-editor .sheet-editor__foot-btn { height: 36px; }
 
 /* a row whose numbers just followed its ability score flashes once (the owner, 2 December) */
 .edit-flash { animation: edit-flash 1.2s ease-out; }

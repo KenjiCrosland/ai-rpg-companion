@@ -204,7 +204,13 @@ Each stage is one order, shippable on its own.
    **Built** (`33270c1d`, fix-ups `5d83a140`).
 1b. **The sheet editor** (added 6 December; `plans/HANDOFF-sheet-editor-2026-12-06.md`). Edit mode becomes one
    single-column form shared by both editions, and hand-editing a Multiattack moves into the dialog as a switch.
-   It comes before the attack form so that form's Edit buttons are wired once.
+   It comes before the attack form so that form's Edit buttons are wired once. Built (`68cc2dac`); its styling
+   pass (section 11 of that order, board 8 of the mockup) is ordered.
+1c. **Chips for resistances, immunities, vulnerabilities and condition immunities** (the owner, 6 December: "looks
+   good", on board 8). Each item a chip with a ✕ and an "Add…" slot with suggestions from the closed lists of damage
+   types and conditions; an item off the lists is still allowed; the sheet still stores the line of text, written in
+   the edition's own format, and an untouched line is not rewritten. Measured: 228 of 231 such lines on SRD 2024 are
+   only listed damage types and conditions (53 of 54 and 30 of 31 on generated sheets). Not yet ordered.
 2. **Attack.**
 3. **Save.**
 4. **Spell block,** with the SRD spell list written as a data file.
@@ -224,6 +230,9 @@ Each stage is one order, shippable on its own.
   are clutter. Hand-editing is a switch inside the row's dialog.
 - A 2014 choice of attacks is read with or without "in any combination" and never written with it.
 - No Re-roll on a row a form wrote.
+- Board 8 ("The sheet editor, tightened") is the editor's look: larger burgundy section headings, bold row names,
+  solid field borders, the ability scores alone in a tinted panel with bold numbers, visible labels on size, type and
+  alignment, suggestions on those three, and empty optional lines hidden behind small "+ Gear" buttons.
 
 **Ruled 4 December, after the mockup** (`https://claude.ai/artifact/KKqNhPDkQuyXYCBjXBwH36`; "it looks good"):
 points 1, 2, 3 and 5 below go as Fable recommended. The rule is restated as: the card always shows what will print;

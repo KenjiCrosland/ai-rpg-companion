@@ -13,6 +13,8 @@
 export const FACT_FIELDS = ['size', 'type', 'armour', 'shield', 'ac', 'hp', 'speed', 'movement', 'attacks', 'immune', 'resistant', 'vulnerable'];
 export const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
 export const TYPES = ['Aberration', 'Beast', 'Celestial', 'Construct', 'Dragon', 'Elemental', 'Fey', 'Fiend', 'Giant', 'Humanoid', 'Monstrosity', 'Ooze', 'Plant', 'Undead'];
+/** the alignments print uses: every distinct alignment on SRD 2024's monsters (10). A closed fact, for suggestions. */
+export const ALIGNMENTS = ['Lawful Good', 'Neutral Good', 'Chaotic Good', 'Lawful Neutral', 'Neutral', 'Chaotic Neutral', 'Lawful Evil', 'Neutral Evil', 'Chaotic Evil', 'Unaligned'];
 export const ARMOUR = ['padded', 'leather', 'studded leather', 'hide', 'chain shirt', 'scale mail', 'breastplate', 'half plate', 'ring mail', 'chain mail', 'splint', 'plate'];
 export const MODES = ['fly', 'swim', 'climb', 'burrow'];
 export const DAMAGE_TYPES = ['Acid', 'Bludgeoning', 'Cold', 'Fire', 'Force', 'Lightning', 'Necrotic', 'Piercing', 'Poison', 'Psychic', 'Radiant', 'Slashing', 'Thunder'];

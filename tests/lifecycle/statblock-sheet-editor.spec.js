@@ -89,4 +89,37 @@ test.describe('Statblock Generator — the sheet editor', () => {
       expect(after).toEqual(before);
     });
   }
+
+  // THE STYLING PASS (the order, section 11.9)
+  for (const [ed, sheet] of [['2024', dragon], ['2014', iress]]) {
+    test(`${ed}: every text box, select and number field in the editor has a name a screen reader can read`, async ({ page }) => {
+      await open(page, sheet);
+      const unnamed = await page.evaluate(() => [...document.querySelectorAll('[data-testid="sheet-editor"] input, [data-testid="sheet-editor"] select, [data-testid="sheet-editor"] textarea')]
+        .filter((el) => !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') && !(el.labels && el.labels.length))
+        .map((el) => el.outerHTML.slice(0, 80)));
+      expect(unnamed).toEqual([]);
+    });
+
+    test(`${ed}: a hidden line's button shows its field and puts the cursor in it`, async ({ page }) => {
+      await open(page, sheet);
+      const button = page.locator('[data-testid^="add-line-"]').first();
+      const key = (await button.getAttribute('data-testid')).replace('add-line-', '');
+      await expect(page.getByTestId(`edit-${key}`)).toHaveCount(0);
+      await button.click();
+      await expect(page.getByTestId(`edit-${key}`)).toBeFocused();
+      await expect(page.getByTestId(`add-line-${key}`)).toHaveCount(0);
+    });
+
+    test(`${ed}: at 760 wide nothing on the AC line is cut off`, async ({ page }) => {
+      await open(page, sheet);
+      await page.getByTestId('sidebar-check-close').click();
+      await page.setViewportSize({ width: 1280, height: 900 }); // the library closed, the editor has its full 760
+      const width = await page.getByTestId('sheet-editor').evaluate((el) => Math.round(el.getBoundingClientRect().width));
+      expect(width).toBe(760);
+      const clipped = await page.evaluate(() => [...document.querySelectorAll('[data-testid="sheet-editor"] .sheet-editor__vitals input, [data-testid="sheet-editor"] .sheet-editor__vitals select, [data-testid="sheet-editor"] .sheet-editor__vitals .par-field__hint')]
+        .filter((el) => el.scrollWidth > el.clientWidth + 1 || (el.classList.contains('par-field__hint') && el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).lineHeight) * 1.5)) // a field cut off, or a note on two lines
+        .map((el) => el.getAttribute('data-testid') || el.className));
+      expect(clipped).toEqual([]);
+    });
+  }
 });

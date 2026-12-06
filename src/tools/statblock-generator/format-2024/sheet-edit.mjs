@@ -32,18 +32,21 @@ const present = (v) => v != null && String(v).trim() !== '' && String(v).trim() 
  * lines two across. A field reads and writes `sheet[key]`.
  *   kind: text | number (a whole number with a floor) | line (a 2014 text line whose leading number has a floor)
  *         | hp (2024: hit points and their dice, one phrase) | cr (the challenge rating select)
- *   `when`: shown only if the sheet as opened had it (the 2014 card's rule for its optional lines)
+ *   `optional`: a detail line hidden while the sheet has nothing in it (see `shownAtOpen`)
  *   `testid` / `aria`: the names tests and the balance check's jumps already use
  */
 const NAME = { key: 'name', label: 'Name', kind: 'text', testid: 'edit-name' };
-const DETAILS_2024 = [['skills', 'Skills'], ['senses', 'Senses'], ['languages', 'Languages'], ['gear', 'Gear'],
-  ['vulnerabilities', 'Vulnerabilities'], ['resistances', 'Resistances'], ['immunities', 'Immunities']]
-  .map(([key, label]) => ({ key, label, kind: 'text' }));
+// the detail lines. An `optional` line is hidden while empty and added with its own small button (the styling pass,
+// section 11.5); the others always show.
+const DETAILS_2024 = [['skills', 'Skills', false], ['senses', 'Senses', false], ['languages', 'Languages', false],
+  ['resistances', 'Resistances', true], ['immunities', 'Immunities', true], ['vulnerabilities', 'Vulnerabilities', true],
+  ['gear', 'Gear', true]]
+  .map(([key, label, optional]) => ({ key, label, kind: 'text', optional }));
 const DETAILS_2014 = [['skills', 'Skills', true], ['senses', 'Senses', false], ['languages', 'Languages', false],
   ['saving_throws', 'Saving throws', true], ['damage_vulnerabilities', 'Damage vulnerabilities', true],
   ['damage_resistances', 'Damage resistances', true], ['damage_immunities', 'Damage immunities', true],
   ['condition_immunities', 'Condition immunities', true]]
-  .map(([key, label, optional]) => ({ key, label, kind: 'text', ...(optional ? { when: (open) => present(open[key]) } : {}) }));
+  .map(([key, label, optional]) => ({ key, label, kind: 'text', optional }));
 
 export const FIELDS = {
   '2024': {
@@ -69,6 +72,8 @@ export const FIELDS = {
     details: DETAILS_2014,
   },
 };
+/** a field shows when the editor opens unless it is an optional line the sheet has nothing in ("None" is 2014's empty) */
+export const shownAtOpen = (f, open) => !f.optional || present(open?.[f.key]);
 /** every field of an edition, in form order */
 export const fieldsOf = (edition) => [FIELDS[edition].name, ...FIELDS[edition].kind, ...FIELDS[edition].vitals, ...FIELDS[edition].details];
 
@@ -222,6 +227,8 @@ export function finishEdit(st) {
     const had = st.edition === '2024' ? sec.key in (st.open.sections ?? {}) : sec.key in st.open;
     if (rows.length || had) holder[sec.key] = rows; else delete holder[sec.key];
   }
+  // an optional line added in this edit and left empty stores nothing (section 11.5)
+  for (const f of fieldsOf(st.edition)) if (f.optional && !(f.key in st.open) && !String(m[f.key] ?? '').trim()) delete m[f.key];
   return m;
 }
 

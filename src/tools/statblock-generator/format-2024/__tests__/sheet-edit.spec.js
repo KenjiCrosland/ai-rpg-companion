@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { openEdit, finishEdit, liveSheet, FIELDS, fieldsOf, SECTIONS, rowsOf, textKey, scoreKeys, scoreOf, setScore, changeCr, crValue, editSignature, hpFix, applyHpFix } from '../sheet-edit.mjs';
+import { openEdit, finishEdit, liveSheet, FIELDS, fieldsOf, shownAtOpen, SECTIONS, rowsOf, textKey, scoreKeys, scoreOf, setScore, changeCr, crValue, editSignature, hpFix, applyHpFix } from '../sheet-edit.mjs';
 import { modOf } from '../row-numbers.mjs';
 
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -44,7 +44,7 @@ const strip = (s, key) => { const c = clone(s); delete c[key]; return c; };
 
 describe('each field writes its own value and nothing else (test 2)', () => {
   for (const [ed, sheet] of [['2024', pinned('dragon')], ['2014', pinned('iress')]]) {
-    const fields = fieldsOf(ed).filter((f) => f.kind !== 'cr' && (!f.when || f.when(sheet)));
+    const fields = fieldsOf(ed).filter((f) => f.kind !== 'cr' && shownAtOpen(f, sheet));
     test.each(fields.map((f) => [f.key, f]))(`${ed}: %s`, (key, f) => {
       const st = openEdit(sheet);
       const value = otherValue(f, st.draft[key]);
@@ -147,10 +147,40 @@ describe('the derived numbers', () => {
     applyHpFix(st14, fix14.dice ?? fix14.keep);
     expect(hpFix(st14)).toBeNull();
   });
-  test('the 2014 optional lines show only when the sheet had them', () => {
-    const iress = pinned('iress');
-    const shown = FIELDS['2014'].details.filter((f) => !f.when || f.when(iress)).map((f) => f.key);
-    for (const f of FIELDS['2014'].details.filter((x) => x.when)) expect(shown.includes(f.key)).toBe(!!iress[f.key] && iress[f.key] !== 'None');
+  test('an optional line shows at open only when the sheet has something in it, on both editions', () => {
+    for (const k of ['dragon', 'iress']) {
+      const sheet = pinned(k);
+      for (const f of fieldsOf(openEdit(sheet).edition).filter((x) => x.optional)) {
+        expect([k, f.key, shownAtOpen(f, sheet)]).toEqual([k, f.key, !!sheet[f.key] && sheet[f.key] !== 'None']);
+      }
+    }
+  });
+});
+
+describe('an optional line added in this edit (section 11.5)', () => {
+  // a line the pinned sheet does not have, per edition
+  const missing = (sheet) => fieldsOf(sheet.sections ? '2024' : '2014').find((f) => f.optional && !(f.key in sheet));
+  test('added and left empty: no key is stored and it is not an unsaved change', () => {
+    for (const k of ['dragon', 'iress']) {
+      const sheet = pinned(k);
+      const f = missing(sheet);
+      expect(f).toBeTruthy();
+      const st = openEdit(sheet);
+      const before = editSignature(st);
+      st.draft[f.key] = ''; // the GM added the line and typed nothing
+      expect(editSignature(st)).toBe(before);
+      expect(f.key in finishEdit(st)).toBe(false);
+      expect(finishEdit(st)).toEqual(sheet);
+    }
+  });
+  test('added and filled: stored under its key', () => {
+    for (const k of ['dragon', 'iress']) {
+      const sheet = pinned(k);
+      const f = missing(sheet);
+      const st = openEdit(sheet);
+      st.draft[f.key] = 'Shortsword, Chain Mail';
+      expect(finishEdit(st)[f.key]).toBe('Shortsword, Chain Mail');
+    }
   });
 });
 
