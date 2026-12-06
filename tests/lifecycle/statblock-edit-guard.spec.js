@@ -43,7 +43,7 @@ test.describe('Statblock Generator — leaving a sheet while editing it', () => 
   for (const [label, a, b] of [['2024 to 2024', tobias, dragon], ['2014 to 2014', iress, zolga], ['2024 to 2014', tobias, iress]]) {
     test(`${label}: Save and continue saves the edited sheet under its own name and leaves the other untouched`, async ({ page }) => {
       const before = await openFirst(page, a, b);
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       await page.getByTestId(hpField(a)).fill(newHp(a));
       await select(page, b);
       await expect(dialog(page)).toBeVisible();
@@ -57,7 +57,7 @@ test.describe('Statblock Generator — leaving a sheet while editing it', () => 
     });
     test(`${label}: Discard changes leaves both sheets as they were and shows the other`, async ({ page }) => {
       const before = await openFirst(page, a, b);
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       await page.getByTestId(hpField(a)).fill(newHp(a));
       await select(page, b);
       await page.getByTestId('confirm-alt').click();
@@ -67,7 +67,7 @@ test.describe('Statblock Generator — leaving a sheet while editing it', () => 
     });
     test(`${label}: Keep editing keeps the selection and the edit; a later Save writes the right sheet`, async ({ page }) => {
       const before = await openFirst(page, a, b);
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       await page.getByTestId(hpField(a)).fill(newHp(a));
       await select(page, b);
       await page.getByTestId('confirm-cancel').click();
@@ -92,7 +92,7 @@ test.describe('Statblock Generator — leaving a sheet while editing it', () => 
     await page.getByRole('button', { name: /Guard/ }).click();
     await page.locator('.statblock-row__button', { hasText: tobias.name }).click();
     await page.locator('.overlay').first().evaluate((e) => e.click()).catch(() => {});
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await page.getByTestId('edit-hp').fill('55');
     await menu();
     await page.locator('.statblock-row__button', { hasText: dragon.name }).click();
@@ -103,7 +103,7 @@ test.describe('Statblock Generator — leaving a sheet while editing it', () => 
 
   test('no dialog when nothing changed: it switches, edit mode ends, storage is untouched', async ({ page }) => {
     const before = await openFirst(page, tobias, dragon);
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await select(page, dragon);
     await expect(dialog(page)).toHaveCount(0);
     await expect(editing(page)).toHaveCount(0);
@@ -113,8 +113,8 @@ test.describe('Statblock Generator — leaving a sheet while editing it', () => 
 
   test('no dialog after a change that was undone (a CR change and back, a number typed and typed back)', async ({ page }) => {
     await openFirst(page, tobias, dragon);
-    await page.getByTestId('edit-statblock').click();
-    const pickCr = (cr) => page.getByTestId('edit-cr').evaluate((sel, c) => { sel.value = c; sel.dispatchEvent(new Event('change')); }, cr);
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    const pickCr = (cr) => page.getByTestId('edit-cr').locator('select').evaluate((sel, c) => { sel.value = c; sel.dispatchEvent(new Event('change')); }, cr);
     await pickCr('13');
     await pickCr('5');
     const hp = await page.getByTestId('edit-hp').inputValue();
@@ -127,7 +127,7 @@ test.describe('Statblock Generator — leaving a sheet while editing it', () => 
 
   test('clicking the sheet being edited is not a way out', async ({ page }) => {
     await openFirst(page, tobias, dragon);
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await page.getByTestId('edit-hp').fill('55');
     await select(page, tobias);
     await expect(dialog(page)).toHaveCount(0);
@@ -143,7 +143,7 @@ test.describe('Statblock Generator — leaving a sheet while editing it', () => 
       ['Regenerate', () => page.locator('.regenerate-bar__button').click()],
     ];
     for (const [name, go] of ways) {
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       await page.getByTestId('edit-hp').fill('55');
       await go();
       await expect(dialog(page), name).toBeVisible();
@@ -159,7 +159,7 @@ test.describe('Statblock Generator — leaving a sheet while editing it', () => 
   for (const [ed, a, b] of [['2024', tobias, dragon], ['2014', iress, zolga]]) {
     test(`the backstop, ${ed} card: with the page's guard bypassed, a new selection ends edit mode and nothing is written`, async ({ page }) => {
       const before = await openFirst(page, a, b);
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       await page.getByTestId(hpField(a)).fill(newHp(a));
       // a way out the guard does not know about: the page's own selection function, called directly
       await page.evaluate(() => {

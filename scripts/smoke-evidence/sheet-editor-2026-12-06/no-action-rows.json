@@ -1,0 +1,9 @@
+{
+  "strip-atk": "ATTACK none",
+  "panel check-atk": "Attack Attack bonus — +8 Usually +6 to +10 at CR 9. From Blog of Holding's Monster Manual on a Business Card, a formula fitted to the whole Monster Manual. Used here because too few SRD monsters exist at this CR to show what is typical. None",
+  "strip-dc": "SAVE DC none",
+  "panel check-dc": "Save DC Save DC — 15 Usually 13 to 17 at CR 9. From Blog of Holding's Monster Manual on a Business Card, a formula fitted to the whole Monster Manual. Used here because too few SRD monsters exist at this CR to show what is typical. None",
+  "strip-dpr": "DAMAGE 100% under",
+  "panel check-dpr": "Damage Damage per round 0 60 Usually 37 to 86 at CR 9. From Blog of Holding's Monster Manual on a Business Card, a formula fitted to the whole Monster Manual. Used here because too few SRD monsters exist at this CR to show what is typical. 100% under",
+  "verdict": "CR 9 Not enough info"
+}

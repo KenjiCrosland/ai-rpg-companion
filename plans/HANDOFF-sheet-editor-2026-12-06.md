@@ -210,3 +210,72 @@ and that the test went red).
 - anything seems to need a word list or a regular expression to decide what a GM meant.
 
 The owner commits. Do not commit, and do not run a smoke while editing `src/`.
+
+## 10. Fix-ups after the owner's first look: the top of the form must match board 1 (Fable, 6 December)
+
+The owner, with a screenshot of board 1: "it doesn't look like the mockup."
+
+**This is the order's fault, not the build's.** Section 3.2 listed a stricter layout than board 1 drew (one field a
+line, armor class paired only with hit points, every detail line full width, a labelled Name field), and Opus built
+section 3.2. The owner approved board 1. Where 3.2 and board 1 disagree about the top of the form, **board 1 now
+wins**; section 3.4's table still stands (nothing from later stages, no notes, no readings under Actions).
+
+Read board 1's markup for the exact sizes (`project/Main.dc.html` in the canvas). Use tokens, not its hex values.
+
+### 10.1 The header
+
+- **Name**: one input with no visible label (keep `aria-label="Name"` and `edit-name`), 28 px, weight 600, burgundy
+  (`--par-color-title`), the full width.
+- **Size, type and alignment**: one italic line under the name, in secondary text colour, no visible labels.
+  - 2014: the one input it already is.
+  - 2024: the sheet stores three values, so three inputs side by side on that one line (size, type, alignment, each
+    with its `aria-label`), reading as one line. **Do not make it one box that is split back into three**: that is
+    reading meaning out of text.
+- A 2 px burgundy rule under the header, then the fields.
+
+### 10.2 One line: AC, hit points, speed, CR
+
+- Four fields on one line, in that order: AC (about 80 px), hit points (about 90 px), speed (takes the rest), CR
+  (about 150 px). Labels as the board has them: "AC", "Hit points", "Speed", "CR". The line wraps when it cannot fit.
+- Each balance note stays under its own input, as now.
+- **Hit point dice stay editable.** The board shows them as a note; the sheet needs them typed. 2024: the dice input
+  sits beside the hit point number inside the hit points field, as built. 2014: its one line, as built, and so wider
+  than 90 px.
+- **CR**: each option reads "5 (PB +3)", as the board has it, on both editions, and the "Proficiency bonus" line under
+  the select goes. The option's value does not change (`changeCr` reads it). XP is not shown while editing.
+
+### 10.3 The six scores
+
+- In a tinted panel (the board's `#F8F2E3`; use the nearest surface token), six across, three across on a phone.
+- No "Ability scores" heading; the legend stays for screen readers only.
+- The 2024 initiative note stays, small, at the foot of the panel.
+
+### 10.4 The detail lines, two across
+
+- Two fields a line, one a line on a phone. Order:
+  - 2024: Skills, Senses; Languages, Gear; Vulnerabilities, Resistances; Immunities.
+  - 2014: Skills, Senses; Languages, Saving throws; then the damage and condition lines the sheet has.
+- The board's single "Resistances and immunities" box is not the sheet's data. Keep the separate fields.
+
+### 10.5 Sections and rows
+
+- **Section heading**: the system's small label, as the board has it (sans, 11 px, weight 600, wide tracking,
+  uppercase, burgundy), not a large small-caps title. It keeps `section-<id>` and its focus ring.
+- **A row**: a thin divider above each row (`--par-color-divider`), 12 px of padding, no divider or gap between the
+  heading and the first row beyond that. Name input, then Re-roll and ✕ at 30 px high; the ✕ is the board's icon
+  button (the same one `MultiattackRow` uses). Text box two rows high.
+- **"+ Add to …"**: the board's dashed lapis button. Check `ParAddNewButton` first; if it is full-width only, say so in
+  the report and use the nearest thing the system has.
+- Re-roll all stays on the heading's line, where the card had it.
+
+### 10.6 Tests and judging
+
+- The single-column test (test 4) changes with the layout: every **line** and section heading still shares one left
+  edge and no two lines overlap. Add: at 1440 wide, AC, hit points, speed and CR share one top; at phone width every
+  field starts on the same left edge.
+- No test reads a label or a note.
+- Unit, build and `npm run test:e2e:mocked` green. The forties need no replay: nothing here touches generation.
+- New screenshots over the old ones in `scripts/smoke-evidence/sheet-editor-2026-12-06/`, and one of board 1 beside
+  the built editor's top at 760 wide in the report, so the match can be judged by eye.
+- Stop and report if a field cannot fit its line at 760 wide without clipping, or if matching the board would need a
+  new input style the system does not have.

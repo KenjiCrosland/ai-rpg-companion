@@ -166,8 +166,9 @@
             data-testid="edition-switch"
           />
           <span v-else></span>
+          <!-- hidden while editing: the sheet editor is one column whatever the card's layout (the sheet editor order, 3.2) -->
           <ParToggleGroup
-            v-if="shouldDisplayInterface && canSwitchColumns"
+            v-if="shouldDisplayInterface && canSwitchColumns && !cardEditing"
             v-model="userColumnsPreference"
             size="small"
             aria-label="Statblock column layout"

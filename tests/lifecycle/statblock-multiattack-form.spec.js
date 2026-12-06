@@ -15,7 +15,7 @@ const { withoutNote: tobias } = JSON.parse(fs.readFileSync(path.join(here, '../f
 const dragon = PINNED.dragon.sheet; // 2024, "makes three Rend attacks": read
 const pitfiend = PINNED.pitfiend.sheet; // 2024, one Bite, two Devilish Claws, one Fiery Mace: read
 const zolga = PINNED.zolga.sheet; // 2014, read
-const hydra = PINNED.hydra.sheet; // 2014, "as many Bite attacks as it has heads": not read
+const hydra = PINNED.hydra.sheet; // 2014, "as many Bite attacks as it has heads": not read, so it opens by hand
 const golddragon = PINNED.golddragon.sheet; // 2014, no name in sentences recorded
 
 async function open(page, sheets, name, { phone = false } = {}) {
@@ -27,7 +27,7 @@ async function open(page, sheets, name, { phone = false } = {}) {
   await page.getByRole('button', { name: /Forms/ }).click();
   await page.locator('.statblock-row__button', { hasText: name }).click();
   if (phone) await page.locator('.overlay').first().evaluate((e) => e.click()).catch(() => {});
-  await page.getByTestId('edit-statblock').click();
+  await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
 }
 const stored = (page, name) => page.evaluate((n) => Object.values(JSON.parse(localStorage.getItem('monsters') || '{}')).filter(Array.isArray).flat().find((m) => m.name === n), name);
 const actionsOf = (m) => (m.sections ? m.sections.Actions : m.actions);
@@ -65,21 +65,64 @@ test.describe('Statblock Generator — the Multiattack form', () => {
     await expect(panelDpr(page)).toHaveAttribute('data-value', '113');
   });
 
-  test('the three row states: read shows the sentence with Edit, an unread row keeps its text box and offers the form, "by hand" brings the box back', async ({ page }) => {
+  test('every Multiattack is its sentence with Edit: a read one opens on the form, one the page cannot read opens by hand', async ({ page }) => {
     await open(page, [hydra, dragon], hydra.name);
-    await expect(page.getByTestId('ma-row')).toHaveCount(0);
-    const build = page.getByTestId('ma-build');
-    await expect(build).toBeVisible();
-    await expect(page.locator('li', { has: build }).locator('textarea')).toHaveValue(textOf(multiOf(hydra)));
+    await expect(page.getByTestId('ma-row')).toHaveAttribute('data-state', 'unread');
+    await expect(page.getByTestId('ma-read-note')).toHaveCount(0); // no note on the sheet (the owner, 6 December)
+    await page.getByTestId('ma-edit').click();
+    await expect(page.getByTestId('ma-hand-text')).toHaveValue(textOf(multiOf(hydra)));
+    await page.getByTestId('ma-hand-cancel').click();
 
     await page.getByTestId('bar-save-edit').click();
     await page.locator('.statblock-row__button', { hasText: dragon.name }).click();
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await expect(page.getByTestId('ma-row')).toHaveAttribute('data-state', 'read');
-    await expect(page.getByTestId('ma-build')).toHaveCount(0);
-    await page.getByTestId('ma-hand').click();
-    await expect(page.getByTestId('ma-row')).toHaveCount(0);
-    await expect(page.locator('.sb24-edit__entry', { has: page.getByTestId('ma-build') }).locator('textarea')).toHaveValue(textOf(multiOf(dragon)));
+    await page.getByTestId('ma-edit').click();
+    await expect(page.getByTestId('ma-form')).toBeVisible();
+    await expect(page.getByTestId('ma-hand')).toHaveCount(0);
+  });
+
+  test('by hand: saving stores the sentence with no fields; switching sides and cancelling changes nothing', async ({ page }) => {
+    await open(page, [pitfiend], pitfiend.name);
+    await page.getByTestId('ma-edit').click();
+    await page.getByTestId('ma-save').click(); // fields first, so the by-hand save has some to drop
+    await saveCard(page);
+    const withFields = multiOf(await stored(page, pitfiend.name));
+    expect(withFields.fields).toBeTruthy();
+
+    // switch to by hand: the box holds the sentence the form writes; switch back and cancel: nothing changes
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    await page.getByTestId('ma-edit').click();
+    await page.getByTestId('ma-side').getByRole('tab', { name: /by hand/i }).click();
+    await expect(page.getByTestId('ma-hand-text')).toHaveValue(textOf(withFields));
+    await page.getByTestId('ma-hand-text').fill('The pit fiend bites, then claws twice.');
+    await page.getByTestId('ma-side').getByRole('tab', { name: /form/i }).click();
+    await expect(page.getByTestId('ma-form')).toBeVisible();
+    await page.getByTestId('ma-cancel').click();
+    await expect(page.getByTestId('ma-row')).toHaveAttribute('data-state', 'fields');
+
+    // by hand, saved: the row keeps its id, loses its fields, and prints the sentence typed
+    await page.getByTestId('ma-edit').click();
+    await page.getByTestId('ma-side').getByRole('tab', { name: /by hand/i }).click();
+    await page.getByTestId('ma-hand-text').fill('The pit fiend bites, then claws twice.');
+    await expect(page.getByTestId('ma-hand-balance')).toHaveAttribute('data-before', '113');
+    await page.getByTestId('ma-hand-save').click();
+    await expect(page.getByTestId('ma-row')).toHaveAttribute('data-state', 'unread');
+    await saveCard(page);
+    const row = multiOf(await stored(page, pitfiend.name));
+    expect(row.fields).toBeUndefined();
+    expect(row.id).toBe(withFields.id);
+    expect(textOf(row)).toBe('The pit fiend bites, then claws twice.');
+  });
+
+  test('by hand, then the form: a sentence the page reads fills the form from it', async ({ page }) => {
+    await open(page, [pitfiend], pitfiend.name);
+    await page.getByTestId('ma-edit').click();
+    await page.getByTestId('ma-side').getByRole('tab', { name: /by hand/i }).click();
+    await page.getByTestId('ma-hand-text').fill('The pit fiend makes three Devilish Claw attacks.');
+    await page.getByTestId('ma-side').getByRole('tab', { name: /form/i }).click();
+    await expect(page.getByTestId('ma-line-count-0')).toHaveValue('3');
+    await expect(page.getByTestId('ma-line-1')).toHaveCount(0);
   });
 
   test('add and remove: "Add multiattack" shows only without one, and saving it makes exactly one', async ({ page }) => {
@@ -112,20 +155,20 @@ test.describe('Statblock Generator — the Multiattack form', () => {
     await page.getByTestId('ma-save').click();
     await expect(page.getByTestId('ma-row')).toHaveAttribute('data-state', 'fields');
     const entryNamed = async (n) => {
-      const all = page.locator('.sb24-edit__entry');
-      for (let i = 0; i < await all.count(); i += 1) if ((await all.nth(i).locator('input.sb24-edit__input--entry-name').inputValue()) === n) return all.nth(i);
+      const all = page.locator('[data-testid^="row-Actions-"]');
+      for (let i = 0; i < await all.count(); i += 1) if ((await all.nth(i).locator('[data-testid^="row-name-"]').inputValue()) === n) return all.nth(i);
       return null;
     };
-    await (await entryNamed('Devilish Claw')).locator('input.sb24-edit__input--entry-name').fill('Hellclaw');
+    await (await entryNamed('Devilish Claw')).locator('[data-testid^="row-name-"]').fill('Hellclaw');
     await expect(page.getByTestId('ma-row')).toContainText('Hellclaw');
     await expect(panelDpr(page)).toHaveAttribute('data-value', '113');
 
-    await (await entryNamed('Fiery Mace')).locator('.sb24-edit__btn--danger').click();
+    await (await entryNamed('Fiery Mace')).locator('[data-testid^="row-remove-"]').click();
     await page.getByTestId('confirm-cancel').click();
     expect(await entryNamed('Fiery Mace')).not.toBeNull();
     await expect(panelDpr(page)).toHaveAttribute('data-value', '113');
 
-    await (await entryNamed('Fiery Mace')).locator('.sb24-edit__btn--danger').click();
+    await (await entryNamed('Fiery Mace')).locator('[data-testid^="row-remove-"]').click();
     await page.getByTestId('confirm-ok').click();
     expect(await entryNamed('Fiery Mace')).toBeNull();
     await expect(page.getByTestId('ma-row')).not.toContainText('Fiery Mace');
@@ -158,8 +201,8 @@ test.describe('Statblock Generator — the Multiattack form', () => {
     await page.getByTestId('ma-edit').click();
     await page.getByTestId('ma-save').click();
     await expect(page.getByTestId('ma-row')).toHaveAttribute('data-state', 'fields');
-    await page.locator('.sb24-footer').getByRole('button', { name: /Cancel/ }).click();
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('cancel-edit').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await expect(page.getByTestId('ma-row')).toHaveAttribute('data-state', 'read');
     expect(multiOf(await stored(page, dragon.name)).fields).toBeUndefined();
 
@@ -177,14 +220,14 @@ test.describe('Statblock Generator — the Multiattack form', () => {
     await page.getByTestId('ma-edit').click();
     await page.getByTestId('ma-save').click();
     await saveCard(page); // the sheet now carries fields
-    await page.getByTestId('edit-statblock').click();
-    const cutDeck = page.locator('li', { has: page.locator('input.entry-name') }).filter({ has: page.locator('textarea') });
-    for (let i = 0; i < await cutDeck.count(); i += 1) {
-      if ((await cutDeck.nth(i).locator('input.entry-name').inputValue()) === 'The Cut Deck') { await cutDeck.nth(i).locator('.entry-btn--danger').click(); break; }
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    const rows = page.locator('[data-testid^="row-Actions-"]');
+    for (let i = 0; i < await rows.count(); i += 1) {
+      if ((await rows.nth(i).locator('[data-testid^="row-name-"]').inputValue()) === 'The Cut Deck') { await rows.nth(i).locator('[data-testid^="row-remove-"]').click(); break; }
     }
     await page.getByTestId('confirm-ok').click(); // it is the routine's "replace one attack with"
-    await page.locator('.card-footer-bar').getByRole('button', { name: /Cancel/ }).click();
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('cancel-edit').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await page.getByTestId('ma-edit').click();
     await expect(page.getByTestId('ma-replace').locator('select')).not.toHaveValue('');
     expect(multiOf(await stored(page, zolga.name)).fields.replace).toBeTruthy();

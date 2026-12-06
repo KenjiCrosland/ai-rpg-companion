@@ -116,15 +116,17 @@ touching anything under `chassis/` or `format-2024/`.
   source, the catalog.
 - **2024 edition**: sections-based model, markdown render
   (`format-2024/render.mjs`), display via `@/components/Statblock2024.vue`
-  with inline editing (engine band hints on numeric edits — advisory, never
-  blocking — per-entry AI re-rolls through `rerollEntry`, and whole-section
-  re-rolls through `rerollSection`). Both cards share the same edit chrome
-  and the same **in-place** editing convention (owner call): ✏️ Edit in the
-  footer bar, 💾 Save changes / ↩️ Cancel while editing, and fields swap to
-  inputs where they live in the card layout — name in the header, scores
-  inside the ability grid (MOD/SAVE recompute live), detail lines in place,
-  per-entry name + Re-roll + ✕ bar above the description textarea. No
-  separate form-style edit body on either card. **Entry re-roll REPLACES
+  with editing in the **sheet editor** (`components/SheetEditor.vue`, owner's ruling 6 December 2026,
+  `scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md`). Both cards share it: the sheet bar's Edit
+  replaces the card with one single-column form of labelled fields in print order (only armor class with hit points,
+  speed with CR, the six scores, and a row's name with Re-roll and ✕ share a line), and Save changes / Cancel sit at its
+  foot as well as on the bar. **This replaces the old in-place rule ("the card never becomes a separate form").** The
+  editor edits each sheet in its own shape: `format-2024/sheet-edit.mjs` lists each edition's fields and holds the
+  edit state (an unedited sheet saves back identical; never convert through `toLegacyModel`/`fromLegacyModel` to
+  edit). Balance notes sit under the armor class and hit point inputs; nothing repeats the readings under Actions
+  (the bar and the Balance check panel carry them). Structured rows open a row form in a dialog: the Multiattack
+  today, with a Form / Write it by hand switch (saving by hand drops the row's fields). Per-entry AI re-rolls go
+  through `rerollEntry` and whole-section ones through `rerollSection`. **Entry re-roll REPLACES
   the ability** (new name, new idea — same-name responses are retried);
   names survive only when load-bearing (referenced by another entry, or
   Multiattack/Spellcasting), where a model rename is deterministically
@@ -161,7 +163,7 @@ touching anything under `chassis/` or `format-2024/`.
   the same `ParSwitch` (`data-testid="rules-switch"`).
 - **2014 edition**: same pipeline with 2014 phrasing rules/skeletons/exemplar,
   then `toLegacyModel()` converts to the classic model shape — so the
-  existing `Statblock.vue` display (including inline editing), all three
+  existing `Statblock.vue` display (editing goes through the sheet editor), all three
   exports, the encounter adapter, and enrichment work unchanged.
 - **Legacy two-part pipeline** (template-driven, pre-engine): reachable only
   via `localStorage['statblock-legacy-2014'] = '1'` — kept as a fallback

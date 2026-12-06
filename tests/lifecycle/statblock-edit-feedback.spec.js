@@ -36,7 +36,7 @@ test.describe('Statblock Generator — balance feedback while editing', () => {
       const saved = await page.getByTestId('badge-overall').getAttribute('data-level');
       expect(saved).not.toBe('unbalanced');
 
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       await expect(page.getByTestId('check-line')).toHaveCount(0);
       await expect(page.getByTestId('check-strip')).toBeVisible();
       await expect(page.getByTestId('sidebar-check')).toBeVisible(); // the full check in the library's place
@@ -57,11 +57,14 @@ test.describe('Statblock Generator — balance feedback while editing', () => {
   test('2024: each offset puts focus on its field, from the strip and from the full check; Back to library returns it', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, tobias);
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await page.getByTestId('strip-hp').click();
     await expect(page.getByLabel('Hit Points')).toBeFocused();
     await page.getByTestId('strip-dpr').click();
-    await expect(page.getByTestId('actions-line')).toBeFocused();
+    await expect(page.getByTestId('section-Actions')).toBeFocused(); // the stats read off the rows go to the Actions heading
+    await page.getByTestId('check-jump-ac').click();
+    await page.getByTestId('check-jump-dpr').click();
+    await expect(page.getByTestId('section-Actions')).toBeFocused();
     await page.getByTestId('check-jump-ac').click();
     await expect(page.getByLabel('Armor Class')).toBeFocused();
     await page.getByTestId('sidebar-check-close').click();
@@ -74,7 +77,7 @@ test.describe('Statblock Generator — balance feedback while editing', () => {
   test('phone: Details opens the full check as a layer; closing it gives focus back to Details', async ({ page }) => {
     await page.setViewportSize({ width: 400, height: 860 });
     await open(page, tobias, { phone: true });
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await expect(page.getByTestId('sidebar-check')).toHaveCount(0);
     await page.getByLabel('Hit Points').fill('20');
     await page.getByTestId('strip-details').click();
@@ -93,8 +96,8 @@ test.describe('Statblock Generator — balance feedback while editing', () => {
  */
 const dragon = PINNED.dragon.sheet; // 2024 CR 9, a breath weapon in its best three
 const stored = (page, name) => page.evaluate((n) => Object.values(JSON.parse(localStorage.getItem('monsters') || '{}')).flat().find((m) => m.name === n), name);
-// the CR dropdown's option for a CR: its value is the CR on the 2024 card and "9 (5,000 XP)" on the 2014 card
-const pickCr = (page, cr) => page.getByTestId('edit-cr').evaluate((sel, c) => {
+// the CR dropdown's option for a CR: its value is the CR on a 2024 sheet and "9 (5,000 XP)" on a 2014 sheet
+const pickCr = (page, cr) => page.getByTestId('edit-cr').locator('select').evaluate((sel, c) => {
   sel.value = [...sel.options].find((o) => o.value === c || o.value.startsWith(`${c} (`)).value;
   sel.dispatchEvent(new Event('change'));
 }, cr);
@@ -105,7 +108,7 @@ test.describe('Statblock Generator — edit mode, round two', () => {
     test(`the full check fits the side panel at ${w} × ${h}: three verdicts, five rows, an arithmetic error and the damage working`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await open(page, dragon);
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       await page.getByLabel('Hit Points', { exact: true }).fill('20'); // an arithmetic error, and a far-out row with its note
       const panel = page.getByTestId('sidebar-check');
       await expect(panel.getByTestId('check-arithmetic')).toHaveCount(1);
@@ -121,7 +124,7 @@ test.describe('Statblock Generator — edit mode, round two', () => {
   test('2024: a negative armor class or hit points never reaches the live check or the saved sheet, and a minus is refused at the keyboard', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, tobias);
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await page.getByTestId('edit-ac').fill('-5');
     await expect(page.getByTestId('sidebar-check').getByTestId('check-ac')).toHaveAttribute('data-value', '1');
     await page.getByTestId('edit-ac').blur();
@@ -139,7 +142,7 @@ test.describe('Statblock Generator — edit mode, round two', () => {
   test('2014: the leading number of armor class and hit points holds at 1; a minus inside the dice is the GM\'s', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, iress);
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await page.getByTestId('edit-ac').fill('-5 (splint)');
     await expect(page.getByTestId('edit-ac')).toHaveValue('1 (splint)');
     await page.getByTestId('edit-hp-line').fill('-3 (15d8 - 3)');
@@ -154,7 +157,7 @@ test.describe('Statblock Generator — edit mode, round two', () => {
     test(`${ed}: a CR change re-judges the sheet at once, says what moved, and changing back returns every row as it was`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(page, sheet);
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       const rows = () => page.locator('textarea').evaluateAll((els) => els.map((e) => e.value));
       const before = await rows();
       const typical = await page.getByTestId('sidebar-check').getByTestId('check-hp').getAttribute('data-typical');
@@ -175,7 +178,7 @@ test.describe('Statblock Generator — edit mode, round two', () => {
     test(`the strip is one row at ${w} px with the side panel open: Save on its line, six cells side by side`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 800 });
       await open(page, tobias);
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       await expect(page.getByTestId('sidebar-check')).toBeVisible();
       await page.getByLabel('Hit Points', { exact: true }).fill('20');
       await expect(page.getByTestId('strip-hp')).toHaveAttribute('data-verdict', 'far-below');
@@ -195,7 +198,7 @@ test.describe('Statblock Generator — edit mode, round two', () => {
   test('phone: the strip holds its height before and after an edit', async ({ page }) => {
     await page.setViewportSize({ width: 400, height: 860 });
     await open(page, tobias, { phone: true });
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     const before = (await rect(page.getByTestId('check-strip'))).height;
     await page.getByLabel('Hit Points', { exact: true }).fill('20');
     await expect(page.getByTestId('strip-hp')).toHaveAttribute('data-verdict', 'far-below');
@@ -212,10 +215,10 @@ const srd2024 = JSON.parse(fs.readFileSync(path.join(here, '../../src/data/srd52
 const deva = { ...(Array.isArray(srd2024) ? srd2024 : Object.values(srd2024)).find((m) => m.name === 'Deva'), format: '2024' }; // CR 10, spells not priced
 
 test.describe('Statblock Generator — the caster caveat and the notes under fields', () => {
-  test('a caster raised from CR 10 to CR 18 keeps an Offense level, and the damage reading is flagged in the table, the strip and the Actions line', async ({ page }) => {
+  test('a caster raised from CR 10 to CR 18 keeps an Offense level, and the damage reading is flagged in the table and the strip', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, deva);
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await pickCr(page, '18');
     await expect(page.getByTestId('strip-verdict')).toHaveAttribute('data-cr', '18');
     const panel = page.getByTestId('sidebar-check');
@@ -223,7 +226,7 @@ test.describe('Statblock Generator — the caster caveat and the notes under fie
     await expect(panel.getByTestId('check-dpr')).toHaveAttribute('data-spells-not-counted', 'true');
     await expect(panel.getByTestId('spells-not-counted')).toBeVisible();
     await expect(page.getByTestId('strip-dpr')).toHaveAttribute('data-spells-not-counted', 'true');
-    await expect(page.getByTestId('actions-line-caveat')).toBeVisible();
+    await expect(page.getByTestId('actions-line')).toHaveCount(0); // the sheet editor repeats none of it (6 December)
     await pickCr(page, '10');
     await expect(panel.getByTestId('check-dpr')).not.toHaveAttribute('data-spells-not-counted', 'true');
   });
@@ -231,7 +234,7 @@ test.describe('Statblock Generator — the caster caveat and the notes under fie
     test(`${ed}: the armor class and hit point notes sit under their inputs, on the input's left edge`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(page, sheet);
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       for (const [input, note] of [['edit-ac', 'field-line-ac'], [hp, 'field-line-hp']]) {
         await expect(page.getByTestId(note)).toBeVisible();
         // both boxes in ONE read, retried until the layout settles: two separate reads straddled a reflow as edit
@@ -248,17 +251,19 @@ test.describe('Statblock Generator — the caster caveat and the notes under fie
 
 
 // THE ROW NOTES IN PLAIN WORDS (scripts/smoke-evidence/HANDOFF-row-notes-plain-words-report-2026-12-03.md): a note line
-// says its piece in a sentence; nothing on it is a button or a link, and the damage sum shows on the Actions line
+// says its piece in a sentence; nothing on it is a button or a link. The damage sum shows once, in the Balance check
+// panel (the sheet editor, 6 December: the block under Actions that repeated it is gone)
 test.describe('Statblock Generator — the row notes', () => {
   for (const [ed, sheet] of [['2024', tobias], ['2014', iress]]) {
-    test(`${ed}: no note line holds a button or a link, and the Actions line shows the damage sum`, async ({ page }) => {
+    test(`${ed}: no note line holds a button or a link, and the panel shows the damage sum`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(page, sheet);
-      await page.getByTestId('edit-statblock').click();
+      await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
       const lines = page.locator('[data-testid^="row-tags-"]');
       expect(await lines.count()).toBeGreaterThan(1);
       expect(await lines.locator('button, a, [role="button"], [tabindex]').count()).toBe(0);
-      await expect(page.getByTestId('actions-line-sum')).toBeVisible();
+      await expect(page.getByTestId('sidebar-check').getByTestId('damage-working')).toBeVisible();
+      await expect(page.getByTestId('actions-line')).toHaveCount(0);
     });
   }
 });

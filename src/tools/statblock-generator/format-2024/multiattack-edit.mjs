@@ -62,6 +62,9 @@ export function otherActionChoices(sheet) {
 export function applyMultiattack(sheet, fields, { inline = null } = {}) {
   if (inline) sheet.inline = inline;
   const rows = actionsOf(sheet);
+  // the rows the form pointed at get their ids BEFORE a new row goes in at the top: the form read them off a copy of this
+  // sheet without it, so inserting first would shift every later id by one (the dragon's "makes two Multiattack attacks")
+  ensureRowIds(sheet);
   let row = rows.find(isMultiattackRow);
   if (!row) { row = sheet.sections ? { name: 'Multiattack', text: '' } : { name: 'Multiattack', description: '' }; rows.unshift(row); }
   ensureRowIds(sheet);
@@ -82,6 +85,41 @@ export function removeMultiattack(sheet) {
   const rows = actionsOf(sheet);
   const i = rows.findIndex(isMultiattackRow);
   if (i >= 0) rows.splice(i, 1);
+}
+
+/**
+ * THE MULTIATTACK WRITTEN BY HAND (the sheet editor's switch in the dialog, plans/HANDOFF-sheet-editor-2026-12-06.md,
+ * section 5). The sentence is the truth again: the row keeps its id and loses its fields. A sheet with none gets one at
+ * the top of Actions, as the form adds it.
+ */
+export function setMultiattackText(sheet, text) {
+  const rows = actionsOf(sheet);
+  let row = rows.find(isMultiattackRow);
+  if (!row) { row = { name: 'Multiattack' }; rows.unshift(row); }
+  row[sheet.sections ? 'text' : 'description'] = String(text ?? '').trim();
+  delete row.fields;
+  return row;
+}
+
+/**
+ * The sheet as it would be with this sentence as its Multiattack, on a copy: what the dialog prices the by-hand side
+ * on, and what it reads back when the GM switches to the form. The copy's rows get their ids BEFORE a new row goes in,
+ * so they keep the ids the form already knows (as `applyMultiattack` does).
+ */
+export function withMultiattackText(sheet, text) {
+  const copy = ensureRowIds(clone(sheet));
+  const rows = actionsOf(copy);
+  let row = rows.find(isMultiattackRow);
+  if (!row) { row = { name: 'Multiattack' }; rows.unshift(row); }
+  row[copy.sections ? 'text' : 'description'] = String(text ?? '').trim();
+  delete row.fields;
+  return copy;
+}
+
+/** the fields the form would start from for this sentence, or null when the reader does not read it */
+export function readMultiattackText(sheet, text) {
+  const st = multiattackState(withMultiattackText(sheet, text));
+  return st.state === 'read' ? st.fields : null;
 }
 
 /** after a rename: every row with fields is written again (its price does not change) */

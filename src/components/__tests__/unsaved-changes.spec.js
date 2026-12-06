@@ -3,7 +3,7 @@
  * asks before leaving a sheet only when `hasUnsavedChanges` is true, so it must be false on entering edit mode, true
  * after each kind of edit, false again once the edit is undone, and false after Save. Behaviour only.
  */
-import { mount } from '@vue/test-utils';
+import { mount, flushPromises } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import Statblock2024 from '@/components/Statblock2024.vue';
 import Statblock from '@/components/Statblock.vue';
@@ -24,7 +24,7 @@ const classic = {
 async function editing(component, monster) {
   const w = mount(component, { props: { monster, editKey: 'Folder__0' } });
   w.vm.startEdit();
-  await nextTick();
+  await flushPromises(); // the sheet editor loads on demand
   return w;
 }
 // set a field, check it counts as a change, set it back, check it no longer does
@@ -47,7 +47,7 @@ describe('3. hasUnsavedChanges', () => {
     await changeAndUndo(w, (x) => x.find('[data-testid="edit-hp"]'), '12');
     await changeAndUndo(w, (x) => x.find('[data-testid="edit-STR"]'), '24');
     await changeAndUndo(w, (x) => x.find('textarea'), 'A new rule.');
-    await changeAndUndo(w, (x) => x.find('[data-testid="edit-cr"]'), '13');
+    await changeAndUndo(w, (x) => x.find('[data-testid="edit-cr"] select'), '13');
     await w.findAll('button').find((b) => b.text().startsWith('+ Add to')).trigger('click');
     expect(w.vm.hasUnsavedChanges).toBe(true);
     w.vm.saveEdit();
@@ -56,7 +56,7 @@ describe('3. hasUnsavedChanges', () => {
   });
   test('2024 card: removing a row is a change', async () => {
     const w = await editing(Statblock2024, aboleth);
-    await w.find('.sb24-edit__btn--danger').trigger('click');
+    await w.find('[data-testid^="row-remove-"]').trigger('click');
     expect(w.vm.hasUnsavedChanges).toBe(true);
   });
   test('2014 card: false on entering edit mode; true after each kind of edit; false once undone', async () => {
@@ -66,7 +66,7 @@ describe('3. hasUnsavedChanges', () => {
     await changeAndUndo(w, (x) => x.find('[data-testid="edit-hp-line"]'), '60 (8d8 + 24)');
     await changeAndUndo(w, (x) => x.find('[data-testid="edit-STR"]'), '20');
     await changeAndUndo(w, (x) => x.find('textarea'), 'A new rule.');
-    await changeAndUndo(w, (x) => x.find('[data-testid="edit-cr"]'), '13 (10,000 XP)');
+    await changeAndUndo(w, (x) => x.find('[data-testid="edit-cr"] select'), '13 (10,000 XP)');
   });
   test('2014 card: Cancel puts the ability scores back too (it used to leave them behind)', async () => {
     const w = await editing(Statblock, classic);
@@ -74,7 +74,7 @@ describe('3. hasUnsavedChanges', () => {
     w.vm.cancelEdit();
     await nextTick();
     w.vm.startEdit();
-    await nextTick();
+    await flushPromises();
     expect(w.find('[data-testid="edit-STR"]').element.value).toBe('15');
     expect(w.vm.hasUnsavedChanges).toBe(false);
   });
@@ -89,7 +89,7 @@ describe('3. hasUnsavedChanges', () => {
 
 test('2024 card: choosing the ability an attack is built on is a change (Save writes it)', async () => {
   const w = await editing(Statblock2024, aboleth);
-  const sel = w.find('[data-testid^="attack-ability-"]');
+  const sel = w.find('[data-testid^="attack-ability-"] select');
   const was = sel.element.value;
   await sel.setValue(was === 'STR' ? 'DEX' : 'STR');
   expect(w.vm.hasUnsavedChanges).toBe(true);

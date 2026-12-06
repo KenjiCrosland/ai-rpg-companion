@@ -159,6 +159,8 @@ function save() {
   if (!preview.value) return;
   emit('save', { fields: draft.value, inline: inlineOut.value });
 }
+// the dialog's switch to writing by hand starts from the sentence this form would write
+defineExpose({ preview });
 </script>
 
 <style scoped>

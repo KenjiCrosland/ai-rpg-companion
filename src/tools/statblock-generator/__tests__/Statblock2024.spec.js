@@ -123,20 +123,21 @@ describe('Statblock2024', () => {
 
     const enterEdit = async (monster, props = {}) => {
       const wrapper = mount(Statblock2024, { props: { monster, premium: true, ...props } });
-      // Edit moved to the sheet bar above the card (Release 1); the bar calls the card's exposed `startEdit`
+      // Edit moved to the sheet bar above the card (Release 1); the bar calls the card's exposed `startEdit`, and the
+      // card mounts the sheet editor, which loads on demand
       wrapper.vm.startEdit();
-      await wrapper.vm.$nextTick();
+      await flushPromises();
       return wrapper;
     };
 
-    test('edit mode shows the form; save emits update-monster', async () => {
+    test('edit mode shows the sheet editor; save emits update-monster', async () => {
       const wrapper = await enterEdit(engineMonster());
-      expect(wrapper.find('[data-testid="sb24-edit-form"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="sheet-editor"]').exists()).toBe(true);
       await wrapper.find('[data-testid="save-edit"]').trigger('click');
       expect(wrapper.emitted('update-monster')).toHaveLength(1);
     });
 
-    test('score edits recompute saves, preserving proficiency', async () => {
+    test('score edits recompute saves and initiative, preserving proficiency', async () => {
       const wrapper = await enterEdit(engineMonster());
       // Aboleth: STR 21 (save +5 = mod, NOT proficient), DEX 9 (save +3 = mod+4, proficient).
       await wrapper.find('[data-testid="edit-STR"]').setValue(25);
@@ -145,8 +146,10 @@ describe('Statblock2024', () => {
       const saved = wrapper.emitted('update-monster')[0][0];
       expect(saved.saves.STR).toBe(7);       // new mod, still unproficient
       expect(saved.saves.DEX).toBe(2 + 4);   // new mod + PB, proficiency kept
-      expect(saved.initiative_bonus).toBe(2); // follows DEX
-      expect(saved.initiative_score).toBe(12);
+      // follows DEX and keeps the proficiency print gave it: Aboleth's +3 is DEX −1 and PB +4 (the sheet editor,
+      // 6 December; the in-place card dropped the proficiency to +2)
+      expect(saved.initiative_bonus).toBe(2 + 4);
+      expect(saved.initiative_score).toBe(16);
     });
 
     // THE CHECK SITS BESIDE THE FIELD (3 December): the line beside armor class follows the live check as the value
@@ -212,7 +215,7 @@ describe('Statblock2024', () => {
     test('re-roll is premium-gated; manual editing is not', async () => {
       jest.spyOn(window, 'alert').mockImplementation(() => {});
       const wrapper = await enterEdit(engineMonster(), { premium: false });
-      expect(wrapper.find('[data-testid="sb24-edit-form"]').exists()).toBe(true); // editing open to all
+      expect(wrapper.find('[data-testid="sheet-editor"]').exists()).toBe(true); // editing open to all
       await wrapper.find('[data-testid="reroll-Traits-0"]').trigger('click');
       expect(aiClient.generateGptResponse).not.toHaveBeenCalled();
       expect(window.alert).toHaveBeenCalled();
@@ -222,8 +225,7 @@ describe('Statblock2024', () => {
     test('cancel discards changes', async () => {
       const wrapper = await enterEdit(engineMonster());
       await wrapper.find('[data-testid="edit-ac"]').setValue(25);
-      const cancel = wrapper.findAll('button').find((b) => b.text().includes('Cancel'));
-      await cancel.trigger('click');
+      await wrapper.find('[data-testid="cancel-edit"]').trigger('click');
       expect(wrapper.emitted('update-monster')).toBeUndefined();
       expect(wrapper.find('.sb24-name').text()).toBe('Aboleth'); // display restored
     });

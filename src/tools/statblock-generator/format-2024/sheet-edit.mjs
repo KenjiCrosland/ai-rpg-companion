@@ -1,0 +1,277 @@
+/**
+ * THE SHEET EDITOR'S FIELDS, PER EDITION (plans/HANDOFF-sheet-editor-2026-12-06.md, section 3.3).
+ *
+ * The sheet editor (`components/SheetEditor.vue`) edits a saved sheet IN ITS OWN SHAPE: a 2024 sheet (`sections`,
+ * `stats`, `ac`, `hp`) or a 2014 page sheet (`abilities` / `actions` / `legendary_actions` of { name, description },
+ * `attributes` "STR 16 (+3), …", `armor_class` and `hit_points` lines). It never converts between them: through the other
+ * shape and back, most saved sheets do not come back the same (scripts/measure-sheet-shape-roundtrip.mjs).
+ *
+ * This module holds, per edition, what the editor shows (its fields, the row sections) and the plain functions it calls
+ * on its edit state: open a sheet, the live sheet the balance check reads, a CR change, the hit point fix, and the
+ * sheet Save stores. The fields are the ones each card's in-place edit mode had; none is added and none is lost.
+ *
+ * AN UNEDITED SHEET SAVES BACK IDENTICAL. A number that follows from another (a save from its score, initiative from
+ * Dexterity, the 2014 ability line from the scores, a field's floor) is worked out again only when what it comes from
+ * has changed, and keeps whatever it carried beyond the rule (expertise in a save, proficiency in initiative).
+ */
+import { modOf, pbForCr } from './row-numbers.mjs';
+import { clampScore, FLOOR, floorLeading, parseHpLine, formatHpLine, hpFixes, placeOf2014 } from './edit-help.mjs';
+import { changeCr2024, changeCr2014, CR_KEYS, pbAt, crKeyOf, crOption2014 } from './cr-change.mjs';
+
+const clone = (x) => JSON.parse(JSON.stringify(x));
+export const STAT_KEYS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+export const editionOf = (sheet) => (sheet?.sections ? '2024' : '2014');
+// a 2014 line the card left out when the sheet had none ("None" is the 2014 page's empty)
+const present = (v) => v != null && String(v).trim() !== '' && String(v).trim() !== 'None';
+
+// ---------------------------------------------------------------- what the editor shows
+
+/**
+ * THE FIELDS, laid out as board 1 of the mockup (the order, section 10): the name as the form's title; size, type and
+ * alignment as one italic line under it; armor class, hit points, speed and CR on one line; the six scores; the detail
+ * lines two across. A field reads and writes `sheet[key]`.
+ *   kind: text | number (a whole number with a floor) | line (a 2014 text line whose leading number has a floor)
+ *         | hp (2024: hit points and their dice, one phrase) | cr (the challenge rating select)
+ *   `when`: shown only if the sheet as opened had it (the 2014 card's rule for its optional lines)
+ *   `testid` / `aria`: the names tests and the balance check's jumps already use
+ */
+const NAME = { key: 'name', label: 'Name', kind: 'text', testid: 'edit-name' };
+const DETAILS_2024 = [['skills', 'Skills'], ['senses', 'Senses'], ['languages', 'Languages'], ['gear', 'Gear'],
+  ['vulnerabilities', 'Vulnerabilities'], ['resistances', 'Resistances'], ['immunities', 'Immunities']]
+  .map(([key, label]) => ({ key, label, kind: 'text' }));
+const DETAILS_2014 = [['skills', 'Skills', true], ['senses', 'Senses', false], ['languages', 'Languages', false],
+  ['saving_throws', 'Saving throws', true], ['damage_vulnerabilities', 'Damage vulnerabilities', true],
+  ['damage_resistances', 'Damage resistances', true], ['damage_immunities', 'Damage immunities', true],
+  ['condition_immunities', 'Condition immunities', true]]
+  .map(([key, label, optional]) => ({ key, label, kind: 'text', ...(optional ? { when: (open) => present(open[key]) } : {}) }));
+
+export const FIELDS = {
+  '2024': {
+    name: NAME,
+    kind: [{ key: 'size', label: 'Size', kind: 'text' }, { key: 'type', label: 'Type', kind: 'text' }, { key: 'alignment', label: 'Alignment', kind: 'text' }],
+    vitals: [
+      { key: 'ac', label: 'AC', kind: 'number', floor: FLOOR.ac, stat: 'ac', testid: 'edit-ac', aria: 'Armor Class' },
+      { key: 'hp', label: 'Hit points', kind: 'hp', floor: FLOOR.hp, stat: 'hp', testid: 'edit-hp', aria: 'Hit Points' },
+      { key: 'speed', label: 'Speed', kind: 'text' },
+      { key: 'cr', label: 'CR', kind: 'cr', testid: 'edit-cr' },
+    ],
+    details: DETAILS_2024,
+  },
+  '2014': {
+    name: NAME,
+    kind: [{ key: 'type_and_alignment', label: 'Size, type and alignment', kind: 'text' }],
+    vitals: [
+      { key: 'armor_class', label: 'AC', kind: 'line', floor: FLOOR.ac, stat: 'ac', testid: 'edit-ac', aria: 'Armor Class' },
+      { key: 'hit_points', label: 'Hit points', kind: 'line', floor: FLOOR.hp, stat: 'hp', testid: 'edit-hp-line', aria: 'Hit Points' },
+      { key: 'speed', label: 'Speed', kind: 'text' },
+      { key: 'challenge_rating', label: 'CR', kind: 'cr', testid: 'edit-cr' },
+    ],
+    details: DETAILS_2014,
+  },
+};
+/** every field of an edition, in form order */
+export const fieldsOf = (edition) => [FIELDS[edition].name, ...FIELDS[edition].kind, ...FIELDS[edition].vitals, ...FIELDS[edition].details];
+
+/**
+ * THE ROW SECTIONS each edition prints, in order. `id` names the section on the balance check and in test ids; `key` is
+ * where its rows live on the sheet. 2014 folds bonus actions and reactions into its traits (`abilities`) with a
+ * "(Bonus Action)" or "(Reaction)" name, as print does.
+ *   reroll: the entry re-roll's kind · rerollAll: the whole-section re-roll's kind (none: no such button)
+ *   generateWhenEmpty: the whole-section button shows on an empty section too (the 2014 card's "Generate")
+ *   clearAll: a "Remove all" button (the 2014 card's legendary actions) · emptyNote: the 2014 card's legendary note
+ */
+export const SECTIONS = {
+  '2024': [
+    { id: 'Traits', key: 'Traits', reroll: 'ability', rerollAll: 'abilities' },
+    { id: 'Actions', key: 'Actions', reroll: 'action', rerollAll: 'actions' },
+    { id: 'Bonus Actions', key: 'Bonus Actions', reroll: 'bonus' },
+    { id: 'Reactions', key: 'Reactions', reroll: 'reaction' },
+    { id: 'Legendary Actions', key: 'Legendary Actions', reroll: 'legendary', rerollAll: 'legendary' },
+  ],
+  '2014': [
+    { id: 'Traits', key: 'abilities', reroll: 'ability', rerollAll: 'abilities', generateWhenEmpty: true },
+    { id: 'Actions', key: 'actions', reroll: 'action', rerollAll: 'actions', generateWhenEmpty: true },
+    { id: 'Legendary Actions', key: 'legendary_actions', reroll: 'legendary', rerollAll: 'legendary', generateWhenEmpty: true, clearAll: true, emptyNote: true },
+  ],
+};
+
+/** the key that holds a row's sentence */
+export const textKey = (edition) => (edition === '2024' ? 'text' : 'description');
+/** a new row, as each card added one */
+export const newRow = (edition) => (edition === '2024' ? { name: 'New Ability', text: 'Describe it here.' } : { name: '', description: '' });
+/** a re-rolled row, from what `rerollEntry` returns: 2024 keeps the template it came from (step 9b) */
+export const rowFromReroll = (edition, r) => (edition === '2024'
+  ? { name: r.name, text: r.description, ...(r.template ? { template: r.template, boundKeys: r.boundKeys ?? [] } : {}) }
+  : r);
+/** a re-rolled section, from what `rerollSection` returns */
+export const rowsFromReroll = (edition, entries) => (edition === '2024' ? entries.map((e) => ({ name: e.name, text: e.description })) : entries);
+
+// ---------------------------------------------------------------- the edit state
+
+const parseAttributes = (attributes) => String(attributes ?? '').split(',').filter((a) => a.trim()).map((attr) => {
+  const [stat, base] = attr.trim().split(' ');
+  const match = String(base ?? '').match(/\d+/);
+  return { stat: stat || '', base: match ? parseInt(match[0], 10) : 10 };
+});
+const writeAttributes = (scores) => scores.map(({ stat, base }) => {
+  const b = clampScore(base); const m = modOf(b);
+  return `${stat} ${b} (${m >= 0 ? '+' : ''}${m})`;
+}).join(', ');
+
+/**
+ * Opens a saved sheet for editing: `draft` is a deep copy every field writes to (with an empty row list for each
+ * section, so rows can be added to it); `open` is the sheet as opened, for what changed; a 2014 sheet's scores are held
+ * as numbers beside it (its `attributes` is a line of text).
+ */
+export function openEdit(sheet) {
+  const edition = editionOf(sheet);
+  const draft = clone(sheet);
+  if (edition === '2024') {
+    draft.sections ??= {};
+    for (const s of SECTIONS['2024']) draft.sections[s.key] ??= [];
+    draft.stats ??= {};
+  } else {
+    for (const s of SECTIONS['2014']) draft[s.key] ??= [];
+  }
+  return { edition, open: clone(sheet), draft, scores: edition === '2014' ? parseAttributes(sheet.attributes) : null, memo: {} };
+}
+
+/** the rows of one section of the edit copy */
+export const rowsOf = (st, section) => (st.edition === '2024' ? (st.draft.sections[section.key] ??= []) : (st.draft[section.key] ??= []));
+export const setRows = (st, section, rows) => { if (st.edition === '2024') st.draft.sections[section.key] = rows; else st.draft[section.key] = rows; };
+
+/** the six ability scores, by key, in the sheet's own order */
+export const scoreKeys = (st) => (st.edition === '2024' ? STAT_KEYS : st.scores.map((x) => x.stat));
+export const scoreOf = (st, stat) => (st.edition === '2024' ? st.draft.stats[stat] : st.scores.find((x) => x.stat === stat)?.base);
+export function setScore(st, stat, value) {
+  if (st.edition === '2024') { st.draft.stats[stat] = value; return; }
+  const x = st.scores.find((s) => s.stat === stat);
+  if (x) x.base = value;
+}
+/** a score's modifier, as the sheet would save it */
+export const scoreMod = (st, stat) => modOf(clampScore(scoreOf(st, stat) ?? 10));
+
+/** the proficiency bonus now: the 2024 `pb`; the 2014 "+3" line, else the CR's */
+export const pbOf = (st) => (st.edition === '2024'
+  ? Number(st.draft.pb) || 2
+  : Number(String(st.draft.proficiency_bonus ?? '').replace(/[^\d-]/g, '')) || pbForCr(st.draft.challenge_rating));
+/** where a row sits on the balance check (its tags and findings) */
+export const placeOf = (st, section, row) => (st.edition === '2024' ? { section: section.id, entry: row?.name } : placeOf2014(section.id, row));
+
+/** does the sheet cast spells (the attack link's question): the 2024 sheet anywhere, the 2014 traits */
+export const hasSpellcasting = (st) => (st.edition === '2024'
+  ? SECTIONS['2024'].some((s) => (st.draft.sections[s.key] ?? []).some((e) => /^Spellcasting/i.test(e.name ?? '')))
+  : (st.draft.abilities ?? []).some((e) => /^Spellcasting/i.test(e.name ?? '')));
+
+// ---------------------------------------------------------------- the live sheet, and the sheet Save stores
+
+const changed = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+const wholeAtLeast = (v, floor, fallback) => Math.max(floor, Math.round(Number(v) || fallback));
+
+function derive2024(d, open) {
+  if (changed(d.ac, open.ac)) d.ac = wholeAtLeast(d.ac, FLOOR.ac, 10);
+  if (changed(d.hp, open.hp)) d.hp = wholeAtLeast(d.hp, FLOOR.hp, 1);
+  const was = open.stats ?? {};
+  for (const s of STAT_KEYS) if (d.stats[s] !== undefined && changed(d.stats[s], was[s])) d.stats[s] = clampScore(Number(d.stats[s]) || 10);
+  // a save follows its score and the proficiency bonus, and keeps whatever it carried beyond them (the card's rule:
+  // proficient when the save was above the modifier when editing began). On an unedited sheet this gives back each
+  // save as it was.
+  const pbNow = Number(d.pb) || 2; const pbWas = Number(open.pb) || 2;
+  if (d.saves && open.saves) for (const s of Object.keys(d.saves)) {
+    if (was[s] == null || d.stats[s] == null || open.saves[s] == null) continue;
+    const modWas = modOf(was[s]);
+    const prof = open.saves[s] > modWas;
+    const extra = open.saves[s] - (modWas + (prof ? pbWas : 0));
+    d.saves[s] = modOf(d.stats[s]) + (prof ? pbNow : 0) + extra;
+  }
+  // initiative follows Dexterity, keeping any proficiency it carried
+  if (d.stats.DEX != null && was.DEX != null && changed(d.stats.DEX, was.DEX)) {
+    const delta = modOf(d.stats.DEX) - modOf(was.DEX);
+    if (open.initiative_bonus != null) d.initiative_bonus = open.initiative_bonus + delta;
+    if (open.initiative_score != null) d.initiative_score = open.initiative_score + delta;
+  }
+}
+
+function derive2014(d, st) {
+  if (changed(d.armor_class, st.open.armor_class)) d.armor_class = floorLeading(d.armor_class, FLOOR.ac);
+  if (changed(d.hit_points, st.open.hit_points)) d.hit_points = floorLeading(d.hit_points, FLOOR.hp);
+  if (changed(st.scores, parseAttributes(st.open.attributes))) d.attributes = writeAttributes(st.scores);
+}
+
+/** the edit copy as the sheet it would save, before empty rows are dropped: what the balance check reads while editing */
+export function liveSheet(st) {
+  const d = clone(st.draft);
+  if (st.edition === '2024') derive2024(d, st.open); else derive2014(d, st);
+  return d;
+}
+
+/**
+ * THE SHEET SAVE STORES. A row with no name or no text is dropped; a row's working state (`_link`) is dropped, keeping
+ * only the GM's own choice of ability; a section emptied by the edit is dropped unless the sheet had it when opened.
+ */
+export function finishEdit(st) {
+  const m = liveSheet(st);
+  const tk = textKey(st.edition);
+  for (const sec of SECTIONS[st.edition]) {
+    const holder = st.edition === '2024' ? m.sections : m;
+    const rows = (holder[sec.key] ?? []).filter((e) => String(e?.name ?? '').trim() && String(e?.[tk] ?? '').trim());
+    for (const e of rows) {
+      if (e._link?.userSet) e.ability = e._link.ability ?? 'none';
+      delete e._link;
+    }
+    const had = st.edition === '2024' ? sec.key in (st.open.sections ?? {}) : sec.key in st.open;
+    if (rows.length || had) holder[sec.key] = rows; else delete holder[sec.key];
+  }
+  return m;
+}
+
+/**
+ * WHETHER ANYTHING CHANGED: the edit state against itself when editing began. An emptied field counts as never filled,
+ * and a row's working state counts only as the GM's own choice of ability, so typing something and taking it out again,
+ * or a CR change and back, is not a change.
+ */
+export const editSignature = (st) => JSON.stringify({ d: st.draft, s: st.scores },
+  (k, v) => (k === '_link' ? (v?.userSet ? (v.ability ?? 'none') : undefined) : v === '' ? undefined : v));
+
+// ---------------------------------------------------------------- challenge rating
+
+/** the challenge rating select's options, "5 (PB +3)" as board 1 has them (XP is not shown while editing), and its value now */
+export const crOptions = (edition) => CR_KEYS.map((k) => ({ value: edition === '2024' ? k : crOption2014(k), label: `${k} (PB +${pbAt(k)})` }));
+export function crValue(st) {
+  if (st.edition === '2024') return crKeyOf(st.draft.cr_str ?? st.draft.cr);
+  const k = crKeyOf(st.draft.challenge_rating);
+  return k ? crOption2014(k) : st.draft.challenge_rating;
+}
+
+/**
+ * A CR CHANGE (format-2024/cr-change.mjs): proficiency and the numbers that follow from it move on the rows, the save and
+ * skill lines; never hit points, armor class or damage. The memo makes changing back exact. Returns the summary the
+ * page words as its toast, or null for an option it does not know.
+ */
+export function changeCr(st, value) {
+  const key = crKeyOf(value);
+  if (!key) return null;
+  if (st.edition === '2024') {
+    const { sheet, summary } = changeCr2024(st.draft, key, st.memo);
+    st.draft = sheet;
+    return summary;
+  }
+  const scores = Object.fromEntries(st.scores.map((x) => [x.stat, clampScore(x.base)]));
+  const { sheet, summary } = changeCr2014(st.draft, key, st.memo, scores);
+  st.draft = sheet;
+  return summary;
+}
+
+// ---------------------------------------------------------------- hit points and their dice
+
+/** the two one-click fixes for hit points that do not match their dice, or null */
+export function hpFix(st) {
+  const conMod = scoreMod(st, 'CON');
+  if (st.edition === '2024') return hpFixes({ hp: st.draft.hp, formula: st.draft.hp_formula, conMod });
+  const line = parseHpLine(st.draft.hit_points);
+  return line ? hpFixes({ hp: line.hp, formula: line.formula, conMod }) : null;
+}
+export function applyHpFix(st, { hp, formula }) {
+  if (st.edition === '2024') { st.draft.hp = hp; st.draft.hp_formula = formula; return; }
+  st.draft.hit_points = formatHpLine({ hp, formula });
+}

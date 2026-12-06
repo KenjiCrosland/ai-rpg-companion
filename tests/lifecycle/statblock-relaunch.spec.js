@@ -76,7 +76,7 @@ test.describe('Statblock Generator — the relaunch page', () => {
     await gotoTool(page, 'statblock-generator', { premium: true });
     await page.getByRole('button', { name: /Edit Test/ }).click();
     await page.locator('.statblock-row__button', { hasText: sheet.name }).click();
-    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await expect(page.getByTestId('save-edit')).toBeVisible();
     expect(sheet.ac).not.toBe(19);
     await page.getByTestId('edit-ac').fill('19');

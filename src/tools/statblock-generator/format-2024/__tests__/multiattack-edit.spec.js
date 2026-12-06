@@ -4,7 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { multiattackState, attackChoices, applyMultiattack, previewMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, actionsOf } from '../multiattack-edit.mjs';
+import { multiattackState, attackChoices, applyMultiattack, previewMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, actionsOf, setMultiattackText, readMultiattackText } from '../multiattack-edit.mjs';
 import { inlineForPage, inlineOf, writeRow, rowContext, rowsOfSheet } from '../row-fields.mjs';
 import { convertEdition } from '../generate.mjs';
 import { balanceCheck } from '../balance-check.mjs';
@@ -77,6 +77,16 @@ describe('saving the form (section 4)', () => {
     applyMultiattack(s, { kind: 'multiattack', lines: [{ count: 2, rows: [rend.id] }], replace: null, also: null });
     expect(actionsOf(s)[0].name).toBe('Multiattack');
     expect(actionsOf(s).filter((r) => r.name === 'Multiattack')).toHaveLength(1);
+  });
+  test('a new Multiattack on a sheet with no ids points at the attacks the GM picked, on both editions', () => {
+    for (const k of ['dragon', 'zolga', 'pitfiend']) {
+      const s = sheet(k); removeMultiattack(s);
+      const picks = attackChoices(s);
+      const pick = picks[picks.length - 1];
+      applyMultiattack(s, { kind: 'multiattack', lines: [{ count: 2, rows: [pick.id] }], replace: null, also: null });
+      const pointed = rowsOfSheet(s).find((r) => r.id === multi(s).fields.lines[0].rows[0]);
+      expect([k, pointed?.name]).toEqual([k, pick.name]);
+    }
   });
   test('the preview is what saving writes, and leaves the sheet as it was', () => {
     const s = sheet('pitfiend'); const before = JSON.stringify(s);
@@ -170,5 +180,37 @@ describe('the other edition (section 7): a row with fields is written, never con
     expect(row.fields).toEqual(multi(s).fields);
     expect(row.text).not.toMatch(/MODEL/);
     expect(row.text).toBe(writeRow(row, rowContext(out, { edition: '2024', inline: s.inline })));
+  });
+});
+
+describe('the Multiattack written by hand (the sheet editor, section 5)', () => {
+  test('saving by hand stores the text, keeps the row id and removes the fields', () => {
+    for (const k of ['pitfiend', 'zolga']) {
+      const s = sheet(k);
+      const row = applyMultiattack(s, multiattackState(s).fields);
+      const id = row.id;
+      setMultiattackText(s, 'It bites twice.');
+      expect(multi(s).id).toBe(id);
+      expect(multi(s).fields).toBeUndefined();
+      expect(multi(s).text ?? multi(s).description).toBe('It bites twice.');
+      expect(multiattackState(s).state).toBe('unread');
+    }
+  });
+  test('a sheet with none gets one row, at the top of Actions', () => {
+    const s = sheet('dragon'); removeMultiattack(s);
+    setMultiattackText(s, 'It bites twice.');
+    expect(actionsOf(s)[0].name).toBe('Multiattack');
+    expect(actionsOf(s).filter((r) => r.name === 'Multiattack')).toHaveLength(1);
+  });
+  test('a sentence the reader reads comes back as the fields it says, pointing at the sheet\'s own rows', () => {
+    const s = sheet('pitfiend');
+    const { fields, text } = multiattackState(s);
+    expect(readMultiattackText(s, text)).toEqual(fields);
+    expect(readMultiattackText(s, 'It does something strange.')).toBeNull();
+    // on a sheet with no Multiattack, the ids read are the ones the form's choices carry
+    const none = sheet('pitfiend'); removeMultiattack(none);
+    const read = readMultiattackText(none, text);
+    const named = (id) => attackChoices(none).find((c) => c.id === id)?.name;
+    expect(read.lines.flatMap((l) => l.rows).map(named)).toEqual(['Bite', 'Devilish Claw', 'Fiery Mace']);
   });
 });

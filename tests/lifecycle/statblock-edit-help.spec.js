@@ -28,7 +28,7 @@ async function openForEdit(page, sheet) {
   await gotoTool(page, 'statblock-generator', { premium: true });
   await page.getByRole('button', { name: /Edit Help/ }).click();
   await page.locator('.statblock-row__button', { hasText: sheet.name }).click();
-  await page.getByTestId('edit-statblock').click();
+  await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
   await expect(page.getByTestId('save-edit')).toBeVisible();
 }
 
@@ -41,10 +41,10 @@ test.describe('Statblock Generator — edit mode helps', () => {
 
     // Actions-0 is the Multiattack, which is not an attack row and has no link
     await expect(page.getByTestId('attack-link-Actions-0')).toHaveCount(0);
-    await expect(page.getByTestId('attack-ability-Actions-1')).toHaveValue('DEX'); // Shortsword: every attack is built on DEX
+    await expect(page.getByTestId('attack-ability-Actions-1').locator('select')).toHaveValue('DEX'); // Shortsword: every attack is built on DEX
     await page.getByTestId('edit-DEX').fill('18');
     await expect(page.getByTestId('attack-note-Actions-1')).toBeVisible();
-    await page.getByTestId('attack-ability-Actions-2').selectOption('STR'); // Hand Crossbow
+    await page.getByTestId('attack-ability-Actions-2').locator('select').selectOption('STR'); // Hand Crossbow
     await page.getByTestId('edit-INT').fill('-2');
     await page.getByTestId('edit-INT').blur();
     await expect(page.getByTestId('edit-INT')).toHaveValue('1'); // no negative ability score
@@ -80,11 +80,11 @@ test.describe('Statblock Generator — edit mode helps', () => {
     await page.getByTestId('fix-hp-dice').click();
     await expect(page.getByTestId('hp-finding')).toHaveCount(0);
 
-    await expect(page.getByTestId('attack-ability-Actions-1')).toHaveValue('STR'); // Rapier
-    await expect(page.getByTestId('attack-ability-Actions-2')).toHaveValue('DEX'); // Pistol: a mixed sheet, row by row
+    await expect(page.getByTestId('attack-ability-Actions-1').locator('select')).toHaveValue('STR'); // Rapier
+    await expect(page.getByTestId('attack-ability-Actions-2').locator('select')).toHaveValue('DEX'); // Pistol: a mixed sheet, row by row
     await page.getByTestId('edit-STR').fill('18');
     await expect(page.getByTestId('attack-note-Actions-1')).toBeVisible();
-    await page.getByTestId('attack-ability-Actions-2').selectOption('WIS');
+    await page.getByTestId('attack-ability-Actions-2').locator('select').selectOption('WIS');
     await page.getByTestId('edit-CHA').fill('-3');
     await page.getByTestId('edit-CHA').blur();
     await expect(page.getByTestId('edit-CHA')).toHaveValue('1'); // no negative ability score
