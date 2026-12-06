@@ -1,5 +1,5 @@
 /**
- * THE MULTIATTACK IN EDIT MODE (action forms, stage 1: plans/HANDOFF-action-forms-stage-1-2026-12-04.md).
+ * THE MULTIATTACK IN EDIT MODE (action forms, stage 1: scripts/smoke-evidence/HANDOFF-action-forms-stage-1-report-2026-12-04.md).
  *
  * Plain functions both cards call on their edit copy, in either page shape: the 2024 sheet (`sections`) or the 2014
  * page sheet (`actions[]` with `description`). The form component (`MultiattackForm.vue`) and the cards hold no rules

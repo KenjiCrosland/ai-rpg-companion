@@ -201,6 +201,10 @@ Each stage is one order, shippable on its own.
    count how many come back as print wrote them. If a form cannot say what print says, we learn it here.
 1. **Multiattack.** The smallest form and the biggest error. Old rows are read once into lines (by the attack names
    they use) and marked "read from the text, please check".
+   **Built** (`33270c1d`, fix-ups `5d83a140`).
+1b. **The sheet editor** (added 6 December; `plans/HANDOFF-sheet-editor-2026-12-06.md`). Edit mode becomes one
+   single-column form shared by both editions, and hand-editing a Multiattack moves into the dialog as a switch.
+   It comes before the attack form so that form's Edit buttons are wired once.
 2. **Attack.**
 3. **Save.**
 4. **Spell block,** with the SRD spell list written as a data file.
@@ -210,6 +214,17 @@ Each stage is one order, shippable on its own.
 
 ## 8. The owner's decisions
 
+**Ruled 6 December** (after using stage 1):
+- Edit mode is a **single-column form**, as board 1 of the mockup drew it. This replaces the 4 December restatement
+  below ("plain fields are edited in place"): the whole sheet is edited in the sheet editor, and structured rows
+  in a row form.
+- Names: **the sheet editor** for the whole sheet in edit mode; **row forms** for the dialogs. "Action form" was
+  the wrong name for the first.
+- No note under a row saying it was read from the text, and no readings repeated under the Actions heading: both
+  are clutter. Hand-editing is a switch inside the row's dialog.
+- A 2014 choice of attacks is read with or without "in any combination" and never written with it.
+- No Re-roll on a row a form wrote.
+
 **Ruled 4 December, after the mockup** (`https://claude.ai/artifact/KKqNhPDkQuyXYCBjXBwH36`; "it looks good"):
 points 1, 2, 3 and 5 below go as Fable recommended. The rule is restated as: the card always shows what will print;
 plain fields are edited in place; structured rows are edited in a form.
@@ -217,8 +232,8 @@ plain fields are edited in place; structured rows are edited in a form.
 **Stage 0 is built** (`b57345a9`; report `scripts/smoke-evidence/HANDOFF-action-forms-stage-0-report-2026-12-04.md`): the forms can say what print says, and no number moves. After it the
 owner ruled: **follow print's wording** where our engine differs (2014 attack names in lower case; "Half damage." on a
 save that only deals damage); a saved sheet with no name-in-sentence is asked for one, never read by a word list; a
-deleted attack a Multiattack uses is asked about first. **Stage 1, the Multiattack form, is ordered in
-`HANDOFF-action-forms-stage-1-2026-12-04.md`.** The quick attack moves to stage 2, with the Attack form.
+deleted attack a Multiattack uses is asked about first. **Stage 1, the Multiattack form, is built; its order is retired and its report is
+`scripts/smoke-evidence/HANDOFF-action-forms-stage-1-report-2026-12-04.md`.** The quick attack moves to stage 2, with the Attack form.
 
 0. **Ruled 3 December:** this is part of the maker; Add attack and Add save always show; a Multiattack and a spell
    block are added once, then edited or removed (section 6b). Deployment is the owner's call, "when things feel good and smooth

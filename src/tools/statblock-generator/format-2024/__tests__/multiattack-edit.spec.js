@@ -1,5 +1,5 @@
 /**
- * THE MULTIATTACK IN EDIT MODE, THE LOGIC BOTH CARDS CALL (plans/HANDOFF-action-forms-stage-1-2026-12-04.md, sections 3
+ * THE MULTIATTACK IN EDIT MODE, THE LOGIC BOTH CARDS CALL (scripts/smoke-evidence/HANDOFF-action-forms-stage-1-report-2026-12-04.md
  * to 7). Behaviour and storage; the only sentences compared are the writer's own output against itself.
  */
 import fs from 'node:fs';

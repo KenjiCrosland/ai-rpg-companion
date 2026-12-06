@@ -75,7 +75,7 @@
 
 <script setup>
 /**
- * THE MULTIATTACK FORM (action forms, stage 1: plans/HANDOFF-action-forms-stage-1-2026-12-04.md, section 4).
+ * THE MULTIATTACK FORM (action forms, stage 1: scripts/smoke-evidence/HANDOFF-action-forms-stage-1-report-2026-12-04.md).
  * Knows nothing of the modal around it: the maker will use it in its own layout. It reads the sheet it is given and
  * emits what the GM built; the card applies it (`applyMultiattack`). Every sentence and figure comes from the shared
  * readers: the writer (`previewMultiattack`) and the page's balance check.

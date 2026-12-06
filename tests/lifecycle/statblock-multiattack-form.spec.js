@@ -6,7 +6,7 @@ import { gotoTool } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 
 /**
- * THE MULTIATTACK FORM, END TO END (plans/HANDOFF-action-forms-stage-1-2026-12-04.md, section 8). Storage, states and
+ * THE MULTIATTACK FORM, END TO END (scripts/smoke-evidence/HANDOFF-action-forms-stage-1-report-2026-12-04.md). Storage, states and
  * numbers only: the one sentence compared is the form's own preview against what it stored.
  */
 const here = path.dirname(fileURLToPath(import.meta.url));

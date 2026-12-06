@@ -1,6 +1,6 @@
 # Report: action forms, stage 1, the Multiattack form (Opus, 4 December)
 
-Work order: `plans/HANDOFF-action-forms-stage-1-2026-12-04.md`. **Built on both cards. No stop rule tripped.**
+Work order: `plans/HANDOFF-action-forms-stage-1-2026-12-04.md` (retired 6 December once built and read; `git show 5d83a140:plans/HANDOFF-action-forms-stage-1-2026-12-04.md`). **Built on both cards. No stop rule tripped.**
 
 ## 1. Headline
 
