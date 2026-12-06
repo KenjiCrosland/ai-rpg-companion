@@ -174,7 +174,7 @@
 
   /* Typography. Source Serif 4 (Adobe, OFL-licensed) is the parchment
      serif: designed for screen reading, full real-weight files at
-     400/500/600 so font-weight differences render with actual font
+     400/500/600/700 so font-weight differences render with actual font
      data rather than browser-synthesized faux-bolds. Loaded via
      <link> in App.vue. Georgia is the system fallback so cards still
      render correctly if the web font fails to load. */

@@ -297,3 +297,31 @@ make. Say if you want it.
 The AC test first stayed green with the narrow field: it counted a note's boxes, and a block reports one box however
 many lines it wraps to. It now compares the note's height with one line. A second instance of an inert check caught by
 the mutation run.
+
+## 12. Section 12 built: the last three gaps (Opus, 6 December)
+
+`sheet-editor-2026-12-06/board8-beside-built.png` is retaken: the built editor now matches board 8 in weight and
+borders.
+
+1. **Text boxes**: two rows, as asked. `ParTextarea`'s `min-height: 8rem` is set to 0 in the editor's own rule;
+   `ParTextarea` is unchanged.
+2. **Buttons at rest, as board 8 draws them** (in the editor only; `ParCardButton` is unchanged, and its hover states
+   still apply): "Re-roll all" and "Generate" outlined burgundy (`--par-color-title`); a row's "Re-roll" and the
+   footer's Cancel on the deeper tan (`--par-color-border-deep`) in secondary text, matching the ✕.
+3. **Source Serif 4 at weight 700 is loaded** (the owner: "yes load the bold weight"), roman and italic, in
+   `src/App.vue` and `wordpress/functions.php`. The weight lists in `tokens.css`, `App.vue`'s comment and
+   `parchment.md` say 700 now. The editor's name and both heading styles are back at 700, as board 8 has them.
+   - **Site-wide effect**: every tool page loads one more font file, and the 39 `.vue` files that ask for bold serif
+     (the printed 2024 card's name and section titles among them) now get the real bold in place of a browser-made one.
+   - **The live site picks this up only when `functions.php` is deployed.** Until then, production keeps the faux bold.
+
+**Numbers**: unit 6,894 passed (26 skipped); build clean; `npm run test:e2e:mocked` 152 passed. No new tests: these
+changes are appearance only.
+
+Suggested commit message:
+
+```
+statblock: the sheet editor's last styling gaps — two-row text boxes, board 8's button borders; Source Serif 4 loaded at 700
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+```

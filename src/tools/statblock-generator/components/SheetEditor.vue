@@ -98,7 +98,7 @@
         <h3 tabindex="-1" class="sheet-editor__section-title"
           :data-testid="`section-${sec.id}`">{{ sec.id }}</h3>
         <ParCardButton v-if="sec.rerollAll && (sec.generateWhenEmpty || rowsOf(st, sec).length)" variant="affirmative" size="small"
-          :disabled="busySections.has(sec.id)" :data-testid="`reroll-section-${sec.id}`" @click="rerollAll(sec)">
+          class="sheet-editor__reroll-all" :disabled="busySections.has(sec.id)" :data-testid="`reroll-section-${sec.id}`" @click="rerollAll(sec)">
           {{ busySections.has(sec.id) ? '…' : rowsOf(st, sec).length ? 'Re-roll all' : 'Generate' }}</ParCardButton>
       </div>
       <p v-if="sec.emptyNote && !rowsOf(st, sec).length" class="sheet-editor__note">
@@ -152,7 +152,7 @@
     </section>
 
     <div class="sheet-editor__footer">
-      <ParCardButton variant="muted" class="sheet-editor__foot-btn" data-testid="cancel-edit" @click="$emit('cancel')">Cancel</ParCardButton>
+      <ParCardButton variant="muted" class="sheet-editor__foot-btn sheet-editor__foot-btn--quiet" data-testid="cancel-edit" @click="$emit('cancel')">Cancel</ParCardButton>
       <ParCardButton variant="primary" class="sheet-editor__foot-btn" data-testid="save-edit" @click="save">Save changes</ParCardButton>
     </div>
 
@@ -405,8 +405,8 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
      score boxes and chips #FEFBF4 → --par-color-surface-card · row divider #d9cfb8 → --par-color-border-strong
      panel edge #e0d3b4 → --par-color-callout-bg-deep · burgundy #7a1f1f → --par-color-title
      lapis #2A4D70 → --par-color-action-primary · notes #555 → --par-color-text-secondary · strong notes #333 → --par-color-text
-   Board 8's serif weight 700 is 600 here: the system loads Source Serif 4 at 400/500/600 only (tokens.css), and a 700
-   would be a faux bold. A container query, not the window, decides when a line stacks. */
+   The serif weight 700 is a real font file since 6 December (the owner loaded it for this pass; App.vue and the
+   WordPress theme). A container query, not the window, decides when a line stacks. */
 .sheet-editor {
   container-type: inline-size;
   box-sizing: border-box;
@@ -441,7 +441,7 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 }
 .sheet-editor :deep(.par-input), .sheet-editor :deep(.par-select) { height: 36px; padding: 0 1rem; }
 .sheet-editor :deep(.par-select) { padding-right: 2.8rem; }
-.sheet-editor :deep(.par-textarea) { padding: 0.8rem 1rem; line-height: 1.5; }
+.sheet-editor :deep(.par-textarea) { padding: 0.8rem 1rem; line-height: 1.5; min-height: 0; } /* the rows asked for, not ParTextarea's 8rem floor */
 .sheet-editor :deep(.par-input:focus), .sheet-editor :deep(.par-select:focus), .sheet-editor :deep(.par-textarea:focus) {
   border-color: var(--par-color-action-primary); outline: 2px solid var(--par-color-action-primary-hover-bg); outline-offset: 0;
 }
@@ -449,7 +449,7 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 
 /* ---- the header: the name as the title, size / type / alignment labelled under it, a burgundy rule ---- */
 .sheet-editor__head { display: flex; flex-direction: column; gap: 1.2rem; padding-bottom: 1.8rem; border-bottom: 2px solid var(--par-color-title); }
-.sheet-editor .sheet-editor__name { width: 100%; height: 48px; font-size: 28px; font-weight: 600; color: var(--par-color-title); }
+.sheet-editor .sheet-editor__name { width: 100%; height: 48px; font-size: 28px; font-weight: 700; color: var(--par-color-title); }
 .sheet-editor__kind { display: flex; gap: 1rem; }
 .sheet-editor__kind-field { flex: 1 1 0; }
 .sheet-editor__kind-field--size { flex: 0 0 12rem; }
@@ -486,7 +486,7 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
   padding: 1.6rem; min-width: 0; display: flex; flex-direction: column; gap: 1.4rem;
   border: 1px solid var(--par-color-callout-bg-deep); border-radius: var(--par-radius-md); background: var(--par-color-callout-bg);
 }
-.sheet-editor__group-title { margin: 0; font-family: var(--par-font-serif); font-size: 18px; font-weight: 600; font-variant: small-caps; letter-spacing: 0.04em; color: var(--par-color-title); }
+.sheet-editor__group-title { margin: 0; font-family: var(--par-font-serif); font-size: 18px; font-weight: 700; font-variant: small-caps; letter-spacing: 0.04em; color: var(--par-color-title); }
 .sheet-editor__score-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
 @container (max-width: 480px) { .sheet-editor__score-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sheet-editor__score { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; min-width: 0; }
@@ -510,7 +510,7 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 .sheet-editor__section { display: flex; flex-direction: column; gap: 0.6rem; }
 .sheet-editor__section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.2rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--par-color-border-deep); }
 .sheet-editor__section-title {
-  margin: 0; font-family: var(--par-font-serif); font-size: 20px; font-weight: 600; font-variant: small-caps;
+  margin: 0; font-family: var(--par-font-serif); font-size: 20px; font-weight: 700; font-variant: small-caps;
   letter-spacing: 0.04em; line-height: 1.1; color: var(--par-color-title);
 }
 .sheet-editor__section-title:focus { outline: 2px solid var(--par-color-action-primary); outline-offset: 2px; }
@@ -520,6 +520,10 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 .sheet-editor__row-bar { display: flex; align-items: center; gap: 0.8rem; }
 .sheet-editor .sheet-editor__row-name { flex: 1; min-width: 0; height: 34px; font-size: 16px; font-weight: 600; }
 .sheet-editor .sheet-editor__row-btn { height: 30px; }
+/* the buttons at rest, as board 8 draws them (ParCardButton itself is unchanged): Re-roll all outlined burgundy; a row's
+   Re-roll and the footer's Cancel on the deeper tan, as the ✕ beside them */
+.sheet-editor .sheet-editor__reroll-all { border-color: var(--par-color-title); color: var(--par-color-title); }
+.sheet-editor .sheet-editor__row-btn, .sheet-editor .sheet-editor__foot-btn--quiet { border-color: var(--par-color-border-deep); color: var(--par-color-text-secondary); }
 .sheet-editor__x { flex-shrink: 0; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); background: transparent; color: var(--par-color-text-secondary); cursor: pointer; }
 .sheet-editor__x:hover { background: var(--par-color-action-destructive-hover); color: var(--par-color-destructive); }
 .sheet-editor__x:focus-visible { outline: 2px solid var(--par-color-action-primary); outline-offset: 2px; }

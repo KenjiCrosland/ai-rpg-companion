@@ -112,7 +112,7 @@ Color temperature rises with editorial emphasis: cool page → warm cream contai
 
 **Font:** Source Serif 4 (`--par-font-serif`) for all content — real 400/500/600 weight files, no faux-bold. `--par-font-sans` (`-apple-system…`) is reserved for compact chrome: the `primary-outline` button, `ParCardButton`'s base, `ParTabToggle`.
 
-**Weights:** **400** body · **500** "label or quiet medium" (small uppercase labels, taglines, rest-state sidebar names, italic lore) · **600** "structural or active" (form/section titles, feature names, active sidebar rows, in-prose entity anchors, bolded keywords, destructive-confirm).
+**Weights:** **400** body · **500** "label or quiet medium" (small uppercase labels, taglines, rest-state sidebar names, italic lore) · **600** "structural or active" (form/section titles, feature names, active sidebar rows, in-prose entity anchors, bolded keywords, destructive-confirm) · **700** "a name or heading set bold" (the sheet editor's monster name and section headings, the printed cards' bold names and titles; loaded as a real font file since 6 December 2026, so it is no longer a browser-made faux bold).
 
 ### Heading patterns
 

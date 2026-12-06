@@ -6,11 +6,13 @@
     href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
     rel="stylesheet">
   <!-- Source Serif 4: parchment design system serif. Loaded with the
-       weights we use on cards (400/500/600 in roman + italic) so font-
+       weights we use on cards (400/500/600/700 in roman + italic) so font-
        weight differences render with real font files rather than
-       browser-synthesized faux-bolds. Drives `--par-font-serif`. -->
+       browser-synthesized faux-bolds. 700 added 6 December 2026 (the
+       owner): the sheet editor and the printed cards set names and
+       headings bold. Drives `--par-font-serif`. -->
   <link
-    href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap"
     rel="stylesheet">
   <!-- legacy material icons (optional if you fully switch to Symbols) -->
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">

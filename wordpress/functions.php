@@ -424,7 +424,7 @@ function rpg_companion_enqueue_entry( $entry_key ) {
     // In dev it loads via a <link> in App.vue, but App.vue doesn't run in prod
     // (tool pages mount through base.js), so without this enqueue the entire
     // parchment system silently falls back to Georgia on the live site.
-    wp_enqueue_style( 'rpg-font-source-serif', 'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap', [], null );
+    wp_enqueue_style( 'rpg-font-source-serif', 'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap', [], null );
     wp_enqueue_style( 'rpg-font-inter', 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap', [], null );
     wp_enqueue_style( 'rpg-material-icons', 'https://fonts.googleapis.com/icon?family=Material+Icons', [], null );
     wp_enqueue_style( 'rpg-material-symbols', 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap', [], null );
