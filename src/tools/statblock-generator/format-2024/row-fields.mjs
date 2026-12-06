@@ -412,11 +412,14 @@ function readMultiattack(text, row, ctx) {
     if (rm) { const r = rowByWord(rm[1] ?? rm[2], ctx); if (!r) return { unread: 'multiattack (2014): "replace one attack with" a row not on the sheet' }; fields.replace = r.id; t = t.slice(0, rm.index); }
     let m = new RegExp(`^${subj} can use its ([^.]+)\\. It then makes `).exec(t);
     if (m) { const r = rowByWord(m[1], ctx); if (!r) return { unread: 'multiattack (2014): the row it uses is not on the sheet' }; fields.also = r.id; t = `${cap(ctx.inline)} makes ${t.slice(m[0].length)}`; }
-    // a choice, as the 2014 writer writes it: "makes two attacks with its handaxe or rend in any combination."
-    m = new RegExp(`^${subj} makes (\\w+) attacks with its (.+) in any combination\\.$`).exec(t);
+    // A CHOICE OF ATTACKS (the owner, 6 December: "a distinct form: a choice of any attack in any combination"). Our 2014
+    // sheets write it "makes three attacks, using Rapier, Kick, or Pistol." — the 2024 sentence with "in any combination"
+    // taken out by the 2014 shaping — and stage 1's writer wrote "…with its a or b in any combination". All read as one
+    // choice line, with or without the last three words, when every name is an attack on the sheet.
+    m = new RegExp(`^${subj} makes (\\w+) attacks(?:, using| with its) (.+?)(?: in any combination)?\\.$`).exec(t);
     if (m) {
       const rows = m[2].split(/, or |, | or /).map((n) => rowByWord(n, ctx));
-      if (WORD_NUMBER[m[1]] == null || rows.some((r) => !r)) return { unread: 'multiattack (2014): a choice names a row not on the sheet' };
+      if (WORD_NUMBER[m[1]] == null || rows.some((r) => !r || !isAttackRow(r))) return { unread: 'multiattack (2014): a choice names a row that is not an attack on the sheet' };
       fields.lines.push({ count: WORD_NUMBER[m[1]], rows: rows.map((r) => r.id) });
       return { fields };
     }
@@ -474,8 +477,9 @@ function writeMultiattack(f, ctx) {
   if (ctx.edition === '2014') {
     const lead = f.also ? `${subj} can use its ${nameOfId(f.also, ctx)}. It then makes` : `${subj} makes`;
     if (f.lines.length === 1 && f.lines[0].rows.length === 1) return `${lead} ${word(f.lines[0].count)} ${names(f.lines[0])[0].toLowerCase()} attacks.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
-    // a choice: 2014 print has no fixed idiom for it; this names every attack the line allows
-    if (f.lines.length === 1) return `${lead} ${word(f.lines[0].count)} attacks with its ${listOr(names(f.lines[0]).map((w) => w.toLowerCase()))} in any combination.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
+    // a choice: 2014 print has no sentence for it, so it is written the way our 2014 sheets say it (6 December), names in
+    // lower case as 2014 print writes them
+    if (f.lines.length === 1) return `${lead} ${word(f.lines[0].count)} attacks, using ${listOr(names(f.lines[0]).map((w) => w.toLowerCase()))}.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
     const total = f.lines.reduce((a, l) => a + l.count, 0);
     const parts2 = f.lines.map((l) => { const w = listOr(names(l).map((x) => x.toLowerCase())); return `${word(l.count)} with its ${l.count > 1 && l.rows.length === 1 ? plural2014(w) : w}`; });
     return `${lead} ${word(total)} attacks: ${listAnd(parts2)}.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;

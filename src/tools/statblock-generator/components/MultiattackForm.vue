@@ -35,10 +35,10 @@
       </fieldset>
 
       <div class="ma-form__row">
-        <ParField label="It can replace one attack with" optional>
+        <ParField label="It can replace one attack with">
           <ParSelect v-model="replace" :options="otherOptions" data-testid="ma-replace" />
         </ParField>
-        <ParField label="…and it also uses" optional>
+        <ParField label="…and it also uses">
           <ParSelect v-model="also" :options="otherOptions" data-testid="ma-also" />
         </ParField>
       </div>
@@ -177,7 +177,9 @@ function save() {
 .ma-form__remove-line { width: 2.25rem; height: 2.25rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--par-color-border-strong); border-radius: var(--par-radius-md); background: transparent; color: var(--par-color-text-secondary); cursor: pointer; }
 .ma-form__remove-line:hover { background: var(--par-color-action-destructive-hover); color: var(--par-color-destructive); }
 .ma-form__adds { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.ma-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem 1rem; }
+/* the two picks share a row: aligned to the bottom, so a label that wraps at some width never lowers one control
+   (the owner's screenshot, 6 December); "Nothing" already says each is optional */
+.ma-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem 1rem; align-items: end; }
 .ma-form__result { display: flex; flex-direction: column; gap: 0.6rem; padding-top: 0.75rem; border-top: 1px solid var(--par-color-divider); }
 .ma-form__preview { padding: 0.75rem 1rem; border-radius: var(--par-radius-lg); background: var(--par-color-callout-bg); }
 .ma-form__preview-label { font-family: var(--par-font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--par-color-title); }

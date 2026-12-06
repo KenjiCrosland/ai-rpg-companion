@@ -113,10 +113,14 @@ describe('2. the corpus law: no read row changes a number', () => {
   // the counts measured on 4 December (scripts/smoke-evidence/MEASURE-action-forms-roundtrip-2026-12-04.md)
   const MEASURED = {
     'SRD 2024': { read: 649, exact: 536, spacing: 111, differs: 2, unread: 120 },
-    'SRD 2014': { read: 560, exact: 538, spacing: 19, differs: 3, unread: 283 },
+    // 6 December: the 2014 choice form reads; the Chain Devil's "makes two attacks with its chains" now reads as two
+    // Chain attacks (same numbers, written "makes two chain attacks")
+    'SRD 2014': { read: 561, exact: 538, spacing: 19, differs: 4, unread: 282 },
     // stage 1 (4 December): the 2014 Multiattack reader reads the writer's "replace one attack with" tail: 8 more
     // recorded rows read, each differing only by print's lower-case attack names (the owner's ruling: follow print)
-    Forties: { read: 215, exact: 140, spacing: 54, differs: 21, unread: 58 },
+    // 6 December: the 10 recorded 2014 choice Multiattacks ("makes three attacks, using Rapier, Kick, or Pistol.") read;
+    // each differs only by print's lower-case names
+    Forties: { read: 225, exact: 140, spacing: 54, differs: 31, unread: 48 },
   };
   const SOURCES = {
     'SRD 2024': SRD_2024.map((m) => ({ sheet: m, edition: '2024' })),

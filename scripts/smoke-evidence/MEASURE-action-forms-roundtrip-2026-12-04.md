@@ -12,11 +12,11 @@ Report: `scripts/smoke-evidence/HANDOFF-action-forms-stage-0-report-2026-12-04.m
 | SRD 2024 | use-attack | 27 | 25 (93%) | 0 (0%) | 0 (0%) | 2 (7%) |
 | SRD 2014 | attack | 507 | 431 (85%) | 19 (4%) | 0 (0%) | 57 (11%) |
 | SRD 2014 | save | 168 | 0 (0%) | 0 (0%) | 0 (0%) | 168 (100%) |
-| SRD 2014 | multiattack | 144 | 87 (60%) | 0 (0%) | 0 (0%) | 57 (40%) |
+| SRD 2014 | multiattack | 144 | 87 (60%) | 0 (0%) | 1 (1%) | 56 (39%) |
 | SRD 2014 | use-attack | 24 | 20 (83%) | 0 (0%) | 3 (13%) | 1 (4%) |
 | Forties | attack | 119 | 68 (57%) | 45 (38%) | 0 (0%) | 6 (5%) |
 | Forties | save | 72 | 27 (38%) | 9 (13%) | 2 (3%) | 34 (47%) |
-| Forties | multiattack | 76 | 41 (54%) | 0 (0%) | 17 (22%) | 18 (24%) |
+| Forties | multiattack | 76 | 41 (54%) | 0 (0%) | 27 (36%) | 8 (11%) |
 | Forties | use-attack | 6 | 4 (67%) | 0 (0%) | 2 (33%) | 0 (0%) |
 
 **What "same but for markup or spacing" ignored** (asterisks, runs of spaces, the minus sign's glyph):
@@ -40,8 +40,8 @@ Every row read, written in the other edition's wording (stop rule 5: a form whos
 | Source | Rows read | Written in the other edition | Same numbers |
 |---|---|---|---|
 | SRD 2024 | 649 | 649 | 649 |
-| SRD 2014 | 560 | 560 | 560 |
-| Forties | 215 | 215 | 215 |
+| SRD 2014 | 561 | 561 | 561 |
+| Forties | 225 | 225 | 225 |
 
 ## 3. The balance check, before and after
 
@@ -191,7 +191,7 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 ### Not read, by reason
 
 - **168** · SRD 2014 · save (2014): print writes the area in a free-written lead, which no field holds — e.g. Aboleth: Enslave (3/Day); Adult Black Dragon: Frightful Presence
-- **45** · SRD 2014 · multiattack (2014): not one of the forms ("makes N X attacks", "makes N attacks: N with its X and …") — e.g. Animated Armor: Multiattack; Bandit Captain: Multiattack
+- **43** · SRD 2014 · multiattack (2014): not one of the forms ("makes N X attacks", "makes N attacks: N with its X and …") — e.g. Animated Armor: Multiattack; Bandit Captain: Multiattack
 - **38** · SRD 2014 · attack: damage in the free text the form has no field for — e.g. Aboleth: Tentacle; Assassin: Shortsword
 - **35** · SRD 2024 · save: who it targets is not one of the forms (an area, within N feet, one creature) — e.g. Adult Gold Dragon: Weakening Breath; Air Elemental: Whirlwind (Recharge 4-6)
 - **25** · Forties · save (2014): print writes the area in a free-written lead, which no field holds — e.g. gm40 02 Sergeant Dunmore: Verbal Arrest; gm40 13 Emberspit Broodspider: Seargout Spray (1/Day)
@@ -199,7 +199,6 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - **19** · SRD 2024 · multiattack: "replace one attack with" a row not on the sheet (or a spell named in it) — e.g. Adult Black Dragon: Multiattack; Adult Blue Dragon: Multiattack
 - **19** · SRD 2014 · attack: an alternative damage ("or N if …") — e.g. Azer: Warhammer; Drider: Longsword
 - **16** · SRD 2024 · multiattack: a part is not "N X attacks" for a row on the sheet — e.g. Barbed Devil: Multiattack; Bugbear Stalker: Multiattack
-- **13** · Forties · multiattack (2014): not one of the forms ("makes N X attacks", "makes N attacks: N with its X and …") — e.g. gm40 02 Sergeant Dunmore: Multiattack; gm40 08 Whisperclaw: Multiattack
 - **12** · SRD 2014 · multiattack (2014): a part is not "N with its X" for a row on the sheet — e.g. Behir: Multiattack; Centaur: Multiattack
 - **10** · SRD 2024 · attack: an alternative damage ("or N if …") — e.g. Chimera: Bite; Swarm of Crawling Claws: Swarm of Grasping Hands
 - **7** · Forties · save: who it targets is not one of the forms (an area, within N feet, one creature) — e.g. gm40 03 Yx'theral: Web Snare (Recharge 5-6); gm40 14 Mimic: Swallow
@@ -207,15 +206,17 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - **5** · SRD 2024 · attack: reach or range does not fit its form — e.g. Djinni: Storm Blade; Djinni: Storm Bolt
 - **5** · SRD 2024 · save: damage on a failure the form has no field for — e.g. Half-Dragon: Dragon's Breath (Recharge 5-6); Horned Devil: Infernal Tail
 - **5** · Forties · attack: damage in the free text the form has no field for — e.g. gm40 05 Butcher of Karrow: Cleaver; gm40 30 Cliffwing Outrider: Lance
+- **3** · Forties · multiattack (2014): not one of the forms ("makes N X attacks", "makes N attacks: N with its X and …") — e.g. gm40 02 Sergeant Dunmore: Multiattack; base 07 Hydra: Multiattack
 - **3** · Forties · multiattack: "replace one attack with" a row not on the sheet (or a spell named in it) — e.g. gm40 03 Yx'theral: Multiattack; gm40 36 Dunegorge: Multiattack
 - **2** · SRD 2024 · multiattack: a choice names a row not on the sheet — e.g. Bandit Captain: Multiattack; Scout: Multiattack
 - **2** · SRD 2024 · use an attack: the attack it names is not on the sheet — e.g. Mummy Lord: Necrotic Strike; Tarrasque: Onslaught
 - **2** · Forties · save: damage on a failure the form has no field for — e.g. gm40 01 Old Marta: Named Warning; base 09 Stone Golem: Weeping Visage
 - **2** · Forties · multiattack (2014): "replace one attack with" a row not on the sheet — e.g. gm40 11 Mordraxis Fenn: Multiattack; base 15 Adult Red Dragon: Multiattack
+- **1** · SRD 2014 · multiattack (2014): a choice names a row that is not an attack on the sheet — e.g. Roper: Multiattack
 - **1** · SRD 2014 · use an attack: the attack it names is not on the sheet — e.g. Tarrasque: Attack
 - **1** · Forties · attack: an alternative damage ("or N if …") — e.g. base 29 Swarm of Funeral Bells: Toll
 
-### Differs (26)
+### Differs (37)
 
 - SRD 2024 · save · Adult Copper Dragon: Acid Breath (Recharge 5-6)
   - original: Dexterity Saving Throw: DC 18, each creature in an 60-foot-long, 5-foot-wide Line. Failure: 54 (12d8) Acid damage. Success: Half damage.
@@ -229,12 +230,18 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - SRD 2014 · use-attack · Androsphinx: Claw Attack
   - original: The sphinx makes one claw attack.
   - written:  The sphinx makes a claw attack.
+- SRD 2014 · multiattack · Chain Devil: Multiattack
+  - original: The devil makes two attacks with its chains.
+  - written:  The devil makes two chain attacks.
 - SRD 2014 · use-attack · Gynosphinx: Claw Attack
   - original: The sphinx makes one claw attack.
   - written:  The sphinx makes a claw attack.
 - Forties · multiattack · gm40 05 Butcher of Karrow: Multiattack
   - original: The butcher makes three Cleaver attacks.
   - written:  The butcher makes three cleaver attacks.
+- Forties · multiattack · gm40 08 Whisperclaw: Multiattack
+  - original: The whisperclaw makes two attacks, using Shortsword or Shortbow.
+  - written:  The whisperclaw makes two attacks, using shortsword or shortbow.
 - Forties · multiattack · gm40 13 Emberspit Broodspider: Multiattack
   - original: The broodspider makes two Bite attacks.
   - written:  The broodspider makes two bite attacks.
@@ -247,6 +254,12 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - Forties · multiattack · gm40 21 Gorrak Splitjaw: Multiattack
   - original: Gorrak makes two attacks, using Flail or Longbow or Free Bite in any combination. It can replace one attack with a use of Shield Bash.
   - written:  Gorrak makes two attacks, using Flail, Longbow, or Free Bite in any combination. It can replace one attack with a use of Shield Bash.
+- Forties · multiattack · gm40 23 Captain Iress Vane: Multiattack
+  - original: Iress makes three attacks, using Rapier, Kick, or Flintlock Pistol.
+  - written:  Iress makes three attacks, using rapier, kick, or flintlock pistol.
+- Forties · multiattack · gm40 25 Grumm: Multiattack
+  - original: Grumm makes three attacks, using Rend or Spear.
+  - written:  Grumm makes three attacks, using rend or spear.
 - Forties · multiattack · gm40 28 Madame Zolga: Multiattack
   - original: Madame Zolga makes three Arcane Burst attacks.
   - written:  Madame Zolga makes three arcane burst attacks.
@@ -283,6 +296,12 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - Forties · save · base 16 Brass Tyrant: Furnace Vent (Recharge 5-6)
   - original: Constitution Saving Throw: DC 19, each creature in a 60-foot Cone. Failure: 66 (12d10) Fire damage. Success: Half damage only.
   - written:  Constitution Saving Throw: DC 19, each creature in a 60-foot Cone. Failure: 66 (12d10) Fire damage. Success: Half damage.
+- Forties · multiattack · base 18 Sunbone Archlich: Multiattack
+  - original: The archlich makes three attacks, using Eldritch Burst or Paralyzing Touch.
+  - written:  The archlich makes three attacks, using eldritch burst or paralyzing touch.
+- Forties · multiattack · base 22 Goblin Boss: Multiattack
+  - original: The goblin makes two attacks, using Scimitar or Shortbow.
+  - written:  The goblin makes two attacks, using scimitar or shortbow.
 - Forties · multiattack · base 25 Oath-Iron Sentinel: Multiattack
   - original: The oath-iron sentinel makes two Slam attacks. It can replace one attack with a use of Iron Shoulder.
   - written:  The oath-iron sentinel makes two slam attacks. It can replace one attack with a use of Iron Shoulder.
@@ -292,6 +311,21 @@ Sheets compared: 736. Stats that change once every readable row carries fields: 
 - Forties · multiattack · base 30 Vault-Slick Devourer: Multiattack
   - original: The devourer makes two Pseudopod attacks.
   - written:  The devourer makes two pseudopod attacks.
+- Forties · multiattack · base 32 Exiled Stone Giant: Multiattack
+  - original: The stone giant makes two attacks, using Stone Club or Boulder.
+  - written:  The stone giant makes two attacks, using stone club or boulder.
+- Forties · multiattack · base 33 Reed-Temple Warden: Multiattack
+  - original: The warden makes two attacks, using Unarmed Strike or Dart.
+  - written:  The warden makes two attacks, using unarmed strike or dart.
+- Forties · multiattack · base 34 Krennik Skullstandard: Multiattack
+  - original: Krennik makes two attacks, using Skewering Spear or Hurled Debris.
+  - written:  Krennik makes two attacks, using skewering spear or hurled debris.
+- Forties · multiattack · base 37 Meshrin: Multiattack
+  - original: Meshrin makes three attacks, using Greataxe or Javelin. It can replace one attack with a use of Frightening Roar.
+  - written:  Meshrin makes three attacks, using greataxe or javelin. It can replace one attack with a use of Frightening Roar.
 - Forties · multiattack · base 39 Hired Hand: Multiattack
   - original: The hired hand makes three Shortsword attacks. It can replace one attack with a use of Handaxe.
   - written:  The hired hand makes three shortsword attacks. It can replace one attack with a handaxe attack.
+- Forties · multiattack · base 40 Brother Halric: Multiattack
+  - original: Halric makes two attacks, using Mace or Radiant Flame.
+  - written:  Halric makes two attacks, using mace or radiant flame.

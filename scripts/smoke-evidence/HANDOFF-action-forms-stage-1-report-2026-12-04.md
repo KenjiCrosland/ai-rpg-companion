@@ -169,3 +169,80 @@ In `/private/tmp/claude-501/-Users-kenjicrosland-Projects-ai-rpg-companion/81630
 - Both forties replay exactly: see the line below.
   **GM 39 of 39, canary 38 of 38**, the same skips as before (1 and 2 not replayable). The new spec passed 12 of 12
   again in the same run.
+
+## 8. Section 12: the owner's three notes (Opus, 6 December)
+
+### 8.1 The two picks sit level
+
+The "optional" tags are gone from both fields; the "Nothing" choice already says it. The row's two cells align to the
+bottom, so a label that wraps at some width can never lower its dropdown. A test checks the two dropdowns' tops at
+1440 and 1100 wide; it goes red with the old layout.
+
+### 8.2 The description is always shown
+
+"Description / special instructions" (3 rows) and "Creature is a spellcaster" sit in the form with no fold. "Add
+details", `showDetails` and their styles are gone.
+
+Where Generate lands, measured before and after:
+
+| | Before | After |
+|---|---|---|
+| Laptop, 1440 × 900 | bottom at 678 px: on the first screen | bottom at 808 px: **still on the first screen** |
+| Phone, 400 × 860 | bottom at 893 px: already below the first screen | bottom at 1023 px: below it |
+
+The two relaunch tests that pressed "Add details" are rewritten, not deleted:
+
+- one now checks the description is visible without a click, then generates;
+- the other still proves that what the GM types reaches the request.
+
+Screenshots: `gen-before-laptop.png`, `gen-after-laptop.png`, `gen-before-phone.png` and `gen-after-phone.png`, in
+the stage 1 shots folder.
+
+### 8.3 A choice of attacks reads on a 2014 sheet
+
+- **The 2014 reader** reads "<subject> makes N attacks, using A, B, or C." as one choice line, with or without "in any
+  combination", when every name is an attack on the sheet. It still reads stage 1's "…with its a or b in any
+  combination".
+- **The 2014 writer** writes a choice the way our 2014 sheets say it: "Iress makes three attacks, using rapier, kick,
+  or pistol." Names are in lower case, per the owner's ruling.
+
+Results:
+
+- **Captain Iress Vane** reads as one line of three attacks, priced at three times the best (63). The writer gives back
+  her own sentence apart from the lower-case names. Both are tested.
+- **Corpus counts:** all 10 recorded 2014 choice Multiattacks now read, and each differs only by the lower-case names.
+  One published 2014 row also reads: the Chain Devil's "makes two attacks with its chains", as two Chain attacks.
+  Its numbers are the same; it is written "makes two chain attacks". Still no number changes anywhere. The stage 0
+  counts are re-pinned and the measurement file refreshed.
+- **A new "not read" case:** the end-to-end "not read" case is now the recorded 2014 Hydra, pinned in
+  `tests/fixtures/statblock-recorded-sheets.json`. Its "makes as many Bite attacks as it has heads" is a form no line
+  can hold.
+
+**Recorded Multiattacks the reader still does not read** (for stage 1's list):
+
+- "if available" after a replace: Mordraxis Fenn, Dunegorge;
+- a replace naming two choices or a spell: Yx'theral, the Hollow King, the recorded Adult Red Dragon;
+- 2024's "makes two Halberd or Longbow attacks" form on a 2014 sheet: Sergeant Dunmore;
+- "…and uses Bite": the Vampire;
+- the Hydra's heads.
+
+### 8.4 Tests and proofs
+
+- `multiattack-edit.spec.js` is 15 tests: the choice form reads and prices, and the writer reads back.
+- `statblock-multiattack-form.spec.js` is 14 tests: the two picks sit level.
+- The two relaunch tests are rewritten.
+- **Mutation proofs: four, each red.** The reader taking only the old choice form; the writer writing stage 1's
+  choice sentence; the picks aligned to the top with "optional"; the description folded away again.
+
+### 8.5 How it was judged
+
+- Unit suite: 337 suites, 6,737 passed, 26 skipped, none failed.
+- `npm run build`: clean.
+- `npm run test:e2e:mocked`: 138 passed.
+- **The new alignment test failed once in the full suite**, before it was fixed:
+  - The cause was the test, not the layout. The dialog loads on demand and animates open, and the test read the two
+    dropdowns one after the other, before they settled.
+  - Measured settled, the two dropdowns sit at the same top at both widths.
+  - The test now waits for both, reads both in one call, and polls. It passed three runs in a row, and its mutation
+    still goes red.
+- **Both forties replay exactly:** GM 39 of 39, canary 38 of 38.

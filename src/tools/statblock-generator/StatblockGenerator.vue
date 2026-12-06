@@ -122,17 +122,11 @@
             </div>
             <p class="archetype-help">{{ archetypeHelp }}</p>
 
-            <!-- ADD DETAILS (Release 1, Part B): the two optional fields fold away so the Generate button is on the
-                 first screen. A sheet opened with a description or as a caster opens it (see `selectMonster`), so
-                 Regenerate never hides what it will send. -->
-            <button type="button" class="monster-form__details-toggle" data-testid="add-details"
-              :aria-expanded="showDetails ? 'true' : 'false'" aria-controls="monster-form-details" @click="showDetails = !showDetails">
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path v-if="!showDetails" d="M12 5v14M5 12h14" /><path v-else d="M5 12h14" /></svg>
-              {{ showDetails ? 'Hide details' : 'Add details' }} <span class="monster-form__details-hint">special instructions, spellcaster</span>
-            </button>
-            <div v-show="showDetails" id="monster-form-details" class="monster-form__details">
+            <!-- THE DESCRIPTION IS ALWAYS SHOWN (the owner, 6 December: "I'm not sure I like that the lore field in the main
+                 form is collapsible"). It is where a GM says what they want; Release 1 had folded it behind "Add details". -->
+            <div id="monster-form-details" class="monster-form__details">
               <ParField label="Description / special instructions" :optional="true">
-                <ParTextarea v-model="monsterDescription" :rows="4"
+                <ParTextarea v-model="monsterDescription" :rows="3"
                   placeholder='E.g. "Flying speed of 60ft", "Can turn invisible once per day", "Output statblock in German"' />
               </ParField>
 
@@ -510,7 +504,6 @@ const monsterDescription = ref('');
 const piAliasNote = ref(''); // the name the user typed (e.g. "mind flayer"), or '' when no alias fired
 const languageNote = ref(''); // the output language the user asked for, or ''
 // RELEASE 1 (the maker brief): the form's details fold, the counter under the button, and the sheet bar's hooks.
-const showDetails = ref(false);
 const QUOTA_WHAT_COUNTS = 'Generations and edition conversions count. Editing, checking and exporting don\'t.';
 const quota = ref({ kind: 'unknown' });
 const quotaResetText = computed(() => (quota.value.resetsAt
@@ -920,7 +913,6 @@ function selectMonster(folderName = 'Uncategorized', index, { fillForm = true } 
   selectedChallengeRating.value = monster.value.selectedChallengeRating || getFirstNumber(monster.value.challenge_rating);
   caster.value = monster.value.caster;
   // the folded details open when the sheet has something in them, so Regenerate never hides what it sends
-  if (monster.value.monsterDescription || monster.value.caster) showDetails.value = true;
   // Follow the selected monster's rules version so Regenerate re-rolls in the
   // same format; restore its archetype choice ('auto' when it was auto-picked).
   format.value = monster.value.format === '2024' ? '2024' : '2014';
@@ -2638,22 +2630,6 @@ async function saveGeneratedMonster(finalMonster) {
 .page-heading__split-item strong { font-weight: 600; }
 .page-heading__split-item:first-child svg { color: var(--par-color-title); }
 .page-heading__split-item:last-child svg { color: var(--color-action-hover); }
-.monster-form__details-toggle {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 44px;
-  padding: 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  font: inherit;
-  font-size: 1.5rem;
-  color: var(--color-action-hover);
-}
-.monster-form__details-toggle:hover { color: var(--color-action-active); }
-.monster-form__details-hint { font-style: italic; color: var(--par-color-text-secondary); }
 .monster-form__details { display: flex; flex-direction: column; gap: 1.2rem; }
 .monster-form__quota {
   margin: 0.8rem 0 0;

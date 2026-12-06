@@ -31,19 +31,19 @@ test.describe('Statblock Generator — the relaunch page', () => {
     await expect(page.getByTestId('sheet-bar')).toBeVisible();
   }
 
-  test('a generation completes with "Add details" closed, and the sheet bar appears', async ({ page }) => {
+  // THE DESCRIPTION IS ALWAYS SHOWN (the owner, 6 December): Release 1's "Add details" fold is gone
+  test('the description is shown without a click, a generation completes, and the sheet bar appears', async ({ page }) => {
     await gotoTool(page, 'statblock-generator', { premium: true });
-    await expect(page.getByTestId('add-details')).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('#monster-form-details')).toBeHidden();
+    await expect(page.getByTestId('add-details')).toHaveCount(0);
+    await expect(page.locator('#monster-form-details textarea')).toBeVisible();
     await generate(page);
     await expect(page.getByTestId('check-line')).toBeVisible();
   });
 
-  test('what the GM types behind "Add details" still reaches the request', async ({ page }) => {
+  test('what the GM types in the description reaches the request', async ({ page }) => {
     const bodies = [];
     page.on('request', (r) => { if (r.url().includes('/api/ai/')) bodies.push(r.postData() ?? ''); });
     await gotoTool(page, 'statblock-generator', { premium: true });
-    await page.getByTestId('add-details').click();
     await page.locator('#monster-form-details textarea').fill('ZEPHYR-MARKER flying speed of 60 ft');
     await generate(page);
     expect(bodies.some((b) => b.includes('ZEPHYR-MARKER'))).toBe(true);

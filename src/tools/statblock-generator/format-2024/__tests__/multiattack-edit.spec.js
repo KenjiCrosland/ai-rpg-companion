@@ -19,7 +19,7 @@ describe('the three states of the row (section 3)', () => {
   test('a Multiattack the reader reads is "read", one it cannot is "unread", a sheet with none is "none"', () => {
     expect(multiattackState(sheet('dragon')).state).toBe('read');
     expect(multiattackState(sheet('zolga')).state).toBe('read');
-    expect(multiattackState(sheet('iress')).state).toBe('unread');
+    expect(multiattackState(sheet('hydra')).state).toBe('unread'); // "as many Bite attacks as it has heads": no line holds it
     const none = sheet('dragon'); removeMultiattack(none);
     expect(multiattackState(none)).toMatchObject({ state: 'none', index: -1 });
   });
@@ -31,6 +31,33 @@ describe('the three states of the row (section 3)', () => {
     applyMultiattack(s, multiattackState(s).fields);
     expect(hasIds(s)).toBe(true);
     expect(multiattackState(s).state).toBe('fields');
+  });
+});
+
+describe('a choice of attacks on a 2014 sheet (section 12.3, the owner, 6 December)', () => {
+  test('"makes three attacks, using Rapier, Kick, or Pistol." reads as one choice line, priced at three times the best', () => {
+    const s = sheet('iress');
+    const st = multiattackState(s);
+    expect(st.state).toBe('read');
+    expect(st.fields.lines).toHaveLength(1);
+    expect(st.fields.lines[0]).toMatchObject({ count: 3 });
+    expect(st.fields.lines[0].rows).toHaveLength(3);
+    applyMultiattack(s, st.fields);
+    const best = Math.max(...attackChoices(s).map((c) => c.avg));
+    expect(balanceCheck(s, { edition: '2014' }).damageWorking.rounds.find((r) => r.kind === 'attacks').value).toBe(3 * best);
+  });
+  test('what the writer writes for it reads back to the same fields, and "in any combination" reads the same', () => {
+    const s = sheet('iress');
+    const { fields } = multiattackState(s);
+    const ownSentence = multi(s).description;
+    applyMultiattack(s, fields);
+    // the sheet's own sentence, but for print's lower-case attack names (the owner's ruling)
+    expect(multi(s).description.toLowerCase()).toBe(ownSentence.toLowerCase());
+    expect(multiattackState({ ...clone(s), actions: s.actions.map((r) => (r.name === 'Multiattack' ? { name: r.name, description: r.description } : r)) }).fields).toEqual(fields);
+    const withWords = clone(s);
+    const m = withWords.actions.find((r) => r.name === 'Multiattack');
+    delete m.fields; m.description = m.description.replace(/\.$/, ' in any combination.');
+    expect(multiattackState(withWords).fields).toEqual(fields);
   });
 });
 

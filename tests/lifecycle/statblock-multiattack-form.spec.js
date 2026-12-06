@@ -15,7 +15,7 @@ const { withoutNote: tobias } = JSON.parse(fs.readFileSync(path.join(here, '../f
 const dragon = PINNED.dragon.sheet; // 2024, "makes three Rend attacks": read
 const pitfiend = PINNED.pitfiend.sheet; // 2024, one Bite, two Devilish Claws, one Fiery Mace: read
 const zolga = PINNED.zolga.sheet; // 2014, read
-const iress = PINNED.iress.sheet; // 2014, not read
+const hydra = PINNED.hydra.sheet; // 2014, "as many Bite attacks as it has heads": not read
 const golddragon = PINNED.golddragon.sheet; // 2014, no name in sentences recorded
 
 async function open(page, sheets, name, { phone = false } = {}) {
@@ -66,11 +66,11 @@ test.describe('Statblock Generator — the Multiattack form', () => {
   });
 
   test('the three row states: read shows the sentence with Edit, an unread row keeps its text box and offers the form, "by hand" brings the box back', async ({ page }) => {
-    await open(page, [iress, dragon], iress.name);
+    await open(page, [hydra, dragon], hydra.name);
     await expect(page.getByTestId('ma-row')).toHaveCount(0);
     const build = page.getByTestId('ma-build');
     await expect(build).toBeVisible();
-    await expect(page.locator('li', { has: build }).locator('textarea')).toHaveValue(textOf(multiOf(iress)));
+    await expect(page.locator('li', { has: build }).locator('textarea')).toHaveValue(textOf(multiOf(hydra)));
 
     await page.getByTestId('bar-save-edit').click();
     await page.locator('.statblock-row__button', { hasText: dragon.name }).click();
@@ -189,6 +189,19 @@ test.describe('Statblock Generator — the Multiattack form', () => {
     await expect(page.getByTestId('ma-replace').locator('select')).not.toHaveValue('');
     expect(multiOf(await stored(page, zolga.name)).fields.replace).toBeTruthy();
   });
+
+  for (const width of [1440, 1100]) {
+    test(`the two picks sit level at ${width} wide (the owner's screenshot, 6 December)`, async ({ page }) => {
+      await open(page, [pitfiend], pitfiend.name);
+      await page.setViewportSize({ width, height: 900 });
+      await page.getByTestId('ma-edit').click();
+      // the dialog loads on demand and animates open: wait for both, then read both tops at once, polled
+      for (const id of ['ma-also', 'ma-replace']) await expect(page.getByTestId(id).locator('select')).toBeVisible();
+      await expect.poll(() => page.evaluate(() => ['ma-also', 'ma-replace']
+        .map((id) => Math.round(document.querySelector(`[data-testid="${id}"] select`).getBoundingClientRect().top))
+        .reduce((a, b) => a - b))).toBe(0);
+    });
+  }
 
   test('phone: the form opens above the drawer and Save can be pressed', async ({ page }) => {
     await open(page, [dragon], dragon.name, { phone: true });
