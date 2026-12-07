@@ -1,5 +1,5 @@
 /**
- * ParChipInput (plans/HANDOFF-detail-chips-2026-12-06.md, test 7): what each key, a paste, a chosen suggestion,
+ * ParChipInput (scripts/smoke-evidence/HANDOFF-detail-chips-report-2026-12-06.md): what each key, a paste, a chosen suggestion,
  * leaving the slot and a ✕ do to the list. Behaviour and names only; no test reads wording we wrote.
  */
 import { mount } from '@vue/test-utils';

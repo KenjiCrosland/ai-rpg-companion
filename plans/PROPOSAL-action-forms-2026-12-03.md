@@ -211,9 +211,10 @@ Each stage is one order, shippable on its own.
    good", on board 8). Each item a chip with a ✕ and an "Add…" slot with suggestions from the closed lists of damage
    types and conditions; an item off the lists is still allowed; the sheet still stores the line of text, written in
    the edition's own format, and an untouched line is not rewritten. Measured: 228 of 231 such lines on SRD 2024 are
-   only listed damage types and conditions (53 of 54 and 30 of 31 on generated sheets). Ordered:
-   `plans/HANDOFF-detail-chips-2026-12-06.md`.
-2. **Attack.**
+   only listed damage types and conditions (53 of 54 and 30 of 31 on generated sheets). Built (`37a3b4cf`), order
+   retired; report `scripts/smoke-evidence/HANDOFF-detail-chips-report-2026-12-06.md`.
+2. **Attack**, and every row form opening in place (ordered 6 December: `plans/HANDOFF-attack-form-2026-12-06.md`). The
+   quick attack inside the Multiattack form follows as its own short order.
 3. **Save.**
 4. **Spell block,** with the SRD spell list written as a data file.
 5. **Freehand's declared damage,** and "read from the text" for old saved sheets.
@@ -232,6 +233,12 @@ Each stage is one order, shippable on its own.
   are clutter. Hand-editing is a switch inside the row's dialog.
 - A 2014 choice of attacks is read with or without "in any combination" and never written with it.
 - No Re-roll on a row a form wrote.
+- **Row forms open in place, under their row, not in a dialog** (board 9; "now that we have more room in our form might
+  dropdown be preferred over modal?" … "good"). This replaces point 1 of the 4 December rulings below and section 6's
+  recommendation: the dialog was chosen because a form opened on the two-column card made the page jump, and the
+  sheet editor is one column. One form open at a time; Done and Cancel on the panel; the sheet's Save changes is
+  separate.
+- Resistances, immunities and the like are chips with suggestions (board 8).
 - Board 8 ("The sheet editor, tightened") is the editor's look: larger burgundy section headings, bold row names,
   solid field borders, the ability scores alone in a tinted panel with bold numbers, visible labels on size, type and
   alignment, suggestions on those three, and empty optional lines hidden behind small "+ Gear" buttons.

@@ -285,7 +285,7 @@ export function applyHpFix(st, { hp, formula }) {
 }
 
 // ---------------------------------------------------------------- the list lines: resistances, immunities and the rest
-// (plans/HANDOFF-detail-chips-2026-12-06.md). The sheet stores each as one line of text; the editor shows its items as
+// (scripts/smoke-evidence/HANDOFF-detail-chips-report-2026-12-06.md). The sheet stores each as one line of text; the editor shows its items as
 // chips. A line is read into groups by ";" and items by ","; nothing is guessed about what an item means. Print's lines
 // are alphabetical, a 2024 Immunities line is damage types, then "; ", then conditions, and 2014 writes lower case.
 

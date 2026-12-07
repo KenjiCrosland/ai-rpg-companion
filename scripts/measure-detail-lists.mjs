@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * HOW ARE RESISTANCE AND IMMUNITY LINES WRITTEN? (plans/HANDOFF-detail-chips-2026-12-06.md, section 2.) Every such line
+ * HOW ARE RESISTANCE AND IMMUNITY LINES WRITTEN? (scripts/smoke-evidence/HANDOFF-detail-chips-report-2026-12-06.md) Every such line
  * on SRD 2024 and on the recorded sheets of both forties: split on ";" into groups and "," into items, joined back.
  * Counts the lines that join back exactly, are alphabetical, their case, and how a 2024 Immunities line groups.
  * Usage: node --import ./scripts/alias-loader.mjs scripts/measure-detail-lists.mjs "$PWD"

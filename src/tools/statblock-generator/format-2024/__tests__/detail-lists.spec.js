@@ -1,5 +1,5 @@
 /**
- * THE LIST LINES AS CHIPS (plans/HANDOFF-detail-chips-2026-12-06.md, section 6, tests 1 to 6): resistances, immunities,
+ * THE LIST LINES AS CHIPS (scripts/smoke-evidence/HANDOFF-detail-chips-report-2026-12-06.md): resistances, immunities,
  * vulnerabilities and condition immunities read into items and written back as print writes them. Storage only.
  */
 import fs from 'node:fs';

@@ -6,7 +6,7 @@ import { gotoTool } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 
 /**
- * CHIPS FOR RESISTANCES AND IMMUNITIES, END TO END (plans/HANDOFF-detail-chips-2026-12-06.md, section 6, tests 8 to 11):
+ * CHIPS FOR RESISTANCES AND IMMUNITIES, END TO END (scripts/smoke-evidence/HANDOFF-detail-chips-report-2026-12-06.md):
  * an item added by Enter, an item typed and left in the slot when the sheet is saved, a chip removed, and a hidden line
  * opened by its button. What a reload finds stored, on a 2024 sheet and a 2014 sheet. Storage and focus only.
  */

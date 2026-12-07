@@ -1,6 +1,6 @@
 # Report: chips for resistances and immunities (Opus, 6 December)
 
-Work order: `plans/HANDOFF-detail-chips-2026-12-06.md`. **Built. No stop rule tripped.**
+Work order: `plans/HANDOFF-detail-chips-2026-12-06.md` (retired 6 December once built and read; `git show 37a3b4cf:plans/HANDOFF-detail-chips-2026-12-06.md`). **Built. No stop rule tripped.**
 Pictures: `scripts/smoke-evidence/detail-chips-2026-12-06/` (`board8-rows-beside-built.png`, `phone-chips-wrap.png`).
 
 ## 1. Headline
