@@ -1,6 +1,6 @@
 # Report: a quick attack inside the Multiattack form (Opus, 6 December)
 
-Work order: `plans/HANDOFF-quick-attack-2026-12-06.md`. **Built. No stop rule tripped.**
+Work order: `plans/HANDOFF-quick-attack-2026-12-06.md`, retired 6 December after Fable's read (in git history; commit `24aaebd5`). **Built. No stop rule tripped.**
 Pictures: `scripts/smoke-evidence/quick-attack-2026-12-06/` (`board3-beside-built.png`: board 3, the built form while
 filling in a quick attack, and after Add it; `phone-quick-attack.png`).
 
@@ -85,3 +85,36 @@ direct editing, an existing Multiattack would never get them. Two ways:
 - **keep its form** (as now): it is the one row that points at other rows;
 - **edit it directly** and accept the sentence reader's price, or give it fields another way (read on open, as attacks
   are read today).
+
+**Ruled 6 December: keep its form** ("go with your rec"). The Multiattack is the one existing row that opens a form;
+every other existing row is edited directly.
+
+## 8. The tests the order asked for (kept here; the order is retired)
+
+No test reads wording we wrote. Each new test is proven by removing its subject.
+
+**Unit**
+1. On a 2024 and a 2014 pinned sheet, each with no ids and again after a form has given it ids: a routine with one
+   quick attack, applied, leaves one new attack row at the end of Actions with fields and an id, and the Multiattack's
+   line points at that row.
+2. The sheet the form previews and the sheet after Done have the same rows, ids and sentences.
+3. A quick attack nothing points at is not added. Two quick attacks, both used, are both added, in the order made.
+4. A quick attack cannot be added without a name or a type, or with a name already on the sheet or already used by
+   another quick attack.
+5. On a sheet with no attack rows, a routine built only from quick attacks applies, and the page prices it (the
+   count times the new attack's average).
+
+**End to end** (mocked; the Pit Fiend and Captain Iress Vane)
+6. Pick "New attack…", fill it, Add it, Done, save, reload: the stored sheet has the new attack with fields, the
+   Multiattack's fields point at its id, and the panel's balance line moved when it was added.
+7. Add a quick attack, then Cancel: nothing is stored and the sheet has no new row.
+8. A sheet with every attack removed opens the Multiattack form on a quick attack; building one and pressing Done
+   leaves a Multiattack and one attack.
+9. The existing Multiattack, Attack form and sheet editor tests stay green.
+
+## 9. Fable's read (6 December)
+
+Read the diff and the pictures; ran the four unit files (48 passed) and the four browser test files this build
+touched (32 passed). Nothing to fix before the next order. Two leftovers for the next order to clear, neither a fault:
+`nameWithStop` in `SheetEditor.vue` is no longer used, and `AttackPanel.vue` still carries the path for an
+existing row (`index`, `text`, `startHand`, `canRemove`, `selfRow`), which nothing reaches now.

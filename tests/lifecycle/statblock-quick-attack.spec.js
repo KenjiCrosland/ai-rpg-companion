@@ -6,8 +6,8 @@ import { gotoTool } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 
 /**
- * A QUICK ATTACK INSIDE THE MULTIATTACK FORM, END TO END (plans/HANDOFF-quick-attack-2026-12-06.md, section 6, tests 6
- * to 8). Storage and numbers only.
+ * A QUICK ATTACK INSIDE THE MULTIATTACK FORM, END TO END (scripts/smoke-evidence/HANDOFF-quick-attack-report-2026-12-06.md,
+ * section 8, tests 6 to 8). Storage and numbers only.
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PINNED = JSON.parse(fs.readFileSync(path.join(here, '../fixtures/statblock-recorded-sheets.json'), 'utf8'));

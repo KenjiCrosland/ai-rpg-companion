@@ -215,8 +215,11 @@ Each stage is one order, shippable on its own.
    retired; report `scripts/smoke-evidence/HANDOFF-detail-chips-report-2026-12-06.md`.
 2. **Attack**, and every row form opening in place. Built (`6c965a80`), order retired; report
    `scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md`.
-2b. **The quick attack inside the Multiattack form** (ordered 6 December: `plans/HANDOFF-quick-attack-2026-12-06.md`).
-3. **Save.**
+2b. **The quick attack inside the Multiattack form.** Built (`24aaebd5`), with the owner's change that existing
+   attacks are edited directly; order retired; report
+   `scripts/smoke-evidence/HANDOFF-quick-attack-report-2026-12-06.md`.
+3. **Save.** A form for a NEW save row only (the 6 December ruling in section 8); existing rows are edited directly. Ordered
+   6 December: `plans/HANDOFF-save-form-2026-12-06.md`.
 4. **Spell block,** with the SRD spell list written as a data file.
 5. **Freehand's declared damage,** and "read from the text" for old saved sheets.
 6. **The generator fills the same fields** when it builds a row from a template, so a generated sheet needs no
@@ -239,6 +242,16 @@ Each stage is one order, shippable on its own.
   recommendation: the dialog was chosen because a form opened on the two-column card made the page jump, and the
   sheet editor is one column. One form open at a time; Done and Cancel on the panel; the sheet's Save changes is
   separate.
+- **An existing row is edited directly; a form opens only for a new one** (after the Attack form was built: "It
+  doesn't feel right not to be able to edit this directly. Let's add a button for new attack, but if we are editing
+  we just directly edit?" … "The new action or attack produces the form but only then."). An attack on the sheet has
+  its name and text boxes, Re-roll and the "Built on" select, with no Edit button; "+ Add attack" opens the Attack
+  form. Typing in the text of an attack a form made drops its fields, and the check reads the sentence again. This
+  narrows the bullet above and the 4 December rule ("structured rows are edited in a form"): **the Save form and the
+  later forms are for adding a row, not for editing one.** Built (`24aaebd5`). **The Multiattack is the one exception, ruled the
+  same day ("go with your rec"): it keeps its sentence, Edit and its form,** because it is priced right only from
+  fields (the recorded Pit Fiend counts 43 damage per round from its sentence and 113 from fields) and it is the one
+  row that points at other rows.
 - Resistances, immunities and the like are chips with suggestions (board 8).
 - **Re-roll on attack rows: keep as built** (asked and answered after the Attack form was built). An attack read from
   text keeps Re-roll; one a form wrote has none, so a click cannot replace the GM's own choices. The same rule as the

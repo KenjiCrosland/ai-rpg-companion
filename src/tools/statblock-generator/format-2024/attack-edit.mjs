@@ -172,7 +172,7 @@ export function fieldsOfState(st) {
 }
 
 // ---------------------------------------------------------------- quick attacks inside the Multiattack form
-// (plans/HANDOFF-quick-attack-2026-12-06.md). A quick attack is a real attack row made from a name, dice and a damage
+// (scripts/smoke-evidence/HANDOFF-quick-attack-report-2026-12-06.md). A quick attack is a real attack row made from a name, dice and a damage
 // type, everything else from the monster. The form keeps them as a list ({ id, name, fields }) until Done; ONE function
 // below makes the sheet both the form's preview and Done use, so the ids the form shows are the ids the sheet gets.
 

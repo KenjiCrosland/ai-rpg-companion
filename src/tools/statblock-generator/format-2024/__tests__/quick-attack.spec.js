@@ -1,6 +1,6 @@
 /**
- * QUICK ATTACKS INSIDE THE MULTIATTACK FORM, THE LOGIC (plans/HANDOFF-quick-attack-2026-12-06.md, section 6, tests 1
- * to 5). Storage, ids and numbers only.
+ * QUICK ATTACKS INSIDE THE MULTIATTACK FORM, THE LOGIC (scripts/smoke-evidence/HANDOFF-quick-attack-report-2026-12-06.md,
+ * section 8, tests 1 to 5). Storage, ids and numbers only.
  */
 import fs from 'node:fs';
 import path from 'node:path';
