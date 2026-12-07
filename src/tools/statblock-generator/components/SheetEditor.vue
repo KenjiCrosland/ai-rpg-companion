@@ -391,7 +391,7 @@ async function rerollAll(sec) {
 }
 
 // ---------------------------------------------------------------- the row forms, open in place (board 9)
-// plans/HANDOFF-attack-form-2026-12-06.md, section 3: one panel at a time, in the row's place; the rest of the editor
+// scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md: one panel at a time, in the row's place; the rest of the editor
 // is inert while it is open; Done applies the form to this copy of the sheet; the sheet's Save applies an open form.
 const ma = computed(() => multiattackState(live.value));
 const maDrop = ref(null); // the row waiting on "Remove it from the Multiattack too?"

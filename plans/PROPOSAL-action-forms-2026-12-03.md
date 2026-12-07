@@ -213,8 +213,9 @@ Each stage is one order, shippable on its own.
    the edition's own format, and an untouched line is not rewritten. Measured: 228 of 231 such lines on SRD 2024 are
    only listed damage types and conditions (53 of 54 and 30 of 31 on generated sheets). Built (`37a3b4cf`), order
    retired; report `scripts/smoke-evidence/HANDOFF-detail-chips-report-2026-12-06.md`.
-2. **Attack**, and every row form opening in place (ordered 6 December: `plans/HANDOFF-attack-form-2026-12-06.md`). The
-   quick attack inside the Multiattack form follows as its own short order.
+2. **Attack**, and every row form opening in place. Built (`6c965a80`), order retired; report
+   `scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md`.
+2b. **The quick attack inside the Multiattack form** (ordered 6 December: `plans/HANDOFF-quick-attack-2026-12-06.md`).
 3. **Save.**
 4. **Spell block,** with the SRD spell list written as a data file.
 5. **Freehand's declared damage,** and "read from the text" for old saved sheets.

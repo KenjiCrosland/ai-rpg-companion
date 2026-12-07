@@ -8,7 +8,7 @@
 
 <script setup>
 /**
- * THE MULTIATTACK, OPEN IN PLACE (board 9; plans/HANDOFF-attack-form-2026-12-06.md, section 3). It replaces the
+ * THE MULTIATTACK, OPEN IN PLACE (board 9; scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md). It replaces the
  * stage 1 dialog: the same form and the same by-hand switch, in the shared row panel under the row. Done emits
  * `apply` ({ mode: 'fields', fields, inline } or { mode: 'text', text }); the editor applies it to its copy of the
  * sheet. Switching sides loses nothing until Done: to the hand side shows the sentence the form would write; back to

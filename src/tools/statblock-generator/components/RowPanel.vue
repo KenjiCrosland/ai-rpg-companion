@@ -1,5 +1,5 @@
 <template>
-  <!-- A ROW FORM OPEN IN PLACE (board 9; plans/HANDOFF-attack-form-2026-12-06.md, section 3): the row becomes this panel
+  <!-- A ROW FORM OPEN IN PLACE (board 9; scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md): the row becomes this panel
        under its own sentence. Head: the sentence, updating as the form changes. Then the Form / Write it by hand switch,
        the form or the text box, the balance line, and a foot with Remove, Cancel and Done. Escape is Cancel. -->
   <div ref="root" class="row-panel parchment" role="group" :aria-label="`Edit ${name || 'row'}`" tabindex="-1"

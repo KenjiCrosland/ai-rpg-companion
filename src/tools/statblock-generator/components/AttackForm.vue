@@ -98,7 +98,7 @@
 
 <script setup>
 /**
- * THE ATTACK FORM (board 2; plans/HANDOFF-attack-form-2026-12-06.md, section 5). Its fields only: the panel around it
+ * THE ATTACK FORM (board 2; scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md). Its fields only: the panel around it
  * (`AttackPanel`) holds the sentence, the balance line and the buttons. It edits the `attack` fields stage 0 defined
  * and adds none; the numbers are worked out by the writer's own arithmetic (`numbersOf`). Opening a read attack and
  * leaving it untouched gives back the fields the reader found.

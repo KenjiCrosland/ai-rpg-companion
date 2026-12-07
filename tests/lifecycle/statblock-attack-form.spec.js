@@ -6,8 +6,7 @@ import { gotoTool } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 
 /**
- * ROW FORMS OPEN IN PLACE, AND THE ATTACK FORM, END TO END (plans/HANDOFF-attack-form-2026-12-06.md, section 6, tests 6
- * to 11). On the Pit Fiend (2024) and Captain Iress Vane (2014). Storage, focus and what can be pressed; the one sentence
+ * ROW FORMS OPEN IN PLACE, AND THE ATTACK FORM, END TO END (scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md). On the Pit Fiend (2024) and Captain Iress Vane (2014). Storage, focus and what can be pressed; the one sentence
  * compared is the panel's own head against what it stored.
  */
 const here = path.dirname(fileURLToPath(import.meta.url));

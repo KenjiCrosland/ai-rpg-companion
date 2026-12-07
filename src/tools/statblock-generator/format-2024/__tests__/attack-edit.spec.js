@@ -1,5 +1,5 @@
 /**
- * AN ATTACK ROW IN THE SHEET EDITOR, THE LOGIC (plans/HANDOFF-attack-form-2026-12-06.md, section 6, tests 1 to 5).
+ * AN ATTACK ROW IN THE SHEET EDITOR, THE LOGIC (scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md).
  * Storage and numbers only; the only sentences compared are the writer's own output against itself.
  */
 import fs from 'node:fs';

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * HOW MANY ATTACK ROWS DOES THE READER TURN INTO FIELDS? (plans/HANDOFF-attack-form-2026-12-06.md, section 2.) Every row
+ * HOW MANY ATTACK ROWS DOES THE READER TURN INTO FIELDS? (scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md.) Every row
  * of SRD 2024, SRD 2014 and the recorded sheets of both forties that opens like an attack ("… Attack Roll:" or
  * "… Weapon/Spell Attack:"): read into fields or not (by reason), and what the read ones carry.
  * Usage: node --import ./scripts/alias-loader.mjs scripts/measure-attack-rows.mjs "$PWD"

@@ -14,7 +14,7 @@
 
 <script setup>
 /**
- * AN ATTACK ROW, OPEN IN PLACE (board 9 and board 2; plans/HANDOFF-attack-form-2026-12-06.md, sections 3 and 5). The
+ * AN ATTACK ROW, OPEN IN PLACE (board 9 and board 2; scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md). The
  * shared row panel around the Attack form, with the same by-hand switch as the Multiattack. Done emits `apply`
  * ({ mode: 'fields', name, fields } or { mode: 'text', name, text }); the editor applies it to its copy of the sheet.
  * Switching to the hand side shows the sentence the form would write; back to the form reads the typed sentence as an

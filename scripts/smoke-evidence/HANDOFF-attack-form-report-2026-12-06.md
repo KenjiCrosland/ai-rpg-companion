@@ -1,6 +1,6 @@
 # Report: row forms open in place, and the Attack form (Opus, 6 December)
 
-Work order: `plans/HANDOFF-attack-form-2026-12-06.md`. **Built. No stop rule tripped.**
+Work order: `plans/HANDOFF-attack-form-2026-12-06.md` (retired 6 December once built and read; `git show 6c965a80:plans/HANDOFF-attack-form-2026-12-06.md`). **Built. No stop rule tripped.**
 Pictures: `scripts/smoke-evidence/attack-form-2026-12-06/` (`board9-beside-built.png`, `board2-beside-built.png`, and a
 phone shot of each panel).
 

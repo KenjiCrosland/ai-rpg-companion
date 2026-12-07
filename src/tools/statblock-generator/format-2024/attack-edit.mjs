@@ -1,5 +1,5 @@
 /**
- * AN ATTACK ROW IN THE SHEET EDITOR (plans/HANDOFF-attack-form-2026-12-06.md, sections 4 and 5).
+ * AN ATTACK ROW IN THE SHEET EDITOR (scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md).
  *
  * Plain functions the editor and the Attack form call, in either page shape: the 2024 sheet (`sections`, rows with
  * `text`) or the 2014 page sheet (`actions[]` with `description`). Which rows are attack rows is the reader's answer
@@ -22,7 +22,7 @@ export const ATTACK_SECTIONS = { '2024': ['Actions', 'Bonus Actions'], '2014': [
 const rowsIn = (sheet, section) => (sheet.sections ? (sheet.sections[section] ??= []) : section === 'Actions' ? (sheet.actions ??= []) : []);
 
 /**
- * WHAT EACH ROW OF A SECTION IS, read on a copy (the order, section 4): for each row, by its place,
+ * WHAT EACH ROW OF A SECTION IS, read on a copy (the attack form report, section 3): for each row, by its place,
  *   { state: 'fields', fields }   a form wrote it;
  *   { state: 'read', fields }     no fields, but the reader reads it as an attack;
  *   { state: 'unread', reason }   the attack reader recognised it and could not fit it (its reason is the reader's own);
@@ -50,7 +50,7 @@ export function attackStates(sheet, section) {
 const numbersCtx = (sheet) => rowContext(sheet, { edition: editionOfSheet(sheet), inline: inlineForPage(sheet) });
 
 /**
- * A NEW ATTACK (the order, section 5): melee, built on the better of Strength and Dexterity, reach 5 ft., one damage
+ * A NEW ATTACK (the attack form report, section 1): melee, built on the better of Strength and Dexterity, reach 5 ft., one damage
  * line of 1d6 with no type chosen (the form waits for one).
  */
 export function newAttackFields(sheet) {
@@ -67,7 +67,7 @@ export const attackNumbers = (sheet, fields) => numbersOf(fields, numbersCtx(she
 export const abilityModOf = (sheet, ability) => { const s = numbersCtx(sheet).stats?.[ability]; return s != null ? modOf(s) : 0; };
 
 /**
- * WHY A FORM CANNOT BE APPLIED YET, or '' when it can (the order, section 5 and test 3): a name, not another row's; a
+ * WHY A FORM CANNOT BE APPLIED YET, or '' when it can (the attack form report, section 6): a name, not another row's; a
  * type on every damage line; dice or a number on every damage line.
  */
 export function attackProblem(sheet, { name, fields }, self = null) {
