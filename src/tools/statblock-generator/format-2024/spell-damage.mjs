@@ -18,7 +18,7 @@ import SPELLS from '@/data/spell-damage.json';
 import { allRows, sustainedOf, novasOf, attackRowsOf } from '../reskin/damage-read.mjs';
 
 export const FIGHT_ROUNDS = 3;
-// 'At will': a save with fields and no limit, usable in every round (novasOf, the Save form order section 5)
+// 'At will': a save with fields and no limit, usable in every round (novasOf, the Save form report, the order's section 5)
 const NOVA_USES = { 'Recharge 4-6': 2, 'Recharge 5-6': 1, 'Recharge 6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3, 'At will': 3 };
 const TABLE = new Map(Object.entries(SPELLS.spells).map(([name, v]) => [name.toLowerCase(), { name, ...v }]));
 const NOT_DAMAGE = new Set(SPELLS._meta.not_damage.map((n) => n.toLowerCase()));

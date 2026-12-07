@@ -61,7 +61,7 @@ const num = (v) => { const n = Number(String(v ?? '').match(/-?\d+/)?.[0]); retu
 const modelOf = (sheet) => (sheet?.sections ? sheet : fromLegacyModel(sheet));
 
 /**
- * ONE VALUE JUDGED AS THIS SHEET'S STAT (the Save form, plans/HANDOFF-save-form-2026-12-06.md, section 3): a new save's
+ * ONE VALUE JUDGED AS THIS SHEET'S STAT (the Save form, scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md, the order's section 3): a new save's
  * own DC against the typical save DC for the sheet's CR, with the band, verdict and offset the check gives the sheet's
  * own figure, so the panel words it as the check does.
  */

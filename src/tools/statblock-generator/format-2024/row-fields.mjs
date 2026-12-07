@@ -28,7 +28,7 @@ export { DAMAGE_TYPES, CONDITIONS };
 const TYPE_BY_LOWER = Object.fromEntries(DAMAGE_TYPES.map((t) => [t.toLowerCase(), t]));
 export const AREA_SHAPES = ['Cone', 'Cube', 'Cylinder', 'Emanation', 'Line', 'Sphere'];
 /**
- * HOW A CONDITION A SAVE IMPOSES ENDS, in print's own forms (the Save form, plans/HANDOFF-save-form-2026-12-06.md,
+ * HOW A CONDITION A SAVE IMPOSES ENDS, in print's own forms (the Save form, scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md,
  * section 4; counted on SRD 2024 by scripts/measure-save-rows.mjs):
  *   end-of-its-next-turn     "until the end of its next turn"
  *   start-of-its-next-turn   "until the start of its next turn"
@@ -45,7 +45,7 @@ const TIMED_ENDS = ['end-of-its-next-turn', 'start-of-its-next-turn', 'end-of-yo
  * the target stands, so it is written with no end; Grappled ends by escaping, at its own DC. Exhaustion is left out:
  * print gives it in levels, never as "has the Exhaustion condition". 2014 print has no sentence for a save that grapples
  * (its grapples are attacks), and its "repeats the saving throw" rows always carry a duration the fields do not hold,
- * so the 2014 form offers neither (the order's section 8).
+ * so the 2014 form offers neither (the order's section 8, in the Save form report).
  */
 export const FORM_CONDITIONS = {
   '2024': CONDITIONS.filter((c) => c !== 'Exhaustion'),

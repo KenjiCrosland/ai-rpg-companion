@@ -120,7 +120,7 @@
 
 <script setup>
 /**
- * THE SAVE FORM (board 4; plans/HANDOFF-save-form-2026-12-06.md). Its fields only: the panel around it (`SavePanel`)
+ * THE SAVE FORM (board 4; scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md). Its fields only: the panel around it (`SavePanel`)
  * holds the sentence, the balance lines and the buttons. For a NEW row only. The numbers are the writer's own
  * arithmetic; which endings a condition offers is the rules' table (`endsFor`), never the GM's words.
  */

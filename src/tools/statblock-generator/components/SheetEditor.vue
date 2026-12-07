@@ -409,7 +409,7 @@ function openAttack(sec) {
     initial: { name: '', fields: newAttackFields(snap) }, text: '', startHand: false, back: `add-attack-${sec.id}`,
   };
 }
-// "+ Add save": the Save form, for a new save only (plans/HANDOFF-save-form-2026-12-06.md); afterwards it is edited directly
+// "+ Add save": the Save form, for a new save only (scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md); afterwards it is edited directly
 function openSave(sec) {
   panel.value = { kind: 'save', secId: sec.id, isNew: true, sheet: liveSheet(st.value), row: null, back: `add-save-${sec.id}` };
 }

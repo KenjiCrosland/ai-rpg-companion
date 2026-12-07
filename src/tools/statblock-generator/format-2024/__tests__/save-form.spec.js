@@ -1,5 +1,5 @@
 /**
- * THE SAVE FORM, THE RULES (plans/HANDOFF-save-form-2026-12-06.md, section 7, tests 1 to 6). Storage, fields and
+ * THE SAVE FORM, THE RULES (scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md, the order's section 7, tests 1 to 6). Storage, fields and
  * numbers; the only sentences compared are print's own and the writer's own sentences from before this order.
  */
 import fs from 'node:fs';

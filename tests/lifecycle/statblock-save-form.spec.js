@@ -6,7 +6,7 @@ import { gotoTool } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 
 /**
- * THE SAVE FORM, END TO END (plans/HANDOFF-save-form-2026-12-06.md, section 7, tests 7 to 14). "+ Add save" opens a
+ * THE SAVE FORM, END TO END (scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md, the order's section 7, tests 7 to 14). "+ Add save" opens a
  * form in place for a NEW save; after Done the row is edited directly. On the Pit Fiend (2024) and Captain Iress Vane
  * (2014). Storage, focus, numbers and what can be pressed; the one sentence compared is the panel's own head against
  * what it stored.

@@ -1,5 +1,5 @@
 /**
- * A NEW SAVING-THROW ROW (the Save form, plans/HANDOFF-save-form-2026-12-06.md).
+ * A NEW SAVING-THROW ROW (the Save form, scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md).
  *
  * Plain functions the editor and the Save form call, in either page shape: the 2024 sheet (`sections`, rows with
  * `text`) or the 2014 page sheet (`actions[]` with `description`). The form edits the `save` fields stage 0 defined,

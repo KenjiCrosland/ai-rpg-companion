@@ -84,7 +84,7 @@ export function novasOf(m) {
   return all.map(({ sec, e }, i) => {
     const nameGate = !!gateOf(e); // the recorded gate, falling back to the name
     const textGate = TEXT_GATE.test(e.text ?? '');
-    // A SAVE THE MONSTER CAN USE EVERY ROUND (the Save form, plans/HANDOFF-save-form-2026-12-06.md, section 5): an
+    // A SAVE THE MONSTER CAN USE EVERY ROUND (the Save form, scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md, the order's section 5): an
     // action with save fields and no limit is one thing the creature can do in each of the three rounds. Rows with
     // fields only: a save read from text keeps today's reading until the owner rules on it.
     const everyRound = !nameGate && !textGate && sec === 'Actions' && e.fields?.kind === 'save';

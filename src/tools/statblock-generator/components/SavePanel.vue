@@ -18,7 +18,7 @@
 
 <script setup>
 /**
- * A NEW SAVE, OPEN IN PLACE (board 4 and board 9; plans/HANDOFF-save-form-2026-12-06.md). The shared row panel around
+ * A NEW SAVE, OPEN IN PLACE (board 4 and board 9; scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md). The shared row panel around
  * the Save form, with the same by-hand switch as the Attack form. Done emits `apply` ({ mode: 'fields', name, fields }
  * or { mode: 'text', name, text }); the editor puts the row at the end of its section. For a new row only.
  */
