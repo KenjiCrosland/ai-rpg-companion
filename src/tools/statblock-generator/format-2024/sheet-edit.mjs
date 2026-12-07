@@ -17,6 +17,7 @@
 import { modOf, pbForCr } from './row-numbers.mjs';
 import { clampScore, FLOOR, floorLeading, parseHpLine, formatHpLine, hpFixes, placeOf2014 } from './edit-help.mjs';
 import { changeCr2024, changeCr2014, CR_KEYS, pbAt, crKeyOf, crOption2014 } from './cr-change.mjs';
+import { DAMAGE_TYPES, CONDITIONS } from '../reskin/facts.mjs';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 export const STAT_KEYS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
@@ -282,3 +283,88 @@ export function applyHpFix(st, { hp, formula }) {
   if (st.edition === '2024') { st.draft.hp = hp; st.draft.hp_formula = formula; return; }
   st.draft.hit_points = formatHpLine({ hp, formula });
 }
+
+// ---------------------------------------------------------------- the list lines: resistances, immunities and the rest
+// (plans/HANDOFF-detail-chips-2026-12-06.md). The sheet stores each as one line of text; the editor shows its items as
+// chips. A line is read into groups by ";" and items by ","; nothing is guessed about what an item means. Print's lines
+// are alphabetical, a 2024 Immunities line is damage types, then "; ", then conditions, and 2014 writes lower case.
+
+/** the list fields of each edition, and which of print's closed lists each suggests from */
+export const LIST_FIELDS = {
+  '2024': { resistances: 'damage', vulnerabilities: 'damage', immunities: 'both' },
+  '2014': { damage_resistances: 'damage', damage_immunities: 'damage', damage_vulnerabilities: 'damage', condition_immunities: 'conditions' },
+};
+export const listKindOf = (edition, key) => LIST_FIELDS[edition]?.[key] ?? null;
+/** the closed list a field's items come from (damage types, conditions, or both for a 2024 Immunities line) */
+const namesFor = (kind) => (kind === 'damage' ? DAMAGE_TYPES : kind === 'conditions' ? CONDITIONS : [...DAMAGE_TYPES, ...CONDITIONS]);
+/** what the "Add…" slot suggests, in the edition's case */
+export function listSuggestions(edition, kind) {
+  const names = namesFor(kind);
+  return edition === '2014' ? names.map((n) => n.toLowerCase()) : [...names];
+}
+
+/** a line as groups of items */
+export const readList = (line) => String(line ?? '').split(';').map((g) => g.split(',').map((x) => x.trim()).filter(Boolean)).filter((g) => g.length);
+/** groups as a line */
+export const writeList = (groups) => groups.filter((g) => g.length).map((g) => g.join(', ')).join('; ');
+/**
+ * A LINE IS SHOWN AS CHIPS only when writing back what was read gives the line itself AND every item on it is on the
+ * field's list, in any case (the chips report, section 10). Print 2014's "Bludgeoning, Piercing, and Slashing from
+ * Nonmagical Attacks" passes the first test and fails the second: as chips, its last item would be "and Slashing from
+ * Nonmagical Attacks", and an item added would land inside the phrase. Such a line stays a text box. An empty line is a
+ * chip line.
+ */
+export function isChipLine(line, kind) {
+  if (line == null || String(line).trim() === '') return true;
+  if (writeList(readList(line)) !== String(line)) return false;
+  const names = new Set(namesFor(kind).map((n) => n.toLowerCase()));
+  return listItems(line).every((x) => names.has(x.toLowerCase()));
+}
+/** the items of a line, in order */
+export const listItems = (line) => readList(line).flat();
+
+const lower = (x) => String(x).toLowerCase();
+const inList = (list, item) => list.find((n) => lower(n) === lower(item)) ?? null;
+// where a new item goes in a group: before the first item that sorts after it, so the items already there keep their places
+const insertSorted = (group, item) => {
+  const i = group.findIndex((x) => lower(x).localeCompare(lower(item)) > 0);
+  return i < 0 ? [...group, item] : [...group.slice(0, i), item, ...group.slice(i)];
+};
+
+/**
+ * THE LINE WITH ONE MORE ITEM. A damage type goes in the damage group and a condition, on a 2024 Immunities line, in the
+ * condition group after the "; " (made if the line had none), each in alphabetical place, in the list's spelling and the
+ * edition's case. An item on neither of the field's lists goes at the end, as typed. An item already there is not added.
+ */
+export function addListItem(line, item, { edition, kind }) {
+  const typed = String(item ?? '').trim();
+  if (!typed) return line ?? '';
+  const groups = readList(line);
+  if (groups.flat().some((x) => lower(x) === lower(typed))) return line ?? '';
+  const asEdition = (name) => (edition === '2014' ? lower(name) : name);
+  const dmg = kind === 'conditions' ? null : inList(DAMAGE_TYPES, typed);
+  const cond = kind === 'damage' ? null : inList(CONDITIONS, typed);
+  if (kind === 'both') {
+    // which group is which: two groups are damage then conditions; one group is the condition group when every item in
+    // it is a condition (print's "Frightened"), else the damage group
+    const isConditionGroup = (g) => g.every((x) => inList(CONDITIONS, x));
+    let damage = groups.length > 1 ? groups[0] : (groups[0] && !isConditionGroup(groups[0]) ? groups[0] : []);
+    let conditions = groups.length > 1 ? groups[1] : (groups[0] && isConditionGroup(groups[0]) ? groups[0] : []);
+    const rest = groups.slice(2);
+    if (dmg) damage = insertSorted(damage, asEdition(dmg));
+    else if (cond) conditions = insertSorted(conditions, asEdition(cond));
+    else if (rest.length) rest[rest.length - 1] = [...rest[rest.length - 1], typed];
+    else if (conditions.length) conditions = [...conditions, typed];
+    else damage = [...damage, typed];
+    return writeList([damage, conditions, ...rest]);
+  }
+  const known = dmg ?? cond;
+  if (!groups.length) return writeList([[known ? asEdition(known) : typed]]);
+  const last = groups.length - 1;
+  if (known) groups[0] = insertSorted(groups[0], asEdition(known));
+  else groups[last] = [...groups[last], typed];
+  return writeList(groups);
+}
+
+/** the line without an item; an emptied group goes, with its "; " */
+export const removeListItem = (line, item) => writeList(readList(line).map((g) => g.filter((x) => x !== item)));

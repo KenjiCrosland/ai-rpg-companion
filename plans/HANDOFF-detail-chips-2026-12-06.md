@@ -147,3 +147,29 @@ No test reads wording we wrote. Each new test is proven by removing its subject.
 - anything seems to need a word list beyond the two closed lists named here.
 
 The owner commits. Do not commit, and do not run a smoke while editing `src/`.
+
+## 10. One fix-up after Fable's read (6 December)
+
+**A line is a chip field only when every item on it is on that field's closed list.** Section 3 said "only if writing
+back what was read gives the same line". That test passes lines it should not:
+
+- Print 2014 writes "Lightning, Thunder; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks". It reads and
+  writes back exactly, so it would open as chips, the last one "and Slashing from Nonmagical Attacks". Adding Cold
+  would store "Bludgeoning, Cold, Piercing, and Slashing from Nonmagical Attacks", which says something the GM did not
+  mean. **58 of the 302 list lines on SRD 2014's monsters** carry "and" or a semicolon. None is on a generated sheet
+  today, but a sheet built on a print body or brought in through the converter can carry one.
+- The fix needs no word rule: check each item against the field's own list (damage types, conditions, or both for a
+  2024 Immunities line), whatever its case. Any item off the list, and the line stays a text box for that edit.
+- Cost, measured on SRD 2024 and the generated sheets: **5 of 316 lines** stay text boxes
+  ("Psychic; Charmed (with Mind Blank)", "Damage type chosen for the Draconic Origin trait below", and three like
+  them).
+- A GM can still type anything into a chip field's slot. A line they add free text to opens as a text box the next time
+  the sheet is edited. Say so in the report; do not hide it.
+
+Tests: the "is it a chip line" unit test gains the print 2014 line above (not a chip line) and
+"Psychic; Charmed (with Mind Blank)" (not a chip line); test 1 pins how many of the 322 saved lines are chip lines
+under the new rule. Proven by putting the old rule back.
+
+**Not a fix-up, still open:** accepting a suggestion with the keyboard. Fable tried it under automation in a visible
+browser window; the browser's own suggestion list does not open there, so it is neither confirmed nor ruled out. It
+needs the owner's hand check (report, section 2).

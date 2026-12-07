@@ -79,9 +79,20 @@
 
     <!-- the detail lines, two across; an optional line the sheet has nothing in waits behind its own small button -->
     <div class="sheet-editor__details" data-edit-line>
-      <ParField v-for="f in detailFields" :key="f.key" :label="f.label">
-        <ParInput :model-value="draft[f.key]" :data-testid="`edit-${f.key}`" @update:model-value="(v) => (draft[f.key] = v)" />
-      </ParField>
+      <template v-for="f in detailFields" :key="f.key">
+        <!-- a list of damage types or conditions as chips (the chips order): a label pointing at the slot, not ParField,
+             whose <label> would wrap the chips' buttons -->
+        <div v-if="chipKeys.has(f.key)" class="sheet-editor__chips" :data-testid="`chips-${f.key}`">
+          <label class="sheet-editor__label" :for="`sheet-editor-chips-${f.key}`">{{ f.label }}</label>
+          <ParChipInput :model-value="listItems(chipLine(draft[f.key]))" :label="f.label" :input-id="`sheet-editor-chips-${f.key}`"
+            :suggestions="listSuggestions(ed, listKindOf(ed, f.key))" :slot-attrs="{ 'data-testid': `edit-${f.key}` }"
+            @add="(item) => (draft[f.key] = addListItem(chipLine(draft[f.key]), item, { edition: ed, kind: listKindOf(ed, f.key) }))"
+            @remove="(item) => (draft[f.key] = removeListItem(draft[f.key], item))" />
+        </div>
+        <ParField v-else :label="f.label">
+          <ParInput :model-value="draft[f.key]" :data-testid="`edit-${f.key}`" @update:model-value="(v) => (draft[f.key] = v)" />
+        </ParField>
+      </template>
       <div v-if="hiddenFields.length" class="sheet-editor__more">
         <ParAddNewButton v-for="f in hiddenFields" :key="f.key" class="sheet-editor__add sheet-editor__add--line"
           :data-testid="`add-line-${f.key}`" @click="addLine(f)">+ {{ f.label }}</ParAddNewButton>
@@ -174,7 +185,7 @@
  * sheet and the Balance check panel read it); a CR change goes up as `cr-change` (the page's toast).
  */
 import { ref, computed, watch, nextTick, defineAsyncComponent } from 'vue';
-import { ParField, ParInput, ParSelect, ParTextarea, ParCardButton, ParAddNewButton, ParTooltip, ParConfirm } from '@/parchment';
+import { ParField, ParInput, ParSelect, ParTextarea, ParCardButton, ParAddNewButton, ParChipInput, ParTooltip, ParConfirm } from '@/parchment';
 import { logger } from '@/util/logger.mjs';
 import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
 import { rerollEntry, rerollSection } from '../format-2024/generate.mjs';
@@ -182,7 +193,7 @@ import { balanceCheck } from '../format-2024/balance-check.mjs';
 import { inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES, holdFloor, floorLeading, blockSignKeys } from '../format-2024/edit-help.mjs';
 import { modOf } from '../format-2024/row-numbers.mjs';
 import { SIZES, TYPES, ALIGNMENTS } from '../reskin/facts.mjs';
-import { FIELDS, SECTIONS, shownAtOpen, openEdit, finishEdit, liveSheet, editSignature, rowsOf, setRows, textKey, newRow, rowFromReroll, rowsFromReroll,
+import { FIELDS, SECTIONS, shownAtOpen, LIST_FIELDS, listKindOf, listSuggestions, isChipLine, listItems, addListItem, removeListItem, openEdit, finishEdit, liveSheet, editSignature, rowsOf, setRows, textKey, newRow, rowFromReroll, rowsFromReroll,
   scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix } from '../format-2024/sheet-edit.mjs';
 import { multiattackState, applyMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow, setMultiattackText } from '../format-2024/multiattack-edit.mjs';
 import { inlineForPage } from '../format-2024/row-fields.mjs';
@@ -211,6 +222,12 @@ async function addLine(f) {
   await nextTick();
   rootEl.value?.querySelector(`[data-testid="edit-${f.key}"]`)?.focus();
 }
+// the list lines shown as chips: each a list field whose line, as opened, reads and writes back to itself and holds only
+// items from the field's list (any other stays a text box for this edit, as print 2014's "… and Slashing from
+// Nonmagical Attacks" does)
+// "None" is a 2014 sheet's empty line: no chip, and the first item added replaces it
+const chipLine = (v) => (v === 'None' ? '' : v);
+const chipKeys = new Set(Object.keys(LIST_FIELDS[ed]).filter((k) => isChipLine(chipLine(st.value.open[k]), listKindOf(ed, k))));
 // the header's suggestions (2024 only: a 2014 sheet keeps size, type and alignment in one line)
 const KIND_LISTS = ed === '2024' ? { size: SIZES, type: TYPES, alignment: ALIGNMENTS } : {};
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
@@ -505,6 +522,14 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 @container (max-width: 480px) { .sheet-editor__details { grid-template-columns: 1fr; } }
 .sheet-editor__details :deep(.par-input) { width: 100%; }
 .sheet-editor__more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.8rem; }
+/* a chip field: the field family's label, and board 8's chip box (its chips on cream with a tan edge) */
+.sheet-editor__chips { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.sheet-editor__label {
+  font-family: var(--par-font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--par-color-action-primary);
+}
+.sheet-editor :deep(.par-chip-input) { min-height: 36px; border: 1px solid var(--par-color-border-deep); background: var(--par-color-callout-bg-light); }
+.sheet-editor :deep(.par-chip-input:focus-within) { border-color: var(--par-color-action-primary); }
 
 /* ---- a section: a serif small-caps heading over a rule; a divider between rows, none above the first ---- */
 .sheet-editor__section { display: flex; flex-direction: column; gap: 0.6rem; }

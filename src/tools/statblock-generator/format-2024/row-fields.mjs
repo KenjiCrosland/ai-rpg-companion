@@ -17,14 +17,15 @@
  * Imports nothing from the page.
  */
 import { inferAbilities } from './edit-help.mjs';
+import { DAMAGE_TYPES, CONDITIONS } from '../reskin/facts.mjs';
 import { ABILITY_KEYS, modOf, numbersContext, numbersOf } from './row-numbers.mjs';
 
 // ---------------------------------------------------------------- the closed lists (the rules' and print's own)
 export const ABILITY_NAMES = { STR: 'Strength', DEX: 'Dexterity', CON: 'Constitution', INT: 'Intelligence', WIS: 'Wisdom', CHA: 'Charisma' };
 const ABILITY_BY_NAME = Object.fromEntries(Object.entries(ABILITY_NAMES).map(([k, v]) => [v.toLowerCase(), k]));
-export const DAMAGE_TYPES = ['Acid', 'Bludgeoning', 'Cold', 'Fire', 'Force', 'Lightning', 'Necrotic', 'Piercing', 'Poison', 'Psychic', 'Radiant', 'Slashing', 'Thunder'];
+// the damage types and conditions are print's closed lists, held once in reskin/facts.mjs
+export { DAMAGE_TYPES, CONDITIONS };
 const TYPE_BY_LOWER = Object.fromEntries(DAMAGE_TYPES.map((t) => [t.toLowerCase(), t]));
-export const CONDITIONS = ['Blinded', 'Charmed', 'Deafened', 'Exhaustion', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious'];
 export const AREA_SHAPES = ['Cone', 'Cube', 'Cylinder', 'Emanation', 'Line', 'Sphere'];
 /** how a condition a save imposes ends, in the two forms print writes most */
 export const CONDITION_ENDS = ['end-of-its-next-turn', 'start-of-your-next-turn'];
