@@ -16,7 +16,9 @@ const aboleth = (Array.isArray(monsters) ? monsters : Object.values(monsters)).f
 const classic = {
   name: 'Barrow Wight', size: 'Medium', type: 'Undead', alignment: 'Neutral Evil', armor_class: '14 (studded leather)', hit_points: '45 (6d8 + 18)', speed: '30 ft.',
   attributes: 'STR 15 (+2), DEX 14 (+2), CON 16 (+3), INT 10 (+0), WIS 13 (+1), CHA 15 (+2)', saving_throws: 'CON +5', skills: 'Perception +3, Stealth +4',
-  senses: 'darkvision 60 ft., passive Perception 13', languages: 'Common', challenge_rating: '3 (700 XP)', proficiency_bonus: '+2', abilities: [],
+  senses: 'darkvision 60 ft., passive Perception 13', languages: 'Common', challenge_rating: '3 (700 XP)', proficiency_bonus: '+2',
+  // a trait, so the sheet has a row with a text box (its Longsword is an attack row, shown as its sentence: the attack form order)
+  abilities: [{ name: 'Sunlight Sensitivity', description: 'While in sunlight, the wight has disadvantage on attack rolls.' }],
   actions: [{ name: 'Longsword', description: 'Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) slashing damage.' }],
   legendary_actions: [],
 };
@@ -87,10 +89,26 @@ describe('3. hasUnsavedChanges', () => {
   });
 });
 
-test('2024 card: choosing the ability an attack is built on is a change (Save writes it)', async () => {
+test('2024 card: an attack changed in its form is a change, before Done (the open form) and after it', async () => {
   const w = await editing(Statblock2024, aboleth);
-  const sel = w.find('[data-testid^="attack-ability-"] select');
-  const was = sel.element.value;
-  await sel.setValue(was === 'STR' ? 'DEX' : 'STR');
-  expect(w.vm.hasUnsavedChanges).toBe(true);
+  await w.find('[data-testid^="row-edit-Actions-"]').trigger('click');
+  await flushPromises();
+  const sel = w.find('[data-testid="attack-ability"]');
+  await sel.setValue(sel.element.value === 'STR' ? 'DEX' : 'STR');
+  await sel.trigger('change');
+  expect(w.vm.hasUnsavedChanges).toBe(true); // the open form counts
+  await w.find('[data-testid="attack-save"]').trigger('click');
+  await flushPromises();
+  expect(w.find('[data-testid="attack-panel"]').exists()).toBe(false);
+  expect(w.vm.hasUnsavedChanges).toBe(true); // and the sheet does after Done
+});
+
+test('2024 card: opening a form and cancelling it is not a change', async () => {
+  const w = await editing(Statblock2024, aboleth);
+  await w.find('[data-testid^="row-edit-Actions-"]').trigger('click');
+  await flushPromises();
+  expect(w.vm.hasUnsavedChanges).toBe(false);
+  await w.find('[data-testid="attack-cancel"]').trigger('click');
+  await flushPromises();
+  expect(w.vm.hasUnsavedChanges).toBe(false);
 });

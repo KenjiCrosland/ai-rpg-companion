@@ -158,7 +158,8 @@ test.describe('Statblock Generator — edit mode, round two', () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(page, sheet);
       await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
-      const rows = () => page.locator('textarea').evaluateAll((els) => els.map((e) => e.value));
+      // every row as it stands: an ordinary row's text box, an attack row's sentence (the attack form order)
+      const rows = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="sheet-editor"] textarea, [data-testid="sheet-editor"] [data-row-sentence]')].map((e) => e.value ?? e.textContent));
       const before = await rows();
       const typical = await page.getByTestId('sidebar-check').getByTestId('check-hp').getAttribute('data-typical');
       await expect(page.getByTestId('strip-verdict')).toHaveAttribute('data-cr', from);

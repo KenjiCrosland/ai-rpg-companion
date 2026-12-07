@@ -124,8 +124,13 @@ touching anything under `chassis/` or `format-2024/`.
   editor edits each sheet in its own shape: `format-2024/sheet-edit.mjs` lists each edition's fields and holds the
   edit state (an unedited sheet saves back identical; never convert through `toLegacyModel`/`fromLegacyModel` to
   edit). Balance notes sit under the armor class and hit point inputs; nothing repeats the readings under Actions
-  (the bar and the Balance check panel carry them). Structured rows open a row form in a dialog: the Multiattack
-  today, with a Form / Write it by hand switch (saving by hand drops the row's fields). Per-entry AI re-rolls go
+  (the bar and the Balance check panel carry them). **Structured rows open a row form IN PLACE, under the row** (owner,
+  6 December 2026, board 9; the dialog of stage 1 is gone): the Multiattack and every attack row (`AttackPanel`,
+  `AttackForm`, `format-2024/attack-edit.mjs`) show their sentence with Edit; Edit turns the row into a panel
+  (`RowPanel.vue`) with the sentence updating as the form changes, a Form / Write it by hand switch (saving by hand
+  drops the row's fields), the balance line, and Done / Cancel. One panel at a time; the rest of the editor is
+  `inert` while it is open; the sheet's Save applies a valid open form and stops on one that cannot be written. Which
+  rows are attack rows is the reader's answer (`readRow`), never a word list. Per-entry AI re-rolls go
   through `rerollEntry` and whole-section ones through `rerollSection`. **Entry re-roll REPLACES
   the ability** (new name, new idea — same-name responses are retried);
   names survive only when load-bearing (referenced by another entry, or

@@ -538,8 +538,10 @@ function onLeaveAnswer(answer) {
   const run = leaving.value;
   leaving.value = null;
   if (!run || answer === 'keep') return;
-  // the card's own Save, so its floors and derived numbers apply, and it saves to the sheet it was editing
-  if (answer === 'save') cardRef.value?.saveEdit(); else cardRef.value?.cancelEdit();
+  // the card's own Save, so its floors and derived numbers apply, and it saves to the sheet it was editing. A row form
+  // open with something it cannot write yet stops the save (the attack form order, section 3): the GM stays on the sheet,
+  // with focus in the form, and nothing is lost
+  if (answer === 'save') { if (cardRef.value?.saveEdit() === false) return; } else cardRef.value?.cancelEdit();
   run();
 }
 // a click on the sheet already being edited is not a way out

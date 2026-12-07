@@ -205,7 +205,8 @@ const isEditing = ref(false);
 const editorRef = ref(null);
 function startEdit() { isEditing.value = true; }
 function endEdit() { isEditing.value = false; }
-function saveEdit() { editorRef.value?.save(); }
+// false when an open row form could not be applied yet: nothing was saved and edit mode stays
+function saveEdit() { return editorRef.value ? editorRef.value.save() : undefined; }
 function cancelEdit() { endEdit(); }
 function onEditorSave(sheet) {
   emit('update-monster', sheet);

@@ -2,7 +2,7 @@
   <div ref="rootEl" class="sheet-editor parchment" data-testid="sheet-editor" :data-edition="ed">
     <!-- THE LAYOUT IS BOARD 1 OF THE MOCKUP, THE LOOK IS BOARD 8 (the sheet editor report, sections 10 and 11): one column of
          lines. The header: the name as the form's title; size, type and alignment labelled, with suggestions. -->
-    <header class="sheet-editor__head" data-edit-line>
+    <header class="sheet-editor__head" data-edit-line :inert="held">
       <ParInput :model-value="draft.name" aria-label="Name" data-testid="edit-name" class="sheet-editor__name"
         @update:model-value="(v) => (draft.name = v)" />
       <div class="sheet-editor__kind">
@@ -18,7 +18,7 @@
     </header>
 
     <!-- armor class, hit points, speed and CR on one line; each balance note under its own input -->
-    <div class="sheet-editor__vitals" data-edit-line>
+    <div class="sheet-editor__vitals" data-edit-line :inert="held">
       <ParField v-for="f in FIELDS[ed].vitals" :key="f.key" :label="f.label" :class="['sheet-editor__vital', `sheet-editor__vital--${ed}-${f.key}`]">
         <!-- hit points and their dice (2024): one phrase, "96 (12d10 + 30)"; the dice stay editable -->
         <template v-if="f.kind === 'hp'">
@@ -52,7 +52,7 @@
     </div>
 
     <!-- hit points that do not match their dice: the two one-click fixes -->
-    <div v-if="hpFinding" class="sheet-editor__finding" data-testid="hp-finding">
+    <div v-if="hpFinding" class="sheet-editor__finding" data-testid="hp-finding" :inert="held">
       <p class="sheet-editor__finding-msg">{{ hpFinding.message }}</p>
       <template v-if="hpFixNow">
         <ParCardButton v-if="hpFixNow.dice && hpFixNow.dice.formula !== hpFixNow.keep.formula" size="small" data-testid="fix-hp-dice"
@@ -63,7 +63,7 @@
 
     <!-- the six ability scores alone in a tinted panel (the owner: set apart from AC and hit points), six across (three
          on a narrow screen); each modifier, and the 2024 save, follow live -->
-    <div class="sheet-editor__scores" role="group" aria-labelledby="sheet-editor-scores-title" data-edit-line>
+    <div class="sheet-editor__scores" role="group" aria-labelledby="sheet-editor-scores-title" data-edit-line :inert="held">
       <h3 id="sheet-editor-scores-title" class="sheet-editor__group-title">Ability scores</h3>
       <div class="sheet-editor__score-grid">
         <label v-for="k in scoreKeys(st)" :key="k" class="sheet-editor__score">
@@ -78,7 +78,7 @@
     </div>
 
     <!-- the detail lines, two across; an optional line the sheet has nothing in waits behind its own small button -->
-    <div class="sheet-editor__details" data-edit-line>
+    <div class="sheet-editor__details" data-edit-line :inert="held">
       <template v-for="f in detailFields" :key="f.key">
         <!-- a list of damage types or conditions as chips (the chips order): a label pointing at the slot, not ParField,
              whose <label> would wrap the chips' buttons -->
@@ -100,27 +100,61 @@
     </div>
 
     <!-- an arithmetic finding with no place of its own -->
-    <div v-if="unplacedFindings.length" class="sheet-editor__finding" data-testid="unplaced-findings">
+    <div v-if="unplacedFindings.length" class="sheet-editor__finding" data-testid="unplaced-findings" :inert="held">
       <p v-for="m in unplacedFindings" :key="m" class="sheet-editor__finding-msg">{{ m }}</p>
     </div>
 
-    <section v-for="sec in SECTIONS[ed]" :key="sec.id" class="sheet-editor__section" data-edit-line>
-      <div class="sheet-editor__section-head">
+    <section v-for="sec in SECTIONS[ed]" :key="sec.id" class="sheet-editor__section" data-edit-line
+      :inert="(panel && panel.secId !== sec.id) || undefined">
+      <div class="sheet-editor__section-head" :inert="held">
         <h3 tabindex="-1" class="sheet-editor__section-title"
           :data-testid="`section-${sec.id}`">{{ sec.id }}</h3>
         <ParCardButton v-if="sec.rerollAll && (sec.generateWhenEmpty || rowsOf(st, sec).length)" variant="affirmative" size="small"
           class="sheet-editor__reroll-all" :disabled="busySections.has(sec.id)" :data-testid="`reroll-section-${sec.id}`" @click="rerollAll(sec)">
           {{ busySections.has(sec.id) ? '…' : rowsOf(st, sec).length ? 'Re-roll all' : 'Generate' }}</ParCardButton>
       </div>
-      <p v-if="sec.emptyNote && !rowsOf(st, sec).length" class="sheet-editor__note">
+      <p v-if="sec.emptyNote && !rowsOf(st, sec).length" class="sheet-editor__note" :inert="held">
         Adding legendary actions makes this creature stronger than its CR says. Add them one at a time, or generate them.
       </p>
       <div class="sheet-editor__rows">
+      <!-- a new Multiattack opens where it will go: the top of Actions -->
+      <MultiattackPanel v-if="panel?.kind === 'ma' && panel.isNew && sec.id === 'Actions'" :ref="setPanel" :sheet="panel.sheet" :initial="null"
+        :ask-inline="!draft.inline" :inline-prefill="maPrefill" :text="''" @apply="onPanelApply" @cancel="closePanel" />
       <template v-for="(row, i) in rowsOf(st, sec)" :key="i">
-        <!-- the Multiattack is its sentence, Edit and ✕: the dialog holds the form and writing it by hand -->
-        <MultiattackRow v-if="sec.id === 'Actions' && i === ma.index" :state="ma.state" :text="row[tk]"
+        <!-- a row form open in place (board 9): the panel takes the row's place -->
+        <MultiattackPanel v-if="panel?.kind === 'ma' && !panel.isNew && panel.row === row" :ref="setPanel" :sheet="panel.sheet"
+          :initial="panel.initial" :ask-inline="!draft.inline" :inline-prefill="maPrefill" :can-remove="true" :text="panel.text"
+          :start-hand="panel.startHand" @apply="onPanelApply" @cancel="closePanel" @remove="onPanelRemove" />
+        <AttackPanel v-else-if="panel?.kind === 'attack' && panel.row === row" :ref="setPanel" :sheet="panel.sheet" :section="sec.id"
+          :index="panel.index" :initial="panel.initial" :text="panel.text" :start-hand="panel.startHand" :can-remove="true"
+          @apply="onPanelApply" @cancel="closePanel" @remove="onPanelRemove" />
+        <!-- the Multiattack is its sentence, Edit and ✕ -->
+        <MultiattackRow v-else-if="sec.id === 'Actions' && i === ma.index" :inert="held" :state="ma.state" :text="row[tk]"
           @edit="openMa(false)" @remove="removeRow(sec, i)" />
-        <div v-else class="sheet-editor__row" :data-testid="`row-${sec.id}-${i}`">
+        <!-- AN ATTACK ROW (the reader's answer): its sentence as it prints, Edit, and Re-roll unless a form wrote it -->
+        <div v-else-if="atkState(sec, i)" class="sheet-editor__row sheet-editor__row--attack" :inert="held"
+          :data-testid="`row-${sec.id}-${i}`" :data-row-name="row.name" :data-state="atkState(sec, i).state">
+          <div class="sheet-editor__sentence-bar">
+            <p class="sheet-editor__sentence" data-row-sentence><strong>{{ nameWithStop(row.name) }}</strong> <span v-html="md(row[tk])"></span></p>
+            <div class="sheet-editor__row-buttons">
+              <ParCardButton variant="affirmative" size="small" class="sheet-editor__row-btn sheet-editor__edit" :data-testid="`row-edit-${sec.id}-${i}`"
+                @click="openAttack(sec, i)">Edit</ParCardButton>
+              <ParCardButton v-if="atkState(sec, i).state !== 'fields'" variant="muted" size="small" class="sheet-editor__row-btn" :disabled="busyRows.has(`${sec.id}:${i}`)"
+                :data-testid="`reroll-${sec.id}-${i}`" @click="rerollRow(sec, i)">{{ busyRows.has(`${sec.id}:${i}`) ? '…' : 'Re-roll' }}</ParCardButton>
+              <button type="button" class="sheet-editor__x" :aria-label="`Remove ${row.name || 'this row'}`"
+                :data-testid="`row-remove-${sec.id}-${i}`" @click="removeRow(sec, i)">
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+              </button>
+            </div>
+          </div>
+          <p v-for="f in findingsFor(sec, row)" :key="f.message" class="sheet-editor__finding sheet-editor__finding-msg"
+            :data-testid="`entry-finding-${sec.id}-${i}`">{{ f.message }}
+            <ParCardButton v-if="f.rule === 'damage-dice' && atkState(sec, i).state !== 'fields'" size="small" @click="row[tk] = fixDamageAverages(row[tk])">Set to {{ f.expected }}</ParCardButton></p>
+          <p v-if="rowTags(sec, row).length" class="sheet-editor__tags" :data-testid="`row-tags-${sec.id}-${i}`">
+            <template v-for="(t, ti) in rowTags(sec, row)" :key="t.kind">{{ ti ? ' ' : '' }}<span :data-tag="t.kind">{{ tagText(t).text }}</span></template>
+          </p>
+        </div>
+        <div v-else class="sheet-editor__row" :inert="held" :data-testid="`row-${sec.id}-${i}`" :data-row-name="row.name">
           <div class="sheet-editor__row-bar">
             <ParInput :model-value="row.name" :aria-label="`${sec.id} ${i + 1}: name`" :data-testid="`row-name-${sec.id}-${i}`"
               class="sheet-editor__row-name" @update:model-value="(v) => (row.name = v)" />
@@ -153,23 +187,24 @@
           </p>
         </div>
       </template>
+      <!-- a new attack opens where it will go: the end of its section -->
+      <AttackPanel v-if="panel?.kind === 'attack' && panel.isNew && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet" :section="sec.id"
+        :index="-1" :initial="panel.initial" :text="''" @apply="onPanelApply" @cancel="closePanel" />
       </div>
-      <div class="sheet-editor__adds">
+      <div class="sheet-editor__adds" :inert="held">
         <ParAddNewButton class="sheet-editor__add" :data-testid="`add-${sec.id}`" @click="rowsOf(st, sec).push(newRow(ed))">+ Add to {{ sec.id }}</ParAddNewButton>
+        <ParAddNewButton v-if="isAttackSection(sec)" class="sheet-editor__add" :data-testid="`add-attack-${sec.id}`" @click="openAttack(sec)">+ Add attack</ParAddNewButton>
         <ParAddNewButton v-if="sec.id === 'Actions' && ma.state === 'none'" class="sheet-editor__add" data-testid="ma-add" @click="openMa(true)">+ Add multiattack</ParAddNewButton>
         <ParCardButton v-if="sec.clearAll && rowsOf(st, sec).length" variant="muted" size="small" :data-testid="`clear-${sec.id}`"
           @click="setRows(st, sec, [])">Remove all {{ sec.id.toLowerCase() }}</ParCardButton>
       </div>
     </section>
 
-    <div class="sheet-editor__footer">
+    <div class="sheet-editor__footer" :inert="held">
       <ParCardButton variant="muted" class="sheet-editor__foot-btn sheet-editor__foot-btn--quiet" data-testid="cancel-edit" @click="$emit('cancel')">Cancel</ParCardButton>
       <ParCardButton variant="primary" class="sheet-editor__foot-btn" data-testid="save-edit" @click="save">Save changes</ParCardButton>
     </div>
 
-    <MultiattackDialog v-if="maOpen" :opened="maOpen" :sheet="maSheet" :initial="maInitial" :ask-inline="!draft.inline"
-      :inline-prefill="maPrefill" :can-remove="ma.state !== 'none'" :text="maText" :start-hand="maStartHand"
-      @save="onMaSave" @save-text="onMaSaveText" @cancel="maOpen = false" @remove="onMaRemove" />
     <ParConfirm :opened="!!maDrop" :title="maDrop ? `Remove ${maDrop.row.name}?` : ''" destructive confirm-label="Remove"
       :message="maDrop ? (maDrop.info.empties ? 'The Multiattack uses only this attack, so the Multiattack is removed too.' : 'The Multiattack uses it. It will be taken out of the Multiattack, and the Multiattack\'s sentence written again.') : ''"
       @confirm="onMaDropConfirm" @cancel="maDrop = null" />
@@ -184,7 +219,7 @@
  * emits `save` with the sheet to store, or `cancel`. The live balance check goes up as `live-check` (the bar above the
  * sheet and the Balance check panel read it); a CR change goes up as `cr-change` (the page's toast).
  */
-import { ref, computed, watch, nextTick, defineAsyncComponent } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 import { ParField, ParInput, ParSelect, ParTextarea, ParCardButton, ParAddNewButton, ParChipInput, ParTooltip, ParConfirm } from '@/parchment';
 import { logger } from '@/util/logger.mjs';
 import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
@@ -196,11 +231,12 @@ import { SIZES, TYPES, ALIGNMENTS } from '../reskin/facts.mjs';
 import { FIELDS, SECTIONS, shownAtOpen, LIST_FIELDS, listKindOf, listSuggestions, isChipLine, listItems, addListItem, removeListItem, openEdit, finishEdit, liveSheet, editSignature, rowsOf, setRows, textKey, newRow, rowFromReroll, rowsFromReroll,
   scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix } from '../format-2024/sheet-edit.mjs';
 import { multiattackState, applyMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow, setMultiattackText } from '../format-2024/multiattack-edit.mjs';
-import { inlineForPage } from '../format-2024/row-fields.mjs';
+import { inlineForPage, rowsOfSheet } from '../format-2024/row-fields.mjs';
 import { isOut, toneOf, fieldLine, tagText, tagsAt } from './balance-words.mjs';
 import MultiattackRow from './MultiattackRow.vue';
-// the dialog loads when a GM first opens it
-const MultiattackDialog = defineAsyncComponent(() => import('./MultiattackDialog.vue'));
+import MultiattackPanel from './MultiattackPanel.vue';
+import AttackPanel from './AttackPanel.vue';
+import { attackStates, applyAttack, setAttackText, newAttackFields, ATTACK_SECTIONS } from '../format-2024/attack-edit.mjs';
 
 const props = defineProps({
   /** the saved sheet, in its own shape; the editor works on a copy */
@@ -231,6 +267,10 @@ const chipKeys = new Set(Object.keys(LIST_FIELDS[ed]).filter((k) => isChipLine(c
 // the header's suggestions (2024 only: a 2014 sheet keeps size, type and alignment in one line)
 const KIND_LISTS = ed === '2024' ? { size: SIZES, type: TYPES, alignment: ALIGNMENTS } : {};
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
+// an attack row's sentence as it prints: its name with a full stop (unless it ends in its own mark), its text's italics
+const nameWithStop = (n) => { const t = String(n ?? '').trim(); return /[.!?]$/.test(t) ? t : `${t}.`; };
+const md = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 // a number field's value as the card's v-model.number gave it: a number when it reads as one, else what was typed
 const looseNumber = (v) => { const n = parseFloat(v); return Number.isNaN(n) ? v : n; };
 
@@ -267,7 +307,7 @@ function onCrChange(value) {
 const allRows = () => SECTIONS[ed].flatMap((sec) => rowsOf(st.value, sec));
 const scoresNow = () => Object.fromEntries(scoreKeys(st.value).map((k) => [k, Number(scoreOf(st.value, k))]));
 function linkAttackRows() {
-  const rows = allRows().map((e) => ({ id: e, text: e[tk], recorded: e.ability }));
+  const rows = allRows().filter((e) => !e.fields).map((e) => ({ id: e, text: e[tk], recorded: e.ability }));
   const links = inferAbilities({ rows, scores: scoresNow(), pb: pbOf(st.value), hasSpellcasting: hasSpellcasting(st.value) });
   for (const [e, l] of links) e._link = { ability: l.ability, none: !!l.none, mod: l.ability ? scoreMod(st.value, l.ability) : null, userSet: false, note: '', first: null };
 }
@@ -350,33 +390,72 @@ async function rerollAll(sec) {
   }
 }
 
-// ---------------------------------------------------------------- the Multiattack (action forms, stage 1; section 5)
+// ---------------------------------------------------------------- the row forms, open in place (board 9)
+// plans/HANDOFF-attack-form-2026-12-06.md, section 3: one panel at a time, in the row's place; the rest of the editor
+// is inert while it is open; Done applies the form to this copy of the sheet; the sheet's Save applies an open form.
 const ma = computed(() => multiattackState(live.value));
-const maOpen = ref(false);
-const maSheet = ref(null);
-const maInitial = ref(null);
-const maText = ref('');
-const maStartHand = ref(false);
 const maDrop = ref(null); // the row waiting on "Remove it from the Multiattack too?"
 const maPrefill = computed(() => inlineForPage(live.value));
+// which rows are attack rows: the reader's answer, by section and place
+const attackRows = computed(() => Object.fromEntries(ATTACK_SECTIONS[ed].map((id) => [id, attackStates(live.value, id)])));
+const atkState = (sec, i) => attackRows.value[sec.id]?.[i] ?? null;
+const isAttackSection = (sec) => ATTACK_SECTIONS[ed].includes(sec.id);
+
+const panel = ref(null);
+const panelRef = ref(null);
+// a function ref: a template ref inside the sections' v-for would collect into a list. One panel is open at a time; an
+// unmounting panel clears it only if it is still the one held
+const setPanel = (el) => { if (el) panelRef.value = el; else if (!panel.value) panelRef.value = null; };
+const held = computed(() => (panel.value ? true : undefined)); // `inert` on everything but the open panel
 function openMa(empty) {
-  maSheet.value = liveSheet(st.value);
-  maInitial.value = empty ? null : (ma.value.fields ?? null);
-  maText.value = empty ? '' : (ma.value.text ?? '');
-  maStartHand.value = !empty && ma.value.state === 'unread';
-  maOpen.value = true;
+  const snap = liveSheet(st.value);
+  panel.value = {
+    kind: 'ma', secId: 'Actions', isNew: empty, sheet: snap,
+    row: empty ? null : rowsOf(st.value, actionsSection)[ma.value.index],
+    initial: empty ? null : (ma.value.fields ?? null), text: empty ? '' : (ma.value.text ?? ''),
+    startHand: !empty && ma.value.state === 'unread', back: empty ? 'ma-add' : 'ma-edit',
+  };
 }
-function onMaSave({ fields, inline }) {
-  applyMultiattack(st.value.draft, fields, { inline });
-  maOpen.value = false;
+function openAttack(sec, i = null) {
+  const snap = liveSheet(st.value);
+  const isNew = i == null;
+  const row = isNew ? null : rowsOf(st.value, sec)[i];
+  const state = isNew ? null : atkState(sec, i);
+  panel.value = {
+    kind: 'attack', secId: sec.id, isNew, sheet: snap, row, index: isNew ? -1 : i,
+    initial: { name: isNew ? '' : row.name, fields: state?.fields ?? newAttackFields(snap) },
+    text: isNew ? '' : row[tk], startHand: !isNew && state?.state === 'unread',
+    back: isNew ? `add-attack-${sec.id}` : `row-edit-${sec.id}-${i}`,
+  };
 }
-function onMaSaveText({ text }) {
-  setMultiattackText(st.value.draft, text);
-  maOpen.value = false;
+async function closePanel() {
+  const back = panel.value?.back;
+  panel.value = null;
+  await nextTick();
+  const el = rootEl.value?.querySelector(`[data-testid="${back}"]`) ?? rootEl.value?.querySelector('[data-testid="section-Actions"]');
+  el?.focus?.();
 }
-function onMaRemove() {
-  removeMultiattack(st.value.draft);
-  maOpen.value = false;
+function onPanelApply(r) {
+  const p = panel.value;
+  if (!p) return;
+  if (p.kind === 'ma') {
+    if (r.mode === 'fields') applyMultiattack(st.value.draft, r.fields, { inline: r.inline });
+    else setMultiattackText(st.value.draft, r.text);
+  } else if (r.mode === 'fields') applyAttack(st.value.draft, p.secId, p.row, { name: r.name, fields: r.fields });
+  else setAttackText(st.value.draft, p.secId, p.row, { name: r.name, text: r.text });
+  rewriteFieldRows();
+  closePanel();
+}
+function onPanelRemove() {
+  const p = panel.value;
+  if (!p) return;
+  if (p.kind === 'ma') removeMultiattack(st.value.draft);
+  else {
+    const sec = SECTIONS[ed].find((x) => x.id === p.secId);
+    const i = rowsOf(st.value, sec).indexOf(p.row);
+    if (i >= 0) removeRow(sec, i);
+  }
+  panel.value = null;
 }
 function onMaDropConfirm() {
   const { sec, row } = maDrop.value;
@@ -384,19 +463,36 @@ function onMaDropConfirm() {
   const list = rowsOf(st.value, sec);
   const i = list.indexOf(row); // by the row, not its place: removing the Multiattack moves the rows after it
   if (i >= 0) list.splice(i, 1);
+  rewriteFieldRows();
   maDrop.value = null;
 }
-// a rename keeps the sentence true: a Multiattack with fields is written again (its price does not change)
+/**
+ * EVERY ROW WITH FIELDS WRITTEN AGAIN, from the live sheet (its 2014 scores and floors applied) and copied back by id:
+ * after a form is applied, a rename, or a change of score or CR. The writer works the numbers out from the fields, so a
+ * change and back gives the same sentence.
+ */
+function rewriteFieldRows() {
+  const live = liveSheet(st.value);
+  refreshSentences(live);
+  const byId = new Map(rowsOfSheet(live).filter((r) => r.id && r.fields).map((r) => [r.id, r]));
+  for (const r of rowsOfSheet(st.value.draft)) if (r.id && r.fields && byId.has(r.id)) r[tk] = byId.get(r.id)[tk];
+}
 const actionsSection = SECTIONS[ed].find((s) => s.id === 'Actions');
-watch(() => rowsOf(st.value, actionsSection).map((e) => e.name).join('\u0000'), (now, was) => {
-  if (now !== was && ma.value.state === 'fields') refreshSentences(st.value.draft);
-});
+// a rename keeps the sentences true (the Multiattack names its attacks); its price does not change
+watch(() => rowsOfSheet(st.value.draft).map((e) => e.name).join('\u0000'), (now, was) => { if (now !== was) rewriteFieldRows(); });
+// a score or CR change moves every attack with fields (its bonus and the damage that follows its ability)
+watch(() => `${scoreKeys(st.value).map((k) => scoreOf(st.value, k)).join(',')}|${pbOf(st.value)}`, () => rewriteFieldRows());
 
 // ---------------------------------------------------------------- unsaved changes, save, and the jumps
 linkAttackRows();
 const snapshot = editSignature(st.value);
-const hasUnsavedChanges = computed(() => editSignature(st.value) !== snapshot);
-function save() { emit('save', finishEdit(st.value)); }
+const hasUnsavedChanges = computed(() => editSignature(st.value) !== snapshot || (!!panel.value && !!panelRef.value?.dirty?.()));
+/** the sheet's Save: an open form is applied first; one that cannot be written yet stops the save, with focus in it */
+function save() {
+  if (panel.value && !panelRef.value?.tryApply()) return false;
+  emit('save', finishEdit(st.value));
+  return true;
+}
 
 // the balance check's jumps: armor class and hit points to their fields, the stats read off the rows to Actions. Found
 // by test id inside the editor: a component's `$el` is not its input in development (a leading comment makes a fragment)
@@ -543,6 +639,14 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 .sheet-editor__row { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.2rem 0; border-top: 1px solid var(--par-color-border-strong); }
 .sheet-editor__rows > :first-child { border-top: 0; }
 .sheet-editor__row-bar { display: flex; align-items: center; gap: 0.8rem; }
+/* an attack row: its sentence as it prints, with Edit, Re-roll and ✕ beside it (board 9) */
+.sheet-editor__sentence-bar { display: flex; align-items: flex-start; gap: 1.6rem; }
+.sheet-editor__sentence { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.55; color: var(--par-color-text); }
+.sheet-editor__sentence strong { font-weight: 600; font-style: italic; }
+.sheet-editor__row-buttons { display: flex; gap: 0.6rem; flex-shrink: 0; }
+/* while a row form is open the rest of the editor waits: still readable, not pressable */
+.sheet-editor [inert] { opacity: 0.5; }
+.sheet-editor [inert] [inert] { opacity: 1; }
 .sheet-editor .sheet-editor__row-name { flex: 1; min-width: 0; height: 34px; font-size: 16px; font-weight: 600; }
 .sheet-editor .sheet-editor__row-btn { height: 30px; }
 /* the buttons at rest, as board 8 draws them (ParCardButton itself is unchanged): Re-roll all outlined burgundy; a row's

@@ -48,43 +48,20 @@
       </ParField>
     </template>
 
-    <div class="ma-form__result">
-      <div class="ma-form__preview" data-testid="ma-preview">
-        <span class="ma-form__preview-label">As it will print</span>
-        <p v-if="preview" class="ma-form__sentence"><strong>Multiattack.</strong> {{ preview.text }}</p>
-        <p v-else class="ma-form__sentence ma-form__sentence--empty">{{ invalidWhy }}</p>
-      </div>
-      <div v-if="dprAfter" class="ma-form__balance" data-testid="ma-balance" :data-verdict="dprAfter.verdict"
-        :data-before="dprBefore?.value ?? ''" :data-after="dprAfter.value ?? ''">
-        <p class="ma-form__balance-line">
-          Damage per round <strong>{{ dprBefore ? show(dprBefore, dprBefore.value) : '—' }} → {{ show(dprAfter, dprAfter.value) }}</strong>
-          · {{ fieldLine(dprAfter) }}
-        </p>
-        <p v-if="counted" class="ma-form__counted" data-testid="ma-counted">Counted as {{ counted }}</p>
-      </div>
-    </div>
-
-    <div class="ma-form__actions">
-      <ParCardButton v-if="canRemove" variant="danger" data-testid="ma-form-remove" @click="$emit('remove')">Remove Multiattack</ParCardButton>
-      <span class="ma-form__spacer" />
-      <ParButton variant="secondary" data-testid="ma-cancel" @click="$emit('cancel')">Cancel</ParButton>
-      <ParButton variant="primary" :disabled="!preview" data-testid="ma-save" @click="save">Save Multiattack</ParButton>
-    </div>
   </div>
 </template>
 
 <script setup>
 /**
- * THE MULTIATTACK FORM (action forms, stage 1: scripts/smoke-evidence/HANDOFF-action-forms-stage-1-report-2026-12-04.md).
+ * THE MULTIATTACK FORM, its fields only; the panel around it holds the sentence, the balance line and the buttons (action forms, stage 1: scripts/smoke-evidence/HANDOFF-action-forms-stage-1-report-2026-12-04.md).
  * Knows nothing of the modal around it: the maker will use it in its own layout. It reads the sheet it is given and
  * emits what the GM built; the card applies it (`applyMultiattack`). Every sentence and figure comes from the shared
  * readers: the writer (`previewMultiattack`) and the page's balance check.
  */
 import { ref, computed } from 'vue';
-import { ParInput, ParSelect, ParCheckbox, ParField, ParCardButton, ParButton } from '@/parchment';
+import { ParInput, ParSelect, ParCheckbox, ParField, ParCardButton } from '@/parchment';
 import { attackChoices, otherActionChoices, previewMultiattack, editionOfSheet } from '../format-2024/multiattack-edit.mjs';
 import { balanceCheck } from '../format-2024/balance-check.mjs';
-import { show, fieldLine } from './balance-words.mjs';
 
 const props = defineProps({
   /** the card's edit copy, in its own page shape (a snapshot: the form never writes to it) */
@@ -94,9 +71,7 @@ const props = defineProps({
   /** the sheet records no name for the monster in sentences: ask for one */
   askInline: { type: Boolean, default: false },
   inlinePrefill: { type: String, default: 'the creature' },
-  canRemove: { type: Boolean, default: false },
 });
-const emit = defineEmits(['save', 'cancel', 'remove']);
 
 const choices = computed(() => attackChoices(props.sheet));
 const attackOptions = computed(() => choices.value.map((c) => ({ value: c.id, label: `${c.name} · ${c.avg} damage` })));
@@ -146,21 +121,16 @@ const preview = computed(() => {
 
 // the balance line: the page's own check, on the sheet as it is and with the draft in place
 const edition = computed(() => editionOfSheet(props.sheet));
-const dprOf = (sheet) => { try { return balanceCheck(sheet, { edition: edition.value }).stats.find((s) => s.key === 'dpr'); } catch { return null; } };
 const afterCheck = computed(() => { if (!preview.value) return null; try { return balanceCheck(preview.value.sheet, { edition: edition.value }); } catch { return null; } });
-const dprBefore = computed(() => dprOf(JSON.parse(JSON.stringify(props.sheet))));
-const dprAfter = computed(() => afterCheck.value?.stats.find((s) => s.key === 'dpr') ?? null);
 // how the routine is counted, from the check's own row parts: "Bite 14 + 2 × Claw 10"
 const counted = computed(() => (afterCheck.value?.rowTags ?? [])
   .flatMap((x) => x.tags.filter((t) => t.kind === 'priced' && t.routine).map((t) => `${t.count > 1 ? `${t.count} × ` : ''}${x.loc.entry} ${Math.round(t.each)}`))
   .join(' + '));
 
-function save() {
-  if (!preview.value) return;
-  emit('save', { fields: draft.value, inline: inlineOut.value });
-}
-// the dialog's switch to writing by hand starts from the sentence this form would write
-defineExpose({ preview });
+// THE PANEL AROUND THE FORM READS THESE (board 9): the sentence the head shows, why it cannot be written yet, the
+// balance line's after-sheet and "Counted as", and what Done stores
+const value = computed(() => (preview.value ? { fields: draft.value, inline: inlineOut.value } : null));
+defineExpose({ preview, invalidWhy, value, afterCheck, counted });
 </script>
 
 <style scoped>
@@ -182,14 +152,5 @@ defineExpose({ preview });
 /* the two picks share a row: aligned to the bottom, so a label that wraps at some width never lowers one control
    (the owner's screenshot, 6 December); "Nothing" already says each is optional */
 .ma-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem 1rem; align-items: end; }
-.ma-form__result { display: flex; flex-direction: column; gap: 0.6rem; padding-top: 0.75rem; border-top: 1px solid var(--par-color-divider); }
-.ma-form__preview { padding: 0.75rem 1rem; border-radius: var(--par-radius-lg); background: var(--par-color-callout-bg); }
-.ma-form__preview-label { font-family: var(--par-font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--par-color-title); }
-.ma-form__sentence { margin: 0.3rem 0 0; font-size: 16px; line-height: 1.6; color: var(--par-color-callout-text); }
-.ma-form__sentence--empty { font-style: italic; color: var(--par-color-text-secondary); }
-.ma-form__balance-line { margin: 0; font-family: var(--par-font-sans); font-size: 14px; }
-.ma-form__counted { margin: 0.2rem 0 0; font-family: var(--par-font-sans); font-size: 13px; color: var(--par-color-text-secondary); }
-.ma-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.ma-form__spacer { flex: 1; }
 .ma-form__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

@@ -239,6 +239,9 @@ Each stage is one order, shippable on its own.
   sheet editor is one column. One form open at a time; Done and Cancel on the panel; the sheet's Save changes is
   separate.
 - Resistances, immunities and the like are chips with suggestions (board 8).
+- **Re-roll on attack rows: keep as built** (asked and answered after the Attack form was built). An attack read from
+  text keeps Re-roll; one a form wrote has none, so a click cannot replace the GM's own choices. The same rule as the
+  Multiattack.
 - Board 8 ("The sheet editor, tightened") is the editor's look: larger burgundy section headings, bold row names,
   solid field borders, the ability scores alone in a tinted panel with bold numbers, visible labels on size, type and
   alignment, suggestions on those three, and empty optional lines hidden behind small "+ Gear" buttons.

@@ -154,12 +154,11 @@ test.describe('Statblock Generator — the Multiattack form', () => {
     await page.getByTestId('ma-edit').click();
     await page.getByTestId('ma-save').click();
     await expect(page.getByTestId('ma-row')).toHaveAttribute('data-state', 'fields');
-    const entryNamed = async (n) => {
-      const all = page.locator('[data-testid^="row-Actions-"]');
-      for (let i = 0; i < await all.count(); i += 1) if ((await all.nth(i).locator('[data-testid^="row-name-"]').inputValue()) === n) return all.nth(i);
-      return null;
-    };
-    await (await entryNamed('Devilish Claw')).locator('[data-testid^="row-name-"]').fill('Hellclaw');
+    // rows by name; an attack is renamed in its Attack form (the attack form order)
+    const entryNamed = async (n) => { const r = page.locator(`[data-row-name="${n}"]`); return (await r.count()) ? r.first() : null; };
+    await (await entryNamed('Devilish Claw')).locator('[data-testid^="row-edit-"]').click();
+    await page.getByTestId('attack-name').fill('Hellclaw');
+    await page.getByTestId('attack-save').click();
     await expect(page.getByTestId('ma-row')).toContainText('Hellclaw');
     await expect(panelDpr(page)).toHaveAttribute('data-value', '113');
 
@@ -221,10 +220,7 @@ test.describe('Statblock Generator — the Multiattack form', () => {
     await page.getByTestId('ma-save').click();
     await saveCard(page); // the sheet now carries fields
     await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
-    const rows = page.locator('[data-testid^="row-Actions-"]');
-    for (let i = 0; i < await rows.count(); i += 1) {
-      if ((await rows.nth(i).locator('[data-testid^="row-name-"]').inputValue()) === 'The Cut Deck') { await rows.nth(i).locator('[data-testid^="row-remove-"]').click(); break; }
-    }
+    await page.locator('[data-row-name="The Cut Deck"]').locator('[data-testid^="row-remove-"]').click();
     await page.getByTestId('confirm-ok').click(); // it is the routine's "replace one attack with"
     await page.getByTestId('cancel-edit').click();
     await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();

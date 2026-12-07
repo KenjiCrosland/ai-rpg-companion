@@ -67,7 +67,7 @@ test.describe('Statblock Generator — the sheet editor', () => {
       await page.getByTestId('edit-name').fill(`${sheet.name} the Edited`);
       const int = Number(await page.getByTestId('edit-INT').inputValue());
       await page.getByTestId('edit-INT').fill(String(int + 2));
-      await page.getByTestId('row-text-Actions-1').fill(rowText);
+      await page.getByTestId('row-text-Traits-0').fill(rowText); // a trait: an attack row is its sentence, edited in its form
       await page.getByTestId('bar-save-edit').click();
       await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
       await page.reload();
@@ -79,12 +79,12 @@ test.describe('Statblock Generator — the sheet editor', () => {
       for (const x of [before, after]) { delete x.name; delete x.other_edition; }
       if (ed === '2024') {
         expect(m.stats.INT).toBe(int + 2);
-        expect(m.sections.Actions[1].text).toBe(rowText);
-        for (const x of [before, after]) { delete x.stats.INT; delete x.saves.INT; x.sections.Actions[1].text = ''; }
+        expect(m.sections.Traits[0].text).toBe(rowText);
+        for (const x of [before, after]) { delete x.stats.INT; delete x.saves.INT; x.sections.Traits[0].text = ''; }
       } else {
         expect(m.attributes).toContain(`INT ${int + 2} (`);
-        expect(m.actions[1].description).toBe(rowText);
-        for (const x of [before, after]) { delete x.attributes; x.actions[1].description = ''; }
+        expect(m.abilities[0].description).toBe(rowText);
+        for (const x of [before, after]) { delete x.attributes; x.abilities[0].description = ''; }
       }
       expect(after).toEqual(before);
     });
