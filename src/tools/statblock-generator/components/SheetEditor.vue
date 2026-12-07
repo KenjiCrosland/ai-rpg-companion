@@ -125,40 +125,19 @@
         <MultiattackPanel v-if="panel?.kind === 'ma' && !panel.isNew && panel.row === row" :ref="setPanel" :sheet="panel.sheet"
           :initial="panel.initial" :ask-inline="!draft.inline" :inline-prefill="maPrefill" :can-remove="true" :text="panel.text"
           :start-hand="panel.startHand" @apply="onPanelApply" @cancel="closePanel" @remove="onPanelRemove" />
-        <AttackPanel v-else-if="panel?.kind === 'attack' && panel.row === row" :ref="setPanel" :sheet="panel.sheet" :section="sec.id"
-          :index="panel.index" :initial="panel.initial" :text="panel.text" :start-hand="panel.startHand" :can-remove="true"
-          @apply="onPanelApply" @cancel="closePanel" @remove="onPanelRemove" />
         <!-- the Multiattack is its sentence, Edit and ✕ -->
         <MultiattackRow v-else-if="sec.id === 'Actions' && i === ma.index" :inert="held" :state="ma.state" :text="row[tk]"
           @edit="openMa(false)" @remove="removeRow(sec, i)" />
-        <!-- AN ATTACK ROW (the reader's answer): its sentence as it prints, Edit, and Re-roll unless a form wrote it -->
-        <div v-else-if="atkState(sec, i)" class="sheet-editor__row sheet-editor__row--attack" :inert="held"
-          :data-testid="`row-${sec.id}-${i}`" :data-row-name="row.name" :data-state="atkState(sec, i).state">
-          <div class="sheet-editor__sentence-bar">
-            <p class="sheet-editor__sentence" data-row-sentence><strong>{{ nameWithStop(row.name) }}</strong> <span v-html="md(row[tk])"></span></p>
-            <div class="sheet-editor__row-buttons">
-              <ParCardButton variant="affirmative" size="small" class="sheet-editor__row-btn sheet-editor__edit" :data-testid="`row-edit-${sec.id}-${i}`"
-                @click="openAttack(sec, i)">Edit</ParCardButton>
-              <ParCardButton v-if="atkState(sec, i).state !== 'fields'" variant="muted" size="small" class="sheet-editor__row-btn" :disabled="busyRows.has(`${sec.id}:${i}`)"
-                :data-testid="`reroll-${sec.id}-${i}`" @click="rerollRow(sec, i)">{{ busyRows.has(`${sec.id}:${i}`) ? '…' : 'Re-roll' }}</ParCardButton>
-              <button type="button" class="sheet-editor__x" :aria-label="`Remove ${row.name || 'this row'}`"
-                :data-testid="`row-remove-${sec.id}-${i}`" @click="removeRow(sec, i)">
-                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8" /></svg>
-              </button>
-            </div>
-          </div>
-          <p v-for="f in findingsFor(sec, row)" :key="f.message" class="sheet-editor__finding sheet-editor__finding-msg"
-            :data-testid="`entry-finding-${sec.id}-${i}`">{{ f.message }}
-            <ParCardButton v-if="f.rule === 'damage-dice' && atkState(sec, i).state !== 'fields'" size="small" @click="row[tk] = fixDamageAverages(row[tk])">Set to {{ f.expected }}</ParCardButton></p>
-          <p v-if="rowTags(sec, row).length" class="sheet-editor__tags" :data-testid="`row-tags-${sec.id}-${i}`">
-            <template v-for="(t, ti) in rowTags(sec, row)" :key="t.kind">{{ ti ? ' ' : '' }}<span :data-tag="t.kind">{{ tagText(t).text }}</span></template>
-          </p>
-        </div>
-        <div v-else class="sheet-editor__row" :inert="held" :data-testid="`row-${sec.id}-${i}`" :data-row-name="row.name">
+        <!-- EVERY ROW BUT THE MULTIATTACK IS EDITED DIRECTLY (the owner, 6 December: "if we are editing we just directly
+             edit"; a form opens only for a new attack). An attack a form made keeps its fields until its text is typed in;
+             then the text is the truth again. -->
+        <div v-else class="sheet-editor__row" :inert="held" :data-testid="`row-${sec.id}-${i}`" :data-row-name="row.name"
+          :data-state="atkState(sec, i)?.state">
           <div class="sheet-editor__row-bar">
             <ParInput :model-value="row.name" :aria-label="`${sec.id} ${i + 1}: name`" :data-testid="`row-name-${sec.id}-${i}`"
               class="sheet-editor__row-name" @update:model-value="(v) => (row.name = v)" />
-            <ParCardButton variant="muted" size="small" class="sheet-editor__row-btn" :disabled="busyRows.has(`${sec.id}:${i}`)"
+            <!-- no Re-roll on a row a form made (the owner's ruling): a click must not replace the GM's own choices -->
+            <ParCardButton v-if="!row.fields" variant="muted" size="small" class="sheet-editor__row-btn" :disabled="busyRows.has(`${sec.id}:${i}`)"
               :data-testid="`reroll-${sec.id}-${i}`" @click="rerollRow(sec, i)">{{ busyRows.has(`${sec.id}:${i}`) ? '…' : 'Re-roll' }}</ParCardButton>
             <!-- the icon ✕ the Multiattack row has (MultiattackRow.vue) -->
             <button type="button" class="sheet-editor__x" :aria-label="`Remove ${row.name || 'this row'}`"
@@ -168,7 +147,7 @@
           </div>
           <ParTextarea :key="row._link?.flashes ?? 0" :model-value="row[tk]" :rows="2" :aria-label="`${sec.id} ${i + 1}: text`"
             :data-testid="`row-text-${sec.id}-${i}`" :class="{ 'edit-flash': row._link?.flashes }"
-            @update:model-value="(v) => (row[tk] = v)" />
+            @update:model-value="(v) => typeRowText(row, v)" />
           <!-- an attack row's ability: its numbers follow that score (Part E3) -->
           <div v-if="row._link" class="sheet-editor__inline" :data-testid="`attack-link-${sec.id}-${i}`">
             <!-- a label around it names the select (ParSelect puts attributes on its wrapper, not on the select) -->
@@ -236,7 +215,7 @@ import { isOut, toneOf, fieldLine, tagText, tagsAt } from './balance-words.mjs';
 import MultiattackRow from './MultiattackRow.vue';
 import MultiattackPanel from './MultiattackPanel.vue';
 import AttackPanel from './AttackPanel.vue';
-import { attackStates, applyAttack, setAttackText, newAttackFields, ATTACK_SECTIONS } from '../format-2024/attack-edit.mjs';
+import { attackStates, applyAttack, setAttackText, newAttackFields, applyMultiattackWithQuick, ATTACK_SECTIONS } from '../format-2024/attack-edit.mjs';
 
 const props = defineProps({
   /** the saved sheet, in its own shape; the editor works on a copy */
@@ -346,6 +325,11 @@ watch(() => scoreKeys(st.value).map((k) => scoreOf(st.value, k)).join(','), () =
 });
 
 // ---------------------------------------------------------------- rows
+// typing in a row's text: a row a form made becomes a row of text, its fields dropped (the sentence is the truth again)
+function typeRowText(row, v) {
+  if (row.fields && row.fields.kind !== 'multiattack') delete row.fields;
+  row[tk] = v;
+}
 function removeRow(sec, i) {
   const rows = rowsOf(st.value, sec);
   const row = rows[i];
@@ -416,16 +400,12 @@ function openMa(empty) {
     startHand: !empty && ma.value.state === 'unread', back: empty ? 'ma-add' : 'ma-edit',
   };
 }
-function openAttack(sec, i = null) {
+// "+ Add attack": the Attack form opens for a new attack only; an existing attack is edited directly (the owner, 6 December)
+function openAttack(sec) {
   const snap = liveSheet(st.value);
-  const isNew = i == null;
-  const row = isNew ? null : rowsOf(st.value, sec)[i];
-  const state = isNew ? null : atkState(sec, i);
   panel.value = {
-    kind: 'attack', secId: sec.id, isNew, sheet: snap, row, index: isNew ? -1 : i,
-    initial: { name: isNew ? '' : row.name, fields: state?.fields ?? newAttackFields(snap) },
-    text: isNew ? '' : row[tk], startHand: !isNew && state?.state === 'unread',
-    back: isNew ? `add-attack-${sec.id}` : `row-edit-${sec.id}-${i}`,
+    kind: 'attack', secId: sec.id, isNew: true, sheet: snap, row: null, index: -1,
+    initial: { name: '', fields: newAttackFields(snap) }, text: '', startHand: false, back: `add-attack-${sec.id}`,
   };
 }
 async function closePanel() {
@@ -439,7 +419,7 @@ function onPanelApply(r) {
   const p = panel.value;
   if (!p) return;
   if (p.kind === 'ma') {
-    if (r.mode === 'fields') applyMultiattack(st.value.draft, r.fields, { inline: r.inline });
+    if (r.mode === 'fields') applyMultiattackWithQuick(st.value.draft, r.fields, r.quick ?? [], { inline: r.inline });
     else setMultiattackText(st.value.draft, r.text);
   } else if (r.mode === 'fields') applyAttack(st.value.draft, p.secId, p.row, { name: r.name, fields: r.fields });
   else setAttackText(st.value.draft, p.secId, p.row, { name: r.name, text: r.text });
@@ -639,11 +619,6 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 .sheet-editor__row { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.2rem 0; border-top: 1px solid var(--par-color-border-strong); }
 .sheet-editor__rows > :first-child { border-top: 0; }
 .sheet-editor__row-bar { display: flex; align-items: center; gap: 0.8rem; }
-/* an attack row: its sentence as it prints, with Edit, Re-roll and ✕ beside it (board 9) */
-.sheet-editor__sentence-bar { display: flex; align-items: flex-start; gap: 1.6rem; }
-.sheet-editor__sentence { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.55; color: var(--par-color-text); }
-.sheet-editor__sentence strong { font-weight: 600; font-style: italic; }
-.sheet-editor__row-buttons { display: flex; gap: 0.6rem; flex-shrink: 0; }
 /* while a row form is open the rest of the editor waits: still readable, not pressable */
 .sheet-editor [inert] { opacity: 0.5; }
 .sheet-editor [inert] [inert] { opacity: 1; }

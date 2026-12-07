@@ -97,9 +97,11 @@ const result = () => {
   const v = formRef.value?.value;
   return v && preview.value ? { mode: 'fields', ...v } : null;
 };
+// what the GM has typed, complete or not: a half-filled new attack is a change worth asking about before leaving
+const typed = () => JSON.stringify({ side: side.value, form: formRef.value?.state ?? null, handText: handText.value, handName: handName.value });
 let opening = '';
-onMounted(async () => { await nextTick(); opening = JSON.stringify(result()); });
-const dirty = () => JSON.stringify(result()) !== opening;
+onMounted(async () => { await nextTick(); opening = typed(); });
+const dirty = () => typed() !== opening;
 
 /** Done, or the sheet's Save with this panel open: applies when it can; otherwise focus stays here and nothing happens */
 function tryApply() {

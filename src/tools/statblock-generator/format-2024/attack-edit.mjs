@@ -11,7 +11,7 @@
  */
 import { ensureRowIds, readRow, rowContext, inlineForPage, writeFieldRows, bareName, rowsOfSheet } from './row-fields.mjs';
 import { numbersOf, modOf } from './row-numbers.mjs';
-import { isMultiattackRow } from './multiattack-edit.mjs';
+import { isMultiattackRow, applyMultiattack } from './multiattack-edit.mjs';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const textOf = (r) => String(r?.text ?? r?.description ?? '');
@@ -169,4 +169,52 @@ export function fieldsOfState(st) {
   if (st.weapon != null) fields.weapon = st.weapon;
   if (st.target != null) fields.target = st.target;
   return fields;
+}
+
+// ---------------------------------------------------------------- quick attacks inside the Multiattack form
+// (plans/HANDOFF-quick-attack-2026-12-06.md). A quick attack is a real attack row made from a name, dice and a damage
+// type, everything else from the monster. The form keeps them as a list ({ id, name, fields }) until Done; ONE function
+// below makes the sheet both the form's preview and Done use, so the ids the form shows are the ids the sheet gets.
+
+/**
+ * The sheet with every quick attack added at the end of Actions, in the order they were made, on the sheet given
+ * (mutated). Returns the id each one got. The form's lists are read off this sheet.
+ */
+export function addQuickAttacks(sheet, quick) {
+  return quick.map((q) => applyAttack(sheet, 'Actions', null, { name: q.name, fields: q.fields }).id);
+}
+
+const usedIds = (f) => new Set([...(f.lines ?? []).flatMap((l) => l.rows), f.replace, f.also].filter(Boolean));
+const remapFields = (f, map) => ({
+  ...f,
+  lines: (f.lines ?? []).map((l) => ({ ...l, rows: l.rows.map((id) => map[id] ?? id) })),
+  replace: f.replace ? map[f.replace] ?? f.replace : f.replace,
+  also: f.also ? map[f.also] ?? f.also : f.also,
+});
+
+/**
+ * DONE WITH QUICK ATTACKS (mutates the sheet): each quick attack the routine still points at (a line, a choice,
+ * "replace", "also uses") is added at the end of Actions, in the order made; one nothing points at is dropped; then the
+ * Multiattack is applied, its pointers moved to the new rows' ids. With every quick attack used, each keeps the id the
+ * form showed. Returns the Multiattack row.
+ */
+export function applyMultiattackWithQuick(sheet, fields, quick = [], { inline = null } = {}) {
+  const used = usedIds(fields);
+  const map = {};
+  for (const q of quick) if (used.has(q.id)) map[q.id] = applyAttack(sheet, 'Actions', null, { name: q.name, fields: q.fields }).id;
+  return applyMultiattack(sheet, remapFields(fields, map), { inline });
+}
+
+/** what Done would make, on a copy: the head sentence and the sheet the balance line reads */
+export function previewMultiattackWithQuick(sheet, fields, quick = [], { inline = null } = {}) {
+  const copy = clone(sheet);
+  const row = applyMultiattackWithQuick(copy, fields, quick, { inline });
+  return { text: textOf(row), sheet: copy };
+}
+
+/** a quick attack's fields: the monster's defaults (`newAttackFields`) with the GM's dice and damage type */
+export function quickAttackFields(sheet, { n, die, type }) {
+  const f = newAttackFields(sheet);
+  f.damage = [{ n: Math.max(1, Math.floor(Number(n) || 1)), die: Number(die) || 6, flat: 'ability', type: type || null }];
+  return f;
 }

@@ -8,7 +8,7 @@ import { seedStorage } from '../helpers/storage.js';
 /**
  * EDIT MODE HELPS, END TO END (plans/HANDOFF-check-badges-and-edit-help-2026-12-02.md, test category 8): on a 2024
  * sheet and on a 2014 sheet, fix hit points with one click, raise an ability score so a linked attack follows it, and
- * change an attack's ability in its Attack form (the attack form order); then save and read what was stored. No test reads the page's wording.
+ * change an attack's ability from its dropdown; then save and read what was stored. No test reads the page's wording.
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { withoutNote: tobias } = JSON.parse(fs.readFileSync(path.join(here, '../fixtures/statblock-not-statted.json'), 'utf8'));
@@ -39,15 +39,12 @@ test.describe('Statblock Generator — edit mode helps', () => {
     await page.getByTestId('fix-hp-dice').click();
     await expect(page.getByTestId('hp-finding')).toHaveCount(0);
 
-    // an attack row is its sentence with Edit; its ability is a field of the Attack form (the attack form order)
-    await page.getByTestId('row-edit-Actions-1').click();
-    await expect(page.getByTestId('attack-ability')).toHaveValue('DEX'); // Shortsword: every attack is built on DEX
-    await page.getByTestId('attack-cancel').click();
+    // Actions-0 is the Multiattack, which is not an attack row and has no link
+    await expect(page.getByTestId('attack-link-Actions-0')).toHaveCount(0);
+    await expect(page.getByTestId('attack-ability-Actions-1').locator('select')).toHaveValue('DEX'); // Shortsword: every attack is built on DEX
     await page.getByTestId('edit-DEX').fill('18');
-    await expect(page.getByTestId('row-Actions-1').locator('[data-row-sentence]')).toContainText('+7'); // it follows its score
-    await page.getByTestId('row-edit-Actions-2').click(); // Hand Crossbow
-    await page.getByTestId('attack-ability').selectOption('STR');
-    await page.getByTestId('attack-save').click();
+    await expect(page.getByTestId('attack-note-Actions-1')).toBeVisible();
+    await page.getByTestId('attack-ability-Actions-2').locator('select').selectOption('STR'); // Hand Crossbow
     await page.getByTestId('edit-INT').fill('-2');
     await page.getByTestId('edit-INT').blur();
     await expect(page.getByTestId('edit-INT')).toHaveValue('1'); // no negative ability score
@@ -61,10 +58,9 @@ test.describe('Statblock Generator — edit mode helps', () => {
     expect(sword.text).toContain('+7'); // DEX 18: +4 and proficiency +3
     expect(sword.text).toContain('(3d8 + 4)');
     expect(sword.ability).toBeUndefined(); // an inferred link is not written
-    expect(sword.fields).toBeUndefined(); // nor fields, on a row the form did not save
     expect(crossbow.text).toContain('+5'); // STR 15: +2 and proficiency +3
     expect(crossbow.text).toContain('(4d6 + 2)');
-    expect(crossbow.fields.ability).toBe('STR'); // the user's choice is kept, as a field
+    expect(crossbow.ability).toBe('STR'); // the user's choice is kept
   });
 
   test('a stat beyond the books: hit points under a third of typical read unbalanced, and saving still works', async ({ page }) => {
@@ -84,16 +80,11 @@ test.describe('Statblock Generator — edit mode helps', () => {
     await page.getByTestId('fix-hp-dice').click();
     await expect(page.getByTestId('hp-finding')).toHaveCount(0);
 
-    for (const [i, ability] of [[1, 'STR'], [2, 'DEX']]) { // Rapier, Pistol: a mixed sheet, row by row
-      await page.getByTestId(`row-edit-Actions-${i}`).click();
-      await expect(page.getByTestId('attack-ability')).toHaveValue(ability);
-      await page.getByTestId('attack-cancel').click();
-    }
+    await expect(page.getByTestId('attack-ability-Actions-1').locator('select')).toHaveValue('STR'); // Rapier
+    await expect(page.getByTestId('attack-ability-Actions-2').locator('select')).toHaveValue('DEX'); // Pistol: a mixed sheet, row by row
     await page.getByTestId('edit-STR').fill('18');
-    await expect(page.getByTestId('row-Actions-1').locator('[data-row-sentence]')).toContainText('+8 to hit'); // it follows its score
-    await page.getByTestId('row-edit-Actions-2').click();
-    await page.getByTestId('attack-ability').selectOption('WIS');
-    await page.getByTestId('attack-save').click();
+    await expect(page.getByTestId('attack-note-Actions-1')).toBeVisible();
+    await page.getByTestId('attack-ability-Actions-2').locator('select').selectOption('WIS');
     await page.getByTestId('edit-CHA').fill('-3');
     await page.getByTestId('edit-CHA').blur();
     await expect(page.getByTestId('edit-CHA')).toHaveValue('1'); // no negative ability score
@@ -110,8 +101,7 @@ test.describe('Statblock Generator — edit mode helps', () => {
     expect(row('Kick').description).toContain('+8 to hit');
     expect(row('Pistol').description).toContain('+9 to hit'); // WIS 20: +5 and proficiency +4
     expect(row('Pistol').description).toContain('(2d10 + 5)');
-    expect(row('Pistol').fields.ability).toBe('WIS');
+    expect(row('Pistol').ability).toBe('WIS');
     expect(row('Rapier').ability).toBeUndefined();
-    expect(row('Rapier').fields).toBeUndefined();
   });
 });

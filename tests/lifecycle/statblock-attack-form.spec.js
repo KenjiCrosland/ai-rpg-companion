@@ -6,7 +6,8 @@ import { gotoTool } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 
 /**
- * ROW FORMS OPEN IN PLACE, AND THE ATTACK FORM, END TO END (scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md). On the Pit Fiend (2024) and Captain Iress Vane (2014). Storage, focus and what can be pressed; the one sentence
+ * ROW FORMS OPEN IN PLACE, AND THE ATTACK FORM, END TO END. The owner, 6 December, after the build: the form opens only
+ * for a NEW attack; an existing attack is edited directly in its name and text boxes. (scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md). On the Pit Fiend (2024) and Captain Iress Vane (2014). Storage, focus and what can be pressed; the one sentence
  * compared is the panel's own head against what it stored.
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -54,45 +55,45 @@ test.describe('Statblock Generator — row forms open in place', () => {
     });
   }
 
-  test('Escape is Cancel, and the row is as it was', async ({ page }) => {
+  test('Escape is Cancel: a new attack half-filled and escaped leaves no row', async ({ page }) => {
     await open(page, [pitfiend], pitfiend.name);
-    const before = await row(page, 'Fiery Mace').locator('[data-row-sentence]').textContent();
-    await row(page, 'Fiery Mace').locator('[data-testid^="row-edit-"]').click();
-    await page.getByTestId('attack-dmg-n-0').fill('9');
+    await page.getByTestId('add-attack-Actions').click();
+    await page.getByTestId('attack-name').fill('Tail Lash');
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('attack-panel')).toHaveCount(0);
-    await expect(row(page, 'Fiery Mace').locator('[data-row-sentence]')).toHaveText(before);
+    await expect(row(page, 'Tail Lash')).toHaveCount(0);
   });
 });
 
 test.describe('Statblock Generator — the Attack form', () => {
-  for (const [ed, sheet, name] of [['2024', pitfiend, 'Fiery Mace'], ['2014', iress, 'Rapier']]) {
-    test(`7. ${ed}: new dice for ${name}, Done, save, reload: the row has fields and the sentence the panel showed, and the damage moved`, async ({ page }) => {
+  for (const [ed, sheet] of [['2024', pitfiend], ['2014', iress]]) {
+    test(`7. ${ed}: a new attack with nine dice, Done, save, reload: it has fields and the sentence the panel showed`, async ({ page }) => {
       await open(page, [sheet], sheet.name);
-      const dprBefore = await panelDpr(page).getAttribute('data-value');
-      await row(page, name).locator('[data-testid^="row-edit-"]').click();
+      await page.getByTestId('add-attack-Actions').click();
+      await page.getByTestId('attack-name').fill('Tail Lash');
       await page.getByTestId('attack-dmg-n-0').fill('9');
+      await page.getByTestId('attack-dmg-type-0').selectOption('Bludgeoning');
       const shown = await headSentence(page, 'attack');
       await page.getByTestId('attack-save').click();
-      await expect(panelDpr(page)).not.toHaveAttribute('data-value', dprBefore);
+      // (damage per round need not move: the Multiattack's round is still the best one)
       await page.getByTestId('bar-save-edit').click();
       await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
       await page.reload();
-      const r = actionsOf(await stored(page, sheet.name)).find((x) => x.name === name);
+      const r = actionsOf(await stored(page, sheet.name)).find((x) => x.name === 'Tail Lash');
       expect(r.fields.kind).toBe('attack');
       expect(r.fields.damage[0].n).toBe(9);
       expect(textOf(r).replace(/\*/g, '')).toBe(shown); // the panel shows print's italics rendered; storage keeps the marks
     });
   }
 
-  test('8. the bar\'s Save with a form open: applied and saved when it can be written; nothing stored and focus kept when it cannot', async ({ page }) => {
+  test('8. the bar\'s Save with a new attack open: nothing stored and focus kept while it cannot be written; applied and saved once it can', async ({ page }) => {
     await open(page, [pitfiend], pitfiend.name);
-    await row(page, 'Fiery Mace').locator('[data-testid^="row-edit-"]').click();
-    await page.getByTestId('attack-name').fill('');
-    await page.getByTestId('bar-save-edit').click();
+    await page.getByTestId('add-attack-Actions').click();
+    await page.getByTestId('attack-dmg-type-0').selectOption('Fire');
+    await page.getByTestId('bar-save-edit').click(); // no name yet
     await expect(page.getByTestId('attack-panel')).toBeVisible();
     await expect(page.getByTestId('sheet-editor')).toBeVisible();
-    expect(actionsOf(await stored(page, pitfiend.name)).some((x) => x.fields)).toBe(false);
+    expect(actionsOf(await stored(page, pitfiend.name)).some((x) => x.name === 'Flaming Mace')).toBe(false);
     expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="attack-panel"]'))).toBe(true);
     await page.getByTestId('attack-name').fill('Flaming Mace');
     await page.getByTestId('bar-save-edit').click();
@@ -125,24 +126,35 @@ test.describe('Statblock Generator — the Attack form', () => {
     });
   }
 
-  test('10. an attack the page cannot read opens by hand; an ordinary row keeps its text box', async ({ page }) => {
+  test('10. an existing attack is edited directly; a form-made attack has no Re-roll, and typing in its text makes it text again', async ({ page }) => {
     await open(page, [pitfiend], pitfiend.name);
-    await expect(row(page, 'Bite')).toHaveAttribute('data-state', 'unread');
-    await row(page, 'Bite').locator('[data-testid^="row-edit-"]').click();
-    await expect(page.getByTestId('attack-hand-text')).toHaveValue(textOf(actionsOf(pitfiend).find((x) => x.name === 'Bite')));
-    await page.getByTestId('attack-hand-cancel').click();
-    await expect(page.getByTestId('row-text-Traits-0')).toBeVisible();
+    // an attack on the sheet: its name and text boxes, no Edit
+    await expect(row(page, 'Fiery Mace').locator('[data-testid^="row-text-"]')).toBeVisible();
+    await expect(row(page, 'Fiery Mace').locator('[data-testid^="row-edit-"]')).toHaveCount(0);
+    // a new attack made in the form: afterwards it is a row like the others, without Re-roll
+    await page.getByTestId('add-attack-Actions').click();
+    await page.getByTestId('attack-name').fill('Tail Lash');
+    await page.getByTestId('attack-dmg-type-0').selectOption('Bludgeoning');
+    await page.getByTestId('attack-save').click();
+    await expect(row(page, 'Tail Lash')).toHaveAttribute('data-state', 'fields');
+    await expect(row(page, 'Tail Lash').locator('[data-testid^="reroll-"]')).toHaveCount(0);
+    await row(page, 'Tail Lash').locator('[data-testid^="row-text-"]').fill('*Melee Attack Roll:* +14, reach 10 ft. 20 (3d8 + 7) Bludgeoning damage.');
+    await page.getByTestId('bar-save-edit').click();
+    await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
+    const r = actionsOf(await stored(page, pitfiend.name)).find((x) => x.name === 'Tail Lash');
+    expect(r.fields).toBeUndefined();
+    expect(textOf(r)).toContain('20 (3d8 + 7)');
   });
 
-  test('11. leaving the sheet with a changed form open asks first', async ({ page }) => {
+  test('11. leaving the sheet with a new attack half-filled asks first', async ({ page }) => {
     await open(page, [pitfiend, iress], pitfiend.name);
-    await row(page, 'Fiery Mace').locator('[data-testid^="row-edit-"]').click();
-    await page.getByTestId('attack-dmg-n-0').fill('9');
+    await page.getByTestId('add-attack-Actions').click();
+    await page.getByTestId('attack-name').fill('Tail Lash');
     await page.getByTestId('sidebar-check-close').click();
     await page.locator('.statblock-row__button', { hasText: iress.name }).click();
     await expect(page.getByTestId('confirm-alt')).toBeVisible();
     await page.getByTestId('confirm-cancel').click(); // keep editing
     await expect(page.getByTestId('attack-panel')).toBeVisible();
-    await expect(page.getByTestId('attack-dmg-n-0')).toHaveValue('9');
+    await expect(page.getByTestId('attack-name')).toHaveValue('Tail Lash');
   });
 });

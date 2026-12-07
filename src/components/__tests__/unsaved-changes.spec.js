@@ -89,26 +89,23 @@ describe('3. hasUnsavedChanges', () => {
   });
 });
 
-test('2024 card: an attack changed in its form is a change, before Done (the open form) and after it', async () => {
+test('2024 card: choosing the ability an attack is built on is a change (Save writes it)', async () => {
   const w = await editing(Statblock2024, aboleth);
-  await w.find('[data-testid^="row-edit-Actions-"]').trigger('click');
-  await flushPromises();
-  const sel = w.find('[data-testid="attack-ability"]');
-  await sel.setValue(sel.element.value === 'STR' ? 'DEX' : 'STR');
-  await sel.trigger('change');
-  expect(w.vm.hasUnsavedChanges).toBe(true); // the open form counts
-  await w.find('[data-testid="attack-save"]').trigger('click');
-  await flushPromises();
-  expect(w.find('[data-testid="attack-panel"]').exists()).toBe(false);
-  expect(w.vm.hasUnsavedChanges).toBe(true); // and the sheet does after Done
+  const sel = w.find('[data-testid^="attack-ability-"] select');
+  const was = sel.element.value;
+  await sel.setValue(was === 'STR' ? 'DEX' : 'STR');
+  expect(w.vm.hasUnsavedChanges).toBe(true);
 });
 
-test('2024 card: opening a form and cancelling it is not a change', async () => {
+test('2024 card: a new attack open in its form is a change before Done; opening it and cancelling is not', async () => {
   const w = await editing(Statblock2024, aboleth);
-  await w.find('[data-testid^="row-edit-Actions-"]').trigger('click');
+  await w.find('[data-testid="add-attack-Actions"]').trigger('click');
   await flushPromises();
   expect(w.vm.hasUnsavedChanges).toBe(false);
+  await w.find('[data-testid="attack-name"]').setValue('Tail');
+  expect(w.vm.hasUnsavedChanges).toBe(true); // the open form counts
   await w.find('[data-testid="attack-cancel"]').trigger('click');
   await flushPromises();
+  expect(w.find('[data-testid="attack-panel"]').exists()).toBe(false);
   expect(w.vm.hasUnsavedChanges).toBe(false);
 });

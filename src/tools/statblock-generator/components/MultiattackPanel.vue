@@ -2,7 +2,8 @@
   <RowPanel ref="panelRef" prefix="ma" name="Multiattack" :sentence="sentence" :why="why" v-model:side="side" v-model:hand-text="handText"
     :before="before" :after="after" :counted="side === 'form' ? (formRef?.counted ?? '') : ''" :can-remove="canRemove" :can-done="canDone"
     @done="tryApply" @cancel="$emit('cancel')" @remove="$emit('remove')">
-    <MultiattackForm :key="formKey" ref="formRef" :sheet="sheet" :initial="formInitial" :ask-inline="askInline" :inline-prefill="inlinePrefill" />
+    <MultiattackForm :key="formKey" ref="formRef" :sheet="sheet" :initial="formInitial" :ask-inline="askInline" :inline-prefill="inlinePrefill"
+      :quick="quick" @add-quick="(q) => quick.push(q)" />
   </RowPanel>
 </template>
 
@@ -40,6 +41,8 @@ const side = ref(props.startHand ? 'hand' : 'form');
 const formKey = ref(0);
 const formInitial = ref(props.initial);
 const handText = ref(props.text ?? '');
+// the quick attacks made in this visit: held here, so switching to the hand side and back keeps them (the quick attack order)
+const quick = ref([]);
 watch(side, (to) => {
   if (to === 'hand') {
     const written = formRef.value?.preview?.text;
