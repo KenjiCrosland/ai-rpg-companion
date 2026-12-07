@@ -27,8 +27,36 @@ const ABILITY_BY_NAME = Object.fromEntries(Object.entries(ABILITY_NAMES).map(([k
 export { DAMAGE_TYPES, CONDITIONS };
 const TYPE_BY_LOWER = Object.fromEntries(DAMAGE_TYPES.map((t) => [t.toLowerCase(), t]));
 export const AREA_SHAPES = ['Cone', 'Cube', 'Cylinder', 'Emanation', 'Line', 'Sphere'];
-/** how a condition a save imposes ends, in the two forms print writes most */
-export const CONDITION_ENDS = ['end-of-its-next-turn', 'start-of-your-next-turn'];
+/**
+ * HOW A CONDITION A SAVE IMPOSES ENDS, in print's own forms (the Save form, plans/HANDOFF-save-form-2026-12-06.md,
+ * section 4; counted on SRD 2024 by scripts/measure-save-rows.mjs):
+ *   end-of-its-next-turn     "until the end of its next turn"
+ *   start-of-its-next-turn   "until the start of its next turn"
+ *   end-of-your-next-turn    "until the end of the cloaker's next turn"
+ *   start-of-your-next-turn  "until the start of the dragon's next turn"
+ *   save-ends                "and repeats the save at the end of each of its turns, ending the effect on itself on a success"
+ *   none                     nothing written (print's Prone, which ends when the target stands)
+ *   escape                   Grappled's "(escape DC 13)", the number in `condition.escape`
+ */
+export const CONDITION_ENDS = ['end-of-its-next-turn', 'start-of-its-next-turn', 'end-of-your-next-turn', 'start-of-your-next-turn', 'save-ends', 'none', 'escape'];
+const TIMED_ENDS = ['end-of-its-next-turn', 'start-of-its-next-turn', 'end-of-your-next-turn', 'start-of-your-next-turn'];
+/**
+ * THE CONDITIONS THE SAVE FORM OFFERS, AND HOW EACH CAN END: rules facts, never read from the GM's words. Prone ends when
+ * the target stands, so it is written with no end; Grappled ends by escaping, at its own DC. Exhaustion is left out:
+ * print gives it in levels, never as "has the Exhaustion condition". 2014 print has no sentence for a save that grapples
+ * (its grapples are attacks), and its "repeats the saving throw" rows always carry a duration the fields do not hold,
+ * so the 2014 form offers neither (the order's section 8).
+ */
+export const FORM_CONDITIONS = {
+  '2024': CONDITIONS.filter((c) => c !== 'Exhaustion'),
+  '2014': CONDITIONS.filter((c) => c !== 'Exhaustion' && c !== 'Grappled'),
+};
+export function endsFor(condition, edition = '2024') {
+  if (!condition) return [];
+  if (condition === 'Prone') return ['none'];
+  if (condition === 'Grappled') return edition === '2014' ? [] : ['escape'];
+  return edition === '2014' ? TIMED_ENDS : [...TIMED_ENDS, 'save-ends'];
+}
 export const ACTION_SECTIONS = ['Actions', 'Bonus Actions', 'Reactions', 'Legendary Actions'];
 export const FIELD_KINDS = ['attack', 'save', 'multiattack', 'use-attack'];
 
@@ -261,11 +289,37 @@ function writeWho(w, ctx) {
   return `one creature ${w.sees ? `${ctx.inline} can see ` : ''}within ${w.range} feet${w.tail ?? ''}`;
 }
 
-const conditionEnd = (ends, ctx) => (ends === 'start-of-your-next-turn' ? `the start of ${ctx.inline}'s next turn` : 'the end of its next turn');
-function readCondition(s, ctx, lead) {
-  const m = new RegExp(`^${lead}the target has the (\\w+) condition until (the end of its next turn|the start of ${esc(ctx.inline)}'s next turn)\\.$`, 'i').exec(s);
-  if (!m || !CONDITIONS.includes(cap(m[1]))) return null;
-  return { name: cap(m[1]), ends: /^the end/.test(m[2]) ? 'end-of-its-next-turn' : 'start-of-your-next-turn' };
+/** "the end of its next turn" and the rest, as both editions write them after "until" */
+const untilOf = (ends, ctx) => ({
+  'end-of-its-next-turn': 'the end of its next turn',
+  'start-of-its-next-turn': 'the start of its next turn',
+  'end-of-your-next-turn': `the end of ${ctx.inline}'s next turn`,
+  'start-of-your-next-turn': `the start of ${ctx.inline}'s next turn`,
+})[ends] ?? null;
+const UNTIL = (ctx) => `the end of its next turn|the start of its next turn|the end of ${esc(ctx.inline)}'s next turn|the start of ${esc(ctx.inline)}'s next turn`;
+const endsOfUntil = (phrase) => (phrase === 'the end of its next turn' ? 'end-of-its-next-turn' : phrase === 'the start of its next turn' ? 'start-of-its-next-turn'
+  : /^the end/.test(phrase) ? 'end-of-your-next-turn' : 'start-of-your-next-turn');
+const REPEATS_2024 = 'repeats the save at the end of each of its turns, ending the effect on itself on a success';
+/** the words after "has the X condition" in 2024 */
+function ending2024(c, ctx) {
+  if (c.ends === 'escape') return ` (escape DC ${c.escape})`;
+  if (c.ends === 'save-ends') return ` and ${REPEATS_2024}`;
+  const until = untilOf(c.ends, ctx);
+  return until ? ` until ${until}` : '';
+}
+/**
+ * The condition sentence at the start of what follows a save's damage (`chained`: ", and the target has the …") or of
+ * the whole failure ("The target has the …"), in the forms `ending2024` writes; words after it, from a new sentence,
+ * are the failure's free text. Null when the text is not one of those forms (it then stays free text, as before).
+ */
+function readCondition(s, ctx, chained) {
+  const lead = chained ? ', and the target has the ' : 'The target has the ';
+  if (!s.startsWith(lead)) return null;
+  const m = new RegExp(`^(\\w+) condition(?: \\(escape DC (\\d+)\\)| until (${UNTIL(ctx)})|( and ${REPEATS_2024}))?\\.(?: ([^]+))?$`).exec(s.slice(lead.length));
+  if (!m || !CONDITIONS.includes(m[1])) return null;
+  if (m[2] && m[1] !== 'Grappled') return null;
+  const ends = m[2] ? 'escape' : m[3] ? endsOfUntil(m[3]) : m[4] ? 'save-ends' : 'none';
+  return { condition: { name: m[1], ends, ...(m[2] ? { escape: Number(m[2]) } : {}) }, after: m[5] ? ` ${m[5]}` : '' };
 }
 
 /** the save form, 2024: "*Dexterity Saving Throw*: DC 14, each creature in a 30-foot Cone. *Failure:* … *Success:* Half damage." */
@@ -284,8 +338,8 @@ function readSave2024(text, row, ctx) {
   if (chain) { fields.damage = chain.lines; rest = chain.rest; }
   if (chain && rest === '.') rest = '';
   if (leftoverDamage(rest)) return { unread: 'save: damage on a failure the form has no field for' };
-  const cond = rest && readCondition(rest, ctx, chain ? ', and ' : '');
-  if (cond) fields.condition = cond; else fields.failureAlso = rest;
+  const cond = rest && readCondition(rest, ctx, !!chain);
+  if (cond) { fields.condition = cond.condition; fields.failureAlso = cond.after; } else fields.failureAlso = rest;
   if (m[5] != null) {
     const succ = m[5].replace(/\s+$/, '');
     if (/^Half damage(?: only)?\.$/.test(succ) && fields.damage.length) fields.half = true;
@@ -303,11 +357,12 @@ function writeSave2024(f, ctx) {
   const n = numbersOf(f, ctx);
   const chain = chainText(f, n, '2024');
   let fail = '';
-  if (f.condition) fail = chain ? `${chain}, and the target has the ${f.condition.name} condition until ${conditionEnd(f.condition.ends, ctx)}.` : `The target has the ${f.condition.name} condition until ${conditionEnd(f.condition.ends, ctx)}.`;
+  // the failure's free text follows the condition's sentence (it used to be dropped when a condition was set)
+  if (f.condition) fail = `${chain ? `${chain}, and the target` : 'The target'} has the ${f.condition.name} condition${ending2024(f.condition, ctx)}.${f.failureAlso ?? ''}`;
   else fail = chain ? `${chain}${f.failureAlso || '.'}` : f.failureAlso;
   const more = !!(f.condition || f.failureAlso);
   const succ = f.half ? (more ? 'Half damage only.' : 'Half damage.') : f.success;
-  return `*${ABILITY_NAMES[f.save]} Saving Throw*: DC ${n.dc}, ${writeWho(f.who, ctx)}. *Failure:* ${fail}${succ ? ` *Success:* ${succ}` : ''}`;
+  return `*${ABILITY_NAMES[f.save]} Saving Throw*: DC ${n.dc}, ${writeWho(f.who, ctx)}. *Failure:* ${fail}${succ ? ` *Success:* ${succ}` : ''}${f.also ?? ''}`;
 }
 
 /**
@@ -336,20 +391,31 @@ function who2014(w, ctx) {
   if (w.type === 'within') return `Each creature within ${w.range} feet of ${ctx.inline}${w.tail ?? ''}`;
   return w.sees ? `One creature ${ctx.inline} can see within ${w.range} feet of it${w.tail ?? ''}` : `One creature within ${w.range} feet of ${ctx.inline}${w.tail ?? ''}`;
 }
+/**
+ * A CONDITION IN 2014'S WORDS: "restrained until the end of its next turn", "knocked prone", "grappled (escape DC 13)";
+ * a save that ends the condition adds print's own sentence after it ("The target can repeat the saving throw…").
+ */
+const REPEATS_2014 = 'The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.';
+function cond2014(c, ctx) {
+  if (c.ends === 'escape') return { phrase: `${condWord(c.name)} (escape DC ${c.escape})`, after: '' };
+  const until = untilOf(c.ends, ctx);
+  return { phrase: `${condWord(c.name)}${until ? ` until ${until}` : ''}`, after: c.ends === 'save-ends' ? ` ${REPEATS_2014}` : '' };
+}
 function writeSave2014(f, ctx) {
   const n = numbersOf(f, ctx);
   const chain = n.damage.length ? chainText(f, n, '2014') : '';
   const save = `a DC ${n.dc} ${ABILITY_NAMES[f.save]} saving throw`;
-  const ends = f.condition ? ` until ${conditionEnd(f.condition.ends, ctx)}` : '';
+  const cd = f.condition ? cond2014(f.condition, ctx) : null;
   const who = who2014(f.who, ctx);
   let s;
-  if (chain && !f.condition && !f.failureAlso && f.half && !f.success) s = `${who} must make ${save}, taking ${chain} on a failed save, or half as much damage on a successful one.`;
-  else if (chain && !f.condition && !f.failureAlso && !f.half && !f.success) s = `${who} must succeed on ${save} or take ${chain}.`;
-  else if (!chain && f.condition && !f.failureAlso && !f.success) s = `${who} must succeed on ${save} or be ${condWord(f.condition.name)}${ends}.`;
+  if (chain && !cd && !f.failureAlso && f.half && !f.success) s = `${who} must make ${save}, taking ${chain} on a failed save, or half as much damage on a successful one.`;
+  else if (chain && !cd && !f.failureAlso && !f.half && !f.success) s = `${who} must succeed on ${save} or take ${chain}.`;
+  else if (!chain && cd && !f.failureAlso && !f.success) s = `${who} must succeed on ${save} or be ${cd.phrase}.${cd.after}`;
   else {
+    // the failure's free text follows the condition's sentence (it used to be dropped when a condition was set)
     const fail = chain
-      ? `the target takes ${chain}${f.condition ? ` and is ${condWord(f.condition.name)}${ends}.` : f.failureAlso || '.'}`
-      : f.condition ? `the target is ${condWord(f.condition.name)}${ends}.` : lowerFirst(f.failureAlso);
+      ? (cd ? `the target takes ${chain} and is ${cd.phrase}.${cd.after}${f.failureAlso ?? ''}` : `the target takes ${chain}${f.failureAlso || '.'}`)
+      : cd ? `the target is ${cd.phrase}.${cd.after}${f.failureAlso ?? ''}` : lowerFirst(f.failureAlso);
     const succ = f.half ? ` On a successful save, the target takes half as much damage${f.condition ? ` and isn't ${condWord(f.condition.name)}` : ''}.` : f.success ? ` On a successful save, ${lowerFirst(f.success)}` : '';
     s = `${who} must make ${save}. On a failed save, ${fail}${succ}`;
   }
@@ -358,40 +424,77 @@ function writeSave2014(f, ctx) {
 
 /**
  * THE 2014 SAVE READER reads exactly the forms the 2014 writer writes, with the area in the same sentence. Print's own
- * 2014 saves never take them (their area is in a free-written lead); our 2014 sheets sometimes do.
+ * 2014 saves never take them (their area is in a free-written lead); our 2014 sheets sometimes do. Words after the
+ * sentence are the row's free text (`also`); in the longer form ("…must make a DC 14 Dexterity saving throw. On a
+ * failed save, …") the words after the failure and its success are `also` as well.
  */
 const COND_FROM_2014 = { 'knocked prone': 'Prone', exhausted: 'Exhaustion' };
+/** a condition at the start of `s` as `cond2014` writes it, up to its full stop and any sentence `cond2014` adds */
+function readCond2014(s, ctx) {
+  const m = new RegExp(`^(knocked prone|[a-z]+)(?: \\(escape DC (\\d+)\\)| until (${UNTIL(ctx)}))?\\.`).exec(s);
+  if (!m) return null;
+  const name = COND_FROM_2014[m[1]] ?? cap(m[1]);
+  if (!CONDITIONS.includes(name)) return { bad: true };
+  if (m[2] && name !== 'Grappled') return null;
+  let rest = s.slice(m[0].length);
+  let ends = m[2] ? 'escape' : m[3] ? endsOfUntil(m[3]) : 'none';
+  if (ends === 'none' && rest.startsWith(` ${REPEATS_2014}`)) { ends = 'save-ends'; rest = rest.slice(REPEATS_2014.length + 1); }
+  return { condition: { name, ends, ...(m[2] ? { escape: Number(m[2]) } : {}) }, rest };
+}
+const SUCCESS_2014 = ' On a successful save, ';
 function readSave2014(text, row, ctx) {
   const inl = esc(ctx.inline);
-  const WHO = `Each creature in an? (\\d+)-foot(-radius)? (cone|cube|sphere|cylinder)|Each creature in an? (\\d+)-foot line that is (\\d+) feet wide|Each creature within (\\d+) feet of ${inl}|One creature ${inl} can see within (\\d+) feet of it|One creature within (\\d+) feet of ${inl}`;
-  const SAVE = '(\\d+) (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw';
-  const forms = [
-    ['half', new RegExp(`^(?:${WHO}) must make a DC ${SAVE}, taking (.+?) on a failed save, or half as much damage on a successful one\\.([^]*)$`)],
-    ['take', new RegExp(`^(?:${WHO}) must succeed on a DC ${SAVE} or take (.+?)\\.([^]*)$`)],
-    ['be', new RegExp(`^(?:${WHO}) must succeed on a DC ${SAVE} or be ([a-z ]+?) until (the end of its next turn|the start of ${inl}'s next turn)\\.([^]*)$`)],
-  ];
-  for (const [form, re] of forms) {
-    const m = re.exec(text);
-    if (!m) continue;
-    const who = m[1] ? { type: 'area', shape: cap(m[3]), size: Number(m[1]), tail: '', ...(m[2] ? { radius: true } : {}) }
-      : m[4] ? { type: 'area', shape: 'Line', size: Number(m[4]), width: Number(m[5]), tail: '' }
-        : m[6] ? { type: 'within', range: Number(m[6]), tail: '' }
-          : m[7] ? { type: 'one', range: Number(m[7]), sees: true, tail: '' } : { type: 'one', range: Number(m[8]), sees: false, tail: '' };
-    const fields = { kind: 'save', save: ABILITY_BY_NAME[m[10].toLowerCase()], dc: dcFields(Number(m[9]), ctx), who, damage: [], half: form === 'half', condition: null, failureAlso: '', success: '', also: '' };
-    if (form === 'be') {
-      const word = m[11]; const name = COND_FROM_2014[word] ?? cap(word);
-      if (!CONDITIONS.includes(name)) return { unread: 'save (2014): a condition outside the rules\' list' };
-      fields.condition = { name, ends: /^the end/.test(m[12]) ? 'end-of-its-next-turn' : 'start-of-your-next-turn' };
-      fields.also = m[13];
-    } else {
-      const chain = parseChain(m[11]);
-      if (!chain || chain.bad || chain.rest !== '') return { unread: 'save (2014): the damage is not a plain chain' };
-      fields.damage = chain.lines; fields.also = m[12];
-    }
-    if (leftoverDamage(fields.also)) return { unread: 'save (2014): damage in the free text the form has no field for' };
-    return { fields };
-  }
-  return { unread: 'save (2014): print writes the area in a free-written lead, which no field holds' };
+  // a sphere may say where it is centered, as \`who2014\` writes a 2024 Sphere's words after the shape
+  const WHO = `Each creature in an? (?<size>\\d+)-foot(?<radius>-radius)? (?<shape>cone|cube|sphere|cylinder)(?<tail> centered on a point ${inl} can see within \\d+ feet)?|Each creature in an? (?<line>\\d+)-foot line that is (?<width>\\d+) feet wide|Each creature within (?<within>\\d+) feet of ${inl}|One creature ${inl} can see within (?<sees>\\d+) feet of it|One creature within (?<one>\\d+) feet of ${inl}`;
+  const m = new RegExp(`^(?:${WHO}) must (?<verb>make|succeed on) a DC (?<dc>\\d+) (?<save>Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw(?<body>[^]*)$`).exec(text);
+  if (!m) return { unread: 'save (2014): print writes the area in a free-written lead, which no field holds' };
+  const g = m.groups;
+  const who = g.size ? { type: 'area', shape: cap(g.shape), size: Number(g.size), tail: g.tail ?? '', ...(g.radius ? { radius: true } : {}) }
+    : g.line ? { type: 'area', shape: 'Line', size: Number(g.line), width: Number(g.width), tail: '' }
+      : g.within ? { type: 'within', range: Number(g.within), tail: '' }
+        : g.sees ? { type: 'one', range: Number(g.sees), sees: true, tail: '' } : { type: 'one', range: Number(g.one), sees: false, tail: '' };
+  const fields = { kind: 'save', save: ABILITY_BY_NAME[g.save.toLowerCase()], dc: dcFields(Number(g.dc), ctx), who, damage: [], half: false, condition: null, failureAlso: '', success: '', also: '' };
+  const verb = g.verb; const body = g.body;
+  const plainChain = (t) => { const c = parseChain(t); return c && !c.bad && c.rest === '' ? c.lines : null; };
+  let x;
+  if (verb === 'make' && (x = /^, taking (.+?) on a failed save, or half as much damage on a successful one\.([^]*)$/.exec(body))) {
+    const lines = plainChain(x[1]); if (!lines) return { unread: 'save (2014): the damage is not a plain chain' };
+    Object.assign(fields, { damage: lines, half: true, also: x[2] });
+  } else if (verb === 'succeed on' && (x = /^ or take (.+?)\.([^]*)$/.exec(body))) {
+    const lines = plainChain(x[1]); if (!lines) return { unread: 'save (2014): the damage is not a plain chain' };
+    Object.assign(fields, { damage: lines, also: x[2] });
+  } else if (verb === 'succeed on' && body.startsWith(' or be ')) {
+    const c = readCond2014(body.slice(' or be '.length), ctx);
+    if (!c) return { unread: 'save (2014): not one of the forms the page writes' };
+    if (c.bad) return { unread: 'save (2014): a condition outside the rules\' list' };
+    Object.assign(fields, { condition: c.condition, also: c.rest });
+  } else if (verb === 'make' && body.startsWith('. On a failed save, ')) {
+    // the longer form: the failure, then its success, then the row's free text
+    let r = body.slice('. On a failed save, '.length);
+    const toSuccess = () => { const i = r.indexOf(SUCCESS_2014); const before = i < 0 ? r : r.slice(0, i); r = i < 0 ? '' : r.slice(i); return before; };
+    if (r.startsWith('the target takes ')) {
+      const c = parseChain(r.slice('the target takes '.length));
+      if (!c || c.bad) return { unread: 'save (2014): the damage is not a plain chain' };
+      fields.damage = c.lines; r = c.rest;
+      if (r.startsWith(' and is ')) {
+        const cd = readCond2014(r.slice(' and is '.length), ctx);
+        if (!cd || cd.bad) return { unread: 'save (2014): a condition the form does not hold' };
+        fields.condition = cd.condition; r = cd.rest;
+      } else if (r.startsWith('.')) r = r.slice(1);
+      else fields.failureAlso = toSuccess();
+    } else if (r.startsWith('the target is ')) {
+      const cd = readCond2014(r.slice('the target is '.length), ctx);
+      if (!cd || cd.bad) return { unread: 'save (2014): a condition the form does not hold' };
+      fields.condition = cd.condition; r = cd.rest;
+    } else fields.failureAlso = cap(toSuccess());
+    if (r.startsWith(SUCCESS_2014)) {
+      const half = `the target takes half as much damage${fields.condition ? ` and isn't ${condWord(fields.condition.name)}` : ''}.`;
+      const t = r.slice(SUCCESS_2014.length);
+      if (fields.damage.length && t.startsWith(half)) { fields.half = true; fields.also = t.slice(half.length); } else fields.success = cap(t);
+    } else fields.also = r;
+  } else return { unread: 'save (2014): not one of the forms the page writes' };
+  if (leftoverDamage(`${fields.also} ${fields.failureAlso} ${fields.success}`)) return { unread: 'save (2014): damage in the free text the form has no field for' };
+  return { fields };
 }
 
 // ---------------------------------------------------------------- the Multiattack

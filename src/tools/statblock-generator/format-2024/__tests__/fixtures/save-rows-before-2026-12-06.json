@@ -1,0 +1,1213 @@
+{
+ "_about": "Every save row the reader read on 6 December 2026, before the Save form order (plans/HANDOFF-save-form-2026-12-06.md), and the sentence the writer wrote for it. save-form.spec.js test 3: each must still read and write back this sentence.",
+ "rows": [
+  {
+   "src": "srd24",
+   "monster": "Aboleth",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Consume Memories",
+   "written": "*Intelligence Saving Throw*: DC 16, one creature within 30 feet that is Charmed or Grappled by the aboleth. *Failure:* 10 (3d6) Psychic damage. *Success:* Half damage. *Failure or Success*:  The aboleth gains the target's memories if the target is a Humanoid and is reduced to 0 Hit Points by this action."
+  },
+  {
+   "src": "srd24",
+   "monster": "Aboleth",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Dominate Mind (2/Day)",
+   "written": "*Wisdom Saving Throw*: DC 16, one creature the aboleth can see within 30 feet. *Failure:* The target has the Charmed condition until the aboleth dies or is on a different plane of existence from the target. While Charmed, the target acts as an ally to the aboleth and is under its control while within 60 feet of it. In addition, the aboleth and the target can communicate telepathically with each other over any distance.\nThe target repeats the save whenever it takes damage as well as after every 24 hours it spends at least 1 mile away from the aboleth, ending the effect on itself on a success."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Black Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Acid Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 18, each creature in a 60-foot-long, 5-foot-wide Line. *Failure:* 54 (12d8) Acid damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Black Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Cloud of Insects",
+   "written": "*Dexterity Saving Throw*: DC 17, one creature the dragon can see within 120 feet. *Failure:* 22 (4d10) Poison damage, and the target has Disadvantage on saving throws to maintain  Concentration until the end of its next turn. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Blue Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 19, each creature in a 90-foot-long, 5-foot-wide Line. *Failure:* 60 (11d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Brass Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 18, each creature in a 60-foot-long, 5-foot-wide Line. *Failure:* 45 (10d8) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Brass Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Sleep Breath",
+   "written": "*Constitution Saving Throw*: DC 18, each creature in a 60-foot Cone. *Failure:* The target has the Incapacitated condition until the end of its next turn, at which point it repeats the save. *Second Failure* The target has the Unconscious condition for 10 minutes. This effect ends for the target if it takes damage or a creature within 5 feet of it takes an action to wake it."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Brass Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Scorching Sands",
+   "written": "*Dexterity Saving Throw*: DC 16, one creature the dragon can see within 120 feet. *Failure:* 27 (6d8) Fire damage, and the target's Speed is halved until the end of its next turn. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Bronze Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 19, each creature in a 90-foot-long, 5-foot-wide Line. *Failure:* 55 (10d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Bronze Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Repulsion Breath",
+   "written": "*Strength Saving Throw*: DC 19, each creature in a 30-foot Cone. *Failure:* The target is pushed up to 60 feet straight away from the dragon and has the Prone condition."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Bronze Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Thunderclap",
+   "written": "*Constitution Saving Throw*: DC 17, each creature in a 20-foot-radius Sphere centered on a point the dragon can see within 90 feet. *Failure:* 10 (3d6) Thunder damage, and the target has the Deafened condition until the end of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Copper Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Acid Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 18, each creature in a 60-foot-long, 5-foot-wide Line. *Failure:* 54 (12d8) Acid damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Copper Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Slowing Breath",
+   "written": "*Constitution Saving Throw*: DC 18, each creature in a 60-foot Cone. *Failure:* The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Copper Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Giggling Magic",
+   "written": "*Charisma Saving Throw*: DC 17, one creature the dragon can see within 90 feet. *Failure:* 24 (7d6) Psychic damage. Until the end of its next turn, the target rolls 1d6 whenever it makes an ability check or attack roll and subtracts the number rolled from the D20 Test. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Gold Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 21, each creature in a 60-foot Cone. *Failure:* 66 (12d10) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Gold Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Banish",
+   "written": "*Charisma Saving Throw*: DC 21, one creature the dragon can see within 120 feet. *Failure:* 10 (3d6) Force damage, and the target has the Incapacitated condition and is transported to a harmless demiplane until the start of the dragon's next turn, at which point it reappears in an unoccupied space of the dragon's choice within 120 feet of the dragon. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Green Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Poison Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 18, each creature in a 60-foot Cone. *Failure:* 56 (16d6) Poison damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Green Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Noxious Miasma",
+   "written": "*Constitution Saving Throw*: DC 17, each creature in a 20-foot-radius Sphere centered on a point the dragon can see within 90 feet. *Failure:* 7 (2d6) Poison damage, and the target takes a -2 penalty to AC until the end of its next turn. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Red Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 21, each creature in a 60-foot Cone. *Failure:* 59 (17d6) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Silver Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cold Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 20, each creature in a 60-foot Cone. *Failure:* 54 (12d8) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult Silver Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Cold Gale",
+   "written": "*Dexterity Saving Throw*: DC 19, each creature in a 60-foot-long, 10-foot-wide Line. *Failure:* 14 (4d6) Cold damage, and the target is pushed up to 30 feet straight away from the dragon. *Success:* Half damage only. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult White Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cold Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 19, each creature in a 60-foot Cone. *Failure:* 54 (12d8) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Adult White Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Freezing Burst",
+   "written": "*Constitution Saving Throw*: DC 14, each creature in a 30-foot-radius Sphere centered on a point the dragon can see within 120 feet. *Failure:* 7 (2d6) Cold damage, and the target's Speed is 0 until the end of the target's next turn. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Black Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Acid Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 22, each creature in a 90-foot-long, 10-foot-wide Line. *Failure:* 67 (15d8) Acid damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Black Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Cloud of Insects",
+   "written": "*Dexterity Saving Throw*: DC 21, one creature the dragon can see within 120 feet. *Failure:* 33 (6d10) Poison damage, and the target has Disadvantage on saving throws to maintain  Concentration until the end of its next turn. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Blue Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 23, each creature in a 120-foot-long, 10-foot-wide Line. *Failure:* 88 (16d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Brass Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 21, each creature in a 90-foot-long, 5-foot-wide Line. *Failure:* 58 (13d8) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Brass Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Sleep Breath",
+   "written": "*Constitution Saving Throw*: DC 21, each creature in a 90-foot Cone. *Failure:* The target has the Incapacitated condition until the end of its next turn, at which point it repeats the save. *Second Failure* The target has the Unconscious condition for 10 minutes. This effect ends for the target if it takes damage or a creature within 5 feet of it takes an action to wake it."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Brass Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Scorching Sands",
+   "written": "*Dexterity Saving Throw*: DC 20, one creature the dragon can see within 120 feet. *Failure:* 36 (8d8) Fire damage, and the target's Speed is halved until the end of its next turn. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Bronze Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 23, each creature in a 120-foot-long, 10-foot-wide Line. *Failure:* 82 (15d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Bronze Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Repulsion Breath",
+   "written": "*Strength Saving Throw*: DC 23, each creature in a 30-foot Cone. *Failure:* The target is pushed up to 60 feet straight away from the dragon and has the Prone condition."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Bronze Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Thunderclap",
+   "written": "*Constitution Saving Throw*: DC 22, each creature in a 20-foot-radius Sphere centered on a point the dragon can see within 120 feet. *Failure:* 13 (3d8) Thunder damage, and the target has the Deafened condition until the end of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Copper Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Acid Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 22, each creature in a 90-foot-long, 10-foot-wide Line. *Failure:* 63 (14d8) Acid damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Copper Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Slowing Breath",
+   "written": "*Constitution Saving Throw*: DC 22, each creature in a 90-foot Cone. *Failure:* The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Copper Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Giggling Magic",
+   "written": "*Charisma Saving Throw*: DC 21, one creature the dragon can see within 120 feet. *Failure:* 31 (9d6) Psychic damage. Until the end of its next turn, the target rolls 1d8 whenever it makes an ability check or attack roll and subtracts the number rolled from the D20 Test. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Gold Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 24, each creature in a 90-foot Cone. *Failure:* 71 (13d10) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Gold Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Banish",
+   "written": "*Charisma Saving Throw*: DC 24, one creature the dragon can see within 120 feet. *Failure:* 24 (7d6) Force damage, and the target has the Incapacitated condition and is transported to a harmless demiplane until the start of the dragon's next turn, at which point it reappears in an unoccupied space of the dragon's choice within 120 feet of the dragon. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Green Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Poison Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 22, each creature in a 90-foot Cone. *Failure:* 77 (22d6) Poison damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Green Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Noxious Miasma",
+   "written": "*Constitution Saving Throw*: DC 21, each creature in a 30-foot-radius Sphere centered on a point the dragon can see within 90 feet. *Failure:* 17 (5d6) Poison damage, and the target takes a -2 penalty to AC until the end of its next turn. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Red Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 24, each creature in a 90-foot Cone. *Failure:* 91 (26d6) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Silver Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cold Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 24, each creature in a 90-foot Cone. *Failure:* 67 (15d8) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient Silver Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Cold Gale",
+   "written": "*Dexterity Saving Throw*: DC 23, each creature in a 60-foot-long, 10-foot-wide Line. *Failure:* 14 (4d6) Cold damage, and the target is pushed up to 30 feet straight away from the dragon. *Success:* Half damage only. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient White Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cold Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 22, each creature in a 90-foot Cone. *Failure:* 63 (14d8) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ancient White Dragon",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Freezing Burst",
+   "written": "*Constitution Saving Throw*: DC 20, each creature in a 30-foot-radius Sphere centered on a point the dragon can see within 120 feet. *Failure:* 14 (4d6) Cold damage, and the target's Speed is 0 until the end of the target's next turn. *Failure or Success*: The dragon can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ankheg",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Acid Spray (Recharge 6)",
+   "written": "*Dexterity Saving Throw*: DC 12, each creature in a 30-foot-long, 5-foot-wide Line. *Failure:* 14 (4d6) Acid damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Behir",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 16, each creature in a 90-foot-long, 5-foot-wide Line. *Failure:* 66 (12d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Black Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Acid Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 11, each creature in a 15-foot-long, 5-foot-wide Line. *Failure:* 22 (5d8) Acid damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Blue Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 12, each creature in a 30-foot-long, 5-foot-wide Line. *Failure:* 21 (6d6) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Brass Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 11, each creature in a 20-foot-long, 5-foot-wide Line. *Failure:* 14 (4d6) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Brass Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Sleep Breath",
+   "written": "*Constitution Saving Throw*: DC 11, each creature in a 15-foot Cone. *Failure:* The target has the Incapacitated condition until the end of its next turn, at which point it repeats the save. *Second Failure* The target has the Unconscious condition for 1 minute. This effect ends for the target if it takes damage or a creature within 5 feet of it takes an action to wake it."
+  },
+  {
+   "src": "srd24",
+   "monster": "Bronze Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 12, each creature in a 40-foot-long, 5-foot-wide Line. *Failure:* 16 (3d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Bronze Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Repulsion Breath",
+   "written": "*Strength Saving Throw*: DC 12, each creature in a 30-foot Cone. *Failure:* The target is pushed up to 30 feet straight away from the dragon and has the Prone condition."
+  },
+  {
+   "src": "srd24",
+   "monster": "Chimera",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 15, each creature in a 15-foot Cone. *Failure:* 31 (7d8) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Cloaker",
+   "ed": "2024",
+   "sec": "Bonus Actions",
+   "name": "Moan",
+   "written": "*Wisdom Saving Throw*: DC 13, each creature in a 60-foot Emanation originating from the cloaker. *Failure:* The target has the Frightened condition until the end of the cloaker's next turn. *Success:* The target is immune to this cloaker's Moan for the next 24 hours."
+  },
+  {
+   "src": "srd24",
+   "monster": "Copper Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Acid Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 11, each creature in a 20-foot-long, 5-foot-wide Line. *Failure:* 18 (4d8) Acid damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Copper Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Slowing Breath",
+   "written": "*Constitution Saving Throw*: DC 11, each creature in a 15-foot Cone. *Failure:* The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Doppelganger",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Unsettling Visage (Recharge 6)",
+   "written": "*Wisdom Saving Throw*: DC 12, each creature in a 15-foot Emanation originating from the doppelganger that can see the doppelganger. *Failure:* The target has the Frightened condition and repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
+  },
+  {
+   "src": "srd24",
+   "monster": "Dragon Turtle",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Steam Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 19, each creature in a 60-foot Cone. *Failure:* 56 (16d6) Fire damage. *Success:* Half damage. *Failure or Success*:  Being underwater doesn't grant Resistance to this Fire damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Dretch",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fetid Cloud (1/Day)",
+   "written": "*Constitution Saving Throw*: DC 11, each creature in a 10-foot Emanation originating from the dretch. *Failure:* The target has the Poisoned condition until the end of its next turn. While Poisoned, the creature can take either an action or a Bonus Action on its turn, not both, and it can't take Reactions."
+  },
+  {
+   "src": "srd24",
+   "monster": "Dust Mephit",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Blinding Breath (Recharge 6)",
+   "written": "*Dexterity Saving Throw*: DC 10, each creature in a 15-foot Cone. *Failure:* The target has the Blinded condition until the end of the mephit's next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Erinyes",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Entangling Rope (Requires Magic Rope)",
+   "written": "*Strength Saving Throw*: DC 16, one creature the erinyes can see within 120 feet. *Failure:* 14 (4d6) Force damage, and the target has the Restrained condition until the rope is destroyed, the erinyes uses a Bonus Action to release the target, or the erinyes uses Entangling Rope again."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ghost",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Horrific Visage",
+   "written": "*Wisdom Saving Throw*: DC 13, each creature in a 60-foot Cone that can see the ghost and isn't an Undead. *Failure:* 10 (2d6 + 3) Psychic damage, and the target has the Frightened condition until the start of the ghost's next turn. *Success:* The target is immune to this ghost's Horrific Visage for 24 hours."
+  },
+  {
+   "src": "srd24",
+   "monster": "Gibbering Mouther",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Blinding Spittle (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 10, each creature in a 10-foot-radius Sphere centered on a point within 30 feet. *Failure:* 7 (2d6) Radiant damage, and the target has the Blinded condition until the end of the mouther's next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Gladiator",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Shield Bash",
+   "written": "*Strength Saving Throw*: DC 15, one creature within 5 feet that the gladiator can see. *Failure:* 9 (2d4 + 4) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition."
+  },
+  {
+   "src": "srd24",
+   "monster": "Gold Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 13, each creature in a 15-foot Cone. *Failure:* 22 (4d10) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Gorgon",
+   "ed": "2024",
+   "sec": "Bonus Actions",
+   "name": "Trample",
+   "written": "*Dexterity Saving Throw*: DC 16, one creature within 5 feet that has the Prone condition. *Failure:* 16 (2d10 + 5) Bludgeoning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Green Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Poison Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 11, each creature in a 15-foot Cone. *Failure:* 21 (6d6) Poison damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Guardian Naga",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Poisonous Spittle",
+   "written": "*Constitution Saving Throw*: DC 16, one creature the naga can see within 60 feet. *Failure:* 31 (7d8) Poison damage, and the target has the Blinded condition until the start of the naga's next turn. *Success:* Half damage only."
+  },
+  {
+   "src": "srd24",
+   "monster": "Hell Hound",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 12, each creature in a 15-foot Cone. *Failure:* 17 (5d6) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Ice Mephit",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Frost Breath (Recharge 6)",
+   "written": "*Constitution Saving Throw*: DC 10, each creature in a 15-foot Cone. *Failure:* 7 (3d4) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Iron Golem",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Poison Breath (Recharge 6)",
+   "written": "*Constitution Saving Throw*: DC 18, each creature in a 60-foot Cone. *Failure:* 55 (10d10) Poison damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Kraken",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Strike",
+   "written": "*Dexterity Saving Throw*: DC 23, one creature the kraken can see within 120 feet. *Failure:* 33 (6d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Kraken",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Toxic Ink",
+   "written": "*Constitution Saving Throw*: DC 23, each creature in a 15-foot Emanation originating from the kraken while it is underwater. *Failure:* The target has the Blinded and Poisoned conditions until the end of the kraken's next turn. The kraken then moves up to its Speed. *Failure or Success*: The kraken can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Lamia",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Corrupting Touch",
+   "written": "*Wisdom Saving Throw*: DC 13, one creature the lamia can see within 5 feet. *Failure:* 13 (3d8) Psychic damage, and the target is cursed for 1 hour. Until the curse ends, the target has the Charmed and Poisoned conditions."
+  },
+  {
+   "src": "srd24",
+   "monster": "Magma Mephit",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 6)",
+   "written": "*Dexterity Saving Throw*: DC 11, each creature in a 15-foot Cone. *Failure:* 7 (2d6) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Mummy Lord",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Dreadful Glare",
+   "written": "*Wisdom Saving Throw*: DC 17, one creature the mummy can see within 60 feet. *Failure:* 25 (6d6 + 4) Psychic damage, and the target has the Paralyzed condition until the end of the mummy's next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Mummy",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Dreadful Glare",
+   "written": "*Wisdom Saving Throw*: DC 11, one creature the mummy can see within 60 feet. *Failure:* The target has the Frightened condition until the end of the mummy's next turn. *Success:* The target is immune to this mummy's Dreadful Glare for 24 hours."
+  },
+  {
+   "src": "srd24",
+   "monster": "Nalfeshnee",
+   "ed": "2024",
+   "sec": "Bonus Actions",
+   "name": "Horror Nimbus (Recharge 5-6)",
+   "written": "*Wisdom Saving Throw*: DC 15, each creature in a 15-foot Emanation originating from the nalfeshnee. *Failure:* 28 (8d6) Psychic damage, and the target has the Frightened condition for 1 minute, until it takes damage, or until it ends its turn with the nalfeshnee out of line of sight. *Success:* The target is immune to this nalfeshnee's Horror Nimbus for 24 hours."
+  },
+  {
+   "src": "srd24",
+   "monster": "Pirate Captain",
+   "ed": "2024",
+   "sec": "Bonus Actions",
+   "name": "Captain's Charm",
+   "written": "*Wisdom Saving Throw*: DC 14, one creature the pirate can see within 30 feet. *Failure:* The target has the Charmed condition until the start of the pirate's next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Pirate",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Enthralling Panache",
+   "written": "*Wisdom Saving Throw*: DC 12, one creature the pirate can see within 30 feet. *Failure:* The target has the Charmed condition until the start of the pirate's next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Pseudodragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Sting",
+   "written": "*Constitution Saving Throw*: DC 12, one creature the pseudodragon can see within 5 feet. *Failure:* 5 (2d4) Poison damage, and the target has the Poisoned condition for 1 hour. *Failure by 5 or More:* While Poisoned, the target also has the Unconscious condition, which ends early if the target takes damage or a creature within 5 feet of it takes an action to wake it."
+  },
+  {
+   "src": "srd24",
+   "monster": "Quasit",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Scare (1/Day)",
+   "written": "*Wisdom Saving Throw*: DC 10, one creature within 20 feet. *Failure:* The target has the Frightened condition. At the end of each of its turns, the target repeats the save, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
+  },
+  {
+   "src": "srd24",
+   "monster": "Red Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 13, each creature in a 15-foot Cone. *Failure:* 24 (7d6) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Silver Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cold Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 13, each creature in a 15-foot Cone. *Failure:* 18 (4d8) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Solar",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Blinding Gaze",
+   "written": "*Constitution Saving Throw*: DC 25, one creature the solar can see within 120 feet. *Failure:* The target has the Blinded condition for 1 minute. *Failure or Success*: The solar can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Sphinx of Lore",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Weight of Years",
+   "written": "*Constitution Saving Throw*: DC 16, one creature the sphinx can see within 120 feet. *Failure:* The target gains 1 Exhaustion level. While the target has any Exhaustion levels, it appears 3d10 years older. *Failure or Success*: The sphinx can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Sphinx of Valor",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Weight of Years",
+   "written": "*Constitution Saving Throw*: DC 16, one creature the sphinx can see within 120 feet. *Failure:* The target gains 1 Exhaustion level. While the target has any Exhaustion levels, it appears 3d10 years older. *Failure or Success*: The sphinx can't take this action again until the start of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Sprite",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Heart Sight",
+   "written": "*Charisma Saving Throw*: DC 10, one creature within 5 feet the sprite can see (Celestials, Fiends, and Undead automatically fail the save). *Failure:* The sprite knows the target's emotions and alignment."
+  },
+  {
+   "src": "srd24",
+   "monster": "Steam Mephit",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Steam Breath (Recharge 6)",
+   "written": "*Constitution Saving Throw*: DC 10, each creature in a 15-foot Cone. *Failure:* 5 (2d4) Fire damage, and the target's Speed decreases by 10 feet until the end of the mephit's next turn. *Success:* Half damage only. *Failure or Success*:  Being underwater doesn't grant Resistance to this Fire damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Storm Giant",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Storm (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 18, each creature in a 10-foot-radius, 40-foot-high Cylinder originating from a point the giant can see within 500 feet. *Failure:* 55 (10d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Vampire",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Bite (Bat or Vampire Form Only)",
+   "written": "*Constitution Saving Throw*: DC 17, one creature within 5 feet that is willing or that has the Grappled, Incapacitated, or Restrained condition. *Failure:* 6 (1d4 + 4) Piercing damage plus 13 (3d8) Necrotic damage. The target's Hit Point maximum decreases by an amount equal to the Necrotic damage taken, and the vampire regains Hit Points equal to that amount. A Humanoid reduced to 0 Hit Points by this damage and then buried rises the following sunset as a Vampire Spawn under the vampire's control."
+  },
+  {
+   "src": "srd24",
+   "monster": "Vampire Spawn",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Bite",
+   "written": "*Constitution Saving Throw*: DC 14, one creature within 5 feet that is willing or that has the Grappled, Incapacitated, or Restrained condition. *Failure:* 5 (1d4 + 3) Piercing damage plus 10 (3d6) Necrotic damage. The target's Hit Point maximum decreases by an amount equal to the Necrotic damage taken, and the vampire regains Hit Points equal to that amount."
+  },
+  {
+   "src": "srd24",
+   "monster": "Vrock",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Stunning Screech (1/Day)",
+   "written": "*Constitution Saving Throw*: DC 15, each creature in a 20-foot Emanation originating from the vrock (demons succeed automatically). *Failure:* 10 (3d6) Thunder damage, and the target has the Stunned condition until the end of the vrock's next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "White Dragon Wyrmling",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cold Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 12, each creature in a 15-foot Cone. *Failure:* 22 (5d8) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Wight",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Life Drain",
+   "written": "*Constitution Saving Throw*: DC 13, one creature within 5 feet. *Failure:* 6 (1d8 + 2) Necrotic damage, and the target's Hit Point maximum decreases by an amount equal to the damage taken.\nA Humanoid slain by this attack rises 24 hours later as a Zombie under the wight's control, unless the Humanoid is restored to life or its body is destroyed. The wight can have no more than twelve zombies under its control at a time."
+  },
+  {
+   "src": "srd24",
+   "monster": "Winter Wolf",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cold Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 12, each creature in a 15-foot Cone. *Failure:* 18 (4d8) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Black Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Acid Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 14, each creature in a 30-foot-long, 5-foot-wide Line. *Failure:* 49 (14d6) Acid damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Blue Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 16, each creature in a 60-foot-long, 5-foot-wide Line. *Failure:* 55 (10d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Brass Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 14, each creature in a 40-foot-long, 5-foot-wide Line. *Failure:* 38 (11d6) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Brass Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Sleep Breath",
+   "written": "*Constitution Saving Throw*: DC 14, each creature in a 30-foot Cone. *Failure:* The target has the Incapacitated condition until the end of its next turn, at which point it repeats the save. *Second Failure* The target has the Unconscious condition for 1 minute. This effect ends for the target if it takes damage or a creature within 5 feet of it takes an action to wake it."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Bronze Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Lightning Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 15, each creature in a 60-foot-long, 5-foot-wide Line. *Failure:* 49 (9d10) Lightning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Bronze Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Repulsion Breath",
+   "written": "*Strength Saving Throw*: DC 15, each creature in a 30-foot Cone. *Failure:* The target is pushed up to 40 feet straight away from the dragon and has the Prone condition."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Copper Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Acid Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 14, each creature in a 40-foot-long, 5-foot-wide Line. *Failure:* 40 (9d8) Acid damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Copper Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Slowing Breath",
+   "written": "*Constitution Saving Throw*: DC 14, each creature in a 30-foot Cone. *Failure:* The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Gold Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 17, each creature in a 30-foot Cone. *Failure:* 55 (10d10) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Green Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Poison Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 14, each creature in a 30-foot Cone. *Failure:* 42 (12d6) Poison damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Red Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 17, each creature in a 30-foot Cone. *Failure:* 56 (16d6) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young Silver Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cold Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 17, each creature in a 30-foot Cone. *Failure:* 49 (11d8) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Young White Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cold Breath (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 15, each creature in a 30-foot Cone. *Failure:* 40 (9d8) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Elephant",
+   "ed": "2024",
+   "sec": "Bonus Actions",
+   "name": "Trample",
+   "written": "*Dexterity Saving Throw*: DC 16, one creature within 5 feet that has the Prone condition. *Failure:* 17 (2d10 + 6) Bludgeoning damage. *Success:* Half damage."
+  },
+  {
+   "src": "srd24",
+   "monster": "Giant Spider",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Web (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 13, one creature the spider can see within 60 feet. *Failure:* The target has the Restrained condition until the web is destroyed (AC 10; HP 5; Vulnerability to Fire damage; Immunity to Poison and Psychic damage)."
+  },
+  {
+   "src": "srd24",
+   "monster": "Lion",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Roar",
+   "written": "*Wisdom Saving Throw*: DC 11, one creature within 15 feet. *Failure:* The target has the Frightened condition until the start of the lion's next turn."
+  },
+  {
+   "src": "srd24",
+   "monster": "Mammoth",
+   "ed": "2024",
+   "sec": "Bonus Actions",
+   "name": "Trample",
+   "written": "*Dexterity Saving Throw*: DC 18, one creature within 5 feet that has the Prone condition. *Failure:* 29 (4d10 + 7) Bludgeoning damage. *Success:* Half damage."
+  },
+  {
+   "src": "gm40-2026-11-25/09-korrak-stormhide.json",
+   "monster": "Korrak Stormhide",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "War-Drum Pulse (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 14, each creature in a 10-foot Emanation originating from Korrak. *Failure:* 17 (5d6) Bludgeoning damage. *Success:* Half damage."
+  },
+  {
+   "src": "gm40-2026-11-25/10-vowbreaker.json",
+   "monster": "Vowbreaker",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Shield Bash",
+   "written": "*Strength Saving Throw*: DC 15, one creature within 5 feet that the vowbreaker can see. *Failure:* 27 (6d8) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition. *Success:* Half damage only."
+  },
+  {
+   "src": "gm40-2026-11-25/11-mordraxis-fenn.json",
+   "monster": "Mordraxis Fenn",
+   "ed": "2014",
+   "sec": "Actions",
+   "name": "Shifting Phantasms (Recharge 5-6)",
+   "written": "One creature within 30 feet of Mordraxis must succeed on a DC 12 Constitution saving throw or be blinded until the end of its next turn."
+  },
+  {
+   "src": "gm40-2026-11-25/12-ogre.json",
+   "monster": "Ogre",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Shoulder Through (Recharge 5-6)",
+   "written": "*Strength Saving Throw*: DC 13, one creature within 5 feet. *Failure:* The target is pushed up to 10 feet straight away from the ogre."
+  },
+  {
+   "src": "gm40-2026-11-25/17-young-black-dragon.json",
+   "monster": "Young Black Dragon",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Necrotic Breath (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 15, each creature in a 30-foot-long, 5-foot-wide Line. *Failure:* 49 (14d6) Necrotic damage. *Success:* Half damage."
+  },
+  {
+   "src": "gm40-2026-11-25/19-warden-halvek.json",
+   "monster": "Warden Halvek",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Shield Bash",
+   "written": "*Strength Saving Throw*: DC 15, one creature within 5 feet that Halvek can see. *Failure:* 22 (5d8) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition. *Success:* Half damage only."
+  },
+  {
+   "src": "gm40-2026-11-25/21-gorrak-splitjaw.json",
+   "monster": "Gorrak Splitjaw",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Shield Bash",
+   "written": "*Strength Saving Throw*: DC 16, one creature within 5 feet that Gorrak can see. *Failure:* 24 (7d6) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition. *Success:* Half damage only."
+  },
+  {
+   "src": "gm40-2026-11-25/24-crevassal.json",
+   "monster": "Crevassal",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Cone of Cold (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 15, each creature in a 15-foot Cone. *Failure:* 42 (12d6) Cold damage. *Success:* Half damage."
+  },
+  {
+   "src": "gm40-2026-11-25/24-crevassal.json",
+   "monster": "Crevassal",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Rimefall Exhalation",
+   "written": "*Dexterity Saving Throw*: DC 15, each creature in a 15-foot Cone. *Failure:* 7 (2d6) Cold damage, and the target has the Grappled condition (escape DC 15). *Success:* Half damage only."
+  },
+  {
+   "src": "gm40-2026-11-25/27-vowbound-rider.json",
+   "monster": "Vowbound Rider",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Hollow Glare",
+   "written": "*Wisdom Saving Throw*: DC 17, one creature within 30 feet. *Failure:* 14 (4d6) Piercing damage, and the target has the Frightened condition until the end of its next turn."
+  },
+  {
+   "src": "gm40-2026-11-25/29-slagbound-crucible.json",
+   "monster": "Slagbound Crucible",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Furnace Rupture (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 14, each creature in a 10-foot Emanation originating from the crucible. *Failure:* 24 (7d6) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "gm40-2026-11-25/33-weeping-icon.json",
+   "monster": "Weeping Icon",
+   "ed": "2024",
+   "sec": "Bonus Actions",
+   "name": "Weeping Gaze",
+   "written": "*Wisdom Saving Throw*: DC 15, one creature the icon can see within 60 feet. *Failure:* 11 (2d10) Bludgeoning damage, and the target has the Frightened condition until the end of the icon's next turn. *Success:* The target is immune to this creature's gaze for 24 hours."
+  },
+  {
+   "src": "gm40-2026-11-25/36-dunegorge.json",
+   "monster": "Dunegorge",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Sinkhole Eruption (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 14, one creature within 30 feet. *Failure:* The target is pulled up to 10 feet straight toward the dunegorge, and the target has the Prone condition."
+  },
+  {
+   "src": "gm40-2026-11-25/38-hollow-king.json",
+   "monster": "Hollow King",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Hollowing Wail (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 22, each creature in a 20-foot Emanation originating from the hollow king. *Failure:* 66 (12d10) Necrotic damage. *Success:* Half damage."
+  },
+  {
+   "src": "gm40-2026-11-25/38-hollow-king.json",
+   "monster": "Hollow King",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Crown Terror",
+   "written": "*Wisdom Saving Throw*: DC 22, one creature within 30 feet. *Failure:* The target has the Frightened condition until the end of its next turn."
+  },
+  {
+   "src": "gm40-2026-11-25/40-mayor-fitch.json",
+   "monster": "Mayor Fitch",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Work the Crowd",
+   "written": "*Wisdom Saving Throw*: DC 14, one creature within 60 feet that can see or hear Mayor. *Failure:* The target has the Charmed condition until the end of its next turn. While Charmed this way, if the target is more than 5 feet from Mayor, the target moves on its turn toward Mayor by the most direct route, trying to get within 5 feet of Mayor. It doesn't avoid Opportunity Attacks; however, before moving into damaging terrain and whenever it takes damage from a source other than Mayor, the target repeats the save, ending the effect on itself on a success."
+  },
+  {
+   "src": "baseline-2026-11-25/04-chapel-knellwright.json",
+   "monster": "Chapel Knellwright",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Ruinous Curse",
+   "written": "*Charisma Saving Throw*: DC 13, one creature within 60 feet. *Failure:* 11 (2d10) Necrotic damage, and the target is cursed. While cursed, the target gains no benefit from finishing Short Rests."
+  },
+  {
+   "src": "baseline-2026-11-25/04-chapel-knellwright.json",
+   "monster": "Chapel Knellwright",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Horrific Visage",
+   "written": "*Wisdom Saving Throw*: DC 13, each creature in a 60-foot Cone that can see the knellwright and isn't an Undead. *Failure:* 10 (2d6 + 3) Psychic damage, and the target has the Frightened condition until the start of the knellwright's next turn. *Success:* The target is immune to this ghost's Horrific Visage for 24 hours."
+  },
+  {
+   "src": "baseline-2026-11-25/12-humor-shepherd.json",
+   "monster": "Humor Shepherd",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Drone Command (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 17, each creature in a 20-foot Emanation originating from the shepherd. *Failure:* 26 (4d12) Poison damage, and the target has the Poisoned condition until the end of its next turn."
+  },
+  {
+   "src": "baseline-2026-11-25/13-purple-worm.json",
+   "monster": "Purple Worm",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Shrapnel Spray (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 22, each creature in a 60-foot Cone. *Failure:* 66 (12d10) Acid damage, and the target has the Poisoned condition until the end of its next turn. *Success:* Half damage only."
+  },
+  {
+   "src": "baseline-2026-11-25/13-purple-worm.json",
+   "monster": "Purple Worm",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Gullet of the Deep",
+   "written": "*Dexterity Saving Throw*: DC 21, each creature in a 15-foot Emanation originating from the worm. *Failure:* The target is pulled up to 5 feet straight toward the worm."
+  },
+  {
+   "src": "baseline-2026-11-25/14-rimewake-colossus.json",
+   "monster": "Rimewake Colossus",
+   "ed": "2014",
+   "sec": "Actions",
+   "name": "Killing Cold (Recharge 5-6)",
+   "written": "Each creature in a 30-foot cone must make a DC 18 Constitution saving throw, taking 66 (12d10) cold damage on a failed save, or half as much damage on a successful one. On a failed save, the target is also knocked prone."
+  },
+  {
+   "src": "baseline-2026-11-25/15-adult-red-dragon.json",
+   "monster": "Adult Red Dragon",
+   "ed": "2014",
+   "sec": "Actions",
+   "name": "Fire Breath (Recharge 5-6)",
+   "written": "Each creature in a 60-foot cone must make a DC 21 Dexterity saving throw, taking 59 (17d6) fire damage on a failed save, or half as much damage on a successful one."
+  },
+  {
+   "src": "baseline-2026-11-25/16-brass-tyrant.json",
+   "monster": "Brass Tyrant",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Furnace Vent (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 19, each creature in a 60-foot Cone. *Failure:* 66 (12d10) Fire damage. *Success:* Half damage."
+  },
+  {
+   "src": "baseline-2026-11-25/16-brass-tyrant.json",
+   "monster": "Brass Tyrant",
+   "ed": "2024",
+   "sec": "Bonus Actions",
+   "name": "Foundry Decree",
+   "written": "*Wisdom Saving Throw*: DC 19, each creature within 60 feet. *Failure:* The target has the Frightened condition until the end of its next turn."
+  },
+  {
+   "src": "baseline-2026-11-25/16-brass-tyrant.json",
+   "monster": "Brass Tyrant",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Sunder Earth",
+   "written": "*Strength Saving Throw*: DC 19, each creature within 10 feet of the tyrant. *Failure:* The target has the Prone condition."
+  },
+  {
+   "src": "baseline-2026-11-25/17-pit-fiend.json",
+   "monster": "Pit Fiend",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Oathburn",
+   "written": "*Charisma Saving Throw*: DC 21, one creature within 60 feet. *Failure:* 24 (7d6) Fire damage, and the target is cursed. While cursed, the target can't regain Hit Points."
+  },
+  {
+   "src": "baseline-2026-11-25/20-trench-leviathan.json",
+   "monster": "Trench Leviathan",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Drowning Verse (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 24, each creature in a 60-foot Cone. *Failure:* 78 (12d12) Thunder damage, and the target has the Deafened condition until the end of its next turn. *Success:* Half damage only."
+  },
+  {
+   "src": "baseline-2026-11-25/20-trench-leviathan.json",
+   "monster": "Trench Leviathan",
+   "ed": "2024",
+   "sec": "Legendary Actions",
+   "name": "Trench Slam",
+   "written": "*Strength Saving Throw*: DC 24, each creature within 10 feet of the leviathan. *Failure:* The target has the Prone condition."
+  },
+  {
+   "src": "baseline-2026-11-25/23-vashka-the-red.json",
+   "monster": "Vashka the Red",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Anchor the Wall",
+   "written": "*Strength Saving Throw*: DC 15, each creature within 5 feet. *Failure:* The target has the Restrained condition until the end of its next turn."
+  },
+  {
+   "src": "baseline-2026-11-25/26-marsh-witch.json",
+   "monster": "Marsh Witch",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Drowning Curse",
+   "written": "*Wisdom Saving Throw*: DC 14, one creature within 60 feet. *Failure:* 17 (5d6) Necrotic damage, and the target is cursed. While cursed, the target gains no benefit from finishing a Short or Long Rest."
+  },
+  {
+   "src": "baseline-2026-11-25/27-stripped-templar.json",
+   "monster": "Stripped Templar",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Shield Bash",
+   "written": "*Strength Saving Throw*: DC 15, one creature within 5 feet that the templar can see. *Failure:* 9 (2d4 + 4) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Prone condition."
+  },
+  {
+   "src": "baseline-2026-11-25/29-swarm-of-funeral-bells.json",
+   "monster": "Swarm of Funeral Bells",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Deathbed Peal",
+   "written": "*Wisdom Saving Throw*: DC 17, one creature within 60 feet. *Failure:* 19 (3d12) Bludgeoning damage, and the target has the Frightened condition until the end of its next turn."
+  },
+  {
+   "src": "baseline-2026-11-25/30-vault-slick-devourer.json",
+   "monster": "Vault-Slick Devourer",
+   "ed": "2014",
+   "sec": "Actions",
+   "name": "Unction of Ruin (Recharge 5-6)",
+   "written": "One creature within 30 feet of the devourer must make a DC 15 Constitution saving throw, taking 28 (8d6) acid damage on a failed save, or half as much damage on a successful one."
+  },
+  {
+   "src": "baseline-2026-11-25/31-stormwrack-drake.json",
+   "monster": "Stormwrack Drake",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Thunder Roll (Recharge 5-6)",
+   "written": "*Constitution Saving Throw*: DC 15, each creature in a 15-foot Cone. *Failure:* 42 (12d6) Thunder damage. *Success:* Half damage."
+  },
+  {
+   "src": "baseline-2026-11-25/31-stormwrack-drake.json",
+   "monster": "Stormwrack Drake",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Rolling Thunder Wall",
+   "written": "*Constitution Saving Throw*: DC 15, each creature in a 30-foot-long, 5-foot-wide Line. *Failure:* 16 (3d10) Thunder damage, and the target has the Prone condition. *Success:* Half damage only."
+  },
+  {
+   "src": "baseline-2026-11-25/35-well-drowned.json",
+   "monster": "Well Drowned",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Brine-Slick Seizure",
+   "written": "*Strength Saving Throw*: DC 15, one creature within 10 feet. *Failure:* The target has the Grappled condition (escape DC 14)."
+  },
+  {
+   "src": "baseline-2026-11-25/36-vespersheen-warden.json",
+   "monster": "Vespersheen Warden",
+   "ed": "2024",
+   "sec": "Actions",
+   "name": "Glasslight Lance (Recharge 5-6)",
+   "written": "*Dexterity Saving Throw*: DC 13, each creature in a 10-foot-long, 5-foot-wide Line. *Failure:* 14 (4d6) Cold damage."
+  }
+ ]
+}

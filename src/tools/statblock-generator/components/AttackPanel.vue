@@ -1,8 +1,7 @@
 <template>
   <RowPanel ref="panelRef" prefix="attack" :name="headName" :sentence="sentence" :why="why" v-model:side="side" v-model:hand-text="handText"
-    :before="before" :after="after" :can-remove="canRemove" :can-done="canDone"
-    @done="tryApply" @cancel="$emit('cancel')" @remove="$emit('remove')">
-    <AttackForm :key="formKey" ref="formRef" :sheet="sheet" :edition="edition" :initial="formInitial" :self="selfRow" />
+    :before="before" :after="after" :can-done="canDone" @done="tryApply" @cancel="$emit('cancel')">
+    <AttackForm :key="formKey" ref="formRef" :sheet="sheet" :edition="edition" :initial="formInitial" />
     <template #hand-extra>
       <div class="atk-panel__name">
         <label class="atk-panel__label" for="attack-hand-name">Name</label>
@@ -14,9 +13,10 @@
 
 <script setup>
 /**
- * AN ATTACK ROW, OPEN IN PLACE (board 9 and board 2; scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md). The
+ * A NEW ATTACK, OPEN IN PLACE (board 9 and board 2; scripts/smoke-evidence/HANDOFF-attack-form-report-2026-12-06.md). The
  * shared row panel around the Attack form, with the same by-hand switch as the Multiattack. Done emits `apply`
- * ({ mode: 'fields', name, fields } or { mode: 'text', name, text }); the editor applies it to its copy of the sheet.
+ * ({ mode: 'fields', name, fields } or { mode: 'text', name, text }); the editor puts the row at the end of its section.
+ * For a new attack only: an existing attack is edited directly (the owner, 6 December).
  * Switching to the hand side shows the sentence the form would write; back to the form reads the typed sentence as an
  * attack when the page can, and otherwise shows the form as it was.
  */
@@ -31,36 +31,28 @@ const props = defineProps({
   /** the editor's live sheet, a snapshot: the panel never writes to it */
   sheet: { type: Object, required: true },
   section: { type: String, required: true },
-  /** the row's place in its section, or -1 for a new attack */
-  index: { type: Number, default: -1 },
   /** { name, fields } to start the form from */
   initial: { type: Object, required: true },
-  /** the row's sentence now ('' for a new attack) */
-  text: { type: String, default: '' },
-  startHand: { type: Boolean, default: false },
-  canRemove: { type: Boolean, default: false },
 });
-const emit = defineEmits(['apply', 'cancel', 'remove']);
+const emit = defineEmits(['apply', 'cancel']);
 
 const edition = editionOfSheet(props.sheet);
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const rowsIn = (sheet) => (sheet.sections ? (sheet.sections[props.section] ?? []) : (sheet.actions ?? []));
-const selfRow = props.index >= 0 ? rowsIn(props.sheet)[props.index] : null;
 
 const panelRef = ref(null);
 const formRef = ref(null);
-const side = ref(props.startHand ? 'hand' : 'form');
+const side = ref('form');
 const formKey = ref(0);
 const formInitial = ref(props.initial);
-const handText = ref(props.text ?? '');
+const handText = ref('');
 const handName = ref(props.initial?.name ?? '');
 
-// the sheet with the typed sentence in the row's place, on a copy (the by-hand side's balance line and read-back)
+// the sheet with the typed sentence as the new row, on a copy (the by-hand side's balance line and read-back)
 function withText(text) {
   const copy = clone(props.sheet);
-  const row = props.index >= 0 ? rowsIn(copy)[props.index] : null;
-  setAttackText(copy, props.section, row, { name: handName.value || 'Attack', text });
-  return { copy, index: props.index >= 0 ? props.index : rowsIn(copy).length - 1 };
+  setAttackText(copy, props.section, null, { name: handName.value || 'Attack', text });
+  return { copy, index: rowsIn(copy).length - 1 };
 }
 watch(side, (to) => {
   if (to === 'hand') {
@@ -77,7 +69,7 @@ watch(side, (to) => {
 const preview = computed(() => {
   const v = formRef.value?.value;
   if (!v) return null;
-  try { return previewAttack(props.sheet, props.section, selfRow, v); } catch { return null; }
+  try { return previewAttack(props.sheet, props.section, null, v); } catch { return null; }
 });
 const headName = computed(() => (side.value === 'hand' ? handName.value : (formRef.value?.state?.name ?? props.initial?.name ?? '')).trim());
 const sentence = computed(() => (side.value === 'hand' ? handText.value.trim() : (preview.value?.text ?? '')));

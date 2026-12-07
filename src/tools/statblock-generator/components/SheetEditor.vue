@@ -166,13 +166,16 @@
           </p>
         </div>
       </template>
-      <!-- a new attack opens where it will go: the end of its section -->
-      <AttackPanel v-if="panel?.kind === 'attack' && panel.isNew && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet" :section="sec.id"
-        :index="-1" :initial="panel.initial" :text="''" @apply="onPanelApply" @cancel="closePanel" />
+      <!-- a new attack or save opens where it will go: the end of its section -->
+      <AttackPanel v-if="panel?.kind === 'attack' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet" :section="sec.id"
+        :initial="panel.initial" @apply="onPanelApply" @cancel="closePanel" />
+      <SavePanel v-if="panel?.kind === 'save' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet" :section="sec.id"
+        @apply="onPanelApply" @cancel="closePanel" />
       </div>
       <div class="sheet-editor__adds" :inert="held">
         <ParAddNewButton class="sheet-editor__add" :data-testid="`add-${sec.id}`" @click="rowsOf(st, sec).push(newRow(ed))">+ Add to {{ sec.id }}</ParAddNewButton>
         <ParAddNewButton v-if="isAttackSection(sec)" class="sheet-editor__add" :data-testid="`add-attack-${sec.id}`" @click="openAttack(sec)">+ Add attack</ParAddNewButton>
+        <ParAddNewButton v-if="isAttackSection(sec)" class="sheet-editor__add" :data-testid="`add-save-${sec.id}`" @click="openSave(sec)">+ Add save</ParAddNewButton>
         <ParAddNewButton v-if="sec.id === 'Actions' && ma.state === 'none'" class="sheet-editor__add" data-testid="ma-add" @click="openMa(true)">+ Add multiattack</ParAddNewButton>
         <ParCardButton v-if="sec.clearAll && rowsOf(st, sec).length" variant="muted" size="small" :data-testid="`clear-${sec.id}`"
           @click="setRows(st, sec, [])">Remove all {{ sec.id.toLowerCase() }}</ParCardButton>
@@ -215,6 +218,8 @@ import { isOut, toneOf, fieldLine, tagText, tagsAt } from './balance-words.mjs';
 import MultiattackRow from './MultiattackRow.vue';
 import MultiattackPanel from './MultiattackPanel.vue';
 import AttackPanel from './AttackPanel.vue';
+import SavePanel from './SavePanel.vue';
+import { applySave } from '../format-2024/save-edit.mjs';
 import { attackStates, applyAttack, setAttackText, newAttackFields, applyMultiattackWithQuick, ATTACK_SECTIONS } from '../format-2024/attack-edit.mjs';
 
 const props = defineProps({
@@ -246,10 +251,6 @@ const chipKeys = new Set(Object.keys(LIST_FIELDS[ed]).filter((k) => isChipLine(c
 // the header's suggestions (2024 only: a 2014 sheet keeps size, type and alignment in one line)
 const KIND_LISTS = ed === '2024' ? { size: SIZES, type: TYPES, alignment: ALIGNMENTS } : {};
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
-// an attack row's sentence as it prints: its name with a full stop (unless it ends in its own mark), its text's italics
-const nameWithStop = (n) => { const t = String(n ?? '').trim(); return /[.!?]$/.test(t) ? t : `${t}.`; };
-const md = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 // a number field's value as the card's v-model.number gave it: a number when it reads as one, else what was typed
 const looseNumber = (v) => { const n = parseFloat(v); return Number.isNaN(n) ? v : n; };
 
@@ -408,6 +409,10 @@ function openAttack(sec) {
     initial: { name: '', fields: newAttackFields(snap) }, text: '', startHand: false, back: `add-attack-${sec.id}`,
   };
 }
+// "+ Add save": the Save form, for a new save only (plans/HANDOFF-save-form-2026-12-06.md); afterwards it is edited directly
+function openSave(sec) {
+  panel.value = { kind: 'save', secId: sec.id, isNew: true, sheet: liveSheet(st.value), row: null, back: `add-save-${sec.id}` };
+}
 async function closePanel() {
   const back = panel.value?.back;
   panel.value = null;
@@ -421,7 +426,9 @@ function onPanelApply(r) {
   if (p.kind === 'ma') {
     if (r.mode === 'fields') applyMultiattackWithQuick(st.value.draft, r.fields, r.quick ?? [], { inline: r.inline });
     else setMultiattackText(st.value.draft, r.text);
-  } else if (r.mode === 'fields') applyAttack(st.value.draft, p.secId, p.row, { name: r.name, fields: r.fields });
+  } else if (p.kind === 'save' && r.mode === 'fields') applySave(st.value.draft, p.secId, { name: r.name, fields: r.fields });
+  else if (r.mode === 'fields') applyAttack(st.value.draft, p.secId, p.row, { name: r.name, fields: r.fields });
+  // an attack or a save written by hand: a row of text at the end of its section
   else setAttackText(st.value.draft, p.secId, p.row, { name: r.name, text: r.text });
   rewriteFieldRows();
   closePanel();

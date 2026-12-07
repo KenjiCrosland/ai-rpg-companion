@@ -61,6 +61,23 @@ const num = (v) => { const n = Number(String(v ?? '').match(/-?\d+/)?.[0]); retu
 const modelOf = (sheet) => (sheet?.sections ? sheet : fromLegacyModel(sheet));
 
 /**
+ * ONE VALUE JUDGED AS THIS SHEET'S STAT (the Save form, plans/HANDOFF-save-form-2026-12-06.md, section 3): a new save's
+ * own DC against the typical save DC for the sheet's CR, with the band, verdict and offset the check gives the sheet's
+ * own figure, so the panel words it as the check does.
+ */
+export function judgeValue(sheet, key, value, { edition = null } = {}) {
+  const ed = edition ?? (sheet?.sections ? '2024' : '2014');
+  let model = null;
+  try { model = modelOf(sheet); } catch { model = null; }
+  const cr = crKeyOf(model?.cr ?? sheet?.cr ?? sheet?.challenge_rating);
+  const j = judge({ [key]: value, legendary: model ? hasLegendary(model) : false }, EXPECTED[ed] ?? null, cr);
+  const s = j.stats.find((x) => x.key === key);
+  const verdict = s?.verdict ?? 'unknown';
+  const judged = verdict !== 'unknown';
+  return { key, label: BALANCE_STATS.find((b) => b.key === key)?.label ?? key, value: s?.value ?? value, band: s?.band ?? null, verdict, score: judged ? s.score : null, position: judged ? positionOf(s.value, s.band) : null, offset: judged ? offsetOf(key, s.value, s.band) : null };
+}
+
+/**
  * @param sheet a finished sheet in either page shape (2024 with `sections`, or the 2014 legacy shape)
  * @param opts.edition '2024' | '2014'; by default a sheet with `sections` is 2024 and one without is 2014
  * @returns {{ edition, cr, source, stats, arithmetic, counts, badges, unflagged }} — `source` ({ kind: 'srd' | 'card', n, monsters, widths })

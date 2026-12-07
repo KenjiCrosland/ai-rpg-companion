@@ -126,7 +126,8 @@ touching anything under `chassis/` or `format-2024/`.
   edit). Balance notes sit under the armor class and hit point inputs; nothing repeats the readings under Actions
   (the bar and the Balance check panel carry them). **Structured rows open a row form IN PLACE, under the row** (owner,
   6 December 2026, board 9; the dialog of stage 1 is gone): the Multiattack shows its sentence with Edit, and a NEW attack ("+ Add attack") opens the Attack form (`AttackPanel`,
-  `AttackForm`, `format-2024/attack-edit.mjs`); an existing attack is edited directly in its name and text boxes (owner,
+  `AttackForm`, `format-2024/attack-edit.mjs`), and a NEW save ("+ Add save") the Save form (`SavePanel`, `SaveForm`,
+  `format-2024/save-edit.mjs`; plans/HANDOFF-save-form-2026-12-06.md); an existing attack or save is edited directly in its name and text boxes (owner,
   6 December: "if we are editing we just directly edit"), and typing in a form-made attack's text drops its fields. A
   form opens as a panel
   (`RowPanel.vue`) with the sentence updating as the form changes, a Form / Write it by hand switch (saving by hand

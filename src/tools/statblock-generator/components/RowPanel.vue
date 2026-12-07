@@ -21,9 +21,11 @@
           <span class="row-panel__note">Saving this keeps the sentence as you wrote it; the form's fields are dropped.</span>
         </div>
       </div>
-      <div v-if="after" class="row-panel__balance" :data-testid="side === 'hand' ? `${prefix}-hand-balance` : `${prefix}-balance`"
-        :data-verdict="after.verdict" :data-before="before?.value ?? ''" :data-after="after.value ?? ''">
-        <p class="row-panel__balance-line">Damage per round <b>{{ before ? show(before, before.value) : '—' }} → {{ show(after, after.value) }}</b> · {{ fieldLine(after) }}</p>
+      <!-- damage per round before → after; a form may add its own line below it (the Save form's DC) -->
+      <div v-if="after || $slots['balance-more']" class="row-panel__balance" :data-testid="side === 'hand' ? `${prefix}-hand-balance` : `${prefix}-balance`"
+        :data-verdict="after?.verdict" :data-before="before?.value ?? ''" :data-after="after?.value ?? ''">
+        <p v-if="after" class="row-panel__balance-line">Damage per round <b>{{ before ? show(before, before.value) : '—' }} → {{ show(after, after.value) }}</b> · {{ fieldLine(after) }}</p>
+        <slot name="balance-more" />
         <p v-if="counted && side === 'form'" class="row-panel__note" :data-testid="`${prefix}-counted`">Counted as {{ counted }}</p>
       </div>
       <div class="row-panel__foot">
@@ -41,7 +43,7 @@
 
 <script setup>
 /**
- * THE SHELL EVERY ROW FORM OPENS IN (the Multiattack, the Attack form; later the Save form). It holds no rules: the
+ * THE SHELL EVERY ROW FORM OPENS IN (the Multiattack, the Attack form, the Save form). It holds no rules: the
  * panel around a form (`MultiattackPanel`, `AttackPanel`) passes the sentence, why it cannot be written yet, the
  * balance line, and answers Done, Cancel and Remove. Test ids take `prefix` ("ma", "attack") so a form's tests keep
  * their names.

@@ -83,12 +83,17 @@ export function novasOf(m) {
   const ctx = numbersContext(m);
   return all.map(({ sec, e }, i) => {
     const nameGate = !!gateOf(e); // the recorded gate, falling back to the name
-    if (!nameGate && !TEXT_GATE.test(e.text ?? '')) return null;
+    const textGate = TEXT_GATE.test(e.text ?? '');
+    // A SAVE THE MONSTER CAN USE EVERY ROUND (the Save form, plans/HANDOFF-save-form-2026-12-06.md, section 5): an
+    // action with save fields and no limit is one thing the creature can do in each of the three rounds. Rows with
+    // fields only: a save read from text keeps today's reading until the owner rules on it.
+    const everyRound = !nameGate && !textGate && sec === 'Actions' && e.fields?.kind === 'save';
+    if (!nameGate && !textGate && !everyRound) return null;
     // a save with fields: its damage and its area come from them (action forms, stage 0)
     if (e.fields) {
       if (e.fields.kind !== 'save') return null;
       const n = numbersOf(e.fields, ctx);
-      return n.avg ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day', avg: n.avg, area: n.area } : null;
+      return n.avg ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : everyRound ? 'At will' : '1/Day', avg: n.avg, area: n.area } : null;
     }
     // the 2014 two-row breath: "Breath Weapons (Recharge 5–6). The dragon uses one of the following" and the damage sits in the rows beneath
     const subs = /one of the following/i.test(e.text ?? '') && !/\d+ \(\d+d\d+/.test(e.text ?? '') ? all.slice(i + 1, i + 4).map((x) => x.e).filter((x) => /saving throw/i.test(x.text ?? '') && /\d+ \(\d+d\d+/.test(x.text ?? '')) : [];
@@ -212,7 +217,7 @@ export function sustainedOf(m) {
     return best;
   })();
   const nova = [...novasOf(m), ...(spellNova ? [spellNova] : [])].sort((a, b) => b.avg - a.avg)[0] ?? null;
-  const uses = nova ? ({ 'Recharge 4-6': 2, 'Recharge 5-6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 }[nova.gate] ?? 1) : 0;
+  const uses = nova ? ({ 'Recharge 4-6': 2, 'Recharge 5-6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3, 'At will': 3 }[nova.gate] ?? 1) : 0;
   const withLegendary = sustained + (legendary?.avg ?? 0);
   const dmg = (withLegendary * 3 + uses * Math.max(0, (nova ? nova.avg * (nova.area ? 2 : 1) : 0) - withLegendary)) / 3;
   // the rows behind each part (3 December, additions only): the page tags a row with its part in the damage figure
