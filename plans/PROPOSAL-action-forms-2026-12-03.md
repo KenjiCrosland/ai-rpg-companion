@@ -220,8 +220,9 @@ Each stage is one order, shippable on its own.
    `scripts/smoke-evidence/HANDOFF-quick-attack-report-2026-12-06.md`.
 3. **Save.** A form for a NEW save row only (the 6 December ruling in section 8); existing rows are edited directly. Built
    6 December (`f86c6573`), order retired; report `scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md`.
-4. **Spell block,** with the SRD spell list written as a data file. Ordered 7 December: `plans/HANDOFF-spell-block-2026-12-07.md` (a form for a NEW
-   Spellcasting row only; the breath-menu fix folded in).
+4. **Spell block,** with the SRD spell list written as a data file. Built 8 December (`fb6c2eba`), order retired; report
+   `scripts/smoke-evidence/HANDOFF-spell-block-report-2026-12-07.md`. Its layout is redone to board 10, option A:
+   `plans/HANDOFF-spell-block-layout-2026-12-08.md`.
 5. **Freehand's declared damage,** and "read from the text" for old saved sheets.
 6. **The generator fills the same fields** when it builds a row from a template, so a generated sheet needs no
    reading at all. This belongs with the generator order.
@@ -253,6 +254,11 @@ Each stage is one order, shippable on its own.
   same day ("go with your rec"): it keeps its sentence, Edit and its form,** because it is priced right only from
   fields (the recorded Pit Fiend counts 43 damage per round from its sentence and 113 from fields) and it is the one
   row that points at other rows.
+- **The spell block form adds spells as board 10, option A, draws it** (8 December, on the built form: "looks jumbled",
+  "not intuitive", "why do I have to hit the button three times to get one a day each"; then "go with A"): one "Add a
+  spell" box with how often beside it as four buttons, a line of help, the spells listed under how often. No dropdown
+  for a choice the GM must see, and no button that adds an empty group. Ordered:
+  `plans/HANDOFF-spell-block-layout-2026-12-08.md`.
 - Resistances, immunities and the like are chips with suggestions (board 8).
 - **Re-roll on attack rows: keep as built** (asked and answered after the Attack form was built). An attack read from
   text keeps Re-roll; one a form wrote has none, so a click cannot replace the GM's own choices. The same rule as the
