@@ -58,7 +58,7 @@ export function endsFor(condition, edition = '2024') {
   return edition === '2014' ? TIMED_ENDS : [...TIMED_ENDS, 'save-ends'];
 }
 export const ACTION_SECTIONS = ['Actions', 'Bonus Actions', 'Reactions', 'Legendary Actions'];
-export const FIELD_KINDS = ['attack', 'save', 'multiattack', 'use-attack'];
+export const FIELD_KINDS = ['attack', 'save', 'multiattack', 'use-attack', 'spellcasting'];
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const WORD_NUMBER = Object.fromEntries(NUMBER_WORDS.map((w, i) => [w, i]));
@@ -628,6 +628,56 @@ function writeUseAttack(f, ctx) {
   return `${subj} ${before}makes ${word(f.count)} ${name} attack${f.count > 1 ? 's' : ''}.`;
 }
 
+// ---------------------------------------------------------------- a spell block
+/**
+ * A SPELL BLOCK (the spell block order, 8 December; scripts/smoke-evidence/HANDOFF-spell-block-report-2026-12-07.md):
+ *   { kind: 'spellcasting', ability: 'INT' | 'WIS' | 'CHA', groups: [{ uses: 0 | 1 | 2 | 3, spells: [names] }] }
+ * `uses: 0` is at will; every per-day group is "each", as all 52 of SRD 2024's are. The sentence is print's 2024 opening
+ * (with the bonus to hit, which print states on 13 of 48), then one line per group, as SRD 2024 stores them:
+ *   "The dragon casts one of the following spells, requiring no Material components and using Charisma as the
+ *    spellcasting ability (spell save DC 17, +9 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Fear*"
+ * Our 2014 sheets write the same opening with 2014's lower-case labels ("At will", "1/day each"); the form writes each
+ * group on its own line in both editions (the check prices a group only on a line of its own). Groups run at will
+ * first, then by uses, most first; spells alphabetically.
+ */
+export const SPELL_ABILITIES = ['INT', 'WIS', 'CHA'];
+const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+/** the fields in the one order the writer writes and the reader reads: empty groups dropped */
+export function canonicalSpellFields(f) {
+  const groups = (f.groups ?? []).filter((g) => (g.spells ?? []).length)
+    .map((g) => ({ uses: Number(g.uses) || 0, spells: [...g.spells].sort(byName) }))
+    .sort((a, b) => (a.uses === 0 ? -1 : b.uses === 0 ? 1 : b.uses - a.uses));
+  return { kind: 'spellcasting', ability: f.ability, groups };
+}
+const spellLabel = (uses, edition) => (edition === '2014' ? (uses ? `${uses}/day each` : 'At will') : (uses ? `${uses}/Day Each` : 'At Will'));
+const spellLead = (f, n, ctx) => `${cap(ctx.inline)} casts one of the following spells, requiring no Material components and using ${ABILITY_NAMES[f.ability]} as the spellcasting ability (spell save DC ${n.dc}, ${n.atk < 0 ? '-' : '+'}${Math.abs(n.atk)} to hit with spell attacks):`;
+function writeSpellcasting(f, ctx) {
+  const c = canonicalSpellFields(f);
+  if (!c.groups.length) return null;
+  const n = numbersOf(c, ctx);
+  return `${spellLead(c, n, ctx)}\n\n${c.groups.map((g) => `- **${spellLabel(g.uses, ctx.edition)}:** ${g.spells.map((s) => `*${s}*`).join(', ')}`).join('\n')}`;
+}
+/**
+ * reads exactly what `writeSpellcasting` writes, on this sheet (its DC and bonus must be the ability's); anything else is
+ * not a form this reader reads (null), and stays text word for word, as every Spellcasting row did before
+ */
+function readSpellcasting(text, row, ctx) {
+  const m = new RegExp(`^${esc(cap(ctx.inline))} casts one of the following spells, requiring no Material components and using (Intelligence|Wisdom|Charisma) as the spellcasting ability \\(spell save DC (\\d+), ([+-]\\d+) to hit with spell attacks\\):\\n\\n([^]+)$`).exec(text);
+  if (!m) return null;
+  const fields = { kind: 'spellcasting', ability: ABILITY_BY_NAME[m[1].toLowerCase()], groups: [] };
+  const n = numbersOf(fields, ctx);
+  if (n.dc !== Number(m[2]) || n.atk !== Number(m[3])) return null;
+  for (const line of m[4].split('\n')) {
+    const g = /^- \*\*([^*]+):\*\* (\*[^*]+\*(?:, \*[^*]+\*)*)$/.exec(line);
+    const uses = g && [0, 1, 2, 3].find((u) => spellLabel(u, ctx.edition) === g[1]);
+    if (uses == null) return null;
+    fields.groups.push({ uses, spells: g[2].split(', ').map((s) => s.slice(1, -1)) });
+  }
+  // only the writer's own order reads back: anything else stays text, word for word
+  if (JSON.stringify(canonicalSpellFields(fields)) !== JSON.stringify(fields)) return null;
+  return { fields };
+}
+
 // ---------------------------------------------------------------- the two entry points
 const ONCE = (ctx) => new RegExp(`\\s*${esc(cap(ctx.inline))} can't take this action again until the start of its next turn\\.$`);
 const TRIGGER = new RegExp(`^${MK}Trigger:${MK}\\s+([^]+?)\\s+${MK}Response:${MK}\\s+([^]*)$`);
@@ -655,6 +705,7 @@ export function readRow(row, section, ctx) {
   }
   let out = null;
   if (/^Multiattack$/i.test(bareName(row.name)) && section === 'Actions') out = readMultiattack(text, row, ctx);
+  else if (/^Spellcasting$/i.test(bareName(row.name)) && section === 'Actions') out = readSpellcasting(text, row, ctx);
   else if (/Attack(?: Roll)?:/.test(text)) out = readAttack(text, row, ctx);
   else if (section === 'Legendary Actions' && /\bmakes (?:one|two|three|a|an) [\w' -]+? attacks?\.$/.test(text)) out = readUseAttack(text, row, ctx);
   else if (/Saving Throw|saving throw/.test(text)) out = ctx.edition === '2014' ? readSave2014(text, row, ctx) : readSave2024(text, row, ctx);
@@ -675,6 +726,7 @@ export function writeRow(row, ctx) {
   else if (f.kind === 'save') s = ctx.edition === '2014' ? writeSave2014(f, ctx) : writeSave2024(f, ctx);
   else if (f.kind === 'multiattack') s = writeMultiattack(f, ctx);
   else if (f.kind === 'use-attack') s = writeUseAttack(f, ctx);
+  else if (f.kind === 'spellcasting') s = writeSpellcasting(f, ctx);
   if (s == null) return null;
   if (row.trigger) s = `*Trigger:* ${row.trigger} *Response:* ${s}`;
   if (row.once) s = `${s} ${cap(ctx.inline)} can't take this action again until the start of its next turn.`;

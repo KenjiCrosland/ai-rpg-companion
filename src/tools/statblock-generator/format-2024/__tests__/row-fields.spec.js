@@ -112,7 +112,9 @@ function corpus(sources) {
 describe('2. the corpus law: no read row changes a number', () => {
   // the counts measured on 4 December (scripts/smoke-evidence/MEASURE-action-forms-roundtrip-2026-12-04.md)
   const MEASURED = {
-    'SRD 2024': { read: 649, exact: 536, spacing: 111, differs: 2, unread: 120 },
+    // 8 December: print's Spellcasting rows written exactly as the spell block form writes them read too, and write back
+    // exactly (8 rows: read 649 → 657, exact 536 → 544; the spell block order)
+    'SRD 2024': { read: 657, exact: 544, spacing: 111, differs: 2, unread: 120 },
     // 6 December: the 2014 choice form reads; the Chain Devil's "makes two attacks with its chains" now reads as two
     // Chain attacks (same numbers, written "makes two chain attacks")
     'SRD 2014': { read: 561, exact: 538, spacing: 19, differs: 4, unread: 282 },

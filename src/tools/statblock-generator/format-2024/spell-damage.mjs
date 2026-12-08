@@ -15,12 +15,39 @@
  * of SRD facts. A name the table does not hold is listed back, never guessed.
  */
 import SPELLS from '@/data/spell-damage.json';
+import SRD_SPELLS from '@/data/srd-spells.json';
 import { allRows, sustainedOf, novasOf, attackRowsOf } from '../reskin/damage-read.mjs';
 
 export const FIGHT_ROUNDS = 3;
 const NOVA_USES = { 'Recharge 4-6': 2, 'Recharge 5-6': 1, 'Recharge 6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 };
 const TABLE = new Map(Object.entries(SPELLS.spells).map(([name, v]) => [name.toLowerCase(), { name, ...v }]));
 const NOT_DAMAGE = new Set(SPELLS._meta.not_damage.map((n) => n.toLowerCase()));
+/**
+ * EVERY SRD SPELL (src/data/srd-spells.json, the spell block order): a name the price table does not know is looked up
+ * here, so an SRD spell that deals no damage (Hold Person) is not listed as "not counted" beside one the check cannot
+ * price. Only a spell that deals damage with no figure, or a name the SRD does not have, is listed. No figure moves.
+ */
+const SRD = new Map(SRD_SPELLS.spells.map((x) => [x.name.toLowerCase(), x]));
+const dealsNoDamage = (name) => NOT_DAMAGE.has(name.toLowerCase()) || SRD.get(name.toLowerCase())?.damage === false;
+
+/**
+ * WHAT THE SPELL BLOCK FORM SAYS BESIDE A SPELL (the spell block order, section 3): the SRD's name and level for the
+ * edition, and its damage as the check reads it:
+ *   { srd: false }                                         a name the SRD does not have ("typed by hand, not counted")
+ *   { srd: true, name, level, damage: 'none' }             deals no damage
+ *   { srd: true, name, level, damage: 'priced', avg, area } the check counts it (one casting, at the caster's level)
+ *   { srd: true, name, level, damage: 'unpriced' }         deals damage, with no figure in the table: not counted
+ */
+export function spellFacts(name, edition, casterLevel = 1) {
+  const x = SRD.get(String(name ?? '').trim().toLowerCase());
+  if (!x || x.levels[edition] == null) return { srd: false };
+  const base = { srd: true, name: x.name, level: x.levels[edition] };
+  if (dealsNoDamage(x.name)) return { ...base, damage: 'none' };
+  const d = spellDamage(x.name, edition, casterLevel);
+  return d ? { ...base, damage: 'priced', avg: d.avg, area: !!d.area } : { ...base, damage: 'unpriced' };
+}
+/** the SRD spells of an edition, for the form's list: [{ name, level }] by name */
+export const srdSpellsOf = (edition) => SRD_SPELLS.spells.filter((x) => x.levels[edition] != null).map((x) => ({ name: x.name, level: x.levels[edition] }));
 
 const ordinal = /(\d+)(?:st|nd|rd|th)[- ]level spellcaster/i;
 /** a cantrip's dice at a caster level: one more at 5, 11 and 17 */
@@ -60,7 +87,7 @@ export function spellUses(text, edition, casterLevel) {
     const priced = [];
     for (const name of names) {
       const d = spellDamage(name, edition, casterLevel);
-      if (d) priced.push(d); else if (!NOT_DAMAGE.has(name.toLowerCase())) unpriced.add(name);
+      if (d) priced.push(d); else if (!dealsNoDamage(name)) unpriced.add(name);
     }
     if (kind === 'free') for (const d of priced) uses.push({ ...d, uses: Infinity });
     else if (kind === 'each') for (const d of priced) uses.push({ ...d, uses: n });

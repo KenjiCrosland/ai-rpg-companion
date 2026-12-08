@@ -16,3 +16,18 @@ source was never committed. Fetched again 2026-11-12 and vendored here:
 A third source, `downfallx/dnd-5e-srd-markdown` (`monsters-A-Z.md`, `**_Name._**` idiom, `<hr>`
 separators), agrees with oldmanumby on 19 of 22 reaction texts to the first 80 characters; the
 differences are en-dashes and italics markers, not words.
+
+## SRD spells (the spell block order, 8 December 2026)
+
+- `srd-api-spells-2014.json`, `srd-api-spells-2024.json` — the 5e SRD API's answers
+  (`https://www.dnd5eapi.co/api/2014/spells`, `/api/2024/spells`, then each spell's own page), fetched 8 December 2026
+  with a generic client name. SRD 5.1 and SRD 5.2.1 by Wizards of the Coast LLC, CC BY 4.0. Kept per spell: name,
+  level, the API's `damage` block (2014 wraps it in a list, 2024 does not), `dc`, `attack_type`, `area_of_effect`, and,
+  for the spells no edition gives a damage block, the description (`desc`), so the hand corrections below can be
+  checked against the SRD's own text.
+- `scripts/build-srd-spells.mjs` reads these two files (never the network) and writes `src/data/srd-spells.json`.
+- **The API's damage blocks have gaps both ways.** 2024 has none for Magic Missile, Disintegrate, Finger of Death,
+  Chromatic Orb, Dragon's Breath and Sorcerous Burst; it gives Teleport and Geas one for a mishap. A spell deals damage
+  when either edition's block says so, or a hand correction in the build script does; each correction quotes the
+  sentence of the saved description that shows it, and the build refuses one whose sentence is not there. The page's
+  price table (`src/data/spell-damage.json`) overrules both.

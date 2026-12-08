@@ -171,12 +171,16 @@
         :initial="panel.initial" @apply="onPanelApply" @cancel="closePanel" />
       <SavePanel v-if="panel?.kind === 'save' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet" :section="sec.id"
         @apply="onPanelApply" @cancel="closePanel" />
+      <SpellPanel v-if="panel?.kind === 'spell' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet"
+        @apply="onPanelApply" @cancel="closePanel" />
       </div>
       <div class="sheet-editor__adds" :inert="held">
         <ParAddNewButton class="sheet-editor__add" :data-testid="`add-${sec.id}`" @click="rowsOf(st, sec).push(newRow(ed))">+ Add to {{ sec.id }}</ParAddNewButton>
         <ParAddNewButton v-if="isAttackSection(sec)" class="sheet-editor__add" :data-testid="`add-attack-${sec.id}`" @click="openAttack(sec)">+ Add attack</ParAddNewButton>
         <ParAddNewButton v-if="isAttackSection(sec)" class="sheet-editor__add" :data-testid="`add-save-${sec.id}`" @click="openSave(sec)">+ Add save</ParAddNewButton>
         <ParAddNewButton v-if="sec.id === 'Actions' && ma.state === 'none'" class="sheet-editor__add" data-testid="ma-add" @click="openMa(true)">+ Add multiattack</ParAddNewButton>
+        <!-- a spell block is added once (the owner, 3 December): the button shows only while the sheet has none -->
+        <ParAddNewButton v-if="sec.id === 'Actions' && !hasSpellBlock(live)" class="sheet-editor__add" data-testid="add-spell-Actions" @click="openSpell(sec)">+ Add spell block</ParAddNewButton>
         <ParCardButton v-if="sec.clearAll && rowsOf(st, sec).length" variant="muted" size="small" :data-testid="`clear-${sec.id}`"
           @click="setRows(st, sec, [])">Remove all {{ sec.id.toLowerCase() }}</ParCardButton>
       </div>
@@ -220,6 +224,8 @@ import MultiattackPanel from './MultiattackPanel.vue';
 import AttackPanel from './AttackPanel.vue';
 import SavePanel from './SavePanel.vue';
 import { applySave } from '../format-2024/save-edit.mjs';
+import SpellPanel from './SpellPanel.vue';
+import { applySpellBlock, hasSpellBlock, SPELL_ROW } from '../format-2024/spell-edit.mjs';
 import { attackStates, applyAttack, setAttackText, newAttackFields, applyMultiattackWithQuick, ATTACK_SECTIONS } from '../format-2024/attack-edit.mjs';
 
 const props = defineProps({
@@ -409,6 +415,10 @@ function openAttack(sec) {
     initial: { name: '', fields: newAttackFields(snap) }, text: '', startHand: false, back: `add-attack-${sec.id}`,
   };
 }
+// "+ Add spell block": the spell block form, for a new block only (the spell block order); afterwards it is edited directly
+function openSpell(sec) {
+  panel.value = { kind: 'spell', secId: sec.id, isNew: true, sheet: liveSheet(st.value), row: null, back: 'add-spell-Actions' };
+}
 // "+ Add save": the Save form, for a new save only (scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md); afterwards it is edited directly
 function openSave(sec) {
   panel.value = { kind: 'save', secId: sec.id, isNew: true, sheet: liveSheet(st.value), row: null, back: `add-save-${sec.id}` };
@@ -427,6 +437,10 @@ function onPanelApply(r) {
     if (r.mode === 'fields') applyMultiattackWithQuick(st.value.draft, r.fields, r.quick ?? [], { inline: r.inline });
     else setMultiattackText(st.value.draft, r.text);
   } else if (p.kind === 'save' && r.mode === 'fields') applySave(st.value.draft, p.secId, { name: r.name, fields: r.fields });
+  else if (p.kind === 'spell') {
+    if (r.mode === 'fields') applySpellBlock(st.value.draft, r.fields);
+    else setAttackText(st.value.draft, 'Actions', null, { name: SPELL_ROW, text: r.text });
+  }
   else if (r.mode === 'fields') applyAttack(st.value.draft, p.secId, p.row, { name: r.name, fields: r.fields });
   // an attack or a save written by hand: a row of text at the end of its section
   else setAttackText(st.value.draft, p.secId, p.row, { name: r.name, text: r.text });

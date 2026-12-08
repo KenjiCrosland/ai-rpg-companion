@@ -47,8 +47,10 @@ describe('the uses a Spellcasting row gives', () => {
     const u = spellUses(text, '2024', 6).uses;
     expect(u.filter((x) => x.name === 'Fireball' || x.name === 'Lightning Bolt').map((x) => x.uses)).toEqual([2, 2]);
     expect(u.filter((x) => x.uses === 1).map((x) => x.name)).toEqual(['Cone of Cold']);
-    // every name the table does not price comes back, never guessed; a priced spell is never among them
-    expect(spellUses(text, '2024', 6).unpriced).toEqual(['Mage Hand']);
+    // a priced spell is never listed as not counted; since 8 December an SRD spell that deals no damage is not either
+    // (Mage Hand; the spell block order, src/data/srd-spells.json), and a name the SRD does not have still is
+    expect(spellUses(text, '2024', 6).unpriced).toEqual([]);
+    expect(spellUses(`${text}\n3/Day Each: *Shadow Lash*`, '2024', 6).unpriced).toEqual(['Shadow Lash']);
   });
 });
 

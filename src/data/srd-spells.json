@@ -1,0 +1,2718 @@
+{
+ "_meta": {
+  "purpose": "Every SRD spell, for the spell block form and for the balance check to tell a spell that deals no damage from one it cannot price (the spell block order, 8 December 2026). Names and levels from the SRD only.",
+  "source": "SRD 5.1 and SRD 5.2.1 by Wizards of the Coast LLC (CC BY 4.0), read through the 5e SRD API (dnd5eapi.co, /api/2014/spells and /api/2024/spells) on 8 December 2026; the answers are kept in scripts/srd-source/ and this file is built from them by scripts/build-srd-spells.mjs.",
+  "damage": "true when the price table (spell-damage.json) prices it, or the API gives a damage block in either edition, or a hand correction quoting the SRD text does; false when the price table lists it as no damage, or nothing says it deals damage.",
+  "counts": {
+   "2014": 319,
+   "2024": 339,
+   "total": 341
+  }
+ },
+ "spells": [
+  {
+   "name": "Acid Arrow",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Acid Splash",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Aid",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Alarm",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Alter Self",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Animal Friendship",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Animal Messenger",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Animal Shapes",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Animate Dead",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Animate Objects",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Antilife Shell",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Antimagic Field",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Antipathy/Sympathy",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Arcane Eye",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Arcane Hand",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Arcane Lock",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Arcane Sword",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": true
+  },
+  {
+   "name": "Arcanist's Magic Aura",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Astral Projection",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "Augury",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Aura of Life",
+   "levels": {
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Awaken",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Bane",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Banishment",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Barkskin",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Beacon of Hope",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Befuddlement",
+   "levels": {
+    "2024": 8
+   },
+   "damage": true
+  },
+  {
+   "name": "Bestow Curse",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Black Tentacles",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": true
+  },
+  {
+   "name": "Blade Barrier",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Bless",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Blight",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": true
+  },
+  {
+   "name": "Blindness/Deafness",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Blink",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Blur",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Branding Smite",
+   "levels": {
+    "2014": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Burning Hands",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Call Lightning",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": true
+  },
+  {
+   "name": "Calm Emotions",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Chain Lightning",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Charm Monster",
+   "levels": {
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Charm Person",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Chill Touch",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Chromatic Orb",
+   "levels": {
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Circle of Death",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Clairvoyance",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Clone",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Cloudkill",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Color Spray",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Command",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Commune",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Commune with Nature",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Comprehend Languages",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Compulsion",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Cone of Cold",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Confusion",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Conjure Animals",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": true
+  },
+  {
+   "name": "Conjure Celestial",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": true
+  },
+  {
+   "name": "Conjure Elemental",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Conjure Fey",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Conjure Minor Elementals",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Conjure Woodland Beings",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": true
+  },
+  {
+   "name": "Contact Other Plane",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Contagion",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Contingency",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Continual Flame",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Control Water",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Control Weather",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Counterspell",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Create Food and Water",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Create or Destroy Water",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Create Undead",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Creation",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Cure Wounds",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Dancing Lights",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Darkness",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Darkvision",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Daylight",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Death Ward",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Delayed Blast Fireball",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": true
+  },
+  {
+   "name": "Demiplane",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Detect Evil and Good",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Detect Magic",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Detect Poison and Disease",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Detect Thoughts",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Dimension Door",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Disguise Self",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Disintegrate",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Dispel Evil and Good",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Dispel Magic",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Dissonant Whispers",
+   "levels": {
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Divination",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Divine Favor",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Divine Smite",
+   "levels": {
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Divine Word",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Dominate Beast",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Dominate Monster",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Dominate Person",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Dragon's Breath",
+   "levels": {
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Dream",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Druidcraft",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Earthquake",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": true
+  },
+  {
+   "name": "Eldritch Blast",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Elementalism",
+   "levels": {
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Enhance Ability",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Enlarge/Reduce",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Ensnaring Strike",
+   "levels": {
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Entangle",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Enthrall",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Etherealness",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Expeditious Retreat",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Eyebite",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Fabricate",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Faerie Fire",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Faithful Hound",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": true
+  },
+  {
+   "name": "False Life",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Fear",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Feather Fall",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Feeblemind",
+   "levels": {
+    "2014": 8
+   },
+   "damage": true
+  },
+  {
+   "name": "Find Familiar",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Find Steed",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Find the Path",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Find Traps",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Finger of Death",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": true
+  },
+  {
+   "name": "Fire Bolt",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Fire Shield",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Fire Storm",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": true
+  },
+  {
+   "name": "Fireball",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": true
+  },
+  {
+   "name": "Flame Blade",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Flame Strike",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Flaming Sphere",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Flesh to Stone",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Floating Disk",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Fly",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Fog Cloud",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Forbiddance",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Forcecage",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Foresight",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "Freedom of Movement",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Freezing Sphere",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Gaseous Form",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Gate",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "Geas",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Gentle Repose",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Giant Insect",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": true
+  },
+  {
+   "name": "Glibness",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Globe of Invulnerability",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Glyph of Warding",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": true
+  },
+  {
+   "name": "Goodberry",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Grease",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Greater Invisibility",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Greater Restoration",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Guardian of Faith",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Guards and Wards",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Guidance",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Guiding Bolt",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Gust of Wind",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Hallow",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Hallucinatory Terrain",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Harm",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Haste",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Heal",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Healing Word",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Heat Metal",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Hellish Rebuke",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Heroes' Feast",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Heroism",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Hex",
+   "levels": {
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Hideous Laughter",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Hold Monster",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Hold Person",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Holy Aura",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Hunter's Mark",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Hypnotic Pattern",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Ice Knife",
+   "levels": {
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Ice Storm",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": true
+  },
+  {
+   "name": "Identify",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Illusory Script",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Imprisonment",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "Incendiary Cloud",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": true
+  },
+  {
+   "name": "Inflict Wounds",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Insect Plague",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Instant Summons",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Invisibility",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Irresistible Dance",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Jump",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Knock",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Legend Lore",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Lesser Restoration",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Levitate",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Light",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Lightning Bolt",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": true
+  },
+  {
+   "name": "Locate Animals or Plants",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Locate Creature",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Locate Object",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Longstrider",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Mage Armor",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Mage Hand",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Magic Circle",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Magic Jar",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Magic Missile",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Magic Mouth",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Magic Weapon",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Magnificent Mansion",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Major Image",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Mass Cure Wounds",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Mass Heal",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "Mass Healing Word",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Mass Suggestion",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Maze",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Meld into Stone",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": true
+  },
+  {
+   "name": "Mending",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Message",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Meteor Swarm",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": true
+  },
+  {
+   "name": "Mind Blank",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Mind Spike",
+   "levels": {
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Minor Illusion",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Mirage Arcane",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Mirror Image",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Mislead",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Misty Step",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Modify Memory",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Moonbeam",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Move Earth",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Nondetection",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Pass without Trace",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Passwall",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Phantasmal Force",
+   "levels": {
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Phantasmal Killer",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": true
+  },
+  {
+   "name": "Phantom Steed",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Planar Ally",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Planar Binding",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Plane Shift",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Plant Growth",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Poison Spray",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Polymorph",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Power Word Heal",
+   "levels": {
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "Power Word Kill",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "Power Word Stun",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": false
+  },
+  {
+   "name": "Prayer of Healing",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Prestidigitation",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Prismatic Spray",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": true
+  },
+  {
+   "name": "Prismatic Wall",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": true
+  },
+  {
+   "name": "Private Sanctum",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Produce Flame",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Programmed Illusion",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Project Image",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Protection from Energy",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Protection from Evil and Good",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Protection from Poison",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Purify Food and Drink",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Raise Dead",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Ray of Enfeeblement",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Ray of Frost",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Ray of Sickness",
+   "levels": {
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Regenerate",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Reincarnate",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Remove Curse",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Resilient Sphere",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Resistance",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Resurrection",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Reverse Gravity",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Revivify",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Rope Trick",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Sacred Flame",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Sanctuary",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Scorching Ray",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Scrying",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Searing Smite",
+   "levels": {
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Secret Chest",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "See Invisibility",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Seeming",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Sending",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Sequester",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Shapechange",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "Shatter",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Shield",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Shield of Faith",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Shillelagh",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Shining Smite",
+   "levels": {
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Shocking Grasp",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Silence",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Silent Image",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Simulacrum",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Sleep",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Sleet Storm",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Slow",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Sorcerous Burst",
+   "levels": {
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Spare the Dying",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Speak with Animals",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Speak with Dead",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Speak with Plants",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Spider Climb",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Spike Growth",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": true
+  },
+  {
+   "name": "Spirit Guardians",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": true
+  },
+  {
+   "name": "Spiritual Weapon",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Starry Wisp",
+   "levels": {
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Stinking Cloud",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Stone Shape",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Stoneskin",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": false
+  },
+  {
+   "name": "Storm of Vengeance",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": true
+  },
+  {
+   "name": "Suggestion",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Summon Dragon",
+   "levels": {
+    "2024": 5
+   },
+   "damage": true
+  },
+  {
+   "name": "Sunbeam",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Sunburst",
+   "levels": {
+    "2014": 8,
+    "2024": 8
+   },
+   "damage": true
+  },
+  {
+   "name": "Symbol",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": true
+  },
+  {
+   "name": "Telekinesis",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Telepathic Bond",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Teleport",
+   "levels": {
+    "2014": 7,
+    "2024": 7
+   },
+   "damage": false
+  },
+  {
+   "name": "Teleportation Circle",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Thaumaturgy",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Thunderwave",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": true
+  },
+  {
+   "name": "Time Stop",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "Tiny Hut",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Tongues",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Transport via Plants",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Tree Stride",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "True Polymorph",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "True Resurrection",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": false
+  },
+  {
+   "name": "True Seeing",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "True Strike",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": false
+  },
+  {
+   "name": "Tsunami",
+   "levels": {
+    "2024": 8
+   },
+   "damage": true
+  },
+  {
+   "name": "Unseen Servant",
+   "levels": {
+    "2014": 1,
+    "2024": 1
+   },
+   "damage": false
+  },
+  {
+   "name": "Vampiric Touch",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": true
+  },
+  {
+   "name": "Vicious Mockery",
+   "levels": {
+    "2014": 0,
+    "2024": 0
+   },
+   "damage": true
+  },
+  {
+   "name": "Vitriolic Sphere",
+   "levels": {
+    "2024": 4
+   },
+   "damage": true
+  },
+  {
+   "name": "Wall of Fire",
+   "levels": {
+    "2014": 4,
+    "2024": 4
+   },
+   "damage": true
+  },
+  {
+   "name": "Wall of Force",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Wall of Ice",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Wall of Stone",
+   "levels": {
+    "2014": 5,
+    "2024": 5
+   },
+   "damage": false
+  },
+  {
+   "name": "Wall of Thorns",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": true
+  },
+  {
+   "name": "Warding Bond",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Water Breathing",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Water Walk",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": false
+  },
+  {
+   "name": "Web",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  },
+  {
+   "name": "Weird",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": true
+  },
+  {
+   "name": "Wind Walk",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Wind Wall",
+   "levels": {
+    "2014": 3,
+    "2024": 3
+   },
+   "damage": true
+  },
+  {
+   "name": "Wish",
+   "levels": {
+    "2014": 9,
+    "2024": 9
+   },
+   "damage": true
+  },
+  {
+   "name": "Word of Recall",
+   "levels": {
+    "2014": 6,
+    "2024": 6
+   },
+   "damage": false
+  },
+  {
+   "name": "Zone of Truth",
+   "levels": {
+    "2014": 2,
+    "2024": 2
+   },
+   "damage": false
+  }
+ ]
+}

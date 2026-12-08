@@ -53,6 +53,11 @@ export function numbersOf(fields, ctx) {
     const damage = (fields.damage ?? []).map((d) => damageLine(d, 0));
     return { dc, damage, avg: damage.reduce((a, d) => a + d.avg, 0), area: fields.who?.type === 'area' || fields.who?.type === 'within' };
   }
+  // a spell block (the spell block order): its spell save DC and bonus to hit, from the casting ability
+  if (fields.kind === 'spellcasting') {
+    const mod = abilityMod(fields.ability, ctx);
+    return { dc: 8 + ctx.pb + mod, atk: ctx.pb + mod };
+  }
   return {};
 }
 

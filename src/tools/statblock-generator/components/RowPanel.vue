@@ -43,7 +43,7 @@
 
 <script setup>
 /**
- * THE SHELL EVERY ROW FORM OPENS IN (the Multiattack, the Attack form, the Save form). It holds no rules: the
+ * THE SHELL EVERY ROW FORM OPENS IN (the Multiattack, the Attack form, the Save form, the spell block form). It holds no rules: the
  * panel around a form (`MultiattackPanel`, `AttackPanel`) passes the sentence, why it cannot be written yet, the
  * balance line, and answers Done, Cancel and Remove. Test ids take `prefix` ("ma", "attack") so a form's tests keep
  * their names.
@@ -73,7 +73,8 @@ defineEmits(['update:side', 'update:handText', 'done', 'cancel', 'remove']);
 const SIDES = [{ value: 'form', label: 'Form' }, { value: 'hand', label: 'Write it by hand' }];
 
 // the sentence's markdown (print's italics), escaped first: rows are model or GM text, never trusted markup
-const md = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+// a spell block's lines ("- **At Will:** …") show one to a line, without the list mark
+const md = (t) => String(t ?? '').replace(/^- /gm, '').replace(/\n\n+/g, '\n').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 
 const root = ref(null);
@@ -91,7 +92,7 @@ defineExpose({ focus: focusFirst, root });
 .row-panel { margin: 0.6rem 0; border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); background: var(--par-color-surface); box-shadow: 0 1px 3px rgba(90, 60, 30, 0.08); outline: none; }
 .row-panel:focus-visible { outline: 2px solid var(--par-color-action-primary); outline-offset: 2px; }
 .row-panel__head { padding: 1.2rem 1.4rem; border-bottom: 1px solid var(--par-color-border-strong); border-radius: var(--par-radius-md) var(--par-radius-md) 0 0; background: var(--par-color-callout-bg); }
-.row-panel__sentence { margin: 0; font-family: var(--par-font-serif); font-size: 16px; line-height: 1.55; color: var(--par-color-text); }
+.row-panel__sentence { margin: 0; font-family: var(--par-font-serif); font-size: 16px; line-height: 1.55; color: var(--par-color-text); white-space: pre-line; }
 .row-panel__sentence strong { font-weight: 600; font-style: italic; }
 .row-panel__sentence--empty { font-style: italic; color: var(--par-color-text-secondary); }
 .row-panel__body { display: flex; flex-direction: column; gap: 1.4rem; padding: 1.4rem; }

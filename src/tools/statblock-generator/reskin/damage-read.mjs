@@ -79,6 +79,25 @@ export function attackRowsOf(m) {
 // MUST_BE_BOUNDED / CONDITION_BOUNDED now live in format-2024/lint.mjs so the
 // conversion gate can refuse a dropped duration with the same test this reports.
 
+/**
+ * A LIMITED MENU'S OPTIONS: the 2014 two-row breath, "Breath Weapons (Recharge 5–6). The dragon uses one of the
+ * following", with the damage in the rows beneath. The options of the row at `i` (up to three rows below it with a save
+ * and dice), or none when the row is not such a menu. One finder for `novasOf`, which prices the menu by its strongest
+ * option, and for `unlimitedSavesOf`, which must not count an option as usable every round (the spell block order,
+ * section 7: the Adult Red Dragon rewritten as a menu read 172 where it reads 130 as printed).
+ */
+function menuOptionsAt(all, i) {
+  const e = all[i]?.e;
+  if (!/one of the following/i.test(e?.text ?? '') || /\d+ \(\d+d\d+/.test(e?.text ?? '')) return [];
+  return all.slice(i + 1, i + 4).map((x) => x.e).filter((x) => /saving throw/i.test(x.text ?? '') && /\d+ \(\d+d\d+/.test(x.text ?? ''));
+}
+/** every option of a menu whose row is limited (a Recharge, a per-day count, or a once-a-fight trigger) */
+function limitedMenuOptions(m) {
+  const all = allRows(m); const out = new Set();
+  all.forEach(({ e }, i) => { if (gateOf(e) || TEXT_GATE.test(e.text ?? '')) for (const o of menuOptionsAt(all, i)) out.add(o); });
+  return out;
+}
+
 export function novasOf(m) {
   const all = allRows(m);
   const ctx = numbersContext(m);
@@ -94,7 +113,7 @@ export function novasOf(m) {
       return n.avg ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day', avg: n.avg, area: n.area } : null;
     }
     // the 2014 two-row breath: "Breath Weapons (Recharge 5–6). The dragon uses one of the following" and the damage sits in the rows beneath
-    const subs = /one of the following/i.test(e.text ?? '') && !/\d+ \(\d+d\d+/.test(e.text ?? '') ? all.slice(i + 1, i + 4).map((x) => x.e).filter((x) => /saving throw/i.test(x.text ?? '') && /\d+ \(\d+d\d+/.test(x.text ?? '')) : [];
+    const subs = menuOptionsAt(all, i);
     const src = subs.length ? subs.sort((a, b) => avgOf(b.text) - avgOf(a.text))[0] : e;
     const t = textSaveOf(src);
     return t ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day' /* a once-per-fight trigger prices as a daily */, ...t } : null;
@@ -135,9 +154,10 @@ export function unlimitedSavesOf(m, edition = null) {
   let mf = null;
   try { mf = multi ? (multi.e.fields?.kind === 'multiattack' ? multi.e.fields : readRow(multi.e, 'Actions', ctx)?.fields ?? null) : null; } catch { mf = null; }
   const inlines = [ctx.inline, inlineForPage(copy)];
+  const options = limitedMenuOptions(m); // an option of a limited menu is limited too
   for (const { sec, e } of dup) {
     if (sec !== 'Actions' && sec !== 'Bonus Actions') continue;
-    if (e === multi?.e || gateOf(e) || TEXT_GATE.test(e.text ?? '')) continue;
+    if (e === multi?.e || gateOf(e) || TEXT_GATE.test(e.text ?? '') || options.has(back.get(e)?.e)) continue;
     let f = null;
     if (e.fields) f = e.fields.kind === 'save' ? e.fields : null;
     else { try { const r = readRow(e, sec, ctx); f = r?.fields?.kind === 'save' ? r.fields : null; } catch { f = null; } }
