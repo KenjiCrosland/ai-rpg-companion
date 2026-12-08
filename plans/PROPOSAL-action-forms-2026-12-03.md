@@ -220,7 +220,8 @@ Each stage is one order, shippable on its own.
    `scripts/smoke-evidence/HANDOFF-quick-attack-report-2026-12-06.md`.
 3. **Save.** A form for a NEW save row only (the 6 December ruling in section 8); existing rows are edited directly. Built
    6 December (`f86c6573`), order retired; report `scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md`.
-4. **Spell block,** with the SRD spell list written as a data file.
+4. **Spell block,** with the SRD spell list written as a data file. Ordered 7 December: `plans/HANDOFF-spell-block-2026-12-07.md` (a form for a NEW
+   Spellcasting row only; the breath-menu fix folded in).
 5. **Freehand's declared damage,** and "read from the text" for old saved sheets.
 6. **The generator fills the same fields** when it builds a row from a template, so a generated sheet needs no
    reading at all. This belongs with the generator order.
