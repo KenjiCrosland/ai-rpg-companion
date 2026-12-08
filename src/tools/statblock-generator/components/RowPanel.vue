@@ -5,7 +5,7 @@
   <div ref="root" class="row-panel parchment" role="group" :aria-label="`Edit ${name || 'row'}`" tabindex="-1"
     :data-testid="`${prefix}-panel`" @keydown.esc.stop.prevent="$emit('cancel')">
     <div class="row-panel__head" :data-testid="`${prefix}-preview`">
-      <p v-if="sentence" class="row-panel__sentence"><strong>{{ name }}.</strong> <span v-html="md(sentence)"></span></p>
+      <p v-if="sentence" class="row-panel__sentence"><strong>{{ name }}.</strong> <span v-html="md(sentence)"></span><template v-if="pending"><br><span class="row-panel__sentence--empty">{{ pending }}</span></template></p>
       <p v-else class="row-panel__sentence row-panel__sentence--empty">{{ why }}</p>
     </div>
     <div class="row-panel__body">
@@ -60,6 +60,8 @@ defineProps({
   sentence: { type: String, default: '' },
   /** why it cannot be written yet, in the sentence's place */
   why: { type: String, default: '' },
+  /** a muted line after the sentence, while the row is not finished (the spell block's "Add a spell below.") */
+  pending: { type: String, default: '' },
   side: { type: String, default: 'form' },
   handText: { type: String, default: '' },
   /** the damage per round before and after, as the page's balance check reads them */

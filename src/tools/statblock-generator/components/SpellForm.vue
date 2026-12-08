@@ -10,60 +10,64 @@
       <p class="sp-form__note sp-form__worked" data-testid="spell-dc-worked"><b>Spell save DC {{ nums.dc }}, {{ signed(nums.atk) }} to hit</b>, worked out: 8 + {{ nums.pb }} + {{ nums.mod }}</p>
     </div>
 
-    <div v-for="(g, gi) in st.groups" :key="gi" class="sp-form__group" role="group" :aria-label="`${usesLabel(g.uses)} spells`" :data-testid="`spell-group-${gi}`">
-      <div class="sp-form__group-head">
-        <label class="sp-form__sr" :for="`sp-uses-${gi}`">How often</label>
-        <select :id="`sp-uses-${gi}`" class="sp-form__select sp-form__when" :value="g.uses" :data-testid="`spell-group-uses-${gi}`"
-          @change="g.uses = Number($event.target.value)">
-          <option v-for="u in usesFor(gi)" :key="u" :value="u">{{ usesLabel(u) }}</option>
-        </select>
-        <button v-if="!g.spells.length && st.groups.length > 1" type="button" class="sp-form__link" :data-testid="`spell-group-remove-${gi}`"
-          @click="st.groups.splice(gi, 1)">Remove this group</button>
-      </div>
-      <div class="sp-form__group-body">
-      <div class="sp-form__chips">
-        <span v-for="(name, si) in g.spells" :key="name" class="sp-form__chip" :class="{ 'sp-form__chip--out': !noteOf(name).counted }"
-          :data-testid="`spell-chip-${gi}-${si}`" :data-note="noteOf(name).text">
-          <span>{{ name }}</span> <small>{{ noteOf(name).text }}</small>
-          <button type="button" class="sp-form__x" :aria-label="`Remove ${name}`" :data-testid="`spell-chip-remove-${gi}-${si}`" @click="removeSpell(gi, si)">
-            <svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8" /></svg>
-          </button>
-        </span>
-      </div>
-      <!-- ADD A SPELL: a combobox over the edition's SRD spells, each with its note; Enter on text with no match uses it as typed -->
-      <div class="sp-form__add">
-        <label class="sp-form__label" :for="`sp-add-${gi}`">Add a spell</label>
-        <input :id="`sp-add-${gi}`" class="sp-form__input" type="text" autocomplete="off" role="combobox" aria-autocomplete="list"
-          :aria-expanded="open === gi && options(gi).length > 0" :aria-controls="`sp-list-${gi}`"
-          :aria-activedescendant="open === gi && active >= 0 ? `sp-opt-${gi}-${active}` : undefined"
-          :value="typed[gi] ?? ''" :data-testid="`spell-add-${gi}`" placeholder="Type a few letters"
-          @input="onType(gi, $event.target.value)" @keydown="onKey(gi, $event)" @focus="open = gi" @blur="onBlur(gi)" />
-        <div v-if="open === gi && options(gi).length" :id="`sp-list-${gi}`" class="sp-form__list" role="listbox" :aria-label="`Spells for ${usesLabel(g.uses)}`">
-          <div v-for="(o, k) in options(gi)" :id="`sp-opt-${gi}-${k}`" :key="o.key" class="sp-form__opt" role="option"
-            :aria-selected="active === k" :aria-disabled="o.here || undefined" :class="{ 'sp-form__opt--active': active === k, 'sp-form__opt--here': o.here }"
-            :data-testid="o.typed ? `spell-option-typed-${gi}` : `spell-option-${gi}-${k}`" @mousedown.prevent="choose(gi, o)">
-            <span>{{ o.label }}</span><small>{{ o.note }}</small>
+    <!-- BOARD 10 (A): one box to add a spell, with how often beside it as four buttons; the choice stays after a spell is added -->
+    <div class="sp-form__adder">
+      <div class="sp-form__adder-row">
+        <div class="sp-form__add">
+          <label class="sp-form__label" for="sp-add">Add a spell</label>
+          <input id="sp-add" ref="addBox" class="sp-form__input" type="text" autocomplete="off" role="combobox" aria-autocomplete="list"
+            :aria-expanded="open && list.length > 0" aria-controls="sp-list" :aria-activedescendant="open && active >= 0 ? `sp-opt-${active}` : undefined"
+            :value="typed" data-testid="spell-add" placeholder="Type a few letters, then pick one"
+            @input="onType($event.target.value)" @keydown="onKey" @focus="open = true" @blur="open = false; active = -1" />
+        </div>
+        <fieldset class="sp-form__how">
+          <legend class="sp-form__label">How often it can cast it</legend>
+          <div class="sp-form__seg">
+            <label v-for="u in HOW_OFTEN" :key="u" class="sp-form__segopt" :class="{ 'sp-form__segopt--on': st.how === u }">
+              <input type="radio" name="sp-how" :value="u" :checked="st.how === u" :data-testid="`spell-how-${u}`" @change="st.how = u" />{{ howLabel(u) }}
+            </label>
           </div>
+        </fieldset>
+      </div>
+      <div v-if="open && list.length" id="sp-list" class="sp-form__list" role="listbox" aria-label="Spells">
+        <div v-for="(o, k) in list" :id="`sp-opt-${k}`" :key="o.key" class="sp-form__opt" role="option"
+          :aria-selected="active === k" :aria-disabled="o.here || undefined"
+          :class="{ 'sp-form__opt--active': active === k, 'sp-form__opt--here': o.here, 'sp-form__opt--typed': o.typed }"
+          :data-testid="o.typed ? 'spell-option-typed' : `spell-option-${k}`" @mousedown.prevent="choose(o)">
+          <span>{{ o.label }}</span><small>{{ o.note }}</small>
         </div>
       </div>
-      </div>
+      <p class="sp-form__note">Pick how often first, then add the spell. "2/Day" means each spell in that group can be cast twice a day. A spell that isn't in the SRD can be typed in; the balance check won't count it.</p>
     </div>
 
-    <div v-if="unusedUses.length">
-      <ParAddNewButton class="sp-form__add-group" data-testid="spell-group-add" @click="addGroup">+ Add a group ({{ unusedUses.map(usesLabel).join(', ') }})</ParAddNewButton>
+    <!-- the spells, under how often: a group shows while it has a spell -->
+    <p v-if="!shown.length" class="sp-form__note sp-form__empty" data-testid="spell-empty">No spells yet.</p>
+    <div v-else class="sp-form__groups">
+      <div v-for="g in shown" :key="g.uses" class="sp-form__grp" role="group" :aria-label="`${usesLabel(g.uses)} spells`" :data-testid="`spell-group-${g.uses}`">
+        <span class="sp-form__when">{{ usesLabel(g.uses) }}</span>
+        <div class="sp-form__chips">
+          <span v-for="(name, i) in g.spells" :key="name" class="sp-form__chip" :class="{ 'sp-form__chip--out': !noteOf(name).counted }"
+            :data-testid="`spell-chip-${g.uses}-${i}`" :data-note="noteOf(name).text">
+            <span>{{ name }}</span> <small>{{ noteOf(name).text }}</small>
+            <button type="button" class="sp-form__x" :aria-label="`Remove ${name}`" :data-testid="`spell-chip-remove-${g.uses}-${i}`" @click="removeSpell(g.uses, name)">
+              <svg aria-hidden="true" width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+            </button>
+          </span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
 /**
- * THE SPELL BLOCK FORM (board 5; the spell block order, scripts/smoke-evidence/HANDOFF-spell-block-report-2026-12-07.md).
- * Its fields only: the panel around it (`SpellPanel`) holds the sentence, the balance lines and the buttons. For a NEW
- * block only. Each spell's note is the check's own read (`spellNote`); matches come from the edition's SRD list.
+ * THE SPELL BLOCK FORM (board 10, option A; plans/HANDOFF-spell-block-layout-2026-12-08.md). Its fields only: the
+ * panel around it (`SpellPanel`) holds the sentence, the balance lines and the buttons. For a NEW block only. One box
+ * adds a spell to the group "how often" names; a group shows while it has a spell. Each spell's note is the check's own
+ * read (`spellNote`); the list offers the edition's SRD spells.
  */
 import { reactive, ref, computed } from 'vue';
-import { ParAddNewButton } from '@/parchment';
-import { SPELL_USES, usesLabel, spellNumbers, spellNote, spellMatches, spellName, fieldsOfSpellState, spellProblem } from '../format-2024/spell-edit.mjs';
+import { SPELL_USES, HOW_OFTEN, usesLabel, howLabel, spellNumbers, spellNote, spellMatches, spellName, fieldsOfSpellState, spellProblem } from '../format-2024/spell-edit.mjs';
 import { ABILITY_NAMES, SPELL_ABILITIES } from '../format-2024/row-fields.mjs';
 
 const props = defineProps({
@@ -74,55 +78,58 @@ const props = defineProps({
 });
 
 const signed = (n) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`);
-const st = reactive(JSON.parse(JSON.stringify(props.initial)));
+const st = reactive({ how: 0, ...JSON.parse(JSON.stringify(props.initial)) });
+st.groups = st.groups.filter((g) => g.spells.length); // a group exists only while it has a spell
 const nums = computed(() => spellNumbers(props.sheet, st.ability));
 const allSpells = computed(() => st.groups.flatMap((g) => g.spells));
 const noteOf = (name) => spellNote(props.sheet, name);
-
-// a group's frequency: its own and any no other group has
-const usesFor = (gi) => SPELL_USES.filter((u) => u === st.groups[gi].uses || !st.groups.some((g) => g.uses === u));
-const unusedUses = computed(() => SPELL_USES.filter((u) => !st.groups.some((g) => g.uses === u)));
-function addGroup() { st.groups.push({ uses: unusedUses.value[0], spells: [] }); }
+// the groups in the order they print
+const shown = computed(() => SPELL_USES.map((u) => st.groups.find((g) => g.uses === u)).filter(Boolean));
 
 // the picker
-const typed = reactive({});
-const open = ref(-1);
+const addBox = ref(null);
+const typed = ref('');
+const open = ref(false);
 const active = ref(-1);
-function options(gi) {
-  const t = String(typed[gi] ?? '').trim();
+const list = computed(() => {
+  const t = typed.value.trim();
   if (!t) return [];
-  const found = spellMatches(props.sheet, t, allSpells.value).map((m) => ({ key: m.name, label: m.name, name: m.name, note: `level ${m.level} · ${m.note}${m.here ? ' · already here' : ''}`, here: m.here }));
+  const found = spellMatches(props.sheet, t, allSpells.value).map((m) => ({ key: m.name, label: m.name, name: m.name, note: `level ${m.level} · ${m.note}${m.here ? ' · already added' : ''}`, here: m.here }));
   const exact = found.some((m) => m.name.toLowerCase() === t.toLowerCase());
   const taken = allSpells.value.some((n) => n.toLowerCase() === t.toLowerCase());
-  if (!exact && !taken) found.push({ key: '__typed__', label: `Use "${t}" as I typed it`, name: t, note: 'the balance check will not count it', typed: true });
+  if (!exact && !taken) found.push({ key: '__typed__', label: `Use "${t}" as I typed it`, name: t, note: "not an SRD spell; the balance check won't count it", typed: true });
   return found;
-}
-function onType(gi, v) { typed[gi] = v; open.value = gi; active.value = -1; }
-function add(gi, name) {
+});
+function onType(v) { typed.value = v; open.value = true; active.value = -1; }
+/** a spell goes in the group "how often" names; that group appears with its first spell */
+function add(name) {
   const n = spellName(props.sheet, name);
-  if (!n || allSpells.value.some((x) => x.toLowerCase() === n.toLowerCase())) return false;
-  st.groups[gi].spells.push(n);
-  typed[gi] = ''; active.value = -1;
-  return true;
+  if (!n || allSpells.value.some((x) => x.toLowerCase() === n.toLowerCase())) return;
+  let g = st.groups.find((x) => x.uses === st.how);
+  if (!g) { g = { uses: st.how, spells: [] }; st.groups.push(g); }
+  g.spells.push(n);
+  typed.value = ''; active.value = -1;
 }
-function choose(gi, o) { if (!o.here) add(gi, o.name); }
-function onKey(gi, e) {
-  const list = options(gi);
-  if (e.key === 'ArrowDown' && list.length) { e.preventDefault(); open.value = gi; active.value = (active.value + 1) % list.length; }
-  else if (e.key === 'ArrowUp' && list.length) { e.preventDefault(); active.value = active.value <= 0 ? list.length - 1 : active.value - 1; }
+function choose(o) { if (!o.here) add(o.name); }
+function onKey(e) {
+  const l = list.value;
+  if (e.key === 'ArrowDown' && l.length) { e.preventDefault(); open.value = true; active.value = (active.value + 1) % l.length; }
+  else if (e.key === 'ArrowUp' && l.length) { e.preventDefault(); active.value = active.value <= 0 ? l.length - 1 : active.value - 1; }
   else if (e.key === 'Enter') {
     e.preventDefault();
-    if (active.value >= 0 && list[active.value]) choose(gi, list[active.value]);
-    else if (String(typed[gi] ?? '').trim()) add(gi, typed[gi]);
-  } else if (e.key === 'Escape' && String(typed[gi] ?? '').trim()) {
+    if (active.value >= 0 && l[active.value]) choose(l[active.value]);
+    else if (typed.value.trim()) add(typed.value);
+  } else if (e.key === 'Escape' && typed.value.trim()) {
     // Escape with text clears the box; Escape on an empty box is the panel's Cancel
-    e.stopPropagation(); e.preventDefault(); typed[gi] = ''; active.value = -1;
+    e.stopPropagation(); e.preventDefault(); typed.value = ''; active.value = -1;
   }
 }
-function onBlur(gi) { if (open.value === gi) open.value = -1; active.value = -1; }
-function removeSpell(gi, si) {
-  st.groups[gi].spells.splice(si, 1);
-  document.getElementById(`sp-add-${gi}`)?.focus();
+/** a chip's ✕: the spell goes, its group with its last spell, and focus goes back to the add box */
+function removeSpell(uses, name) {
+  const g = st.groups.find((x) => x.uses === uses);
+  if (g) g.spells = g.spells.filter((x) => x !== name);
+  st.groups = st.groups.filter((x) => x.spells.length);
+  addBox.value?.focus();
 }
 
 const fields = computed(() => fieldsOfSpellState(st));
@@ -133,46 +140,66 @@ defineExpose({ value, problem, state: st });
 </script>
 
 <style scoped>
-/* the editor's look (board 8), as the Attack and Save forms */
+/* the editor's look (board 8), laid out as board 10 (A) */
 .sp-form { display: flex; flex-direction: column; gap: 1.4rem; font-family: var(--par-font-serif); color: var(--par-color-text); }
 .sp-form__line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.4rem; }
 .sp-form__field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
-.sp-form__label { font-family: var(--par-font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--par-color-action-primary); }
-.sp-form__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sp-form__label { padding: 0; font-family: var(--par-font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--par-color-action-primary); }
 .sp-form__select, .sp-form__input {
   box-sizing: border-box; height: 36px; padding: 0 1rem; border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md);
   background: var(--par-color-callout-bg-light); font-family: var(--par-font-serif); font-size: 15px; color: var(--par-color-text); min-width: 0; max-width: 100%;
 }
-.sp-form__note { margin: 0; font-family: var(--par-font-sans); font-size: 12px; line-height: 1.4; color: var(--par-color-text-secondary); }
+.sp-form__input { width: 100%; }
+.sp-form__note { margin: 0; font-family: var(--par-font-sans); font-size: 12px; line-height: 1.45; color: var(--par-color-text-secondary); }
 .sp-form__note b { color: var(--par-color-text); }
 .sp-form__worked { padding-bottom: 0.9rem; }
-/* board 5: the frequency in a left column, its spells beside it; stacked on a phone */
-.sp-form__group { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0.8rem 1.6rem; align-items: start; padding-top: 1.2rem; border-top: 1px solid var(--par-color-border-strong); }
-.sp-form__group-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
-.sp-form__group-body { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
-@media (max-width: 560px) { .sp-form__group { grid-template-columns: minmax(0, 1fr); } }
-.sp-form__when { font-family: var(--par-font-sans); font-size: 13px; font-weight: 600; }
-.sp-form__chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.sp-form__chips:empty { display: none; }
-.sp-form__chip {
-  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 30px; padding: 0 0.4rem 0 0.9rem; max-width: 100%;
-  border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); background: var(--par-color-surface); font-size: 14px;
+.sp-form__empty { font-style: italic; }
+
+/* the add box: its own bordered box */
+.sp-form__adder { display: flex; flex-direction: column; gap: 1rem; padding: 1.2rem; border: 1px solid var(--par-color-border-strong); border-radius: var(--par-radius-md); background: var(--par-color-surface); }
+.sp-form__adder-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.4rem; }
+.sp-form__add { flex: 1 1 26rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.sp-form__how { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.sp-form__seg { display: inline-flex; height: 36px; box-sizing: border-box; border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); overflow: hidden; }
+.sp-form__segopt {
+  position: relative; display: inline-flex; align-items: center; padding: 0 1.3rem; white-space: nowrap; cursor: pointer;
+  font-family: var(--par-font-sans); font-size: 13px; font-weight: 500; color: var(--par-color-text);
+  background: var(--par-color-callout-bg-light); border-right: 1px solid var(--par-color-border-deep);
 }
-.sp-form__chip > span { white-space: nowrap; }
-.sp-form__chip small { font-family: var(--par-font-sans); font-size: 11px; color: var(--par-color-text-secondary); }
-.sp-form__chip--out small { font-style: italic; }
-.sp-form__x { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--par-radius-md); background: transparent; color: var(--par-color-text-secondary); cursor: pointer; }
-.sp-form__x:hover { background: var(--par-color-action-destructive-hover); color: var(--par-color-destructive); }
-.sp-form__add { display: flex; flex-direction: column; gap: 0.5rem; }
-.sp-form__list {
-  padding: 0.3rem 0;
-  border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); background: var(--par-color-surface);
-  box-shadow: 0 4px 12px rgba(90, 60, 30, 0.12);
-}
+.sp-form__segopt:last-child { border-right: 0; }
+.sp-form__segopt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.sp-form__segopt--on { background: var(--par-color-action-primary); color: var(--par-color-surface); font-weight: 600; }
+.sp-form__segopt:focus-within { outline: 2px solid var(--par-color-action-primary); outline-offset: -4px; }
+.sp-form__segopt--on:focus-within { outline-color: var(--par-color-surface); }
+.sp-form__list { padding: 0.3rem 0; border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); background: var(--par-color-surface); box-shadow: 0 4px 12px rgba(90, 60, 30, 0.12); }
 .sp-form__opt { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.2rem 1.2rem; padding: 0.5rem 1rem; cursor: pointer; font-size: 14px; }
 .sp-form__opt small { font-family: var(--par-font-sans); font-size: 11px; color: var(--par-color-text-secondary); }
 .sp-form__opt--active { background: var(--par-color-callout-bg); }
 .sp-form__opt--here { cursor: default; opacity: 0.6; }
-.sp-form__link { padding: 0; border: 0; background: none; font-family: var(--par-font-sans); font-size: 12px; color: var(--par-color-action-primary); text-decoration: underline; cursor: pointer; }
-.sp-form .sp-form__add-group { display: inline-flex; align-items: center; width: auto; height: 30px; padding: 0 1.2rem; font-size: 13px; }
+.sp-form__opt--typed { border-top: 1px solid var(--par-color-border-strong); color: var(--par-color-action-primary); }
+
+/* the spells, under how often */
+.sp-form__grp { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 0.6rem 1.4rem; align-items: start; padding: 1rem 0; border-top: 1px solid var(--par-color-border-strong); }
+.sp-form__groups > :first-child { border-top: 0; padding-top: 0; }
+.sp-form__when { font-size: 15px; font-weight: 700; line-height: 30px; }
+.sp-form__chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.sp-form__chip {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; min-height: 30px; padding: 0 0.4rem 0 0.9rem; max-width: 100%;
+  border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); background: var(--par-color-surface); font-size: 14px;
+}
+.sp-form__chip > span { white-space: nowrap; }
+.sp-form__chip small { font-family: var(--par-font-sans); font-size: 11px; color: var(--par-color-text-secondary); }
+.sp-form__chip--out { background: var(--par-color-callout-bg); }
+.sp-form__chip--out small { font-style: italic; }
+.sp-form__x { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--par-radius-md); background: transparent; color: var(--par-color-text-secondary); cursor: pointer; }
+.sp-form__x:hover { background: var(--par-color-action-destructive-hover); color: var(--par-color-destructive); }
+
+/* a phone: the add box above the four buttons, a group's name above its chips */
+@media (max-width: 560px) {
+  .sp-form__adder-row { flex-direction: column; align-items: stretch; }
+  .sp-form__add { flex: 0 0 auto; }
+  .sp-form__segopt { flex: 1 1 0; justify-content: center; padding: 0 0.6rem; }
+  .sp-form__seg { display: flex; }
+  .sp-form__grp { grid-template-columns: minmax(0, 1fr); }
+}
 </style>

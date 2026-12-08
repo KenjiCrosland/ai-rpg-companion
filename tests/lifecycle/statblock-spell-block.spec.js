@@ -7,7 +7,8 @@ import { seedStorage } from '../helpers/storage.js';
 
 /**
  * THE SPELL BLOCK FORM, END TO END (scripts/smoke-evidence/HANDOFF-spell-block-report-2026-12-07.md, the order's section
- * 8, tests 9 to 15). "+ Add spell block" opens a form in place for a NEW block; after Done the row is edited directly.
+ * 8, tests 9 to 15; laid out as board 10, option A, by plans/HANDOFF-spell-block-layout-2026-12-08.md, tests 3 to 6).
+ * "+ Add spell block" opens a form in place for a NEW block; after Done the row is edited directly.
  * On the Pit Fiend (2024) and Captain Iress Vane (2014). Storage, focus, numbers and what can be pressed; the one
  * sentence compared is the panel's own head against what it stored.
  */
@@ -34,23 +35,28 @@ const textOf = (r) => r?.text ?? r?.description;
 const asShown = (t) => String(t).replace(/^- /gm, '').replace(/\n\n+/g, '\n').replace(/\*/g, '').trim();
 const head = async (page) => (await page.getByTestId('spell-preview').locator('p').innerText()).replace(/^\s*Spellcasting\.\s*/, '').trim();
 
+/** choose how often, type a spell, Enter */
+async function add(page, how, name) {
+  await page.getByTestId(`spell-how-${how}`).check();
+  await page.getByTestId('spell-add').fill(name);
+  await page.getByTestId('spell-add').press('Enter');
+}
+
 test.describe('Statblock Generator — the spell block form', () => {
   for (const [ed, sheet] of [['2024', pitfiend], ['2014', iress]]) {
-    test(`9. ${ed}: two letters, arrow down, Enter; a second group; Done, save, reload: the row has its fields and the sentence the panel showed`, async ({ page }) => {
+    test(`9. ${ed}: two letters, arrow down, Enter; a 1/Day spell; Done, save, reload: the row has its fields and the sentence the panel showed`, async ({ page }) => {
       await open(page, [sheet], sheet.name);
       await page.getByTestId('add-spell-Actions').click();
       await expect(page.getByTestId('spell-panel')).toBeVisible();
       await expect(page.locator('[role="dialog"]')).toHaveCount(0); // in place, not a dialog
-      await page.getByTestId('spell-add-0').fill('ic');
-      await page.getByTestId('spell-add-0').press('ArrowDown');
-      await page.getByTestId('spell-add-0').press('Enter');
+      await expect(page.getByTestId('spell-empty')).toBeVisible();
+      await page.getByTestId('spell-add').fill('ic');
+      await page.getByTestId('spell-add').press('ArrowDown');
+      await page.getByTestId('spell-add').press('Enter');
       await expect(page.getByTestId('spell-chip-0-0')).toBeVisible();
-      await page.getByTestId('spell-group-add').click();
-      await page.getByTestId('spell-group-uses-1').selectOption('1');
-      await page.getByTestId('spell-add-1').fill('Cone of Cold');
-      await page.getByTestId('spell-add-1').press('Enter');
       const balance = page.getByTestId('spell-balance');
       const before = await balance.getAttribute('data-before');
+      await add(page, 1, 'Cone of Cold');
       await expect(balance).not.toHaveAttribute('data-after', before); // the panel's damage line moved
       const shown = await head(page);
       await page.getByTestId('spell-save').click();
@@ -66,16 +72,48 @@ test.describe('Statblock Generator — the spell block form', () => {
     });
   }
 
+  test('L3. one step to 1/Day: choose 1/Day, type a spell, Enter: the stored block has one group with uses 1', async ({ page }) => {
+    await open(page, [pitfiend], pitfiend.name);
+    await page.getByTestId('add-spell-Actions').click();
+    await add(page, 1, 'Fireball');
+    await page.getByTestId('spell-save').click();
+    await page.getByTestId('bar-save-edit').click();
+    await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
+    const r = actionsOf(await stored(page, pitfiend.name)).at(-1);
+    expect(r.fields.groups).toEqual([{ uses: 1, spells: ['Fireball'] }]);
+  });
+
+  test('L4. the choice stays: with 2/Day chosen, two spells one after the other are both 2/Day, and 2/Day is still chosen', async ({ page }) => {
+    await open(page, [pitfiend], pitfiend.name);
+    await page.getByTestId('add-spell-Actions').click();
+    await add(page, 2, 'Fireball');
+    await page.getByTestId('spell-add').fill('Web');
+    await page.getByTestId('spell-add').press('Enter');
+    await expect(page.getByTestId('spell-how-2')).toBeChecked();
+    await expect(page.getByTestId('spell-group-2').locator('[data-testid^="spell-chip-2-"]')).toHaveCount(2);
+    await expect(page.getByTestId('spell-group-0')).toHaveCount(0);
+  });
+
+  test('L5. a group shows only while it has a spell: removing its last chip removes it, and focus is in the add box', async ({ page }) => {
+    await open(page, [pitfiend], pitfiend.name);
+    await page.getByTestId('add-spell-Actions').click();
+    await add(page, 0, 'Light');
+    await add(page, 3, 'Fireball');
+    await expect(page.getByTestId('spell-group-3')).toBeVisible();
+    await page.getByTestId('spell-chip-remove-3-0').click();
+    await expect(page.getByTestId('spell-group-3')).toHaveCount(0);
+    await expect(page.getByTestId('spell-add')).toBeFocused();
+    await expect(page.getByTestId('spell-group-0')).toBeVisible();
+  });
+
   test('10. a spell the SRD does not have becomes a chip, and the panel names it as not counted', async ({ page }) => {
     await open(page, [pitfiend], pitfiend.name);
     await page.getByTestId('add-spell-Actions').click();
-    await page.getByTestId('spell-add-0').fill('Shadow Lash');
-    await page.getByTestId('spell-add-0').press('Enter');
+    await add(page, 0, 'Shadow Lash');
     await expect(page.getByTestId('spell-chip-0-0')).toBeVisible();
     await expect(page.getByTestId('spell-not-counted')).toHaveAttribute('data-names', 'Shadow Lash');
     // an SRD spell that deals no damage is not named beside it
-    await page.getByTestId('spell-add-0').fill('Hold Person');
-    await page.getByTestId('spell-add-0').press('Enter');
+    await add(page, 0, 'Hold Person');
     await expect(page.getByTestId('spell-not-counted')).toHaveAttribute('data-names', 'Shadow Lash');
   });
 
@@ -96,8 +134,7 @@ test.describe('Statblock Generator — the spell block form', () => {
     const count = actionsOf(pitfiend).length;
     for (const close of ['cancel', 'escape']) {
       await page.getByTestId('add-spell-Actions').click();
-      await page.getByTestId('spell-add-0').fill('Fireball');
-      await page.getByTestId('spell-add-0').press('Enter');
+      await add(page, 0, 'Fireball');
       if (close === 'cancel') await page.getByTestId('spell-cancel').click(); else await page.keyboard.press('Escape');
       await expect(page.getByTestId('spell-panel')).toHaveCount(0);
       await expect(page.locator('[data-row-name="Spellcasting"]')).toHaveCount(0);
@@ -113,8 +150,7 @@ test.describe('Statblock Generator — the spell block form', () => {
   test('13. after Done the row is edited directly: a text box, no Re-roll; typing in it stores a row without fields', async ({ page }) => {
     await open(page, [pitfiend], pitfiend.name);
     await page.getByTestId('add-spell-Actions').click();
-    await page.getByTestId('spell-add-0').fill('Fireball');
-    await page.getByTestId('spell-add-0').press('Enter');
+    await add(page, 0, 'Fireball');
     await page.getByTestId('spell-save').click();
     const r = page.locator('[data-row-name="Spellcasting"]');
     await expect(r.locator('[data-testid^="row-text-"]')).toBeVisible();
@@ -132,8 +168,7 @@ test.describe('Statblock Generator — the spell block form', () => {
   test('14. leaving the sheet with a half-built block asks first', async ({ page }) => {
     await open(page, [pitfiend, iress], pitfiend.name);
     await page.getByTestId('add-spell-Actions').click();
-    await page.getByTestId('spell-add-0').fill('Fireball');
-    await page.getByTestId('spell-add-0').press('Enter');
+    await add(page, 0, 'Fireball');
     await page.getByTestId('sidebar-check-close').click();
     await page.locator('.statblock-row__button', { hasText: iress.name }).click();
     await expect(page.getByTestId('confirm-alt')).toBeVisible();
@@ -141,24 +176,34 @@ test.describe('Statblock Generator — the spell block form', () => {
     await expect(page.getByTestId('spell-chip-0-0')).toBeVisible();
   });
 
-  test('15. at 400 wide the panel has no sideways scroll, every control is inside it and has a name', async ({ page }) => {
+  test('L6. the four buttons are one named radio group that arrow keys move; at 400 wide nothing scrolls sideways, the four sit on one line, and every control has a name', async ({ page }) => {
     await open(page, [pitfiend], pitfiend.name, { phone: true });
     await page.getByTestId('add-spell-Actions').click();
-    for (const n of ['Fireball', 'Shadow Lash', 'Hold Person']) { await page.getByTestId('spell-add-0').fill(n); await page.getByTestId('spell-add-0').press('Enter'); }
-    await page.getByTestId('spell-group-add').click();
-    await page.getByTestId('spell-add-1').fill('co'); // the list open
+    for (const [how, n] of [[0, 'Fireball'], [2, 'Shadow Lash'], [2, 'Hold Person']]) await add(page, how, n);
+    await page.getByTestId('spell-add').fill('co'); // the list open
+    // one radio group: the four share a name and sit in a fieldset with a legend
+    const group = await page.evaluate(() => {
+      const r = [...document.querySelectorAll('[data-testid^="spell-how-"]')];
+      return { n: r.length, names: [...new Set(r.map((x) => x.name))].length, legend: r[0].closest('fieldset')?.querySelector('legend')?.textContent.trim().length > 0 };
+    });
+    expect(group).toEqual({ n: 4, names: 1, legend: true });
+    await page.getByTestId('spell-how-2').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('spell-how-3')).toBeChecked();
     const panel = page.getByTestId('spell-panel');
     const out = await panel.evaluate((el) => {
       const box = el.getBoundingClientRect();
-      const controls = [...el.querySelectorAll('input, select, textarea, button')].filter((c) => c.getBoundingClientRect().width > 0);
+      const controls = [...el.querySelectorAll('input, select, textarea, button')].filter((c) => c.getBoundingClientRect().width > 0 || c.type === 'radio');
+      const tops = [...el.querySelectorAll('[data-testid^="spell-how-"]')].map((c) => Math.round(c.closest('label').getBoundingClientRect().top));
       return {
         scrolls: el.scrollWidth > el.clientWidth + 1,
         page: document.documentElement.scrollWidth > window.innerWidth + 1,
-        outside: controls.filter((c) => { const r = c.getBoundingClientRect(); return r.left < box.left - 1 || r.right > box.right + 1; }).map((c) => c.getAttribute('data-testid') || c.outerHTML.slice(0, 60)),
+        oneLine: new Set(tops).size === 1,
+        outside: controls.filter((c) => c.type !== 'radio').filter((c) => { const r = c.getBoundingClientRect(); return r.left < box.left - 1 || r.right > box.right + 1; }).map((c) => c.getAttribute('data-testid') || c.outerHTML.slice(0, 60)),
         unnamed: controls.filter((c) => c.tagName !== 'BUTTON' && !c.getAttribute('aria-label') && !c.getAttribute('aria-labelledby') && !(c.labels && c.labels.length)).map((c) => c.getAttribute('data-testid') || c.outerHTML.slice(0, 60)),
         unnamedButtons: controls.filter((c) => c.tagName === 'BUTTON' && !(c.getAttribute('aria-label') || c.textContent.trim())).length,
       };
     });
-    expect(out).toEqual({ scrolls: false, page: false, outside: [], unnamed: [], unnamedButtons: 0 });
+    expect(out).toEqual({ scrolls: false, page: false, oneLine: true, outside: [], unnamed: [], unnamedButtons: 0 });
   });
 });

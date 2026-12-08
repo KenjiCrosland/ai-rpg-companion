@@ -9,8 +9,8 @@
       </div>
     </template>
     <!-- board 4's second line: this save's own DC against the typical save DC for the sheet's CR -->
-    <template #balance-more>
-      <p v-if="dcLine" class="sv-panel__line" data-testid="save-dc-line" :data-verdict="dcLine.verdict" :data-value="dcLine.value">
+    <template v-if="dcLine" #balance-more>
+      <p class="sv-panel__line" data-testid="save-dc-line" :data-verdict="dcLine.verdict" :data-value="dcLine.value">
         Save DC <b>{{ dcLine.value }}</b> · {{ fieldLine(dcLine) }}</p>
     </template>
   </RowPanel>

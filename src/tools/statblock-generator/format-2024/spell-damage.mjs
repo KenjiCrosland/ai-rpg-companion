@@ -40,8 +40,11 @@ const dealsNoDamage = (name) => NOT_DAMAGE.has(name.toLowerCase()) || SRD.get(na
  */
 export function spellFacts(name, edition, casterLevel = 1) {
   const x = SRD.get(String(name ?? '').trim().toLowerCase());
-  if (!x || x.levels[edition] == null) return { srd: false };
-  const base = { srd: true, name: x.name, level: x.levels[edition] };
+  if (!x) return { srd: false };
+  // a spell the SRD has in the other edition only is still an SRD spell to the check (it prices Ice Knife on a 2014
+  // sheet from the 2024 figure), so its note says so (the spell block layout order, section 4)
+  const level = x.levels[edition] ?? x.levels[edition === '2014' ? '2024' : '2014'];
+  const base = { srd: true, name: x.name, level };
   if (dealsNoDamage(x.name)) return { ...base, damage: 'none' };
   const d = spellDamage(x.name, edition, casterLevel);
   return d ? { ...base, damage: 'priced', avg: d.avg, area: !!d.area } : { ...base, damage: 'unpriced' };

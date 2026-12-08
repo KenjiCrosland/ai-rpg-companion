@@ -651,6 +651,8 @@ export function canonicalSpellFields(f) {
 }
 const spellLabel = (uses, edition) => (edition === '2014' ? (uses ? `${uses}/day each` : 'At will') : (uses ? `${uses}/Day Each` : 'At Will'));
 const spellLead = (f, n, ctx) => `${cap(ctx.inline)} casts one of the following spells, requiring no Material components and using ${ABILITY_NAMES[f.ability]} as the spellcasting ability (spell save DC ${n.dc}, ${n.atk < 0 ? '-' : '+'}${Math.abs(n.atk)} to hit with spell attacks):`;
+/** the opening sentence alone, for a block with no spell yet (the form's head while it is empty) */
+export const spellcastingLead = (f, ctx) => spellLead(f, numbersOf({ kind: 'spellcasting', ability: f.ability }, ctx), ctx);
 function writeSpellcasting(f, ctx) {
   const c = canonicalSpellFields(f);
   if (!c.groups.length) return null;

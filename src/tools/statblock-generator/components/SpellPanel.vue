@@ -1,10 +1,10 @@
 <template>
-  <RowPanel ref="panelRef" prefix="spell" name="Spellcasting" :sentence="sentence" :why="why" v-model:side="side" v-model:hand-text="handText"
+  <RowPanel ref="panelRef" prefix="spell" name="Spellcasting" :sentence="sentence" :why="why" :pending="pending" v-model:side="side" v-model:hand-text="handText"
     :before="before" :after="after" :can-done="canDone" @done="tryApply" @cancel="$emit('cancel')">
     <SpellForm :key="formKey" ref="formRef" :sheet="sheet" :initial="formInitial" />
     <!-- board 5's second line: the spells in the block the check does not count -->
-    <template #balance-more>
-      <p v-if="notCounted.length" class="sp-panel__line" data-testid="spell-not-counted" :data-names="notCounted.join('|')">
+    <template v-if="notCounted.length" #balance-more>
+      <p class="sp-panel__line" data-testid="spell-not-counted" :data-names="notCounted.join('|')">
         {{ notCounted.length }} spell{{ notCounted.length > 1 ? 's' : '' }} not counted: {{ notCounted.join(', ') }}</p>
     </template>
   </RowPanel>
@@ -19,7 +19,7 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import RowPanel from './RowPanel.vue';
 import SpellForm from './SpellForm.vue';
-import { newSpellState, spellStateOf, previewSpellBlock, SPELL_ROW } from '../format-2024/spell-edit.mjs';
+import { newSpellState, spellStateOf, previewSpellBlock, spellLeadOf, SPELL_ROW } from '../format-2024/spell-edit.mjs';
 import { setAttackText, editionOfSheet } from '../format-2024/attack-edit.mjs';
 import { readRow, rowContext, inlineForPage } from '../format-2024/row-fields.mjs';
 import { spellUses } from '../format-2024/spell-damage.mjs';
@@ -51,7 +51,7 @@ watch(side, (to) => {
   // back to the form: the typed sentence is read as a spell block when it is the form's own; else the form is as it was
   const { copy, row } = withText(handText.value);
   const read = readRow(row, 'Actions', rowContext(copy, { edition, inline: inlineForPage(copy) }));
-  const st = spellStateOf(read?.fields);
+  const st = spellStateOf(read?.fields, formRef.value?.state?.how ?? 0); // the choice of how often is kept
   if (st) { formInitial.value = st; formKey.value += 1; }
 });
 
@@ -60,7 +60,10 @@ const preview = computed(() => {
   if (!v) return null;
   try { return previewSpellBlock(props.sheet, v.fields); } catch { return null; }
 });
-const sentence = computed(() => (side.value === 'hand' ? handText.value.trim() : (preview.value?.text ?? '')));
+// board 10 (A): with no spell yet the head is the opening sentence, its DC and bonus, then "Add a spell below."
+const lead = computed(() => { const ab = formRef.value?.state?.ability; try { return ab ? spellLeadOf(props.sheet, ab) : ''; } catch { return ''; } });
+const sentence = computed(() => (side.value === 'hand' ? handText.value.trim() : (preview.value?.text ?? lead.value)));
+const pending = computed(() => (side.value === 'form' && !preview.value ? 'Add a spell below.' : ''));
 const why = computed(() => (side.value === 'hand' ? 'Write the spell block below.' : (formRef.value?.problem || '')));
 const canDone = computed(() => (side.value === 'hand' ? !!handText.value.trim() : !!preview.value));
 
@@ -82,7 +85,8 @@ const result = () => {
   return v && preview.value ? { mode: 'fields', fields: v.fields } : null;
 };
 // what the GM has typed, complete or not: a half-built block is a change worth asking about before leaving
-const typed = () => JSON.stringify({ side: side.value, form: formRef.value?.state ?? null, handText: handText.value });
+// (choosing how often, with no spell added, is not a change)
+const typed = () => { const s = formRef.value?.state; return JSON.stringify({ side: side.value, ability: s?.ability ?? null, groups: s?.groups ?? null, handText: handText.value }); };
 let opening = '';
 onMounted(async () => { await nextTick(); opening = typed(); });
 const dirty = () => typed() !== opening;

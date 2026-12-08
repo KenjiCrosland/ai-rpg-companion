@@ -142,3 +142,21 @@ describe('8. the breath menu', () => {
     expect(bestThreeRounds(d, '2024').candidates.some((r) => r.label === 'Fire Breath')).toBe(false);
   });
 });
+
+describe('9. every chip says what the check does (the spell block layout order, section 4)', () => {
+  // each SRD spell and one made-up name, alone in an at will block: a chip says "counted" exactly when the check does not
+  // list the spell as not counted, and a chip with no figure leaves damage per round where it was
+  for (const [ed, make] of [['2024', pitfiend], ['2014', iress]]) {
+    test(ed, () => {
+      const sheet = make(); const base = dprOf(sheet); const wrong = [];
+      for (const name of [...SRD_SPELLS.spells.map((s) => s.name), 'Shadow Lash']) {
+        const note = spellNote(sheet, name);
+        const p = previewSpellBlock(sheet, block('CHA', [{ uses: 0, spells: [note.name ?? name] }]));
+        const listed = p.notCounted.includes(note.name ?? name);
+        if (note.counted === listed) wrong.push(`${name}: "${note.text}", listed ${listed}`);
+        if (!/ (one target|an area)$/.test(note.text) && dprOf(p.sheet) !== base) wrong.push(`${name}: "${note.text}", damage per round moved`);
+      }
+      expect(wrong).toEqual([]);
+    });
+  }
+});
