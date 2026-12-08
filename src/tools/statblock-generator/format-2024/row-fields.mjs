@@ -262,6 +262,21 @@ const WHO_AREA = /^each creature in an? (\d+)-foot(?:(-radius)|-long, (\d+)-foot
 const WHO_WITHIN = /^each creature within (\d+) feet([\s\S]*)$/;
 const WHO_ONE = /^one creature (?:(.+?) can see )?within (\d+) feet([\s\S]*)$/;
 
+/**
+ * THE WORDS A FORM WRITES AFTER AN AREA, and whether a target clause holds only those (the Save form; the unlimited-saves
+ * order, scripts/smoke-evidence/HANDOFF-unlimited-saves-report-2026-12-07.md). A clause with any other words after the
+ * area or range ("that has the Prone condition", "one Large or smaller creature") carries a limit the fields do not
+ * hold. A check on the fields' shape against the form's own words; it reads no meaning.
+ */
+export const sphereTail = (inline, range) => ` centered on a point ${inline} can see within ${range} feet`;
+export const emanationTail = (inline) => ` originating from ${inline}`;
+export function isPlainWho(who, inlines) {
+  const t = who?.tail ?? '';
+  if (!t) return true;
+  const at = / within (\d+) feet$/.exec(t);
+  return inlines.some((n) => (who.shape === 'Emanation' && t === emanationTail(n)) || (who.shape === 'Sphere' && !!at && t === sphereTail(n, at[1])));
+}
+
 function readWho(s, ctx) {
   let m = WHO_AREA.exec(s);
   if (m) {

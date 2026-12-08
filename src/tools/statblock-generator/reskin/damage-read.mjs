@@ -8,6 +8,7 @@
  */
 import SPELL_TABLE from '@/data/spell-damage.json'; // one spell table (3 December): a small data file, safe in the page's chunk
 import { numbersOf, numbersContext } from '../format-2024/row-numbers.mjs'; // a row with fields: its numbers come from them (action forms, stage 0)
+import { readRow, rowContext, ensureRowIds, inlineForPage, isPlainWho } from '../format-2024/row-fields.mjs'; // which rows are saves: the reader's answer (the unlimited-saves order)
 
 // ---------------------------------------------------------------- the helpers (from checker.mjs)
 export const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
@@ -83,26 +84,78 @@ export function novasOf(m) {
   const ctx = numbersContext(m);
   return all.map(({ sec, e }, i) => {
     const nameGate = !!gateOf(e); // the recorded gate, falling back to the name
-    const textGate = TEXT_GATE.test(e.text ?? '');
-    // A SAVE THE MONSTER CAN USE EVERY ROUND (the Save form, scripts/smoke-evidence/HANDOFF-save-form-report-2026-12-06.md, the order's section 5): an
-    // action with save fields and no limit is one thing the creature can do in each of the three rounds. Rows with
-    // fields only: a save read from text keeps today's reading until the owner rules on it.
-    const everyRound = !nameGate && !textGate && sec === 'Actions' && e.fields?.kind === 'save';
-    if (!nameGate && !textGate && !everyRound) return null;
+    // a save with no limit is not a nova: it is priced in the three best rounds (`unlimitedSavesOf`), and the
+    // generator's nova gates (two novas, the nova cap) never see it
+    if (!nameGate && !TEXT_GATE.test(e.text ?? '')) return null;
     // a save with fields: its damage and its area come from them (action forms, stage 0)
     if (e.fields) {
       if (e.fields.kind !== 'save') return null;
       const n = numbersOf(e.fields, ctx);
-      return n.avg ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : everyRound ? 'At will' : '1/Day', avg: n.avg, area: n.area } : null;
+      return n.avg ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day', avg: n.avg, area: n.area } : null;
     }
     // the 2014 two-row breath: "Breath Weapons (Recharge 5–6). The dragon uses one of the following" and the damage sits in the rows beneath
     const subs = /one of the following/i.test(e.text ?? '') && !/\d+ \(\d+d\d+/.test(e.text ?? '') ? all.slice(i + 1, i + 4).map((x) => x.e).filter((x) => /saving throw/i.test(x.text ?? '') && /\d+ \(\d+d\d+/.test(x.text ?? '')) : [];
     const src = subs.length ? subs.sort((a, b) => avgOf(b.text) - avgOf(a.text))[0] : e;
-    if (!/Saving Throw/i.test(src.text ?? '') || !/\d+ \(\d+d\d+/.test(src.text ?? '')) return null;
-    return { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day' /* a once-per-fight trigger prices as a daily */, avg: avgOf(src.text), area: /each creature|Cone|Sphere|radius|Line|Emanation|Cube/i.test(src.text) };
+    const t = textSaveOf(src);
+    return t ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day' /* a once-per-fight trigger prices as a daily */, ...t } : null;
   }).filter(Boolean);
 }
-export function sustainedOf(m) {
+/** a save read from its sentence, as a limited save always has been: its first printed average, and whether it is an area */
+function textSaveOf(e) {
+  const t = String(e?.text ?? '');
+  if (!/Saving Throw/i.test(t) || !/\d+ \(\d+d\d+/.test(t)) return null;
+  return { avg: avgOf(t), area: /each creature|Cone|Sphere|radius|Line|Emanation|Cube/i.test(t) };
+}
+
+/**
+ * THE SAVES A MONSTER CAN USE EVERY ROUND (the unlimited-saves order, 7 December;
+ * scripts/smoke-evidence/HANDOFF-unlimited-saves-report-2026-12-07.md). A row in Actions or Bonus Actions with no
+ * Recharge or per-day limit that is a save with damage: it has save fields, or the reader reads it as one. Read on a
+ * copy with row ids (the reader points by id); returned by the sheet's own rows. Each is priced twice for an area.
+ *   uses   the Multiattack's "…and uses X" points at it: added to the attack round, whatever its target clause says;
+ *          a row the save reader cannot fit is priced from its sentence, as a limited save is (`textSaveOf`)
+ *   alone  in Actions, not pointed at by the Multiattack: a round the monster can take instead
+ *   bonus  in Bonus Actions: added to every round
+ * "alone" and "bonus" count only a plain target clause (`isPlainWho`): extra words there (print's Trample, "one creature
+ * within 5 feet that has the Prone condition") are a limit the fields do not hold, and the row is read as before.
+ * The Multiattack's "replace one attack with X" is left to `replaceAoE`.
+ * `edition` is the sheet's own: a 2014 sheet reaches this read converted to the 2024 shape (`fromLegacyModel` stamps
+ * it '2024'), and its rows must still be read in 2014's forms. Left out, the reader's own default applies.
+ */
+export function unlimitedSavesOf(m, edition = null) {
+  const out = { uses: [], alone: [], bonus: [] };
+  const rows = allRows(m).filter(({ sec }) => sec === 'Actions' || sec === 'Bonus Actions');
+  if (!rows.length) return out;
+  let copy; let ctx;
+  try { copy = ensureRowIds(JSON.parse(JSON.stringify(m))); ctx = rowContext(copy, { edition }); } catch { return out; }
+  const dup = allRows(copy);
+  const orig = allRows(m);
+  const back = new Map(dup.map((x, i) => [x.e, orig[i]]));
+  const multi = dup.find(({ sec, e }) => sec === 'Actions' && /^Multiattack/.test(e.name ?? ''));
+  let mf = null;
+  try { mf = multi ? (multi.e.fields?.kind === 'multiattack' ? multi.e.fields : readRow(multi.e, 'Actions', ctx)?.fields ?? null) : null; } catch { mf = null; }
+  const inlines = [ctx.inline, inlineForPage(copy)];
+  for (const { sec, e } of dup) {
+    if (sec !== 'Actions' && sec !== 'Bonus Actions') continue;
+    if (e === multi?.e || gateOf(e) || TEXT_GATE.test(e.text ?? '')) continue;
+    let f = null;
+    if (e.fields) f = e.fields.kind === 'save' ? e.fields : null;
+    else { try { const r = readRow(e, sec, ctx); f = r?.fields?.kind === 'save' ? r.fields : null; } catch { f = null; } }
+    const usedByMulti = sec === 'Actions' && !!mf?.also && e.id === mf.also;
+    let avg = 0; let area = false;
+    if (f) { const n = numbersOf(f, ctx); avg = n.avg; area = n.area; }
+    else if (usedByMulti && !e.fields && !/Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '')) { const t = textSaveOf(e); if (t) ({ avg, area } = t); }
+    if (!avg) continue;
+    const o = back.get(e);
+    const item = { sec, e: o.e, name: bare(o.e.name), avg, area, value: avg * (area ? 2 : 1) };
+    if (usedByMulti) out.uses.push(item);
+    else if (!f || !isPlainWho(f.who, inlines)) continue;
+    else if (sec === 'Bonus Actions') out.bonus.push(item);
+    else if (!(mf?.replace && e.id === mf.replace)) out.alone.push(item);
+  }
+  return out;
+}
+export function sustainedOf(m, edition = null) {
   const rows = attackRowsOf(m);
   const multi = (m.sections?.Actions ?? []).find((e) => /^Multiattack/.test(e.name ?? ''));
   let attacks = 1; let used = rows.slice().sort((a, b) => b.avg - a.avg)[0] ?? null;
@@ -170,7 +223,10 @@ export function sustainedOf(m) {
     return worst;
   })();
   const routine = lines ? lines.reduce((a, l) => a + l.count * l.each, 0) : (used?.avg ?? 0) * attacks;
-  const sustained = routine + rays + aura + replaceAoE;
+  // a save the Multiattack uses ("…and uses Constrict") is part of the routine (the unlimited-saves order, part A)
+  const unlimited = unlimitedSavesOf(m, edition);
+  const usesSave = unlimited.uses.reduce((a, u) => a + u.value, 0);
+  const sustained = routine + rays + aura + replaceAoE + usesSave;
   const legUses = Number(m.legendary_uses ?? 3);
   const legendary = (m.sections?.['Legendary Actions'] ?? []).filter((e) => !/^Legendary Action Uses/.test(e.name ?? '')).map((e) => {
     // a legendary "use an attack" with fields: the attack it points at, its count, cost and once a round (stage 0)
@@ -217,11 +273,11 @@ export function sustainedOf(m) {
     return best;
   })();
   const nova = [...novasOf(m), ...(spellNova ? [spellNova] : [])].sort((a, b) => b.avg - a.avg)[0] ?? null;
-  const uses = nova ? ({ 'Recharge 4-6': 2, 'Recharge 5-6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3, 'At will': 3 }[nova.gate] ?? 1) : 0;
+  const uses = nova ? ({ 'Recharge 4-6': 2, 'Recharge 5-6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 }[nova.gate] ?? 1) : 0;
   const withLegendary = sustained + (legendary?.avg ?? 0);
   const dmg = (withLegendary * 3 + uses * Math.max(0, (nova ? nova.avg * (nova.area ? 2 : 1) : 0) - withLegendary)) / 3;
   // the rows behind each part (3 December, additions only): the page tags a row with its part in the damage figure
   const multiRow = multi ? { sec: 'Actions', e: multi } : null;
-  return { attacks, used, lines, sustained: withLegendary, legendary, nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE };
+  return { attacks, used, lines, sustained: withLegendary, legendary, nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE, unlimited, usesSave };
 }
 

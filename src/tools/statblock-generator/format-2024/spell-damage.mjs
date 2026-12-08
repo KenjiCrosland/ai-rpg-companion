@@ -18,8 +18,7 @@ import SPELLS from '@/data/spell-damage.json';
 import { allRows, sustainedOf, novasOf, attackRowsOf } from '../reskin/damage-read.mjs';
 
 export const FIGHT_ROUNDS = 3;
-// 'At will': a save with fields and no limit, usable in every round (novasOf, the Save form report, the order's section 5)
-const NOVA_USES = { 'Recharge 4-6': 2, 'Recharge 5-6': 1, 'Recharge 6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3, 'At will': 3 };
+const NOVA_USES = { 'Recharge 4-6': 2, 'Recharge 5-6': 1, 'Recharge 6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 };
 const TABLE = new Map(Object.entries(SPELLS.spells).map(([name, v]) => [name.toLowerCase(), { name, ...v }]));
 const NOT_DAMAGE = new Set(SPELLS._meta.not_damage.map((n) => n.toLowerCase()));
 
@@ -80,11 +79,17 @@ export function spellUses(text, edition, casterLevel) {
  * @returns { dpr, rounds: [{ label, value, area, kind: 'attacks' | 'ability' | 'spell' }], spells: boolean, pricedSpells, unpriced: [names] }
  */
 export function bestThreeRounds(m, edition = '2024') {
-  const s = sustainedOf(m);
-  const legendary = s.legendary?.avg ?? 0;
+  const s = sustainedOf(m, edition);
   const at = (r) => (r ? { section: r.sec, entry: r.e?.name } : null);
+  // A SAVE IN BONUS ACTIONS WITH NO LIMIT IS USED AS WELL AS THE ACTION (the unlimited-saves order, part C): added to
+  // every round, as legendary damage is. `legendary` below is everything added to every round.
+  const bonusSaves = s.unlimited?.bonus ?? [];
+  const legendary = (s.legendary?.avg ?? 0) + bonusSaves.reduce((a, b) => a + b.value, 0);
   // each round carries the rows behind it and their amounts, which add up to the round's value (3 December)
-  const leg = legendary ? [{ loc: at(s.legendary), part: 'legendary', amount: legendary }] : [];
+  const leg = [
+    ...(s.legendary?.avg ? [{ loc: at(s.legendary), part: 'legendary', amount: s.legendary.avg }] : []),
+    ...bonusSaves.map((b) => ({ loc: at(b), part: 'bonus', amount: b.value })),
+  ];
   // a Multiattack with fields is priced line by line, so each attack carries its own amount (action forms, stage 0)
   const pricedRows = s.lines
     ? s.lines.map((l) => ({ loc: at(l.row), part: 'priced', amount: l.count * l.each }))
@@ -94,16 +99,22 @@ export function bestThreeRounds(m, edition = '2024') {
     ...(s.rayRow ? [{ loc: at(s.rayRow), part: 'rays', amount: s.rays }] : []),
     ...s.auraRows.map((r, i) => ({ loc: at(r), part: 'aura', amount: i === 0 ? s.aura : 0 })),
     ...(s.replaceRow && s.replaceAoE ? [{ loc: at(s.replaceRow), part: 'replace', amount: s.replaceAoE }] : []),
+    ...(s.unlimited?.uses ?? []).map((u) => ({ loc: at(u), part: 'uses', amount: u.value })),
     ...leg,
   ];
   const pool = [];
   // an attacks round is named for what it is (3 December): the Multiattack's name, else the attack it was priced on
   const attacksLabel = s.multiRow?.e?.name ?? s.used?.name ?? 'Attacks';
-  for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: attacksLabel, value: s.sustained, kind: 'attacks', rows: attackRows });
+  // s.sustained already holds legendary damage; a bonus-action save is added here
+  for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: attacksLabel, value: s.sustained + legendary - (s.legendary?.avg ?? 0), kind: 'attacks', rows: attackRows });
   for (const n of novasOf(m)) {
     const k = Math.min(FIGHT_ROUNDS, NOVA_USES[n.gate] ?? 1);
     const value = n.avg * (n.area ? 2 : 1);
     for (let i = 0; i < k; i += 1) pool.push({ label: n.name, value: value + legendary, area: !!n.area, kind: 'ability', rows: [{ loc: at(n), part: 'ability', amount: value }, ...leg] });
+  }
+  // a save in Actions with no limit is a round the monster can take instead, in each of the three (part B)
+  for (const a of s.unlimited?.alone ?? []) {
+    for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: a.name, value: a.value + legendary, area: !!a.area, kind: 'ability', rows: [{ loc: at(a), part: 'ability', amount: a.value }, ...leg] });
   }
   const row = allRows(m).find(({ e }) => /^Spellcasting/i.test(e.name ?? ''));
   let unpriced = []; let pricedSpells = 0;
@@ -123,7 +134,9 @@ export function bestThreeRounds(m, edition = '2024') {
  *   multiattack — the routine; priced — the attack the routine was priced on; named — another attack the Multiattack
  *   names, counted at the priced row's damage (the read's shortcut, 65 SRD monsters in 2024; the generator order fixes
  *   it); rays / aura / replace — the read's additions to an attacks round; ability — a limited ability in the best three;
- *   spells — the Spellcasting row, with the spells counted; legendary — added to every round;
+ *   spells — the Spellcasting row, with the spells counted; legendary — added to every round; uses — a save the
+ *   Multiattack uses, added to each round of attacks; bonus — a bonus-action save with no limit, added to every round
+ *   (both the unlimited-saves order);
  *   not-counted — a row with damage dice the best three does not use, with the reason.
  * @returns [{ loc: { section, entry }, part, detail }]
  */
@@ -146,8 +159,10 @@ export function damagePartsOf(m, best) {
     if (s.rayRow) add({ section: s.rayRow.sec, entry: s.rayRow.e.name }, 'rays', { perRound: s.rays, rounds: attackRounds });
     for (const r of s.auraRows ?? []) add({ section: r.sec, entry: r.e.name }, 'aura', { rounds: attackRounds });
     if (s.replaceRow) add({ section: s.replaceRow.sec, entry: s.replaceRow.e.name }, 'replace', { perRound: s.replaceAoE, rounds: attackRounds });
+    for (const u of s.unlimited?.uses ?? []) add({ section: u.sec, entry: u.e.name }, 'uses', { perRound: u.value, rounds: attackRounds, area: !!u.area });
   }
   if (s.legendary?.avg) add({ section: s.legendary.sec, entry: s.legendary.e.name }, 'legendary', { perRound: s.legendary.avg });
+  for (const b of s.unlimited?.bonus ?? []) add({ section: b.sec, entry: b.e.name }, 'bonus', { perRound: b.value, area: !!b.area });
   const counted = new Map();
   for (const r of best.rounds) for (const x of r.rows ?? []) if (x.part === 'ability' || x.part === 'spell') {
     const k = key(x.loc); const c = counted.get(k) ?? { loc: x.loc, part: x.part, rounds: 0, values: [] };

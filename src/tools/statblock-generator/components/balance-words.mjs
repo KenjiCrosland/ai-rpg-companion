@@ -54,9 +54,10 @@ export const sideWord = (b) => (b ? SIDE_WORDS[b.level] : 'Not enough info yet')
 export function damageSum(w) {
   const rs = w?.rounds ?? [];
   if (!rs.length || rs.every((x) => !x.value)) return '';
-  // legendary damage is in every round; it is named once at the end, so each round reads as its row's note says
-  const leg = Math.round(rs[0].rows?.find((x) => x.part === 'legendary')?.amount ?? 0);
-  const plus = leg ? `, plus ${leg} a round from legendary actions` : '';
+  // legendary damage, and a bonus-action save, are in every round; each is named once at the end, so each round reads as its row's note says
+  const sum = (part) => Math.round((rs[0].rows ?? []).filter((x) => x.part === part).reduce((a, x) => a + x.amount, 0));
+  const legOnly = sum('legendary'); const bonus = sum('bonus'); const leg = legOnly + bonus;
+  const plus = [legOnly ? `, plus ${legOnly} a round from legendary actions` : '', bonus ? `, plus ${bonus} a round from its bonus action` : ''].join('');
   const one = (x) => `${x.label} ${Math.round(x.value) - leg}${x.area ? ' (two targets)' : ''}`;
   if (rs.every((x) => x.label === rs[0].label && x.value === rs[0].value)) return `Every round: ${one(rs[0])}${plus}.`;
   return `The average of its three best rounds: ${rs.map(one).join(' · ')}${plus}.`;
@@ -88,6 +89,8 @@ export function tagText(tag) {
     case 'aura': return { text: tag.rounds >= 3 ? 'Its damage is added to every round of attacks.' : `Its damage is added to each round of attacks (${tag.rounds} of its 3 rounds).` };
     case 'replace': return { text: `Adds ${r(tag.perRound)} a round: it can replace one attack and hits more than one target.` };
     case 'legendary': return { text: `Adds ${r(tag.perRound)} to every round of damage.` };
+    case 'bonus': return { text: `A bonus action with no limit: adds ${r(tag.perRound)} to every round of damage${tag.area ? ' (two targets)' : ''}.` };
+    case 'uses': return { text: `The Multiattack uses it: adds ${r(tag.perRound)} to each round of attacks${tag.area ? ' (two targets)' : ''}.` };
     case 'ability': {
       const v = tag.values[0];
       return { text: `Damage per round uses this ${inRounds(tag.rounds)}: ${r(v.value)}${v.area ? ' (two targets)' : ''}.` };

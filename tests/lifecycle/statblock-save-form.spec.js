@@ -88,6 +88,27 @@ test.describe('Statblock Generator — the Save form', () => {
     await expect(page.getByTestId('save-dc-line')).toHaveAttribute('data-value', '19');
   });
 
+  test('7c. a bonus-action save with no limit: the panel\'s damage line moves as the damage is filled in, and the saved sheet reads the same (the unlimited-saves order, test 7)', async ({ page }) => {
+    await open(page, [pitfiend], pitfiend.name);
+    await page.getByTestId('add-save-Bonus Actions').click();
+    await page.getByTestId('save-name').fill('Flare');
+    await page.getByTestId('save-size').fill('60');
+    await page.getByTestId('save-dmg-type-0').selectOption('Fire');
+    const balance = page.getByTestId('save-balance');
+    await expect(balance).toHaveAttribute('data-before', '43');
+    await expect(balance).toHaveAttribute('data-after', '57'); // 43 + 2d6 twice (two targets), every round
+    await page.getByTestId('save-dmg-n-0').fill('40');
+    await expect(balance).toHaveAttribute('data-after', '323'); // 43 + 40d6 twice
+    await page.getByTestId('save-save').click();
+    await page.getByTestId('bar-save-edit').click();
+    await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
+    await page.reload();
+    await page.getByRole('button', { name: /Saves/ }).click();
+    await page.locator('.statblock-row__button', { hasText: pitfiend.name }).click();
+    await page.getByTestId('check-details-toggle').click();
+    await expect(page.getByTestId('check-dpr')).toHaveAttribute('data-value', '323');
+  });
+
   test('8. the bar\'s Save with a half-filled form: nothing stored and focus kept; applied and saved once it can be written', async ({ page }) => {
     await open(page, [pitfiend], pitfiend.name);
     await page.getByTestId('add-save-Actions').click();

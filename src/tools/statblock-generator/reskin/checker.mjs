@@ -579,7 +579,7 @@ function crByPrintHp(effHp) {
 }
 
 export function dmgRead(m, edition = '2024') {
-  const s = sustainedOf(m);
+  const s = sustainedOf(m, edition === '2014' ? '2014' : '2024');
   // ONE DAMAGE READ (the generator order's parked item 7d.1, 3 December): the summed damage is the page's best three
   // rounds of a fight (`bestThreeRounds`), so the checker and the page's balance check read a sheet the same way.
   // `sustainedOf` still gives the attack routine's parts; its own summed figure is retired. Measured on print before

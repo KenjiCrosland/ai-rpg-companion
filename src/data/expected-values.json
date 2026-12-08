@@ -1612,12 +1612,12 @@
   "srd": {
    "count": 329,
    "scored": 301,
-   "with_outside": 113,
-   "with_outside_on_target": 80,
+   "with_outside": 112,
+   "with_outside_on_target": 79,
    "overall": {
     "on": 259,
-    "slightly-over": 11,
-    "slightly-under": 22,
+    "slightly-over": 12,
+    "slightly-under": 21,
     "under": 5,
     "over": 4
    },
@@ -1630,10 +1630,10 @@
    },
    "offense": {
     "on": 223,
-    "slightly-over": 43,
-    "slightly-under": 28,
+    "slightly-over": 44,
+    "slightly-under": 26,
     "under": 4,
-    "over": 3
+    "over": 4
    },
    "unbalanced": []
   }

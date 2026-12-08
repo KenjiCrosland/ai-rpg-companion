@@ -60,20 +60,22 @@ describe('1. every note carries its numbers', () => {
 });
 
 describe('2. the damage sum is the read\'s own rounds', () => {
-  test.each(Object.keys(ALL))('%s: every round, in order, with its label and its amount less legendary damage; none on a sheet with no damage', (which) => {
+  test.each(Object.keys(ALL))('%s: every round, in order, with its label and its amount less what is added to every round; none on a sheet with no damage', (which) => {
     const wrong = [];
     for (const [ed, s] of ALL[which]()) {
       const res = balanceCheck(s, { edition: ed }); const w = res.damageWorking; const sum = damageSum(w);
       if (!w || w.rounds.every((x) => !x.value)) { if (sum) wrong.push(`${s.name}: a sum with no damage`); continue; }
       if (!sum) { wrong.push(`${s.name}: no sum`); continue; }
-      const leg = r(w.rounds[0].rows?.find((x) => x.part === 'legendary')?.amount ?? 0);
+      // legendary damage and a bonus-action save are added to every round and named once at the end (the unlimited-saves order)
+      const every = (part) => r((w.rounds[0].rows ?? []).filter((x) => x.part === part).reduce((a, x) => a + x.amount, 0));
+      const leg = every('legendary') + every('bonus');
       let at = 0;
       for (const x of w.rounds) {
         const piece = `${x.label} ${r(x.value) - leg}`;
         const i = sum.indexOf(piece, at);
         if (i < 0) { if (!(sum.indexOf(piece) >= 0 && w.rounds.every((y) => y.label === x.label && y.value === x.value))) wrong.push(`${s.name}: "${piece}" not in order in "${sum}"`); } else at = i + 1;
       }
-      if (leg && !sum.includes(String(leg))) wrong.push(`${s.name}: legendary ${leg} not named`);
+      for (const part of ['legendary', 'bonus']) if (every(part) && !sum.includes(String(every(part)))) wrong.push(`${s.name}: ${part} ${every(part)} not named`);
     }
     expect(wrong).toEqual([]);
   });

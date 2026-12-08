@@ -10,7 +10,7 @@
  * How often a save can be used lives in the row's name, as print writes it ("Fire Breath (Recharge 5-6)"): the name is
  * the one place a gate is kept (`gateFromName`), so the form writes it there and adds no field.
  */
-import { ensureRowIds, rowContext, inlineForPage, readRow, bareName, rowsOfSheet, ACTION_SECTIONS, endsFor, FORM_CONDITIONS } from './row-fields.mjs';
+import { ensureRowIds, rowContext, inlineForPage, readRow, bareName, rowsOfSheet, ACTION_SECTIONS, endsFor, FORM_CONDITIONS, sphereTail, emanationTail } from './row-fields.mjs';
 import { numbersOf, modOf, ABILITY_KEYS } from './row-numbers.mjs';
 import { applyAttack, previewAttack, editionOfSheet, ATTACK_SECTIONS } from './attack-edit.mjs';
 
@@ -31,9 +31,6 @@ export const SAVE_SHAPES = { '2024': ['Cone', 'Line', 'Emanation', 'Sphere', 'wi
 const LEGACY = { Actions: 'actions', 'Bonus Actions': 'bonus_actions', Reactions: 'reactions', 'Legendary Actions': 'legendary_actions' };
 const rowsIn = (sheet, section) => (sheet.sections ? (sheet.sections[section] ?? []) : (sheet[LEGACY[section]] ?? []));
 const ctxOf = (sheet) => rowContext(sheet, { edition: editionOfSheet(sheet), inline: inlineForPage(sheet) });
-/** the Sphere's and the Emanation's words after the shape, with the monster's name in a sentence */
-const sphereTail = (inline, range) => ` centered on a point ${inline} can see within ${range} feet`;
-const emanationTail = (inline) => ` originating from ${inline}`;
 
 /**
  * THE ABILITY A NEW SAVE'S DC IS BUILT ON: the one the sheet's other saves use, when they all fit one and it is the

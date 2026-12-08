@@ -179,9 +179,5 @@ describe('6. damage per round: a save the monster can use every round', () => {
   test('a save usable every round that is weaker than the attack round leaves the figure where it was', () => {
     expect(dprOf(add('Spit', save({ who: { type: 'one', range: 30, sees: true, tail: '' }, damage: [{ n: 1, die: 4, flat: 0, type: 'Acid' }], half: false })))).toBe(43);
   });
-  test('only a row with fields: the same save written as text, with no limit, is not counted', () => {
-    const s = add('Test Gout', cone);
-    delete s.sections.Actions.at(-1).fields;
-    expect(dprOf(s)).toBe(43);
-  });
+  // (until 7 December a save read from text was not counted; the unlimited-saves order counts it: unlimited-saves.spec.js)
 });
