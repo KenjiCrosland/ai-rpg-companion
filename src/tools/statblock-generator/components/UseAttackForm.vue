@@ -36,7 +36,7 @@
 <script setup>
 /**
  * A NEW LEGENDARY ACTION THAT USES AN ATTACK (board 7; the legendary actions order,
- * plans/HANDOFF-legendary-actions-2026-12-08.md). Its fields only: the panel (`UseAttackPanel`) holds the sentence, the
+ * scripts/smoke-evidence/HANDOFF-legendary-actions-report-2026-12-08.md). Its fields only: the panel (`UseAttackPanel`) holds the sentence, the
  * balance lines and the buttons. One attack ("makes one", as every print row); the edition's own limit.
  */
 import { reactive, computed } from 'vue';

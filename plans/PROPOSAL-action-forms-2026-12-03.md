@@ -223,9 +223,19 @@ Each stage is one order, shippable on its own.
 4. **Spell block,** with the SRD spell list written as a data file. Built 8 December (`fb6c2eba`), order retired; report
    `scripts/smoke-evidence/HANDOFF-spell-block-report-2026-12-07.md`. Its layout was redone to board 10, option A (`d2a7b89c`;
    report `scripts/smoke-evidence/HANDOFF-spell-block-layout-report-2026-12-08.md`).
-4b. **Legendary actions by form** ("use an attack" and a save in Legendary Actions; section 4b). Ordered 8 December:
-   `plans/HANDOFF-legendary-actions-2026-12-08.md`. Forms in Reactions and a "Uses a round" field are left out, with
-   the numbers.
+4b. **Legendary actions by form** ("use an attack" and a save in Legendary Actions; section 4b). Built 8 December
+   (`ad93349b`), order retired; report `scripts/smoke-evidence/HANDOFF-legendary-actions-report-2026-12-08.md`. Forms
+   in Reactions and a "Uses a round" field were left out, with the numbers.
+
+**That is every form in this proposal.** Stages 5 and 6 remain.
+
+**Beside the stages: corrections to the balance check that the forms turned up.** Each form made the page count
+something it had not counted when the same row was typed by hand, and each such gap got its own small order, because
+it changes numbers the owner must agree to. They are not stages of this proposal; they come first whenever one is open,
+so that a form-made row and a typed row read the same:
+   - a saving throw usable every round (built 7 December, `eacf2f20`;
+     `scripts/smoke-evidence/HANDOFF-unlimited-saves-report-2026-12-07.md`);
+   - 2014's legendary attacks (ordered 8 December, the owner's yes: `plans/HANDOFF-2014-legendary-attacks-2026-12-08.md`).
 5. **Freehand's declared damage,** and "read from the text" for old saved sheets.
 6. **The generator fills the same fields** when it builds a row from a template, so a generated sheet needs no
    reading at all. This belongs with the generator order.
