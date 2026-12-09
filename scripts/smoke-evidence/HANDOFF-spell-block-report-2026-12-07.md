@@ -130,7 +130,7 @@ each of the 341 SRD spells and one made-up name alone in a block: all agree on t
 Vane (2014) eight 2024-only SRD spells show "typed by hand, not counted" while the check prices them (Ice Knife). The
 owner on the built form: "looks jumbled", "not intuitive"; the per-group dropdown and "+ Add a group" (which made 1/Day
 take three steps) came from the order's wording, not board 5. Board 10 redraws adding spells; the owner chose option A.
-Both are ordered: `plans/HANDOFF-spell-block-layout-2026-12-08.md`.
+Both were then built (`d2a7b89c`; report `scripts/smoke-evidence/HANDOFF-spell-block-layout-report-2026-12-08.md`).
 
 ## 9. The order, as written (retired)
 

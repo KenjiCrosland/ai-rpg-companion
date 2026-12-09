@@ -61,7 +61,7 @@
 
 <script setup>
 /**
- * THE SPELL BLOCK FORM (board 10, option A; plans/HANDOFF-spell-block-layout-2026-12-08.md). Its fields only: the
+ * THE SPELL BLOCK FORM (board 10, option A; scripts/smoke-evidence/HANDOFF-spell-block-layout-report-2026-12-08.md). Its fields only: the
  * panel around it (`SpellPanel`) holds the sentence, the balance lines and the buttons. For a NEW block only. One box
  * adds a spell to the group "how often" names; a group shows while it has a spell. Each spell's note is the check's own
  * read (`spellNote`); the list offers the edition's SRD spells.

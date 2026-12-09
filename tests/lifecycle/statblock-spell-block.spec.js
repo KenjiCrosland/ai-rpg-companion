@@ -7,7 +7,7 @@ import { seedStorage } from '../helpers/storage.js';
 
 /**
  * THE SPELL BLOCK FORM, END TO END (scripts/smoke-evidence/HANDOFF-spell-block-report-2026-12-07.md, the order's section
- * 8, tests 9 to 15; laid out as board 10, option A, by plans/HANDOFF-spell-block-layout-2026-12-08.md, tests 3 to 6).
+ * 8, tests 9 to 15; laid out as board 10, option A, by scripts/smoke-evidence/HANDOFF-spell-block-layout-report-2026-12-08.md, the order's section 5, tests 3 to 6).
  * "+ Add spell block" opens a form in place for a NEW block; after Done the row is edited directly.
  * On the Pit Fiend (2024) and Captain Iress Vane (2014). Storage, focus, numbers and what can be pressed; the one
  * sentence compared is the panel's own head against what it stored.
