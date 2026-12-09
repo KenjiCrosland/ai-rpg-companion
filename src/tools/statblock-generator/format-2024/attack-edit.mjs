@@ -19,7 +19,8 @@ export const editionOfSheet = (sheet) => (sheet?.sections ? '2024' : '2014');
 
 /** the sections an attack row can sit in, and where their rows live on each page shape */
 export const ATTACK_SECTIONS = { '2024': ['Actions', 'Bonus Actions'], '2014': ['Actions'] };
-const rowsIn = (sheet, section) => (sheet.sections ? (sheet.sections[section] ??= []) : section === 'Actions' ? (sheet.actions ??= []) : []);
+const LEGACY_LIST = { Actions: 'actions', 'Bonus Actions': 'bonus_actions', Reactions: 'reactions', 'Legendary Actions': 'legendary_actions' };
+const rowsIn = (sheet, section) => (sheet.sections ? (sheet.sections[section] ??= []) : LEGACY_LIST[section] ? (sheet[LEGACY_LIST[section]] ??= []) : []);
 
 /**
  * WHAT EACH ROW OF A SECTION IS, read on a copy (the attack form report, section 3): for each row, by its place,
@@ -86,11 +87,11 @@ export function attackProblem(sheet, { name, fields }, self = null) {
  * THE SHEET WITH THIS ATTACK APPLIED, on a copy: what the form's head sentence and balance line show. `row` is the row
  * being edited (null for a new attack, which goes at the end of `section`).
  */
-export function previewAttack(sheet, section, row, { name, fields }) {
+export function previewAttack(sheet, section, row, { name, fields, once }) {
   const copy = ensureRowIds(clone(sheet));
   const i = row ? rowsIn(sheet, section).indexOf(row) : -1;
   const target = i >= 0 ? rowsIn(copy, section)[i] : null;
-  const applied = applyAttack(copy, section, target, { name, fields }, { write: true });
+  const applied = applyAttack(copy, section, target, { name, fields, once }, { write: true });
   return { text: textOf(applied), sheet: copy };
 }
 
@@ -99,7 +100,7 @@ export function previewAttack(sheet, section, row, { name, fields }) {
  * are given BEFORE a new row goes in, so the ids the form already knows stay true. With `write`, every row with fields
  * is written again here; the editor writes them itself on its live sheet (a 2014 sheet's scores live beside it).
  */
-export function applyAttack(sheet, section, row, { name, fields }, { write = false } = {}) {
+export function applyAttack(sheet, section, row, { name, fields, once }, { write = false } = {}) {
   ensureRowIds(sheet);
   let target = row;
   if (!target) {
@@ -109,6 +110,9 @@ export function applyAttack(sheet, section, row, { name, fields }, { write = fal
   }
   target.name = String(name).trim();
   target.fields = clone(fields);
+  // a legendary row's "once a round" (the writer appends print's sentence for it); its cost is in its name
+  if (once) target.once = true; else delete target.once;
+  delete target.cost;
   delete target.ability;
   delete target._link;
   if (write) writeFieldRows(sheet, editionOfSheet(sheet), inlineForPage(sheet));

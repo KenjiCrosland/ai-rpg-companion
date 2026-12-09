@@ -1,7 +1,7 @@
 <template>
   <RowPanel ref="panelRef" prefix="save" :name="headName" :sentence="sentence" :why="why" v-model:side="side" v-model:hand-text="handText"
     :before="before" :after="after" :can-done="canDone" @done="tryApply" @cancel="$emit('cancel')">
-    <SaveForm :key="formKey" ref="formRef" :sheet="sheet" :initial="formInitial" />
+    <SaveForm :key="formKey" ref="formRef" :sheet="sheet" :initial="formInitial" :legendary="section === 'Legendary Actions'" />
     <template #hand-extra>
       <div class="sv-panel__name">
         <label class="sv-panel__label" for="save-hand-name">Name</label>
@@ -41,7 +41,6 @@ const emit = defineEmits(['apply', 'cancel']);
 
 const edition = editionOfSheet(props.sheet);
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const rowsIn = (sheet) => (sheet.sections ? (sheet.sections[props.section] ?? []) : (sheet.actions ?? []));
 
 const panelRef = ref(null);
 const formRef = ref(null);

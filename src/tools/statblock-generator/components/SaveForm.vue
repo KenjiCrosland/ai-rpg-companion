@@ -5,7 +5,17 @@
         <label class="sv-form__label" for="sv-name">Name</label>
         <ParInput id="sv-name" :model-value="st.name" data-testid="save-name" @update:model-value="(v) => (st.name = v)" />
       </div>
-      <div class="sv-form__field">
+      <!-- in Legendary Actions, the edition's own limit in place of How often (the legendary actions order, section 4) -->
+      <div v-if="legendary && edition === '2014'" class="sv-form__field">
+        <label class="sv-form__label" for="sv-cost">Costs</label>
+        <select id="sv-cost" class="sv-form__select" :value="st.cost ?? 1" data-testid="save-cost" @change="st.cost = Number($event.target.value)">
+          <option v-for="n in [1, 2, 3]" :key="n" :value="n">{{ n }}{{ n === 1 ? ' use' : ' uses' }}</option>
+        </select>
+      </div>
+      <label v-else-if="legendary" class="sv-form__radio sv-form__once">
+        <input type="checkbox" :checked="!!st.once" data-testid="save-once" @change="st.once = $event.target.checked" /> Once a round
+      </label>
+      <div v-else class="sv-form__field">
         <label class="sv-form__label" for="sv-often">How often</label>
         <select id="sv-often" class="sv-form__select" :value="st.gate" data-testid="save-often" @change="st.gate = $event.target.value">
           <option v-for="g in SAVE_GATES" :key="g" :value="g">{{ g || 'At will' }}</option>
@@ -128,6 +138,7 @@ import { reactive, computed } from 'vue';
 import { ParInput, ParTextarea, ParAddNewButton } from '@/parchment';
 import { SAVE_GATES, SAVE_SHAPES, fieldsOfSaveState, nameOfSaveState, saveProblem, saveNumbers } from '../format-2024/save-edit.mjs';
 import { abilityModOf, editionOfSheet } from '../format-2024/attack-edit.mjs';
+import { legendaryName } from '../format-2024/legendary-edit.mjs';
 import { DAMAGE_TYPES, ABILITY_NAMES, FORM_CONDITIONS, endsFor, inlineForPage } from '../format-2024/row-fields.mjs';
 
 const props = defineProps({
@@ -135,6 +146,8 @@ const props = defineProps({
   sheet: { type: Object, required: true },
   /** the form state to start from (`newSaveState`, or `saveStateOf` after writing by hand) */
   initial: { type: Object, required: true },
+  /** opened in Legendary Actions: no How often; the edition's limit instead (2014 a cost, 2024 once a round) */
+  legendary: { type: Boolean, default: false },
 });
 
 const DICE = [4, 6, 8, 10, 12];
@@ -172,8 +185,10 @@ const worked = computed(() => (numbers.value && st.dcOn !== 'value' && numbers.v
 
 const problem = computed(() => saveProblem(props.sheet, st));
 // THE PANEL READS THESE: what Done stores, its name as it will print, and why it cannot be stored yet
-const value = computed(() => (problem.value ? null : { name: nameOfSaveState(st), fields: fields.value }));
-const fullName = computed(() => nameOfSaveState(st).trim());
+// in Legendary Actions the name carries a 2014 cost, "(Costs 2 Actions)", and never a Recharge; 2024 may be once a round
+const rowName = () => (props.legendary ? legendaryName(st.name, st.cost ?? 1, edition) : nameOfSaveState(st));
+const value = computed(() => (problem.value ? null : { name: rowName(), fields: fields.value, once: props.legendary && edition === '2024' && !!st.once }));
+const fullName = computed(() => rowName().trim());
 defineExpose({ value, problem, state: st, fullName, dc: computed(() => numbers.value?.dc ?? null) });
 </script>
 
@@ -194,6 +209,7 @@ defineExpose({ value, problem, state: st, fullName, dc: computed(() => numbers.v
 .sv-form__who { margin: 0; padding: 0; border: 0; min-width: 0; }
 .sv-form__radios { display: flex; gap: 1.4rem; height: 36px; align-items: center; margin-top: 0.5rem; }
 .sv-form__radio { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 15px; cursor: pointer; }
+.sv-form__once { height: 36px; align-self: flex-end; }
 .sv-form__radio input { accent-color: var(--par-color-title); }
 .sv-form :deep(.par-input), .sv-form :deep(.par-textarea), .sv-form__select {
   box-sizing: border-box; border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md);

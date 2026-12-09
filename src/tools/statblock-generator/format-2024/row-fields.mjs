@@ -700,6 +700,8 @@ export function readRow(row, section, ctx) {
     extra.cost = cost ? Number(cost[1]) : 1;
     const once = ONCE(ctx).exec(text);
     extra.once = !!once; if (once) text = text.slice(0, once.index);
+    // print's label before it on a 2024 save goes with it; the writer puts it back (writeRow)
+    if (once) text = text.replace(/\s*\*{0,2}Failure or Success\*{0,2}:\*{0,2}\s*$/, '');
   }
   if (section === 'Reactions') {
     const t = TRIGGER.exec(text);
@@ -731,7 +733,10 @@ export function writeRow(row, ctx) {
   else if (f.kind === 'spellcasting') s = writeSpellcasting(f, ctx);
   if (s == null) return null;
   if (row.trigger) s = `*Trigger:* ${row.trigger} *Response:* ${s}`;
-  if (row.once) s = `${s} ${cap(ctx.inline)} can't take this action again until the start of its next turn.`;
+  // ONCE A ROUND, AS PRINT WRITES IT: after a 2024 save, under its own label, "*Failure or Success*: The dragon can't take
+  // this action again…" (all 19 of SRD 2024's once-a-round legendary saves); after anything else, the sentence alone
+  // (the legendary actions order)
+  if (row.once) s = `${s}${f.kind === 'save' && ctx.edition === '2024' ? ' *Failure or Success*:' : ''} ${cap(ctx.inline)} can't take this action again until the start of its next turn.`;
   return s;
 }
 

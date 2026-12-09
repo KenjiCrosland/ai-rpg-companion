@@ -173,11 +173,16 @@
         @apply="onPanelApply" @cancel="closePanel" />
       <SpellPanel v-if="panel?.kind === 'spell' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet"
         @apply="onPanelApply" @cancel="closePanel" />
+      <UseAttackPanel v-if="panel?.kind === 'use' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet"
+        @apply="onPanelApply" @cancel="closePanel" />
       </div>
       <div class="sheet-editor__adds" :inert="held">
         <ParAddNewButton class="sheet-editor__add" :data-testid="`add-${sec.id}`" @click="rowsOf(st, sec).push(newRow(ed))">+ Add to {{ sec.id }}</ParAddNewButton>
         <ParAddNewButton v-if="isAttackSection(sec)" class="sheet-editor__add" :data-testid="`add-attack-${sec.id}`" @click="openAttack(sec)">+ Add attack</ParAddNewButton>
-        <ParAddNewButton v-if="isAttackSection(sec)" class="sheet-editor__add" :data-testid="`add-save-${sec.id}`" @click="openSave(sec)">+ Add save</ParAddNewButton>
+        <!-- Legendary Actions (the legendary actions order): a legendary action that uses an attack the monster has, or a save -->
+        <ParAddNewButton v-if="sec.id === 'Legendary Actions' && useAttackChoices(live).length" class="sheet-editor__add" :data-testid="`add-use-attack-${sec.id}`"
+          @click="openUseAttack(sec)">+ Use an attack</ParAddNewButton>
+        <ParAddNewButton v-if="isAttackSection(sec) || sec.id === 'Legendary Actions'" class="sheet-editor__add" :data-testid="`add-save-${sec.id}`" @click="openSave(sec)">+ Add save</ParAddNewButton>
         <ParAddNewButton v-if="sec.id === 'Actions' && ma.state === 'none'" class="sheet-editor__add" data-testid="ma-add" @click="openMa(true)">+ Add multiattack</ParAddNewButton>
         <!-- a spell block is added once (the owner, 3 December): the button shows only while the sheet has none -->
         <ParAddNewButton v-if="sec.id === 'Actions' && !hasSpellBlock(live)" class="sheet-editor__add" data-testid="add-spell-Actions" @click="openSpell(sec)">+ Add spell block</ParAddNewButton>
@@ -192,7 +197,7 @@
     </div>
 
     <ParConfirm :opened="!!maDrop" :title="maDrop ? `Remove ${maDrop.row.name}?` : ''" destructive confirm-label="Remove"
-      :message="maDrop ? (maDrop.info.empties ? 'The Multiattack uses only this attack, so the Multiattack is removed too.' : 'The Multiattack uses it. It will be taken out of the Multiattack, and the Multiattack\'s sentence written again.') : ''"
+      :message="maDrop ? dropMessage(maDrop.info) : ''"
       @confirm="onMaDropConfirm" @cancel="maDrop = null" />
   </div>
 </template>
@@ -225,6 +230,8 @@ import AttackPanel from './AttackPanel.vue';
 import SavePanel from './SavePanel.vue';
 import { applySave } from '../format-2024/save-edit.mjs';
 import SpellPanel from './SpellPanel.vue';
+import UseAttackPanel from './UseAttackPanel.vue';
+import { useAttackChoices, applyLegendary, LEGENDARY } from '../format-2024/legendary-edit.mjs';
 import { applySpellBlock, hasSpellBlock, SPELL_ROW } from '../format-2024/spell-edit.mjs';
 import { attackStates, applyAttack, setAttackText, newAttackFields, applyMultiattackWithQuick, ATTACK_SECTIONS } from '../format-2024/attack-edit.mjs';
 
@@ -386,6 +393,14 @@ async function rerollAll(sec) {
 // is inert while it is open; Done applies the form to this copy of the sheet; the sheet's Save applies an open form.
 const ma = computed(() => multiattackState(live.value));
 const maDrop = ref(null); // the row waiting on "Remove it from the Multiattack too?"
+/** what removing an attack in use does: the Multiattack loses it, and a legendary action that uses it goes too */
+function dropMessage(info) {
+  const ma = !info.multiattack ? '' : info.empties ? 'The Multiattack uses only this attack, so the Multiattack is removed too.'
+    : 'The Multiattack uses it. It will be taken out of the Multiattack, and the Multiattack\'s sentence written again.';
+  const leg = !info.legendary?.length ? '' : info.legendary.length === 1 ? `The legendary action ${info.legendary[0]} uses it, and is removed too.`
+    : `The legendary actions ${info.legendary.join(' and ')} use it, and are removed too.`;
+  return [ma, leg].filter(Boolean).join(' ');
+}
 const maPrefill = computed(() => inlineForPage(live.value));
 // which rows are attack rows: the reader's answer, by section and place
 const attackRows = computed(() => Object.fromEntries(ATTACK_SECTIONS[ed].map((id) => [id, attackStates(live.value, id)])));
@@ -415,6 +430,10 @@ function openAttack(sec) {
     initial: { name: '', fields: newAttackFields(snap) }, text: '', startHand: false, back: `add-attack-${sec.id}`,
   };
 }
+// "+ Use an attack": a new legendary action that uses one of the monster's attacks (the legendary actions order)
+function openUseAttack(sec) {
+  panel.value = { kind: 'use', secId: sec.id, isNew: true, sheet: liveSheet(st.value), row: null, back: `add-use-attack-${sec.id}` };
+}
 // "+ Add spell block": the spell block form, for a new block only (the spell block order); afterwards it is edited directly
 function openSpell(sec) {
   panel.value = { kind: 'spell', secId: sec.id, isNew: true, sheet: liveSheet(st.value), row: null, back: 'add-spell-Actions' };
@@ -436,7 +455,11 @@ function onPanelApply(r) {
   if (p.kind === 'ma') {
     if (r.mode === 'fields') applyMultiattackWithQuick(st.value.draft, r.fields, r.quick ?? [], { inline: r.inline });
     else setMultiattackText(st.value.draft, r.text);
-  } else if (p.kind === 'save' && r.mode === 'fields') applySave(st.value.draft, p.secId, { name: r.name, fields: r.fields });
+  } else if (p.kind === 'save' && r.mode === 'fields') applySave(st.value.draft, p.secId, { name: r.name, fields: r.fields, once: r.once });
+  else if (p.kind === 'use') {
+    if (r.mode === 'fields') applyLegendary(st.value.draft, { name: r.name, fields: r.fields, once: r.once });
+    else setAttackText(st.value.draft, LEGENDARY, null, { name: r.name, text: r.text });
+  }
   else if (p.kind === 'spell') {
     if (r.mode === 'fields') applySpellBlock(st.value.draft, r.fields);
     else setAttackText(st.value.draft, 'Actions', null, { name: SPELL_ROW, text: r.text });

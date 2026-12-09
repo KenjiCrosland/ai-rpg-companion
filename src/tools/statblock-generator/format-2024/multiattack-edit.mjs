@@ -131,23 +131,30 @@ export const refreshSentences = (sheet) => writeFieldRows(sheet, editionOfSheet(
  */
 export function pointersTo(sheet, row) {
   if (!row?.id) return null;
+  // a legendary action that uses this attack (the legendary actions order, section 4): removed with it
+  const legendary = legendaryOf(sheet).filter((r) => r.fields?.kind === 'use-attack' && r.fields.row === row.id).map((r) => bareName(r.name));
   const multi = actionsOf(sheet).find(isMultiattackRow);
   const f = multi?.fields;
-  if (f?.kind !== 'multiattack') return null;
-  const inLines = (f.lines ?? []).some((l) => l.rows.includes(row.id));
-  if (!inLines && f.replace !== row.id && f.also !== row.id) return null;
-  const left = (f.lines ?? []).map((l) => l.rows.filter((id) => id !== row.id)).filter((rs) => rs.length);
-  return { multiattack: multi.name, empties: !left.length };
+  const inMulti = f?.kind === 'multiattack' && ((f.lines ?? []).some((l) => l.rows.includes(row.id)) || f.replace === row.id || f.also === row.id);
+  if (!inMulti && !legendary.length) return null;
+  const left = inMulti ? (f.lines ?? []).map((l) => l.rows.filter((id) => id !== row.id)).filter((rs) => rs.length) : null;
+  return { ...(inMulti ? { multiattack: multi.name, empties: !left.length } : {}), legendary };
 }
+/** a sheet's Legendary Actions rows, in either page shape */
+export const legendaryOf = (sheet) => (sheet.sections ? (sheet.sections['Legendary Actions'] ?? []) : (sheet.legendary_actions ?? []));
 
 /**
  * Takes a row out of the Multiattack before the row is removed: its lines lose it (an emptied line is dropped), and a
  * replace or "also uses" naming it is cleared. A routine left with no lines is removed. Returns 'removed' | 'kept'.
  */
 export function dropPointer(sheet, row) {
+  if (!row?.id) return 'kept';
+  // a legendary action that uses the attack goes with it: its sentence would name an attack that is gone
+  const leg = legendaryOf(sheet);
+  for (let i = leg.length - 1; i >= 0; i -= 1) if (leg[i].fields?.kind === 'use-attack' && leg[i].fields.row === row.id) leg.splice(i, 1);
   const multi = actionsOf(sheet).find(isMultiattackRow);
   const f = multi?.fields;
-  if (!row?.id || f?.kind !== 'multiattack') return 'kept';
+  if (f?.kind !== 'multiattack') return 'kept';
   f.lines = (f.lines ?? []).map((l) => ({ ...l, rows: l.rows.filter((id) => id !== row.id) })).filter((l) => l.rows.length);
   if (f.replace === row.id) f.replace = null;
   if (f.also === row.id) f.also = null;

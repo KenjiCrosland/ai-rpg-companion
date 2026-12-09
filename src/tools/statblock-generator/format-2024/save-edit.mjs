@@ -174,10 +174,10 @@ export function saveProblem(sheet, st) {
 }
 
 /** what Done would make, on a copy: the head sentence and the sheet the balance lines read */
-export const previewSave = (sheet, section, { name, fields }) => previewAttack(sheet, section, null, { name, fields });
+export const previewSave = (sheet, section, { name, fields, once }) => previewAttack(sheet, section, null, { name, fields, once });
 
 /**
  * DONE (mutates the sheet): the new row goes at the end of `section` with its fields, its name and an id. A save is
  * applied as an attack is (ids first, then the row), so the same function does it.
  */
-export const applySave = (sheet, section, { name, fields }, opts = {}) => applyAttack(sheet, section, null, { name, fields }, opts);
+export const applySave = (sheet, section, { name, fields, once }, opts = {}) => applyAttack(sheet, section, null, { name, fields, once }, opts);

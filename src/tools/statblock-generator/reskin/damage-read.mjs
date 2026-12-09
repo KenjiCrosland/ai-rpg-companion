@@ -248,21 +248,24 @@ export function sustainedOf(m, edition = null) {
   const usesSave = unlimited.uses.reduce((a, u) => a + u.value, 0);
   const sustained = routine + rays + aura + replaceAoE + usesSave;
   const legUses = Number(m.legendary_uses ?? 3);
+  // A LEGENDARY ACTION'S COST IS IN ITS NAME, "(Costs 2 Actions)", with fields or without (the legendary actions order,
+  // section 4): one place, as a Recharge is, so a rename changes the price and nothing can disagree
+  const costOf = (e) => Number(/\(Costs (\d+) Actions?\)/i.exec(e.name ?? '')?.[1] ?? 1);
   const legendary = (m.sections?.['Legendary Actions'] ?? []).filter((e) => !/^Legendary Action Uses/.test(e.name ?? '')).map((e) => {
     // a legendary "use an attack" with fields: the attack it points at, its count, cost and once a round (stage 0)
     if (e.fields?.kind === 'use-attack') {
       const r = rows.find((a) => a.e.id === e.fields.row);
       const per = r ? r.avg * (Number(e.fields.count) || 1) : 0;
-      const times = e.once ? 1 : Math.max(1, Math.floor(legUses / (Number(e.cost) || 1)));
+      const times = e.once ? 1 : Math.max(1, Math.floor(legUses / costOf(e)));
       return { name: bare(e.name), avg: per * times, per, times, sec: 'Legendary Actions', e };
     }
     if (e.fields?.kind === 'save') {
       const n = numbersOf(e.fields, numbersContext(m));
-      const times = e.once ? 1 : Math.max(1, Math.floor(legUses / (Number(e.cost) || 1)));
+      const times = e.once ? 1 : Math.max(1, Math.floor(legUses / costOf(e)));
       return { name: bare(e.name), avg: n.avg * times, per: n.avg, times, sec: 'Legendary Actions', e };
     }
     const ref = /makes (one|two|\d+) ([A-Z][\w' -]+?) attacks?/.exec(e.text ?? '');
-    const cost = Number(/\(Costs (\d+) Actions?\)/i.exec(e.name ?? '')?.[1] ?? 1);
+    const cost = costOf(e);
     const once = /can['’]t (?:take|use) this action again|once per round|only once/i.test(e.text ?? '');
     let per = 0;
     if (ref) { const r = rows.find((a) => a.name === ref[2]); const k = WORDS[ref[1]] ?? Number(ref[1]); per = r ? r.avg * (Number.isFinite(k) ? k : 1) : 0; }
