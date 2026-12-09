@@ -28,6 +28,10 @@ const rowsOf = (s) => (s.sections ? s.sections.Actions : s.actions);
 const textOf = (r) => r.text ?? r.description;
 const block = (ability, groups) => canonicalSpellFields({ ability, groups });
 
+// a later order moved one recorded sheet: 2014's legendary attacks written as text are counted (8 December,
+// scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md)
+const LATER_MOVES = { 'baseline-2026-11-25/19-ancient-gold-dragon.json': 146 };
+
 describe('1. the SRD spell list', () => {
   test('319 spells in 2014 and 339 in 2024', () => {
     const n = (e) => SRD_SPELLS.spells.filter((s) => s.levels[e] != null).length;
@@ -126,7 +130,7 @@ describe('7. damage per round is unchanged on every sheet in the data', () => {
   test('SRD 2024 and both forties read what they read before the order', () => {
     const now = { srd: Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m))])), recorded: {} };
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
-    expect(now).toEqual({ srd: BEFORE.srd, recorded: BEFORE.recorded });
+    expect(now).toEqual({ srd: BEFORE.srd, recorded: { ...BEFORE.recorded, ...LATER_MOVES } });
   });
 });
 

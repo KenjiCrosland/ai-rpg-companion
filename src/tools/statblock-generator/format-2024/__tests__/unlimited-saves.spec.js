@@ -25,6 +25,10 @@ const dprOf = (s, ed = s.sections ? '2024' : '2014') => balanceCheck(s, { editio
 const MOVES_SRD = { Behir: 83, 'Chain Devil': 31, Marilith: 117, Vampire: 94, 'Vampire Spawn': 31, 'Giant Constrictor Snake': 24 };
 const MOVES_RECORDED = { 'gm40-2026-11-25/33-weeping-icon.json': 55 };
 
+// a later order moved one recorded sheet: 2014's legendary attacks written as text are counted (8 December,
+// scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md)
+const LATER_MOVES = { 'baseline-2026-11-25/19-ancient-gold-dragon.json': 146 };
+
 describe('1 to 3. only the sheets the order names move', () => {
   test('1. SRD 2024: the six read their new figures; the other 323 read what they read before', () => {
     const now = Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m), '2024')]));
@@ -36,7 +40,7 @@ describe('1 to 3. only the sheets the order names move', () => {
       const s = JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet;
       now[key] = dprOf(s);
     }
-    expect(now).toEqual({ ...BEFORE.recorded, ...MOVES_RECORDED });
+    expect(now).toEqual({ ...BEFORE.recorded, ...MOVES_RECORDED, ...LATER_MOVES });
   });
   test.each([['Elephant', 30], ['Mammoth', 36], ['Gorgon', 18]])('3. %s keeps %i: its Trample needs a Prone target, a limit the fields do not hold', (name, dpr) => {
     expect(dprOf(clone(SRD.find((m) => m.name === name)), '2024')).toBe(dpr);

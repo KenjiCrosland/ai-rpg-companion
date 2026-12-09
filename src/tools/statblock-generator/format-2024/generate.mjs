@@ -1397,6 +1397,9 @@ export function fromLegacyModel(legacy) {
   if (immunities) model.immunities = immunities;
   if (legacy.languages && legacy.languages !== '—') model.languages = legacy.languages;
   if ((sections['Legendary Actions'] ?? []).length) model.legendary_uses = 3;
+  // the monster's name as its sentences use it ("Iress"): the readers need it to read a 2014 sheet's rows (the 2014
+  // legendary attacks order); without it they fall back to "the creature" and read nothing that names the monster
+  if (legacy.inline) model.inline = legacy.inline;
   return model;
 }
 

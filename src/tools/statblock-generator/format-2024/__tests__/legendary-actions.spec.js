@@ -26,6 +26,10 @@ const legOf = (s) => (s.sections ? s.sections['Legendary Actions'] ?? [] : s.leg
 /** the form's state on an attack, by its name */
 const stateOn = (s, attack, over = {}) => ({ ...newUseAttackState(s), row: useAttackChoices(s).find((c) => c.name === attack).id, name: 'Lunge', ...over });
 
+// a later order moved one recorded sheet: 2014's legendary attacks written as text are counted (8 December,
+// scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md)
+const LATER_MOVES = { 'baseline-2026-11-25/19-ancient-gold-dragon.json': 146 };
+
 describe('1. written and read back to the same fields, in both editions', () => {
   const cases = [
     ['2024', pitfiend, 'Fiery Mace', {}], ['2024', pitfiend, 'Fiery Mace', { before: 'moves up to half its Speed, and it' }], ['2024', pitfiend, 'Bite', { once: true }],
@@ -133,6 +137,6 @@ describe('7. damage per round is unchanged on every sheet in the data', () => {
   test('SRD 2024 and both forties read what they read before the order', () => {
     const now = { srd: Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m))])), recorded: {} };
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
-    expect(now).toEqual({ srd: BEFORE.srd, recorded: BEFORE.recorded });
+    expect(now).toEqual({ srd: BEFORE.srd, recorded: { ...BEFORE.recorded, ...LATER_MOVES } });
   });
 });

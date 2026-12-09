@@ -219,7 +219,9 @@ describe('a caster whose damage reads far under', () => {
   test('the three SRD monsters that gain a verdict, with their Overall levels (Fable\'s measurement of 3 December)', () => {
     const at = (ed, name) => balanceCheck(ed === '2024' ? print2024.find((m) => m.name === name) : as2014Page(PRINT_2014_RAW.find((m) => m.name === name)), { edition: ed });
     const got = [['2024', 'Couatl'], ['2024', 'Glabrezu'], ['2014', 'Gynosphinx']].map(([ed, n]) => { const r = at(ed, n); return [n, r.stats.find((x) => x.key === 'dpr').spellsNotCounted, r.badges.offense?.level, r.badges.overall?.level]; });
-    expect(got).toEqual([['Couatl', true, 'on', 'on'], ['Glabrezu', true, 'on', 'on'], ['Gynosphinx', true, 'slightly-under', 'slightly-under']]);
+    // 8 December: the Gynosphinx's legendary Claw Attack is counted (the 2014 legendary attacks order), so its damage reads
+    // inside the band (26 → 65, typical 69) and the caveat for a caster reading under no longer applies
+    expect(got).toEqual([['Couatl', true, 'on', 'on'], ['Glabrezu', true, 'on', 'on'], ['Gynosphinx', undefined, 'on', 'on']]);
   });
   test('a caster whose spells are priced is judged on its best three rounds, and the page gets the rounds that made it', () => {
     const r14 = balanceCheck(as2014Page(PRINT_2014_RAW.find((m) => m.name === 'Mage')), { edition: '2014' });
@@ -374,7 +376,9 @@ describe('the generated sample (the recorded forties)', () => {
 // damage reads under now reads "under" with a caveat, not "not enough info" (Glabrezu; Gynosphinx)
 // allInside 216 → 217 and richInside 135 → 136 (2024) on 7 December: damage per round counts a save the Multiattack uses
 // (scripts/smoke-evidence/HANDOFF-unlimited-saves-report-2026-12-07.md), and the Vampire Spawn reads inside the band
-const CALIBRATION = { 2024: { all: 329, allInside: 217, rich: 224, richInside: 136 }, 2014: { all: 327, allInside: 182, rich: 202, richInside: 104 } };
+// allInside 182 → 183 (2014) on 8 December: 2014's legendary attacks written as text are counted (the 2014 legendary
+// attacks order); the Androsphinx and Gynosphinx come up into the band, the Adult White Dragon goes over it
+const CALIBRATION = { 2024: { all: 329, allInside: 217, rich: 224, richInside: 136 }, 2014: { all: 327, allInside: 183, rich: 202, richInside: 104 } };
 // Re-measured 4 December on the forties re-recorded with the generator on the business cards: 2014 card 7 → 8 of 14 and
 // 2014 srd 17 → 18 of 20. The six 2014 sheets still outside at card CRs are not built to the budget: three casters whose
 // spell lists read above, two print bodies (Hydra, Stone Giant) on print's own numbers, and an ooze at AC 10.

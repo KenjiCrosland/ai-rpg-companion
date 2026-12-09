@@ -1,0 +1,78 @@
+/**
+ * DAMAGE PER ROUND COUNTS 2014'S LEGENDARY ATTACKS (the 2014 legendary attacks order, 8 December;
+ * scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md, the order's section 5, tests 1 to 6).
+ * Numbers only. The "before" figures were written on the code before the change.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import SRD24 from '@/data/srd52-monsters.json';
+import EXPECTED from '@/data/expected-values.json';
+import { PRINT_2014_RAW, legacyToBlock } from '../../reskin/print-2014.mjs';
+import { balanceCheck } from '../balance-check.mjs';
+import { writeFieldRows, inlineForPage } from '../row-fields.mjs';
+import { useAttackChoices, newUseAttackState, useAttackValue, applyLegendary } from '../legendary-edit.mjs';
+
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const ROOT = path.resolve(__dirname, '../../../../..');
+const BEFORE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-before-2014-legendary-2026-12-08.json'), 'utf8'));
+const PINNED = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/statblock-recorded-sheets.json'), 'utf8'));
+const REC = path.resolve(__dirname, '../../reskin/__tests__/fixtures/recordings');
+const SRD = (Array.isArray(SRD24) ? SRD24 : Object.values(SRD24)).filter((m) => m.sections);
+const dprOf = (s, ed) => balanceCheck(s, { edition: ed }).stats.find((x) => x.key === 'dpr').value;
+
+/** the order's section 2: these move, to these figures, and nothing else does */
+const MOVES_2014 = {
+  Aboleth: 81, 'Adult Black Dragon': 123, 'Adult Blue Dragon': 138, 'Adult Brass Dragon': 109, 'Adult Bronze Dragon': 128,
+  'Adult Copper Dragon': 115, 'Adult Gold Dragon': 133, 'Adult Green Dragon': 130, 'Adult Red Dragon': 145, 'Adult Silver Dragon': 128,
+  'Adult White Dragon': 123, 'Ancient Black Dragon': 152, 'Ancient Blue Dragon': 175, 'Ancient Brass Dragon': 126, 'Ancient Bronze Dragon': 153,
+  'Ancient Copper Dragon': 131, 'Ancient Gold Dragon': 146, 'Ancient Green Dragon': 160, 'Ancient Red Dragon': 188, 'Ancient Silver Dragon': 144,
+  'Ancient White Dragon': 155, Androsphinx: 107, Gynosphinx: 65,
+};
+const MOVES_RECORDED = { 'baseline-2026-11-25/19-ancient-gold-dragon.json': 146 };
+
+describe('1 to 3. only the sheets the order names move', () => {
+  test('1. SRD 2014: the 23 read their new figures; the other 304 read what they read before', () => {
+    const now = {};
+    for (const x of PRINT_2014_RAW) { const b = legacyToBlock(x); if (!Number.isFinite(b.cr) || !(b.hp > 0)) continue; now[x.name] = dprOf(b, '2014'); }
+    expect(now).toEqual({ ...BEFORE.srd2014, ...MOVES_2014 });
+  });
+  test('2. SRD 2024: every monster reads what it read before', () => {
+    expect(Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m), '2024')]))).toEqual(BEFORE.srd2024);
+  });
+  test('3. the recorded sheets: the canary forty\'s Ancient Gold Dragon reads 146; the other 79 read what they read before', () => {
+    const now = {};
+    for (const key of Object.keys(BEFORE.recorded)) { const s = JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet; now[key] = dprOf(s, s.sections ? '2024' : '2014'); }
+    expect(now).toEqual({ ...BEFORE.recorded, ...MOVES_RECORDED });
+  });
+});
+
+describe('4. a form-made row and the same row typed by hand read the same', () => {
+  test.each([['uses Rapier', 1, 126], ['uses Rapier, costing 2', 2, 84]])('Captain Iress Vane %s: %i both ways', (_, cost, dpr) => {
+    const s = clone(PINNED.iress.sheet);
+    const row = applyLegendary(s, useAttackValue(s, { ...newUseAttackState(s), row: useAttackChoices(s).find((c) => c.name === 'Rapier').id, name: 'Lunge', cost }));
+    writeFieldRows(s, '2014', inlineForPage(s));
+    expect(dprOf(s, '2014')).toBe(dpr);
+    delete row.fields; // the same sentence, typed by hand
+    expect(dprOf(s, '2014')).toBe(dpr);
+  });
+});
+
+describe('5. a legendary row the reader does not read is priced as before', () => {
+  test('print 2014\'s Wing Attack (a save with its area in a free sentence) is still the dragon\'s legendary option once its Tail Attack is gone', () => {
+    const raw = clone(PRINT_2014_RAW.find((m) => m.name === 'Adult Red Dragon'));
+    raw.legendary_actions = raw.legendary_actions.filter((e) => !/^Tail Attack/.test(e.name));
+    expect(dprOf(legacyToBlock(raw), '2014')).toBe(BEFORE.srd2014['Adult Red Dragon']);
+  });
+});
+
+describe('6. the typical figures and band widths do not move', () => {
+  test('the expected-values file is what the corpora build, and its typicals and widths are those of the day before', () => {
+    const before = JSON.parse(execFileSync('git', ['show', '9237ec47:src/data/expected-values.json'], { cwd: ROOT }).toString());
+    for (const ed of ['2014', '2024']) {
+      expect(EXPECTED[ed].widths).toEqual(before[ed].widths);
+      const typ = (f) => Object.fromEntries(Object.entries(f[ed].by_cr).map(([k, v]) => [k, v.typical]));
+      expect(typ(EXPECTED)).toEqual(typ(before));
+    }
+  });
+});

@@ -792,12 +792,12 @@
   "srd": {
    "count": 327,
    "scored": 298,
-   "with_outside": 145,
-   "with_outside_on_target": 77,
+   "with_outside": 144,
+   "with_outside_on_target": 76,
    "overall": {
     "on": 219,
-    "slightly-under": 23,
-    "slightly-over": 30,
+    "slightly-under": 21,
+    "slightly-over": 32,
     "under": 7,
     "over": 18,
     "unknown": 1
@@ -810,10 +810,10 @@
     "slightly-over": 25
    },
    "offense": {
-    "on": 189,
-    "slightly-over": 43,
-    "slightly-under": 33,
-    "over": 25,
+    "on": 181,
+    "slightly-over": 52,
+    "over": 26,
+    "slightly-under": 31,
     "under": 7,
     "unknown": 1
    },

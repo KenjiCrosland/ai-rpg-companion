@@ -141,15 +141,26 @@ function textSaveOf(e) {
  * `edition` is the sheet's own: a 2014 sheet reaches this read converted to the 2024 shape (`fromLegacyModel` stamps
  * it '2024'), and its rows must still be read in 2014's forms. Left out, the reader's own default applies.
  */
-export function unlimitedSavesOf(m, edition = null) {
+/**
+ * THE SHEET AS THE READER SEES IT, built once per read: a copy with row ids (the reader points by id), a context in the
+ * sheet's own edition (a converted 2014 sheet is stamped 2024), each copy row's way back to the sheet's own row, and the
+ * way there. Null when the sheet cannot be read.
+ */
+function readerView(m, edition) {
+  try {
+    const copy = ensureRowIds(JSON.parse(JSON.stringify(m)));
+    const ctx = rowContext(copy, { edition });
+    const dup = allRows(copy); const orig = allRows(m);
+    const back = new Map(dup.map((x, i) => [x.e, orig[i]]));
+    return { copy, ctx, dup, back, toCopy: new Map(dup.map((x, i) => [orig[i].e, x.e])) };
+  } catch { return null; }
+}
+
+export function unlimitedSavesOf(m, edition = null, view = readerView(m, edition)) {
   const out = { uses: [], alone: [], bonus: [] };
   const rows = allRows(m).filter(({ sec }) => sec === 'Actions' || sec === 'Bonus Actions');
-  if (!rows.length) return out;
-  let copy; let ctx;
-  try { copy = ensureRowIds(JSON.parse(JSON.stringify(m))); ctx = rowContext(copy, { edition }); } catch { return out; }
-  const dup = allRows(copy);
-  const orig = allRows(m);
-  const back = new Map(dup.map((x, i) => [x.e, orig[i]]));
+  if (!rows.length || !view) return out;
+  const { copy, ctx, dup, back } = view;
   const multi = dup.find(({ sec, e }) => sec === 'Actions' && /^Multiattack/.test(e.name ?? ''));
   let mf = null;
   try { mf = multi ? (multi.e.fields?.kind === 'multiattack' ? multi.e.fields : readRow(multi.e, 'Actions', ctx)?.fields ?? null) : null; } catch { mf = null; }
@@ -244,7 +255,8 @@ export function sustainedOf(m, edition = null) {
   })();
   const routine = lines ? lines.reduce((a, l) => a + l.count * l.each, 0) : (used?.avg ?? 0) * attacks;
   // a save the Multiattack uses ("…and uses Constrict") is part of the routine (the unlimited-saves order, part A)
-  const unlimited = unlimitedSavesOf(m, edition);
+  const view = readerView(m, edition);
+  const unlimited = unlimitedSavesOf(m, edition, view);
   const usesSave = unlimited.uses.reduce((a, u) => a + u.value, 0);
   const sustained = routine + rays + aura + replaceAoE + usesSave;
   const legUses = Number(m.legendary_uses ?? 3);
@@ -258,6 +270,20 @@ export function sustainedOf(m, edition = null) {
       const per = r ? r.avg * (Number(e.fields.count) || 1) : 0;
       const times = e.once ? 1 : Math.max(1, Math.floor(legUses / costOf(e)));
       return { name: bare(e.name), avg: per * times, per, times, sec: 'Legendary Actions', e };
+    }
+    // A LEGENDARY ACTION WITH NO FIELDS IS PRICED BY THE READER'S ANSWER (the 2014 legendary attacks order,
+    // scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md): when the reader reads it as "use an
+    // attack", it is priced as a row with those fields is. 2014's "The dragon makes a tail attack." was not counted:
+    // the text read below looks for 2024's wording. Never a wider pattern; a row the reader does not read keeps it.
+    const read = !e.fields && view ? (() => { try { return readRow(view.toCopy.get(e), 'Legendary Actions', view.ctx); } catch { return null; } })() : null;
+    if (read?.fields?.kind === 'use-attack') {
+      const target = view.dup.find((x) => x.e.id === read.fields.row);
+      const r = target && rows.find((a) => a.e === view.back.get(target.e)?.e);
+      if (r) {
+        const per = r.avg * (Number(read.fields.count) || 1);
+        const times = read.once ? 1 : Math.max(1, Math.floor(legUses / costOf(e)));
+        return { name: bare(e.name), avg: per * times, per, times, sec: 'Legendary Actions', e };
+      }
     }
     if (e.fields?.kind === 'save') {
       const n = numbersOf(e.fields, numbersContext(m));
