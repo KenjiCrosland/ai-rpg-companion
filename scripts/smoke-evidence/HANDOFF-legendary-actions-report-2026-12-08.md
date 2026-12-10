@@ -98,7 +98,7 @@ Dragon the figure rises 106 → 152 and the new row is counted three times a rou
 all 18 of SRD 2024's once-a-round legendary rows the reader reads still write back as printed.
 
 The owner said yes (8 December) to counting 2014's legendary attacks written as text (section 7 above; the order's
-section 9): ordered as `plans/HANDOFF-2014-legendary-attacks-2026-12-08.md`.
+section 9): built the same day (`222a6cac`; `scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md`).
 
 ## 9. The order, as written (retired; the tests cite its section 7 by number)
 
