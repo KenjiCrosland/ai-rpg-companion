@@ -210,7 +210,7 @@
           </div>
           <SheetBar v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
             @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
-            :live="liveCheck" @jump="jumpTo" @details="onStripDetails" />
+            :live="liveCheck" :panel-shown="checkInSidebar" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
           <Statblock ref="cardRef" :edit-key="sheetKey" :loadingPart1="loadingPart1" @live-check="liveCheck = $event" @cr-change="onCrChanged"
             :width="850" :loadingPart2="loadingPart2" :monster="monster" :columns="userColumnsPreference" :premium="premium"
@@ -231,7 +231,7 @@
           </div>
           <SheetBar v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
             @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
-            :live="liveCheck" @jump="jumpTo" @details="onStripDetails" />
+            :live="liveCheck" :panel-shown="checkInSidebar" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
           <!-- Staged loading (owner ask, 2026-07-30): the assembled draft
                renders read-only while the audit/fix ladder polishes it;

@@ -87,6 +87,38 @@ test.describe('Statblock Generator — balance feedback while editing', () => {
     await expect(page.getByTestId('check-layer')).toHaveCount(0);
     await expect(page.getByTestId('strip-details')).toBeFocused();
   });
+
+  // THE DETAILS LINKS SAY WHAT THEY WILL DO (the owner, 9 December; plans/HANDOFF-details-link-wording-2026-12-09.md):
+  // state only, through open, close and open again; the word itself is not read
+  test('the Details links follow what they open: viewing, editing on a wide screen, and on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, tobias);
+    const view = page.getByTestId('check-details-toggle');
+    for (const [press, expanded] of [[false, 'false'], [true, 'true'], [true, 'false'], [true, 'true']]) {
+      if (press) await view.click();
+      await expect(view).toHaveAttribute('aria-expanded', expanded);
+      await expect(page.locator('#sheet-bar-details')).toHaveCount(expanded === 'true' ? 1 : 0);
+    }
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    const edit = page.getByTestId('strip-details');
+    for (const [press, expanded] of [[false, 'true'], [true, 'false'], [true, 'true']]) { // the panel opens with the editor
+      if (press) await edit.click();
+      await expect(edit).toHaveAttribute('aria-expanded', expanded);
+      await expect(page.getByTestId('sidebar-check')).toHaveCount(expanded === 'true' ? 1 : 0);
+    }
+    await page.getByTestId('sidebar-check-close').click(); // the panel's own way out moves the link too
+    await expect(edit).toHaveAttribute('aria-expanded', 'false');
+  });
+  test('phone: the edit-mode Details only ever opens the layer, and says so after it closes', async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 860 });
+    await open(page, tobias, { phone: true });
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    await expect(page.getByTestId('strip-details')).toHaveAttribute('aria-expanded', 'false');
+    await page.getByTestId('strip-details').click();
+    await page.getByTestId('check-layer-close').click();
+    await expect(page.getByTestId('check-layer')).toHaveCount(0);
+    await expect(page.getByTestId('strip-details')).toHaveAttribute('aria-expanded', 'false');
+  });
 });
 
 /**

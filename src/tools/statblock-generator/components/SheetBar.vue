@@ -8,7 +8,7 @@
         <svg v-else class="sheet-bar__icon sheet-bar__icon--off" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></svg>
         <span>{{ checkLine }}</span>
         <button type="button" class="sheet-bar__link" :aria-expanded="detailsOpen ? 'true' : 'false'"
-          aria-controls="sheet-bar-details" data-testid="check-details-toggle" @click="detailsOpen = !detailsOpen">Details</button>
+          aria-controls="sheet-bar-details" data-testid="check-details-toggle" @click="detailsOpen = !detailsOpen">{{ detailsOpen ? 'Hide details' : 'Details' }}</button>
       </div>
       <!-- THE STRIP (edit mode; one row of labelled cells, the owner's read of 3 December): the live verdict, then one
            cell a stat, each a jump to its field or section, then Details and Save. Only a cell outside the band is
@@ -29,7 +29,10 @@
           </button>
         </span>
         <span class="sheet-bar__strip-end">
-          <button type="button" class="sheet-bar__link sheet-bar__strip-details" data-testid="strip-details" @click="$emit('details')">Details</button>
+          <!-- a toggle says what it will do (the owner, 9 December): on a wide screen it opens and closes the panel beside the
+               sheet; on a phone it opens a layer that has its own way back, so there it only ever opens -->
+          <button type="button" class="sheet-bar__link sheet-bar__strip-details" :aria-expanded="panelShown ? 'true' : 'false'"
+            data-testid="strip-details" @click="$emit('details')">{{ panelShown ? 'Hide details' : 'Details' }}</button>
           <ParButton variant="secondary-filled" size="small" data-testid="bar-save-edit" @click="$emit('save')">Save changes</ParButton>
         </span>
         <span class="sheet-bar__sr" aria-live="polite">{{ stripVerdict }}</span>
@@ -78,6 +81,8 @@ const props = defineProps({
   editing: { type: Boolean, default: false },
   /** the card's live check while editing (3 December): the bar must not show the saved sheet's verdict then */
   live: { type: Object, default: null },
+  /** while editing on a wide screen: the full check is showing in the panel beside the sheet */
+  panelShown: { type: Boolean, default: false },
 });
 defineEmits(['use-in-encounter', 'edit', 'save', 'how-to-import', 'apply-fix', 'jump', 'details']);
 
