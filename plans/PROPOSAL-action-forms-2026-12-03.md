@@ -238,7 +238,8 @@ so that a form-made row and a typed row read the same:
    - 2014's legendary attacks (built 8 December, `222a6cac`;
      `scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md`).
 5. **Freehand's declared damage.** Board 11 of the mockup (the owner: "looks good", 9 December); the order is
-   `plans/HANDOFF-declared-damage-2026-12-09.md`, not built yet. The other half written here on 3 December, "read from
+   `plans/HANDOFF-declared-damage-2026-12-09.md`, built 9 December
+   (`scripts/smoke-evidence/HANDOFF-declared-damage-report-2026-12-09.md`). The other half written here on 3 December, "read from
    the text" for old saved sheets, went with the 6 December ruling: an existing row is edited directly, so no form
    opens on it and nothing is read into one.
 6. **The generator fills the same fields** when it builds a row from a template, so a generated sheet needs no

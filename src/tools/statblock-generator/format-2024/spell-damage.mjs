@@ -16,7 +16,7 @@
  */
 import SPELLS from '@/data/spell-damage.json';
 import SRD_SPELLS from '@/data/srd-spells.json';
-import { allRows, sustainedOf, novasOf, attackRowsOf } from '../reskin/damage-read.mjs';
+import { allRows, sustainedOf, novasOf, attackRowsOf, declaredOf } from '../reskin/damage-read.mjs';
 
 export const FIGHT_ROUNDS = 3;
 const NOVA_USES = { 'Recharge 4-6': 2, 'Recharge 5-6': 1, 'Recharge 6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 };
@@ -114,11 +114,14 @@ export function bestThreeRounds(m, edition = '2024') {
   // A SAVE IN BONUS ACTIONS WITH NO LIMIT IS USED AS WELL AS THE ACTION (the unlimited-saves order, part C): added to
   // every round, as legendary damage is. `legendary` below is everything added to every round.
   const bonusSaves = s.unlimited?.bonus ?? [];
-  const legendary = (s.legendary?.avg ?? 0) + bonusSaves.reduce((a, b) => a + b.value, 0);
+  // A DECLARED ROW IN TRAITS OR BONUS ACTIONS, USABLE EVERY ROUND, IS ADDED TO EVERY ROUND (stage 5), as a bonus save is
+  const added = s.declared?.added ?? [];
+  const legendary = (s.legendary?.avg ?? 0) + bonusSaves.reduce((a, b) => a + b.value, 0) + added.reduce((a, b) => a + b.value, 0);
   // each round carries the rows behind it and their amounts, which add up to the round's value (3 December)
   const leg = [
     ...(s.legendary?.avg ? [{ loc: at(s.legendary), part: 'legendary', amount: s.legendary.avg }] : []),
     ...bonusSaves.map((b) => ({ loc: at(b), part: 'bonus', amount: b.value })),
+    ...added.map((b) => ({ loc: at(b), part: 'added', amount: b.value, area: !!b.area })),
   ];
   // a Multiattack with fields is priced line by line, so each attack carries its own amount (action forms, stage 0)
   const pricedRows = s.lines
@@ -142,11 +145,12 @@ export function bestThreeRounds(m, edition = '2024') {
     const value = n.avg * (n.area ? 2 : 1);
     for (let i = 0; i < k; i += 1) pool.push({ label: n.name, value: value + legendary, area: !!n.area, kind: 'ability', rows: [{ loc: at(n), part: 'ability', amount: value }, ...leg] });
   }
-  // a save in Actions with no limit is a round the monster can take instead, in each of the three (part B)
-  for (const a of s.unlimited?.alone ?? []) {
+  // a save in Actions with no limit is a round the monster can take instead, in each of the three (part B); so is a
+  // declared action usable every round (stage 5)
+  for (const a of [...(s.unlimited?.alone ?? []), ...(s.declared?.alone ?? [])]) {
     for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: a.name, value: a.value + legendary, area: !!a.area, kind: 'ability', rows: [{ loc: at(a), part: 'ability', amount: a.value }, ...leg] });
   }
-  const row = allRows(m).find(({ e }) => /^Spellcasting/i.test(e.name ?? ''));
+  const row = allRows(m).find(({ sec, e }) => !declaredOf(e, sec) && /^Spellcasting/i.test(e.name ?? ''));
   let unpriced = []; let pricedSpells = 0;
   if (row) {
     const level = Number(ordinal.exec(row.e.text ?? '')?.[1]) || Math.max(1, Math.round(Number(m.cr) || 1));
@@ -166,8 +170,11 @@ export function bestThreeRounds(m, edition = '2024') {
  *   it); rays / aura / replace — the read's additions to an attacks round; ability — a limited ability in the best three;
  *   spells — the Spellcasting row, with the spells counted; legendary — added to every round; uses — a save the
  *   Multiattack uses, added to each round of attacks; bonus — a bonus-action save with no limit, added to every round
- *   (both the unlimited-saves order);
- *   not-counted — a row with damage dice the best three does not use, with the reason.
+ *   (both the unlimited-saves order); added — a declared row in Traits or Bonus Actions usable every round, added to
+ *   every round (stage 5);
+ *   not-counted — a row with damage dice the best three does not use, with the reason: weaker (a round it could have
+ *   been is not among the three best), weaker-attack (the routine was priced on a stronger attack), weaker-legendary (a
+ *   legendary action priced above nothing that another one beats; stage 5), unpriced (no read counts it).
  * @returns [{ loc: { section, entry }, part, detail }]
  */
 export function damagePartsOf(m, best) {
@@ -193,6 +200,7 @@ export function damagePartsOf(m, best) {
   }
   if (s.legendary?.avg) add({ section: s.legendary.sec, entry: s.legendary.e.name }, 'legendary', { perRound: s.legendary.avg });
   for (const b of s.unlimited?.bonus ?? []) add({ section: b.sec, entry: b.e.name }, 'bonus', { perRound: b.value, area: !!b.area });
+  for (const b of s.declared?.added ?? []) add({ section: b.sec, entry: b.e.name }, 'added', { perRound: b.value, area: !!b.area });
   const counted = new Map();
   for (const r of best.rounds) for (const x of r.rows ?? []) if (x.part === 'ability' || x.part === 'spell') {
     const k = key(x.loc); const c = counted.get(k) ?? { loc: x.loc, part: x.part, rounds: 0, values: [] };
@@ -207,7 +215,13 @@ export function damagePartsOf(m, best) {
     const candidate = best.candidates.some((r) => (r.rows ?? []).some((x) => x.loc && key(x.loc) === key(loc)));
     // an attack the routine was not priced on: the read took the strongest attack instead
     const attack = attackRowsOf(m).some((r) => r.sec === section && r.e === e);
-    add(loc, 'not-counted', { reason: candidate ? 'weaker' : attack ? 'weaker-attack' : 'unpriced', stronger: attack ? (s.used?.name ?? null) : null, section });
+    // a legendary action priced above nothing, beaten by the one counted: priced, not unread (stage 5)
+    const legendary = !attack && (s.legendaryOptions ?? []).some((o) => o.e === e && o.avg > 0) && s.legendary?.e !== e;
+    add(loc, 'not-counted', {
+      reason: candidate ? 'weaker' : attack ? 'weaker-attack' : legendary ? 'weaker-legendary' : 'unpriced',
+      stronger: attack ? (s.used?.name ?? null) : legendary ? s.legendary.name : null,
+      section,
+    });
   }
   return out;
 }

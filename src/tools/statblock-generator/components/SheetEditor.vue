@@ -131,9 +131,10 @@
         <!-- EVERY ROW BUT THE MULTIATTACK IS EDITED DIRECTLY (the owner, 6 December: "if we are editing we just directly
              edit"; a form opens only for a new attack). An attack a form made keeps its fields until its text is typed in;
              then the text is the truth again. -->
-        <div v-else class="sheet-editor__row" :inert="held" :data-testid="`row-${sec.id}-${i}`" :data-row-name="row.name"
-          :data-state="atkState(sec, i)?.state">
-          <div class="sheet-editor__row-bar">
+        <!-- a row whose declare box is open (stage 5) stays pressable for the box; its own name and text wait -->
+        <div v-else class="sheet-editor__row" :class="{ 'sheet-editor__row--declaring': declaring(row) }" :inert="(held && !declaring(row)) || undefined"
+          :data-testid="`row-${sec.id}-${i}`" :data-row-name="row.name" :data-state="atkState(sec, i)?.state">
+          <div class="sheet-editor__row-bar" :inert="declaring(row) || undefined">
             <ParInput :model-value="row.name" :aria-label="`${sec.id} ${i + 1}: name`" :data-testid="`row-name-${sec.id}-${i}`"
               class="sheet-editor__row-name" @update:model-value="(v) => (row.name = v)" />
             <!-- no Re-roll on a row a form made (the owner's ruling): a click must not replace the GM's own choices -->
@@ -145,11 +146,11 @@
               <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8" /></svg>
             </button>
           </div>
-          <ParTextarea :key="row._link?.flashes ?? 0" :model-value="row[tk]" :rows="2" :aria-label="`${sec.id} ${i + 1}: text`"
+          <ParTextarea :key="row._link?.flashes ?? 0" :inert="declaring(row) || undefined" :model-value="row[tk]" :rows="2" :aria-label="`${sec.id} ${i + 1}: text`"
             :data-testid="`row-text-${sec.id}-${i}`" :class="{ 'edit-flash': row._link?.flashes }"
             @update:model-value="(v) => typeRowText(row, v)" />
           <!-- an attack row's ability: its numbers follow that score (Part E3) -->
-          <div v-if="row._link" class="sheet-editor__inline" :data-testid="`attack-link-${sec.id}-${i}`">
+          <div v-if="row._link" class="sheet-editor__inline" :inert="declaring(row) || undefined" :data-testid="`attack-link-${sec.id}-${i}`">
             <!-- a label around it names the select (ParSelect puts attributes on its wrapper, not on the select) -->
             <label class="sheet-editor__inline-label"><span class="sheet-editor__note">Built on</span>
               <ParSelect :model-value="row._link.ability ?? (row._link.none ? 'none' : '')" :options="abilityOptions(row)"
@@ -160,10 +161,22 @@
           <p v-for="f in findingsFor(sec, row)" :key="f.message" class="sheet-editor__finding sheet-editor__finding-msg"
             :data-testid="`entry-finding-${sec.id}-${i}`">{{ f.message }}
             <ParCardButton v-if="f.rule === 'damage-dice'" size="small" @click="row[tk] = fixDamageAverages(row[tk])">Set to {{ f.expected }}</ParCardButton></p>
-          <!-- a row's part in the numbers, as a note: nothing on the line is pressable (3 December) -->
-          <p v-if="rowTags(sec, row).length" class="sheet-editor__tags" :data-testid="`row-tags-${sec.id}-${i}`">
-            <template v-for="(t, ti) in rowTags(sec, row)" :key="t.kind">{{ ti ? ' ' : '' }}<span :data-tag="t.kind">{{ tagText(t).text }}</span></template>
-          </p>
+          <!-- what the GM said a row the check can't read counts as (stage 5, board 11): the box in place of the note -->
+          <DeclareBox v-if="declaring(row)" :ref="setPanel" :st="st" :section="sec" :index="i" :row="row" :place="placeOf(st, sec, row)"
+            @apply="onPanelApply" @cancel="closePanel" />
+          <template v-else>
+            <p v-if="declaredHere(sec, row)" class="sheet-editor__tags sheet-editor__declared" :data-testid="`declared-${sec.id}-${i}`">
+              {{ declaredLine(declaredHere(sec, row), rowLimit(sec, row)).lead }}<b>{{ declaredLine(declaredHere(sec, row), rowLimit(sec, row)).bold }}</b>{{ declaredLine(declaredHere(sec, row), rowLimit(sec, row)).tail }}
+              <button type="button" class="sheet-editor__link" :data-testid="`declare-change-${sec.id}-${i}`" @click="openDeclare(sec, i, row)">Change</button>
+              <button type="button" class="sheet-editor__link" :data-testid="`declare-stop-${sec.id}-${i}`" @click="stopDeclared(sec, i, row)">Stop counting it</button>
+            </p>
+            <!-- a row's part in the numbers, as a note (3 December); a row the check can't read gets one link beside it (stage 5) -->
+            <p v-if="rowTags(sec, row).length" class="sheet-editor__tags" :data-testid="`row-tags-${sec.id}-${i}`">
+              <template v-for="(t, ti) in rowTags(sec, row)" :key="t.kind">{{ ti ? ' ' : '' }}<span :data-tag="t.kind">{{ tagText(t).text }}</span><template
+                v-if="canDeclare(t) && !declaredHere(sec, row)"> <button type="button" class="sheet-editor__link" :data-testid="`declare-${sec.id}-${i}`"
+                  @click="openDeclare(sec, i, row)">Say what it counts as</button></template></template>
+            </p>
+          </template>
         </div>
       </template>
       <!-- a new attack or save opens where it will go: the end of its section -->
@@ -223,7 +236,9 @@ import { FIELDS, SECTIONS, shownAtOpen, LIST_FIELDS, listKindOf, listSuggestions
   scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix } from '../format-2024/sheet-edit.mjs';
 import { multiattackState, applyMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow, setMultiattackText } from '../format-2024/multiattack-edit.mjs';
 import { inlineForPage, rowsOfSheet } from '../format-2024/row-fields.mjs';
-import { isOut, toneOf, fieldLine, tagText, tagsAt } from './balance-words.mjs';
+import { isOut, toneOf, fieldLine, tagText, tagsAt, canDeclare, declaredLine } from './balance-words.mjs';
+import DeclareBox from './DeclareBox.vue';
+import { storedDeclaration, limitOf, applyDeclared, removeDeclared } from '../format-2024/declare-edit.mjs';
 import MultiattackRow from './MultiattackRow.vue';
 import MultiattackPanel from './MultiattackPanel.vue';
 import AttackPanel from './AttackPanel.vue';
@@ -442,6 +457,18 @@ function openSpell(sec) {
 function openSave(sec) {
   panel.value = { kind: 'save', secId: sec.id, isNew: true, sheet: liveSheet(st.value), row: null, back: `add-save-${sec.id}` };
 }
+// "Say what it counts as" (stage 5): the declare box opens under the row, one of the editor's forms
+const declaring = (row) => panel.value?.kind === 'declare' && panel.value.row === row;
+const declaredHere = (sec, row) => storedDeclaration(row, placeOf(st.value, sec, row));
+const rowLimit = (sec, row) => limitOf(row, placeOf(st.value, sec, row), ed);
+function openDeclare(sec, i, row) {
+  panel.value = { kind: 'declare', secId: sec.id, isNew: false, row, index: i, back: declaredHere(sec, row) ? `declare-change-${sec.id}-${i}` : `declare-${sec.id}-${i}` };
+}
+async function stopDeclared(sec, i, row) {
+  removeDeclared(row);
+  await nextTick();
+  (rootEl.value?.querySelector(`[data-testid="declare-${sec.id}-${i}"]`) ?? rootEl.value?.querySelector(`[data-testid="row-name-${sec.id}-${i}"]`))?.focus?.();
+}
 async function closePanel() {
   const back = panel.value?.back;
   panel.value = null;
@@ -452,6 +479,7 @@ async function closePanel() {
 function onPanelApply(r) {
   const p = panel.value;
   if (!p) return;
+  if (p.kind === 'declare') { applyDeclared(p.row, r.value); p.back = `declare-change-${p.secId}-${p.index}`; closePanel(); return; }
   if (p.kind === 'ma') {
     if (r.mode === 'fields') applyMultiattackWithQuick(st.value.draft, r.fields, r.quick ?? [], { inline: r.inline });
     else setMultiattackText(st.value.draft, r.text);
@@ -682,6 +710,13 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 .sheet-editor__ability :deep(.par-select) { height: 30px; font-size: 14px; }
 .sheet-editor__inline-note { font-family: var(--par-font-sans); font-size: 12px; color: var(--par-color-text-secondary); }
 .sheet-editor__tags { margin: 0; font-family: var(--par-font-sans); font-size: 12px; line-height: 1.4; color: var(--par-color-text-secondary); }
+/* the declared line reads a shade stronger than a note (board 11); its links and the note's link in the actions' blue */
+.sheet-editor__declared { color: var(--par-color-text); }
+.sheet-editor__declared b { font-weight: 700; }
+.sheet-editor__link { margin-left: 0.6rem; padding: 0; border: 0; background: none; font: inherit; color: var(--par-color-action-primary); text-decoration: underline; text-underline-offset: 0.2rem; cursor: pointer; }
+.sheet-editor__link:focus-visible { outline: 2px solid var(--par-color-action-primary); outline-offset: 2px; }
+/* a row with its declare box open: its name and text wait, but are not dimmed (board 11 draws them as they are) */
+.sheet-editor .sheet-editor__row--declaring [inert] { opacity: 1; }
 .sheet-editor__adds { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 0.4rem; }
 /* the system's dashed "+ Add" button, sized to its words beside the others */
 .sheet-editor .sheet-editor__add { display: inline-flex; align-items: center; width: auto; height: 34px; padding: 0 1.2rem; font-size: 13px; }

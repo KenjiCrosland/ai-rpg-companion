@@ -3,6 +3,8 @@
  * strip, the full check, the lines beside the fields and the row tags all word a `balanceCheck` result through these,
  * so the same stat never reads two ways on one page. Copy is reviewed by hand; no test reads it.
  */
+import { DECLARE_SECTIONS } from '../reskin/damage-read.mjs';
+
 export const STAT_SHORT = { hp: 'HP', ac: 'AC', atk: 'Attack', dc: 'DC', dpr: 'Damage' };
 export const STAT_WORDS = { hp: 'hit points', ac: 'armor class', atk: 'attack bonus', dc: 'save DC', dpr: 'damage per round' };
 export const SIDE_WORDS = { on: 'On target', 'slightly-under': 'Slightly under', 'slightly-over': 'Slightly over', under: 'Under', over: 'Over', 'far-under': 'Far under', 'far-over': 'Far over' };
@@ -56,8 +58,11 @@ export function damageSum(w) {
   if (!rs.length || rs.every((x) => !x.value)) return '';
   // legendary damage, and a bonus-action save, are in every round; each is named once at the end, so each round reads as its row's note says
   const sum = (part) => Math.round((rs[0].rows ?? []).filter((x) => x.part === part).reduce((a, x) => a + x.amount, 0));
-  const legOnly = sum('legendary'); const bonus = sum('bonus'); const leg = legOnly + bonus;
-  const plus = [legOnly ? `, plus ${legOnly} a round from legendary actions` : '', bonus ? `, plus ${bonus} a round from its bonus action` : ''].join('');
+  // a declared row added to every round is named by the row (stage 5): ", plus 10 a round from Fire Aura"
+  const added = (rs[0].rows ?? []).filter((x) => x.part === 'added' && Math.round(x.amount));
+  const legOnly = sum('legendary'); const bonus = sum('bonus'); const leg = legOnly + bonus + added.reduce((a, x) => a + Math.round(x.amount), 0);
+  const plus = [legOnly ? `, plus ${legOnly} a round from legendary actions` : '', bonus ? `, plus ${bonus} a round from its bonus action` : '',
+    ...added.map((x) => `, plus ${Math.round(x.amount)} a round from ${x.loc?.entry ?? 'a trait'}`)].join('');
   const one = (x) => `${x.label} ${Math.round(x.value) - leg}${x.area ? ' (two targets)' : ''}`;
   if (rs.every((x) => x.label === rs[0].label && x.value === rs[0].value)) return `Every round: ${one(rs[0])}${plus}.`;
   return `The average of its three best rounds: ${rs.map(one).join(' · ')}${plus}.`;
@@ -90,6 +95,8 @@ export function tagText(tag) {
     case 'replace': return { text: `Adds ${r(tag.perRound)} a round: it can replace one attack and hits more than one target.` };
     case 'legendary': return { text: `Adds ${r(tag.perRound)} to every round of damage.` };
     case 'bonus': return { text: `A bonus action with no limit: adds ${r(tag.perRound)} to every round of damage${tag.area ? ' (two targets)' : ''}.` };
+    // a declared row usable every round, in Traits or Bonus Actions (stage 5)
+    case 'added': return { text: `Adds ${r(tag.perRound)} to every round of damage${tag.area ? ' (two targets)' : ''}.` };
     case 'uses': return { text: `The Multiattack uses it: adds ${r(tag.perRound)} to each round of attacks${tag.area ? ' (two targets)' : ''}.` };
     case 'ability': {
       const v = tag.values[0];
@@ -101,7 +108,10 @@ export function tagText(tag) {
     }
     case 'not-counted': return { text: tag.reason === 'weaker' ? 'Not used for damage per round: its three best rounds deal more.'
       : tag.reason === 'weaker-attack' ? `Not used for damage per round: ${tag.stronger ?? 'another attack'} hits harder.`
-        : `Not used for damage per round: the check does not price ${SECTION_KIND[tag.section] ?? 'a row'} like this.` };
+        : tag.reason === 'weaker-legendary' ? `Not used for damage per round: ${tag.stronger} adds more.`
+          // a row the GM can say what it counts as (stage 5): the editor puts its link beside this
+          : canDeclare(tag) ? "Not counted in damage per round: the check can't read this row."
+            : `Not used for damage per round: the check does not price ${SECTION_KIND[tag.section] ?? 'a row'} like this.` };
     default: return { text: '' };
   }
 }
@@ -125,5 +135,27 @@ export function crChangeText(s) {
 export const SPELLS_NOT_COUNTED = 'Spells not counted as damage, so it may hit harder than this.';
 /** the tooltip naming the spells the read could not price, when it has any */
 export const unpricedSpellsTip = (s) => (s?.unpricedSpells?.length ? `Not counted: ${s.unpricedSpells.join(', ')}.` : '');
+/** a row the GM may say counts as N damage (stage 5): left out with no read, in Traits, Actions or Bonus Actions */
+export const canDeclare = (tag) => tag?.kind === 'not-counted' && tag.reason === 'unpriced' && DECLARE_SECTIONS.includes(tag.section);
 /** the tags for one row of a result, by its place */
 export const tagsAt = (result, loc) => (result?.rowTags ?? []).find((x) => x.loc.section === loc.section && x.loc.entry === loc.entry)?.tags ?? [];
+
+/**
+ * THE DECLARE BOX'S WORDS (stage 5; board 11 of the mockup). The help line: what the row's text prints, then how the
+ * choice is counted. The printed figures are a hint only; nothing is read from them.
+ */
+export const declareHint = (figures) => (figures?.length ? `Its text says ${figures.join(', ')}.` : '');
+export function declareHelp({ limit, often }) {
+  if (limit) return `An area counts two targets, as the check does everywhere. Change "${limit}" in the name and this follows.`;
+  if (often === 'once') return 'Once a fight counts as one of its three best rounds, as a Recharge does.';
+  return "A trait's or a bonus action's damage is added on top of the round; an action's is a round the monster can take instead.";
+}
+/** "You said this counts as **21 damage to an area** (42), on its Recharge 5-6." in three parts, the middle one bold */
+export function declaredLine(d, limit) {
+  const when = limit ? `on its ${limit}` : d.often === 'once' ? 'once a fight' : 'every round';
+  return {
+    lead: 'You said this counts as ',
+    bold: `${d.avg} damage to ${d.area ? 'an area' : 'one target'}`,
+    tail: `${d.area ? ` (${d.avg * 2})` : ''}, ${when}.`,
+  };
+}

@@ -1148,7 +1148,7 @@ const NEVER_SAVED_2014 = new Set(['grappled', 'restrained', 'incapacitated']); /
  * THE KEYS A ROW CARRIES ACROSS EDITIONS (action forms, stage 0, 4 December): its id, its fields and, beside them, a
  * legendary row's cost and once a round and a reaction's trigger. The recorded attack ability crossed already.
  */
-const ROW_KEYS = ['ability', 'id', 'fields', 'cost', 'once', 'trigger'];
+const ROW_KEYS = ['ability', 'id', 'fields', 'cost', 'once', 'trigger', 'declared']; // declared: what the GM said a row the check can't read counts as (stage 5)
 const rowKeysOf = (e) => Object.fromEntries(ROW_KEYS.filter((k) => e?.[k] != null && e[k] !== false).map((k) => [k, e[k]]));
 
 export function toLegacyModel(m) {

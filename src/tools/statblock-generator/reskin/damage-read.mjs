@@ -21,6 +21,37 @@ export const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
 export const gateFromName = (e) => (/\((Recharge [\d–-]+|\d+\/Day)\)\s*$/.exec(String(e?.name ?? '')) ?? [])[1] ?? null;
 export const gateOf = (e) => e?.gate ?? gateFromName(e);
 
+// ---------------------------------------------------------------- a row the GM said counts as N damage
+/**
+ * DECLARED DAMAGE (action forms, stage 5; plans/HANDOFF-declared-damage-2026-12-09.md). A row the check cannot read may
+ * carry what the GM said it counts as: `row.declared = { damage, area, often }`. Honoured in Traits, Actions and Bonus
+ * Actions only (the editor offers it nowhere else), never on the Multiattack. A declared row is counted by what the GM
+ * said and by nothing else: every other read below skips it, and its text is never read for how often (only the limit in
+ * its name, as for every row, else `often`). A value that is not a whole number of 1 or more is no declaration.
+ * @returns { avg, area, often: 'round' | 'once' } | null
+ */
+export const DECLARE_SECTIONS = ['Traits', 'Actions', 'Bonus Actions'];
+export function declaredOf(e, sec) {
+  if (!DECLARE_SECTIONS.includes(sec) || /^Multiattack/.test(e?.name ?? '')) return null;
+  const d = e?.declared; const n = d?.damage;
+  if (!d || !Number.isInteger(n) || n < 1) return null;
+  return { avg: n, area: d.area === true, often: d.often === 'once' ? 'once' : 'round' };
+}
+/**
+ * The declared rows usable every round (no limit in the name, not "once a fight"): in Actions, a round the monster can
+ * take instead (`alone`); in Traits or Bonus Actions, added to every round (`added`). Each priced twice for an area.
+ * The limited ones are `novasOf`'s.
+ */
+export function declaredRowsOf(m) {
+  const out = { alone: [], added: [] };
+  for (const { sec, e } of allRows(m)) {
+    const d = declaredOf(e, sec);
+    if (!d || gateOf(e) || d.often === 'once') continue;
+    (sec === 'Actions' ? out.alone : out.added).push({ sec, e, name: bare(e.name), avg: d.avg, area: d.area, value: d.avg * (d.area ? 2 : 1) });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- from reskin/generate.mjs
 // 'Chain Lightning' and 'Finger of Death' are HIGH-CR PRINT SPELLS, priced here so the checker can
 // read a Lich's burst: its 1/Day line is Chain Lightning, Finger of Death and Power Word Kill, and
@@ -48,7 +79,7 @@ export const keepLargerAlternative = (text) => String(text ?? '').replace(ALT_DA
 // ---------------------------------------------------------------- arithmetic
 export function attackRowsOf(m) {
   const ctx = numbersContext(m);
-  return allRows(m).filter(({ e }) => e.fields?.kind === 'attack' || (!e.fields && /Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? ''))).map(({ sec, e }) => {
+  return allRows(m).filter(({ sec, e }) => !declaredOf(e, sec) && (e.fields?.kind === 'attack' || (!e.fields && /Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '')))).map(({ sec, e }) => {
     // THE FIELDS ARE THE TRUTH (action forms, stage 0, 4 December): a row with attack fields is priced from them, never
     // from its sentence; the sentence is written from the same fields, so the two agree unless someone edits one alone
     if (e.fields?.kind === 'attack') {
@@ -88,13 +119,13 @@ export function attackRowsOf(m) {
  */
 function menuOptionsAt(all, i) {
   const e = all[i]?.e;
-  if (!/one of the following/i.test(e?.text ?? '') || /\d+ \(\d+d\d+/.test(e?.text ?? '')) return [];
-  return all.slice(i + 1, i + 4).map((x) => x.e).filter((x) => /saving throw/i.test(x.text ?? '') && /\d+ \(\d+d\d+/.test(x.text ?? ''));
+  if (declaredOf(e, all[i]?.sec) || !/one of the following/i.test(e?.text ?? '') || /\d+ \(\d+d\d+/.test(e?.text ?? '')) return [];
+  return all.slice(i + 1, i + 4).filter((x) => !declaredOf(x.e, x.sec)).map((x) => x.e).filter((x) => /saving throw/i.test(x.text ?? '') && /\d+ \(\d+d\d+/.test(x.text ?? ''));
 }
 /** every option of a menu whose row is limited (a Recharge, a per-day count, or a once-a-fight trigger) */
 function limitedMenuOptions(m) {
   const all = allRows(m); const out = new Set();
-  all.forEach(({ e }, i) => { if (gateOf(e) || TEXT_GATE.test(e.text ?? '')) for (const o of menuOptionsAt(all, i)) out.add(o); });
+  all.forEach(({ sec, e }, i) => { if (!declaredOf(e, sec) && (gateOf(e) || TEXT_GATE.test(e.text ?? ''))) for (const o of menuOptionsAt(all, i)) out.add(o); });
   return out;
 }
 
@@ -102,6 +133,10 @@ export function novasOf(m) {
   const all = allRows(m);
   const ctx = numbersContext(m);
   return all.map(({ sec, e }, i) => {
+    // a declared row: the GM's number and area; its limit from its name, else "once a fight" (a 1/Day, as a once-a-fight
+    // trigger prices), else none (it is `declaredRowsOf`'s)
+    const dec = declaredOf(e, sec);
+    if (dec) { const gate = gateOf(e) ?? (dec.often === 'once' ? '1/Day' : null); return gate ? { sec, e, name: bare(e.name), gate, avg: dec.avg, area: dec.area } : null; }
     const nameGate = !!gateOf(e); // the recorded gate, falling back to the name
     // a save with no limit is not a nova: it is priced in the three best rounds (`unlimitedSavesOf`), and the
     // generator's nova gates (two novas, the nova cap) never see it
@@ -168,7 +203,7 @@ export function unlimitedSavesOf(m, edition = null, view = readerView(m, edition
   const options = limitedMenuOptions(m); // an option of a limited menu is limited too
   for (const { sec, e } of dup) {
     if (sec !== 'Actions' && sec !== 'Bonus Actions') continue;
-    if (e === multi?.e || gateOf(e) || TEXT_GATE.test(e.text ?? '') || options.has(back.get(e)?.e)) continue;
+    if (e === multi?.e || declaredOf(e, sec) || gateOf(e) || TEXT_GATE.test(e.text ?? '') || options.has(back.get(e)?.e)) continue;
     let f = null;
     if (e.fields) f = e.fields.kind === 'save' ? e.fields : null;
     else { try { const r = readRow(e, sec, ctx); f = r?.fields?.kind === 'save' ? r.fields : null; } catch { f = null; } }
@@ -214,13 +249,13 @@ export function sustainedOf(m, edition = null) {
     namedRows = named;
   }
   // an AT-WILL ray table fires three rays a round at random: three times the table's mean damage (print's Beholder; the orb at 13, rerun 2026-10-03)
-  const rayRow = allRows(m).find(({ e }) => /fires three rays/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? ''));
+  const rayRow = allRows(m).find(({ sec, e }) => !declaredOf(e, sec) && /fires three rays/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? ''));
   const rayEntries = rayRow ? String(rayRow.e.text).split(/\s\d — /).slice(1) : [];
   const rays = rayEntries.length ? 3 * rayEntries.reduce((a, t) => a + (t.match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((b, p) => b + avgOf(p), 0), 0) / rayEntries.length : 0;
   // A PASSIVE DAMAGE AURA IS SUSTAINED DAMAGE (critic A8, 2026-10-18): Widow Alderkin's
   // "Trailing Cold" dealt 13 (3d8) to anyone starting its turn adjacent, no save, at CR 3,
   // and this read it as zero because it is not an attack row. It fires once a round.
-  const auraRows = allRows(m).filter(({ e }) => !/Attack Roll/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? '') && /\b(?:starts|ends) its turn within|enters (?:the|a) [^.]{0,40}for the first time|moves within \d+ feet/i.test(e.text ?? ''));
+  const auraRows = allRows(m).filter(({ sec, e }) => !declaredOf(e, sec) && !/Attack Roll/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? '') && /\b(?:starts|ends) its turn within|enters (?:the|a) [^.]{0,40}for the first time|moves within \d+ feet/i.test(e.text ?? ''));
   const aura = auraRows
     .map(({ e }) => (String(e.text).match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0)).reduce((a, b) => a + b, 0);
   // AN AT-WILL AREA ROW INSIDE THE MULTIATTACK IS NOT FREE (critic's release ruling, 2026-11-09).
@@ -243,7 +278,7 @@ export function sustainedOf(m, edition = null) {
     let worst = 0;
     for (const name of cited) {
       const row = allRows(m).find(({ e }) => String(e.name ?? '').replace(/ \(.*\)$/, '') === name);
-      if (!row || /\((?:Recharge [\d–-]+|\d\/Day)\)/.test(row.e.name ?? '')) continue; // a gated row is a nova, priced below
+      if (!row || declaredOf(row.e, row.sec) || /\((?:Recharge [\d–-]+|\d\/Day)\)/.test(row.e.name ?? '')) continue; // a gated row is a nova, priced below; a declared row is priced as the GM said
       const t = String(row.e.text ?? '');
       if (!/\b(?:Cone|Line|Emanation|Sphere|Cube|Cylinder)\b|each creature (?:within|in)/i.test(t)) continue;
       const dmg = (t.match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0);
@@ -263,7 +298,7 @@ export function sustainedOf(m, edition = null) {
   // A LEGENDARY ACTION'S COST IS IN ITS NAME, "(Costs 2 Actions)", with fields or without (the legendary actions order,
   // section 4): one place, as a Recharge is, so a rename changes the price and nothing can disagree
   const costOf = (e) => Number(/\(Costs (\d+) Actions?\)/i.exec(e.name ?? '')?.[1] ?? 1);
-  const legendary = (m.sections?.['Legendary Actions'] ?? []).filter((e) => !/^Legendary Action Uses/.test(e.name ?? '')).map((e) => {
+  const legendaryOptions = (m.sections?.['Legendary Actions'] ?? []).filter((e) => !/^Legendary Action Uses/.test(e.name ?? '')).map((e) => {
     // a legendary "use an attack" with fields: the attack it points at, its count, cost and once a round (stage 0)
     if (e.fields?.kind === 'use-attack') {
       const r = rows.find((a) => a.e.id === e.fields.row);
@@ -299,7 +334,9 @@ export function sustainedOf(m, edition = null) {
     // the DMG counts every use: a cost-1 damaging option with no repeat clause fires Uses times between turns (the critic's audit 2026-10-02 — one Searing Ray was counted where three fire)
     const times = once ? 1 : Math.max(1, Math.floor(legUses / cost));
     return { name: bare(e.name), avg: per * times, per, times, sec: 'Legendary Actions', e };
-  }).sort((a, b) => b.avg - a.avg)[0] ?? null;
+  }).sort((a, b) => b.avg - a.avg);
+  // the strongest is counted; the others are returned too (stage 5: the page says a weaker one is priced, not unread)
+  const legendary = legendaryOptions[0] ?? null;
   // A CASTER'S BURST IS A SPELL NAME, NOT A SAVE WITH DICE (owner's ruling, 2026-11-09: a limited
   // damage spell "deals as much as a gated nova"). `novasOf` reads a ROW with a gate, a save and
   // dice — and a Spellcasting row's "1/Day Each: *Fireball*" has none of those, only a name. So
@@ -308,7 +345,7 @@ export function sustainedOf(m, edition = null) {
   // prices are already in this file (SPELL_DAMAGE_AVG, imported above and until now unused here),
   // so the fix is to read the list's limited damage spells and take the strongest.
   const spellNova = (() => {
-    const row = allRows(m).find(({ e }) => /^Spellcasting/i.test(e.name ?? ''));
+    const row = allRows(m).find(({ sec, e }) => !declaredOf(e, sec) && /^Spellcasting/i.test(e.name ?? ''));
     if (!row) return null;
     const limited = String(row.e.text ?? '').replace(/\*\*/g, '').split('\n').filter((l) => /\d\/Day/i.test(l));
     let best = null;
@@ -327,6 +364,6 @@ export function sustainedOf(m, edition = null) {
   const dmg = (withLegendary * 3 + uses * Math.max(0, (nova ? nova.avg * (nova.area ? 2 : 1) : 0) - withLegendary)) / 3;
   // the rows behind each part (3 December, additions only): the page tags a row with its part in the damage figure
   const multiRow = multi ? { sec: 'Actions', e: multi } : null;
-  return { attacks, used, lines, sustained: withLegendary, legendary, nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE, unlimited, usesSave };
+  return { attacks, used, lines, sustained: withLegendary, legendary, legendaryOptions, declared: declaredRowsOf(m), nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE, unlimited, usesSave };
 }
 
