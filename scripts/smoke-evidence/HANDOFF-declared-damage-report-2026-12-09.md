@@ -53,7 +53,7 @@ round: Tail Attack adds more." (`weaker-legendary`). `sustainedOf` returns every
 - **On a 2014 sheet the check's own section decides**: a trait named "… (Bonus Action)" is in Bonus Actions and gets the
   link; one named "… (Reaction)" is in Reactions and does not.
 - **Done is burgundy, not the board's blue**: every other form's Done on the page is the system's primary button, so
-  this one is too. Say if you want the board's blue.
+  this one is too. (The owner, 9 December: "burgundy makes sense".)
 - **Who it hits and How often are radio groups with a label, not a fieldset with a legend**: a legend sat a few pixels
   lower than "Counts as" beside it.
 - The 2024 Aboleth's Psychic Drain (a legendary action priced at nothing) keeps its old sentence; legendary rows get no
@@ -156,4 +156,4 @@ Built to the order and to board 11. Read the whole diff; ran my own probes on th
 - **The page's code did not grow in the wrong place.** Built the commit before and this tree side by side: only
   `SheetEditor` (116.4 → 124.0 kB), `balance-words` (54.8 → 56.6 kB) and `generate` (+0.9 kB) changed.
 - **Opus's three choices stand**: `often` stored whenever the box asked; Done in the page's burgundy like every other
-  form; labelled radio groups in place of fieldsets. The owner may still ask for the board's blue.
+  form; labelled radio groups in place of fieldsets. The owner ruled on the button the same day: "burgundy makes sense". Board 11 was redrawn to match.
