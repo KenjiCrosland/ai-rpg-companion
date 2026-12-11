@@ -9,7 +9,15 @@ Fable: audit each row, write the result beside it, and delete this file when the
 
 ## Stopped, waiting for Fable
 
-(nothing yet)
+- **Part C cannot start as written** (found in Part A, A3; not built). A replay compares the whole stored sheet, every
+  key, so the new `fields` and `id` keys on generated rows would make every replayed sheet differ (77 of them). The order says to stop
+  rather than change what the replay calls exact. Fable or Kenji: decide how a replay should compare once generated
+  rows carry fields (for example, compare with those keys taken off, behind a named option). Also from A4: today's
+  editor hides Re-roll and "Built on" on any row with fields, so Part C needs the "read by the page" mark to bring them
+  back.
+- **Five 2024 monsters stay priced as today in Part B**: the Ice Devil and the four lycanthropes, whose Multiattack
+  "can replace one attack with a Tail attack". The fields hold the swap and their price leaves it out (Ice Devil 72;
+  its best routine is 81; today 99). Pricing the swap is a change to the damage read for Fable to plan.
 
 ## The queue
 
@@ -18,10 +26,20 @@ Fable: audit each row, write the result beside it, and delete this file when the
 | `4f524566` | The sheet bar's two Details links read "Hide details" while open | `scripts/smoke-evidence/HANDOFF-details-link-wording-report-2026-12-09.md` | **Yes, 11 Dec (Fable).** The change is right. One gap, now Part 0 item 1 of the stage 6 order: only one of the bar's two mounts is tested |
 | `17b631c9` | The stage 5 report records the owner's ruling: Done stays burgundy | (the report) | Yes, 11 Dec: one line of notes |
 | `30410448` | This file, and its entry in the plans index | | Yes, 11 Dec |
+| (not committed) | Stage 6, Part 0: three test debts | `scripts/smoke-evidence/HANDOFF-generator-fields-part-0-report-2026-12-11.md` | No |
+| (not committed) | Stage 6, Part A: measured, no product code | `scripts/smoke-evidence/HANDOFF-generator-fields-part-a-report-2026-12-11.md` | No. **Kenji's yes or no is in its section 1** |
 
 ## What to look at
 
-(Opus adds a numbered note here for each new row.)
+1. **Part 0.** Tests and one script only. Look at the eye-ray case: no SRD monster has a ray table, so the row is one I
+   typed onto the Pit Fiend; check its sentence is a shape the ray read takes (it went red when the guard was removed,
+   so the read did see it). The menu-option case uses "once a fight" on the option; whether a GM would choose that on a
+   breath option is a question for the editor, not for this test.
+2. **Part A.** Check the cause labels in `scripts/measure-generator-fields-part-a.mjs` (`causeOf`): they compare the
+   damage read's parts before and after, and a sheet can carry two labels. "Multiattack count read (1 → N)" appears with
+   "mixed" on most sheets because a "one X and one Y" sentence read as one attack. The A2 grouping was a scratch
+   script; its counts are in the report. Two readers' leniencies to look at: "*Success:* Half damage only." is read and
+   the word dropped (2 rows), and the reader takes the generator's capitalised 2014 Multiattacks.
 
 ## Carried into the stage 6 order, so not lost
 
