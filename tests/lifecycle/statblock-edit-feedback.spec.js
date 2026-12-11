@@ -90,9 +90,10 @@ test.describe('Statblock Generator — balance feedback while editing', () => {
 
   // THE DETAILS LINKS SAY WHAT THEY WILL DO (the owner, 9 December; scripts/smoke-evidence/HANDOFF-details-link-wording-report-2026-12-09.md):
   // state only, through open, close and open again; the word itself is not read
-  test('the Details links follow what they open: viewing, editing on a wide screen, and on a phone', async ({ page }) => {
+  // both editions: the page mounts the bar once per display format, and each mount passes the panel's state
+  for (const [ed, sheet] of [['2024', tobias], ['2014', iress]]) test(`${ed}: the Details links follow what they open: viewing, then editing on a wide screen`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await open(page, tobias);
+    await open(page, sheet);
     const view = page.getByTestId('check-details-toggle');
     for (const [press, expanded] of [[false, 'false'], [true, 'true'], [true, 'false'], [true, 'true']]) {
       if (press) await view.click();

@@ -12,6 +12,7 @@ import { writeFieldRows, inlineForPage, ensureRowIds } from '../row-fields.mjs';
 import { applySave } from '../save-edit.mjs';
 import { multiattackState, applyMultiattack } from '../multiattack-edit.mjs';
 import { fromLegacyModel, toLegacyModel } from '../generate.mjs';
+import { sustainedOf } from '../../reskin/damage-read.mjs';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -150,6 +151,50 @@ describe('3 to 7. how a declared row counts', () => {
     const s = clone(pitfiend);
     rowsIn(s, 'Actions').find((e) => /^Multiattack/.test(e.name)).declared = { damage: 500, area: true };
     expect(dprOf(s)).toBe(base);
+  });
+});
+
+/**
+ * THE REMAINING SKIPS (stage 6 order, Part 0 item 2; Fable's review of 9 December): a declared row is read by nothing
+ * but its declaration. Each case compares the row as written with the same row whose words no read fits; with the
+ * skip in place the two read the same, and each read (the eye-ray table, the spell block, an option under a limited
+ * breath) would count the row as written once more.
+ */
+describe('counted once, the rest of the reads', () => {
+  const NEUTRAL = 'Something happens that no read fits.';
+  const pair = (sheet, ed, section, name, declared) => {
+    const a = clone(sheet); const b = clone(sheet);
+    for (const [s, words] of [[a, null], [b, NEUTRAL]]) {
+      const row = s.sections[section].find((e) => e.name === name);
+      row.declared = declared;
+      if (words) row.text = words;
+    }
+    return [dprOf(a, ed), dprOf(b, ed)];
+  };
+  test('the eye-ray table: a declared "fires three rays" row is not read as rays', () => {
+    const s = clone(pitfiend);
+    s.sections.Actions.push({ name: 'Eye Rays', text: 'The fiend fires three rays at random. 1 — Burning Ray. 36 (8d8) Fire damage. 2 — Freezing Ray. 45 (10d8) Cold damage.' });
+    const [asWritten, neutral] = pair(s, '2024', 'Actions', 'Eye Rays', { damage: 20, area: false });
+    expect(asWritten).toBe(neutral);
+    expect(dprOf(s, '2024')).not.toBe(asWritten); // undeclared, the rays count: the case is one a read sees
+  });
+  test('the spell block: a declared Spellcasting row is not read for its spells (the Mage, 2024)', () => {
+    const mage = clone(SRD.find((m) => m.name === 'Mage'));
+    const [asWritten, neutral] = pair(mage, '2024', 'Actions', 'Spellcasting', { damage: 1, area: false });
+    expect(asWritten).toBe(neutral);
+    expect(dprOf(mage, '2024')).not.toBe(asWritten);
+  });
+  test('the spell block, in the engine\'s read: a declared Spellcasting row gives no spell nova', () => {
+    const mage = clone(SRD.find((m) => m.name === 'Mage'));
+    expect(sustainedOf(mage, '2024').nova?.name).toMatch(/Fireball|Cone of Cold/);
+    mage.sections.Actions.find((e) => e.name === 'Spellcasting').declared = { damage: 1, area: false };
+    expect(sustainedOf(mage, '2024').nova).toBeNull();
+  });
+  test('an option under a limited breath: a declared option is not priced again through its Breath Weapons row (Adult Brass Dragon, 2014)', () => {
+    const brass = legacyToBlock(PRINT_2014_RAW.find((x) => x.name === 'Adult Brass Dragon'));
+    const option = brass.sections.Actions.find((e) => /^Fire Breath/.test(e.name)).name;
+    const [asWritten, neutral] = pair(brass, '2014', 'Actions', option, { damage: 45, area: true, often: 'once' });
+    expect(asWritten).toBe(neutral);
   });
 });
 

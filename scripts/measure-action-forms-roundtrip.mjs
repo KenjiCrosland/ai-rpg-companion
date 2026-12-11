@@ -42,7 +42,7 @@ const numbersIn = (t) => (norm(t).match(/\d+/g) ?? []).map(Number).sort((a, b) =
 const kindOf = (res, text) => (res.fields ? res.fields.kind : /^multiattack/i.test(res.unread) ? 'multiattack' : /^save/i.test(res.unread) ? 'save' : /^use an attack/i.test(res.unread) ? 'use-attack' : /^attack/i.test(res.unread) ? 'attack' : /Attack(?: Roll)?:/.test(text) ? 'attack' : 'save');
 
 // ---------------------------------------------------------------- 1, 2 and 4: the round trip
-const KINDS = ['attack', 'save', 'multiattack', 'use-attack'];
+const KINDS = ['attack', 'save', 'multiattack', 'use-attack', 'spellcasting']; // the spell block's kind came with its form (7 December); this script was written before it
 const results = {};
 const differs = []; const numberDiffs = []; const unread = new Map(); const markupWhat = new Map();
 for (const [src, sheets] of Object.entries(sources)) {
