@@ -1,6 +1,6 @@
 /**
  * A ROW THE CHECK CAN'T READ, AND WHAT THE GM SAYS IT COUNTS AS (action forms, stage 5;
- * plans/HANDOFF-declared-damage-2026-12-09.md; board 11 of the mockup). Pure: the box's state, whether it can be stored,
+ * scripts/smoke-evidence/HANDOFF-declared-damage-report-2026-12-09.md; board 11 of the mockup). Pure: the box's state, whether it can be stored,
  * the value stored on the row, and the sheet with it in place for the box's balance line. The damage read honours it
  * (`declaredOf` in reskin/damage-read.mjs); nothing here reads the row's words to decide what it counts as. The printed
  * figures in its text are shown as a hint, and the first one starts the number box.

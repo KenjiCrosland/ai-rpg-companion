@@ -88,7 +88,7 @@ test.describe('Statblock Generator — balance feedback while editing', () => {
     await expect(page.getByTestId('strip-details')).toBeFocused();
   });
 
-  // THE DETAILS LINKS SAY WHAT THEY WILL DO (the owner, 9 December; plans/HANDOFF-details-link-wording-2026-12-09.md):
+  // THE DETAILS LINKS SAY WHAT THEY WILL DO (the owner, 9 December; scripts/smoke-evidence/HANDOFF-details-link-wording-report-2026-12-09.md):
   // state only, through open, close and open again; the word itself is not read
   test('the Details links follow what they open: viewing, editing on a wide screen, and on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

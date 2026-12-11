@@ -23,7 +23,7 @@ export const gateOf = (e) => e?.gate ?? gateFromName(e);
 
 // ---------------------------------------------------------------- a row the GM said counts as N damage
 /**
- * DECLARED DAMAGE (action forms, stage 5; plans/HANDOFF-declared-damage-2026-12-09.md). A row the check cannot read may
+ * DECLARED DAMAGE (action forms, stage 5; scripts/smoke-evidence/HANDOFF-declared-damage-report-2026-12-09.md). A row the check cannot read may
  * carry what the GM said it counts as: `row.declared = { damage, area, often }`. Honoured in Traits, Actions and Bonus
  * Actions only (the editor offers it nowhere else), never on the Multiattack. A declared row is counted by what the GM
  * said and by nothing else: every other read below skips it, and its text is never read for how often (only the limit in

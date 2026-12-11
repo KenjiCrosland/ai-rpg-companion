@@ -1,5 +1,5 @@
 <template>
-  <!-- BOARD 11 OF THE MOCKUP (stage 5; plans/HANDOFF-declared-damage-2026-12-09.md): under a row the check can't read, in
+  <!-- BOARD 11 OF THE MOCKUP (stage 5; scripts/smoke-evidence/HANDOFF-declared-damage-report-2026-12-09.md): under a row the check can't read, in
        place of its note. How much damage, one target or an area, and how often: the limit in the row's name when it has
        one, else two buttons. The balance line, Cancel and Done. Escape is Cancel. -->
   <div ref="root" class="declare" role="group" :aria-label="`What ${row.name || 'this row'} counts as`" tabindex="-1"
