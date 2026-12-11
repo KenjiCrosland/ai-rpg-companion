@@ -15,6 +15,10 @@ Fable: audit each row, write the result beside it, and delete this file when the
   rows carry fields (for example, compare with those keys taken off, behind a named option). Also from A4: today's
   editor hides Re-roll and "Built on" on any row with fields, so Part C needs the "read by the page" mark to bring them
   back.
+  **The owner on Re-roll, 11 December:** "Reroll should always be there on generated creatures." Any row can be
+  rebuilt by the model from what surrounds it; Re-roll is hidden only on a row a person built by hand in a form, and
+  hand-building is the maker's work, not reached yet. So the editor question is settled for Re-roll; "Built on" was
+  not asked. Snag 1 (how a replay compares) is still open, so Part C stays stopped.
 - **Five 2024 monsters stay priced as today in Part B**: the Ice Devil and the four lycanthropes, whose Multiattack
   "can replace one attack with a Tail attack". The fields hold the swap and their price leaves it out (Ice Devil 72;
   its best routine is 81; today 99). Pricing the swap is a change to the damage read for Fable to plan.
