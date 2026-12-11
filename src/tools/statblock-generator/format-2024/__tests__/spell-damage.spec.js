@@ -80,7 +80,8 @@ describe('the best three rounds', () => {
     const legendary = (x) => (x.sections['Legendary Actions'] ?? []).length > 0;
     for (const m of print2024.filter((x) => !allRows(x).some(({ e }) => /^Spellcasting/.test(e.name ?? '')) && novasOf(x).length <= 1 && !legendary(x))) {
       n += 1;
-      expect([m.name, Math.round(bestThreeRounds(m, '2024').dpr)]).toEqual([m.name, Math.round(sustainedOf(m).dmg)]);
+      // the old offense read prices sentences: compared without stage 6 Part B's reading of rows into fields (11 December)
+      expect([m.name, Math.round(bestThreeRounds(m, '2024', { readRows: false }).dpr)]).toEqual([m.name, Math.round(sustainedOf(m).dmg)]);
     }
     expect(n).toBeGreaterThan(200);
   });

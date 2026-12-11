@@ -31,6 +31,9 @@ const block = (ability, groups) => canonicalSpellFields({ ability, groups });
 // a later order moved one recorded sheet: 2014's legendary attacks written as text are counted (8 December,
 // scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md)
 const LATER_MOVES = { 'baseline-2026-11-25/19-ancient-gold-dragon.json': 146 };
+// STAGE 6 PART B (11 December) moved 114 sheets on purpose: a row the page's reader reads is priced by its fields
+// (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md). They read the figures it names.
+const PART_B = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-read-rows-2026-12-11.json'), 'utf8'));
 
 describe('1. the SRD spell list', () => {
   test('319 spells in 2014 and 339 in 2024', () => {
@@ -101,10 +104,14 @@ describe('4. Done adds one row named Spellcasting at the end of Actions; the pre
   }
 });
 
+// THE PIT FIEND WITHOUT ITS MULTIATTACK (stage 6 Part B, 11 December): its typed Multiattack now reads 113, above any of
+// these spells, so on the whole sheet the spells would not count and the test would prove nothing. Without it the
+// routine is its best attack, 43, as the Multiattack read before, and the figures are those of 7 December.
+const noMulti = () => { const s = pitfiend(); s.sections.Actions = s.sections.Actions.filter((e) => !/^Multiattack/.test(e.name)); return s; };
 describe('5. a form-made block reads what the same lines read typed by hand', () => {
   test.each([
-    ['the Pit Fiend, at will Fireball', pitfiend, block('CHA', [{ uses: 0, spells: ['Fireball'] }]), 56],
-    ['the Pit Fiend, at will Detect Magic, 1/Day each Cone of Cold and Fireball', pitfiend, block('CHA', [{ uses: 0, spells: ['Detect Magic'] }, { uses: 1, spells: ['Cone of Cold', 'Fireball'] }]), 57],
+    ['the Pit Fiend, at will Fireball', noMulti, block('CHA', [{ uses: 0, spells: ['Fireball'] }]), 56],
+    ['the Pit Fiend, at will Detect Magic, 1/Day each Cone of Cold and Fireball', noMulti, block('CHA', [{ uses: 0, spells: ['Detect Magic'] }, { uses: 1, spells: ['Cone of Cold', 'Fireball'] }]), 57],
     ['Captain Iress Vane, at will Fireball, 1/day each Cone of Cold', iress, block('CHA', [{ uses: 0, spells: ['Fireball'] }, { uses: 1, spells: ['Cone of Cold'] }]), 66],
   ])('%s: %i', (_, make, fields, dpr) => {
     const s = make();
@@ -130,7 +137,7 @@ describe('7. damage per round is unchanged on every sheet in the data', () => {
   test('SRD 2024 and both forties read what they read before the order', () => {
     const now = { srd: Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m))])), recorded: {} };
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
-    expect(now).toEqual({ srd: BEFORE.srd, recorded: { ...BEFORE.recorded, ...LATER_MOVES } });
+    expect(now).toEqual({ srd: { ...BEFORE.srd, ...PART_B.srd2024 }, recorded: { ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded } });
   });
 });
 

@@ -152,8 +152,11 @@ function editionTable(edition, monsters) {
   }
   const table = { monsters: kept.length, rich_crs: rich, widths, beyond: { lines: BEYOND, ruled: true, min_cr: BEYOND_MIN_CR, measured_extremes: extremes }, by_cr };
   // OUTSIDE IS NOT WRONG (the owner, 2 December): every published monster (beasts included) through the same judge the
-  // page uses, for the line under the badges
-  const scored = monsters.filter((m) => m.cr && m.cr !== '0').map((m) => judge(m, table, m.cr));
+  // page uses, for the line under the badges. Judged as the page judges, on damage per round as the page shows it,
+  // rounded (stage 6 Part B, 11 December: the Green Dragon Wyrmling's 27.33 sat on the band's edge, so the stored count
+  // and the page disagreed by one). The typicals and widths above keep the unrounded figures.
+  const asPage = (m) => ({ ...m, dpr: m.dpr == null ? null : Math.round(m.dpr) });
+  const scored = monsters.filter((m) => m.cr && m.cr !== '0').map((m) => judge(asPage(m), table, m.cr));
   const outside = scored.filter((j) => j.stats.some((x) => x.verdict === 'above' || x.verdict === 'below'));
   table.srd = {
     count: monsters.length, // every SRD monster in the edition, beasts included: the tooltip's number
@@ -163,7 +166,7 @@ function editionTable(edition, monsters) {
     overall: tally(scored.map((j) => j.badges.overall?.level ?? 'unknown')),
     defense: tally(scored.map((j) => j.badges.defense?.level ?? 'unknown')),
     offense: tally(scored.map((j) => j.badges.offense?.level ?? 'unknown')),
-    unbalanced: monsters.filter((m) => m.cr && m.cr !== '0').map((m) => ({ m, j: judge(m, table, m.cr) })).filter(({ j }) => j.badges.overall?.level === 'unbalanced')
+    unbalanced: monsters.filter((m) => m.cr && m.cr !== '0').map((m) => ({ m, j: judge(asPage(m), table, m.cr) })).filter(({ j }) => j.badges.overall?.level === 'unbalanced')
       .map(({ m, j }) => `${m.name} (${j.badges.overall.stat} far ${j.badges.overall.direction})`).sort(),
   };
   return table;

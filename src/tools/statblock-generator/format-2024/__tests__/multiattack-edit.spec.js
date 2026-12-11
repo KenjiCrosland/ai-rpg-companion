@@ -95,10 +95,12 @@ describe('saving the form (section 4)', () => {
     expect(JSON.stringify(s)).toBe(before);
     expect(applyMultiattack(s, f).text).toBe(text);
   });
-  test('the page prices the saved routine line by line: the recorded Pit Fiend reads 113, not 43', () => {
+  test('the page prices the saved routine line by line: the recorded Pit Fiend reads 113, typed or made by the form', () => {
     const s = sheet('pitfiend');
     const dpr = (x) => balanceCheck(x, { edition: '2024' }).stats.find((st) => st.key === 'dpr').value;
-    expect(dpr(s)).toBe(43); // the sentence read: "one" read as the count, times the best attack
+    // typed, it read 43 until stage 6 Part B (11 December: "one" read as the count, times the best attack); the page now
+    // prices the fields its reader reads, so the typed routine reads as the form-made one
+    expect(dpr(s)).toBe(113);
     applyMultiattack(s, multiattackState(s).fields);
     expect(dpr(s)).toBe(18 + 2 * 26 + 43); // Bite, two Devilish Claws, Fiery Mace, from the sheet's own rows
   });

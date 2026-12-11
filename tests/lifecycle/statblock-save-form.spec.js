@@ -82,7 +82,9 @@ test.describe('Statblock Generator — the Save form', () => {
     const balance = page.getByTestId('save-balance');
     await expect(balance).toHaveAttribute('data-after', '210'); // three rounds of a 30d6 cone, two targets
     await page.getByTestId('save-often').selectOption('Recharge 5-6');
-    await expect(balance).toHaveAttribute('data-after', '99');
+    // (stage 6 Part B, 11 December: the Pit Fiend's typed Multiattack reads 113 where it read 43, so its figures here are 70 higher;
+    // scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md)
+    await expect(balance).toHaveAttribute('data-after', '145'); // (210 + 113 + 113) / 3
     await page.getByTestId('save-dc-on').selectOption('value');
     await page.getByTestId('save-dc-value').fill('19');
     await expect(page.getByTestId('save-dc-line')).toHaveAttribute('data-value', '19');
@@ -95,10 +97,12 @@ test.describe('Statblock Generator — the Save form', () => {
     await page.getByTestId('save-size').fill('60');
     await page.getByTestId('save-dmg-type-0').selectOption('Fire');
     const balance = page.getByTestId('save-balance');
-    await expect(balance).toHaveAttribute('data-before', '43');
-    await expect(balance).toHaveAttribute('data-after', '57'); // 43 + 2d6 twice (two targets), every round
+    // (stage 6 Part B, 11 December: the Pit Fiend's typed Multiattack reads 113 where it read 43, so its figures here are 70 higher;
+    // scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md)
+    await expect(balance).toHaveAttribute('data-before', '113');
+    await expect(balance).toHaveAttribute('data-after', '127'); // 113 + 2d6 twice (two targets), every round
     await page.getByTestId('save-dmg-n-0').fill('40');
-    await expect(balance).toHaveAttribute('data-after', '323'); // 43 + 40d6 twice
+    await expect(balance).toHaveAttribute('data-after', '393'); // 113 + 40d6 twice
     await page.getByTestId('save-save').click();
     await page.getByTestId('bar-save-edit').click();
     await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
@@ -106,7 +110,7 @@ test.describe('Statblock Generator — the Save form', () => {
     await page.getByRole('button', { name: /Saves/ }).click();
     await page.locator('.statblock-row__button', { hasText: pitfiend.name }).click();
     await page.getByTestId('check-details-toggle').click();
-    await expect(page.getByTestId('check-dpr')).toHaveAttribute('data-value', '323');
+    await expect(page.getByTestId('check-dpr')).toHaveAttribute('data-value', '393');
   });
 
   test('8. the bar\'s Save with a half-filled form: nothing stored and focus kept; applied and saved once it can be written', async ({ page }) => {

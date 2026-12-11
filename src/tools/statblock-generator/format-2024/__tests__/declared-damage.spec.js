@@ -19,6 +19,9 @@ const ROOT = path.resolve(__dirname, '../../../../..');
 const BEFORE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-before-declared-2026-12-09.json'), 'utf8'));
 const PINNED = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/statblock-recorded-sheets.json'), 'utf8'));
 const REC = path.resolve(__dirname, '../../reskin/__tests__/fixtures/recordings');
+// STAGE 6 PART B (11 December) moved 114 sheets on purpose: a row the page's reader reads is priced by its fields
+// (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md). They read the figures it names.
+const PART_B = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-read-rows-2026-12-11.json'), 'utf8'));
 const SRD = (Array.isArray(SRD24) ? SRD24 : Object.values(SRD24)).filter((m) => m.sections);
 const SRD14 = PRINT_2014_RAW.map((x) => [x.name, legacyToBlock(x)]).filter(([, b]) => Number.isFinite(b.cr) && b.hp > 0);
 const edOf = (s) => (s.sections ? '2024' : '2014');
@@ -26,9 +29,10 @@ const dprOf = (s, ed = edOf(s)) => balanceCheck(s, { edition: ed }).stats.find((
 const rowsIn = (s, section) => (s.sections ? (s.sections[section] ??= []) : (s[{ Actions: 'actions', Traits: 'abilities' }[section]] ??= []));
 const tk = (s) => (s.sections ? 'text' : 'description');
 
-/** a save the Save form makes: 20d6 (70) in a 60-foot Cone, or 12d10 (66) to one creature: each beats the pinned sheets' attacks */
-const cone = () => ({ kind: 'save', save: 'DEX', dc: { value: 15 }, who: { type: 'area', shape: 'Cone', size: 60, tail: '' }, damage: [{ n: 20, die: 6, flat: 0, type: 'Fire' }], half: true, condition: null, failureAlso: '', success: '' });
-const bite = () => ({ kind: 'save', save: 'CON', dc: { value: 15 }, who: { type: 'one', range: 5, sees: true, tail: '' }, damage: [{ n: 12, die: 10, flat: 0, type: 'Necrotic' }], half: false, condition: null, failureAlso: '', success: '' });
+/** a save the Save form makes: 40d6 (140) in a 60-foot Cone, or 30d10 (165) to one creature: each beats the pinned sheets' attack
+ * rounds (the Pit Fiend's reads 113 since stage 6 Part B; it read 43, and these were 20d6 and 12d10) */
+const cone = () => ({ kind: 'save', save: 'DEX', dc: { value: 15 }, who: { type: 'area', shape: 'Cone', size: 60, tail: '' }, damage: [{ n: 40, die: 6, flat: 0, type: 'Fire' }], half: true, condition: null, failureAlso: '', success: '' });
+const bite = () => ({ kind: 'save', save: 'CON', dc: { value: 15 }, who: { type: 'one', range: 5, sees: true, tail: '' }, damage: [{ n: 30, die: 10, flat: 0, type: 'Necrotic' }], half: false, condition: null, failureAlso: '', success: '' });
 /** the sheet with a Save-form row */
 function withSave(sheet, section, name, fields) {
   const s = clone(sheet);
@@ -57,7 +61,7 @@ describe('1. no stored sheet moves', () => {
       now.recorded[key] = dprOf(s);
       carrying += rowsWithIt(s);
     }
-    expect(now).toEqual({ srd2014: BEFORE.srd2014, srd2024: BEFORE.srd2024, recorded: BEFORE.recorded });
+    expect(now).toEqual({ srd2014: { ...BEFORE.srd2014, ...PART_B.srd2014 }, srd2024: { ...BEFORE.srd2024, ...PART_B.srd2024 }, recorded: { ...BEFORE.recorded, ...PART_B.recorded } });
     expect(carrying).toBe(0);
   });
 });
@@ -74,7 +78,7 @@ describe('2. a declared row prices as a form-made save does', () => {
     ['2014', iress, 'Actions', 'Flare'],
   ];
   test.each(CASES)('%s, %s: %s in %s, an area and one target', (ed, sheet, section, name) => {
-    for (const [fields, declared] of [[cone(), { damage: 70, area: true }], [bite(), { damage: 66, area: false }]]) {
+    for (const [fields, declared] of [[cone(), { damage: 140, area: true }], [bite(), { damage: 165, area: false }]]) {
       const form = dprOf(withSave(sheet, section, name, fields));
       const said = dprOf(withDeclared(sheet, section, name, declared));
       expect(said).toBe(form);
@@ -101,7 +105,7 @@ describe('3 to 7. how a declared row counts', () => {
   });
   test('5. the name leads: the same declaration renamed from a Recharge to 2/Day to no limit gives three figures, each its case in test 2', () => {
     const got = ['Flare (Recharge 5-6)', 'Flare (2/Day)', 'Flare'].map((name) => {
-      const s = withDeclared(pitfiend, 'Actions', 'Flare (Recharge 5-6)', { damage: 70, area: true }); // made with a limit in the name: no `often`
+      const s = withDeclared(pitfiend, 'Actions', 'Flare (Recharge 5-6)', { damage: 140, area: true }); // the cone's 140; made with a limit in the name: no `often`
       rowsIn(s, 'Actions').at(-1).name = name;
       return dprOf(s);
     });

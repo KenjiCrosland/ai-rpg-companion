@@ -17,6 +17,7 @@
 import SPELLS from '@/data/spell-damage.json';
 import SRD_SPELLS from '@/data/srd-spells.json';
 import { allRows, sustainedOf, novasOf, attackRowsOf, declaredOf } from '../reskin/damage-read.mjs';
+import { readRow, rowContext, ensureRowIds, bareName, ACTION_SECTIONS } from './row-fields.mjs';
 
 export const FIGHT_ROUNDS = 3;
 const NOVA_USES = { 'Recharge 4-6': 2, 'Recharge 5-6': 1, 'Recharge 6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 };
@@ -105,10 +106,46 @@ export function spellUses(text, edition, casterLevel) {
 }
 
 /**
- * THE BEST THREE ROUNDS of a 2024-shaped sheet.
- * @returns { dpr, rounds: [{ label, value, area, kind: 'attacks' | 'ability' | 'spell' }], spells: boolean, pricedSpells, unpriced: [names] }
+ * A ROW THE PAGE'S READER READS IS PRICED AS THAT ROW WITH FIELDS IS (stage 6, Part B; the owner's yes of 11 December;
+ * scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md). A copy of the sheet in which every row
+ * with no fields that the reader reads carries the fields it reads (and a legendary row's cost, once and trigger), as
+ * `readSheet` would stamp them; sentences untouched. So a typed or generated "one Bite, two Claws and one Mace" is priced
+ * attack by attack, as the same row made by the form is. A row the reader does not read, a row with fields, and a
+ * declared row are left as they are. Ids are given on the copy only.
+ *
+ * ONE EXCEPTION (Part A, section 1): a Multiattack whose read fields "replace one attack with" another ATTACK keeps no
+ * fields here. The fields hold the swap and their price leaves it out (the Ice Devil would read 72; its best routine is
+ * 81), so the five such SRD monsters stay priced as before until the swap is priced.
  */
-export function bestThreeRounds(m, edition = '2024') {
+export function readRowsView(m, edition = '2024') {
+  let v;
+  try { v = ensureRowIds(JSON.parse(JSON.stringify(m))); } catch { return m; }
+  const ctx = rowContext(v, { edition });
+  // attacks and saves first, so a Multiattack or a legendary row can point at a row already read (as `readSheet`)
+  const order = (r) => (/^Multiattack$/i.test(bareName(r.name)) ? 1 : 0);
+  for (const section of ACTION_SECTIONS) {
+    for (const row of [...(v.sections?.[section] ?? [])].sort((a, b) => order(a) - order(b))) {
+      if (row.fields || declaredOf(row, section)) continue;
+      let res = null;
+      try { res = readRow(row, section, ctx); } catch { res = null; }
+      if (!res?.fields) continue;
+      Object.assign(row, { fields: res.fields }, res.cost != null ? { cost: res.cost } : {}, res.once ? { once: true } : {}, res.trigger ? { trigger: res.trigger } : {});
+    }
+  }
+  const multi = (v.sections?.Actions ?? []).find((e) => e.fields?.kind === 'multiattack' && /^Multiattack$/i.test(bareName(e.name)));
+  const stored = (m.sections?.Actions ?? []).find((e) => /^Multiattack$/i.test(bareName(e.name)))?.fields;
+  if (multi && !stored && multi.fields.replace && attackRowsOf(v).some((r) => r.e.id === multi.fields.replace)) delete multi.fields;
+  return v;
+}
+
+/**
+ * THE BEST THREE ROUNDS of a 2024-shaped sheet.
+ * `readRows` (default on): price rows the reader reads by their fields (`readRowsView`); the read runs on that copy,
+ * returned as `view`, so the rows in the result are the copy's.
+ * @returns { dpr, rounds: [{ label, value, area, kind: 'attacks' | 'ability' | 'spell' }], spells: boolean, pricedSpells, unpriced: [names], view }
+ */
+export function bestThreeRounds(m0, edition = '2024', { readRows = true } = {}) {
+  const m = readRows ? readRowsView(m0, edition) : m0;
   const s = sustainedOf(m, edition);
   const at = (r) => (r ? { section: r.sec, entry: r.e?.name } : null);
   // A SAVE IN BONUS ACTIONS WITH NO LIMIT IS USED AS WELL AS THE ACTION (the unlimited-saves order, part C): added to
@@ -159,7 +196,7 @@ export function bestThreeRounds(m, edition = '2024') {
     for (const u of sp.uses) for (let i = 0; i < Math.min(FIGHT_ROUNDS, u.uses); i += 1) pool.push({ label: u.name, value: u.avg * (u.area ? 2 : 1) + legendary, area: u.area, kind: 'spell', rows: [{ loc: at(row), part: 'spell', amount: u.avg * (u.area ? 2 : 1) }, ...leg] });
   }
   const rounds = pool.sort((a, b) => b.value - a.value).slice(0, FIGHT_ROUNDS);
-  return { dpr: rounds.reduce((a, r) => a + r.value, 0) / FIGHT_ROUNDS, rounds, spells: !!row, pricedSpells, unpriced, sustained: s, candidates: pool };
+  return { dpr: rounds.reduce((a, r) => a + r.value, 0) / FIGHT_ROUNDS, rounds, spells: !!row, pricedSpells, unpriced, sustained: s, candidates: pool, view: m };
 }
 
 /**
@@ -177,7 +214,10 @@ export function bestThreeRounds(m, edition = '2024') {
  *   legendary action priced above nothing that another one beats; stage 5), unpriced (no read counts it).
  * @returns [{ loc: { section, entry }, part, detail }]
  */
-export function damagePartsOf(m, best) {
+export function damagePartsOf(m0, best) {
+  // the rows the read priced are the copy's (`best.view`): compare against those; places are by section and name, the
+  // same on both
+  const m = best.view ?? m0;
   const out = []; const seen = new Set();
   const key = (loc) => `${loc.section}\u0000${loc.entry}`;
   const add = (loc, part, detail = {}) => { if (!loc?.entry || seen.has(key(loc))) return; seen.add(key(loc)); out.push({ loc, part, detail }); };

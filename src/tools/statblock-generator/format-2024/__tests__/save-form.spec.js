@@ -174,10 +174,12 @@ describe('5. a save that cannot be written yet', () => {
 describe('6. damage per round: a save the monster can use every round', () => {
   const add = (name, fields) => { const s = pitfiend(); applySave(s, 'Actions', { name, fields }); writeFieldRows(s, '2024', inlineForPage(s)); return s; };
   const cone = save({ dc: { value: 20 }, who: { type: 'area', shape: 'Cone', size: 60, tail: '' }, damage: [{ n: 30, die: 6, flat: 0, type: 'Fire' }], condition: { name: 'Restrained', ends: 'end-of-its-next-turn' }, failureAlso: ' It also burns.' });
-  test('the pinned Pit Fiend reads 43 as saved', () => expect(dprOf(pitfiend())).toBe(43));
-  test.each([['Test Gout', 210], ['Test Gout (Recharge 5-6)', 99], ['Test Gout (2/Day)', 154]])('%s: %i', (name, dpr) => expect(dprOf(add(name, cone))).toBe(dpr));
+  // 43 until stage 6 Part B (11 December): the typed Multiattack is now priced by the fields the reader reads, 113
+  // (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md); the Recharge and 2/Day rounds sit beside it
+  test('the pinned Pit Fiend reads 113 as saved', () => expect(dprOf(pitfiend())).toBe(113));
+  test.each([['Test Gout', 210], ['Test Gout (Recharge 5-6)', 145], ['Test Gout (2/Day)', 178]])('%s: %i', (name, dpr) => expect(dprOf(add(name, cone))).toBe(dpr));
   test('a save usable every round that is weaker than the attack round leaves the figure where it was', () => {
-    expect(dprOf(add('Spit', save({ who: { type: 'one', range: 30, sees: true, tail: '' }, damage: [{ n: 1, die: 4, flat: 0, type: 'Acid' }], half: false })))).toBe(43);
+    expect(dprOf(add('Spit', save({ who: { type: 'one', range: 30, sees: true, tail: '' }, damage: [{ n: 1, die: 4, flat: 0, type: 'Acid' }], half: false })))).toBe(113);
   });
   // (until 7 December a save read from text was not counted; the unlimited-saves order counts it: unlimited-saves.spec.js)
 });

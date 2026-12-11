@@ -28,11 +28,14 @@ const MOVES_RECORDED = { 'gm40-2026-11-25/33-weeping-icon.json': 55 };
 // a later order moved one recorded sheet: 2014's legendary attacks written as text are counted (8 December,
 // scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md)
 const LATER_MOVES = { 'baseline-2026-11-25/19-ancient-gold-dragon.json': 146 };
+// STAGE 6 PART B (11 December) moved 114 sheets on purpose: a row the page's reader reads is priced by its fields
+// (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md). They read the figures it names.
+const PART_B = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-read-rows-2026-12-11.json'), 'utf8'));
 
 describe('1 to 3. only the sheets the order names move', () => {
   test('1. SRD 2024: the six read their new figures; the other 323 read what they read before', () => {
     const now = Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m), '2024')]));
-    expect(now).toEqual({ ...BEFORE.srd, ...MOVES_SRD });
+    expect(now).toEqual({ ...BEFORE.srd, ...MOVES_SRD, ...PART_B.srd2024 });
   });
   test('2. the recorded sheets of both forties: the Weeping Icon reads 55; the other 79 read what they read before', () => {
     const now = {};
@@ -40,7 +43,7 @@ describe('1 to 3. only the sheets the order names move', () => {
       const s = JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet;
       now[key] = dprOf(s);
     }
-    expect(now).toEqual({ ...BEFORE.recorded, ...MOVES_RECORDED, ...LATER_MOVES });
+    expect(now).toEqual({ ...BEFORE.recorded, ...MOVES_RECORDED, ...LATER_MOVES, ...PART_B.recorded });
   });
   test.each([['Elephant', 30], ['Mammoth', 36], ['Gorgon', 18]])('3. %s keeps %i: its Trample needs a Prone target, a limit the fields do not hold', (name, dpr) => {
     expect(dprOf(clone(SRD.find((m) => m.name === name)), '2024')).toBe(dpr);
@@ -57,24 +60,27 @@ function withSave(section, name, fields) {
   return { s, row };
 }
 
-describe('4. the pinned Pit Fiend (43 as saved)', () => {
+// the pinned Pit Fiend read 43 as saved until stage 6 Part B (11 December): its typed Multiattack is now priced by the
+// fields the reader reads, 113, as the form-made one always was (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md)
+const AS_SAVED = 113;
+describe('4. the pinned Pit Fiend (113 as saved)', () => {
   test('a 30d6 cone in Actions with no limit reads 210 with its fields, and 210 again with them removed (read from text)', () => {
     const { s, row } = withSave('Actions', 'Gout', cone());
     expect(dprOf(s)).toBe(210);
     delete row.fields;
     expect(dprOf(s)).toBe(210);
   });
-  test('a 40d6 cone in Bonus Actions with no limit is added to every round: 43 + 280', () => {
-    expect(dprOf(withSave('Bonus Actions', 'Flare', cone(40)).s)).toBe(323);
+  test('a 40d6 cone in Bonus Actions with no limit is added to every round: 113 + 280', () => {
+    expect(dprOf(withSave('Bonus Actions', 'Flare', cone(40)).s)).toBe(AS_SAVED + 280);
   });
-  test('the same row with "(Recharge 5-6)" is one round of its own, as a Recharge row is: (280 + 43 + 43) / 3', () => {
-    expect(dprOf(withSave('Bonus Actions', 'Flare (Recharge 5-6)', cone(40)).s)).toBe(122);
+  test('the same row with "(Recharge 5-6)" is one round of its own, as a Recharge row is: (280 + 113 + 113) / 3', () => {
+    expect(dprOf(withSave('Bonus Actions', 'Flare (Recharge 5-6)', cone(40)).s)).toBe(Math.round((280 + 2 * AS_SAVED) / 3));
   });
   test('the same sentence with "that has the Prone condition" after its target is not counted', () => {
     const { s, row } = withSave('Bonus Actions', 'Flare', cone(40));
     delete row.fields;
     row.text = row.text.replace('in a 60-foot Cone.', 'in a 60-foot Cone that has the Prone condition.');
-    expect(dprOf(s)).toBe(43);
+    expect(dprOf(s)).toBe(AS_SAVED);
   });
 });
 

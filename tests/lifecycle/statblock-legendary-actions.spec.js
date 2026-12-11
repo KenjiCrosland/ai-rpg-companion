@@ -69,10 +69,12 @@ test.describe('Statblock Generator — new legendary actions', () => {
     await open(page, [pitfiend, iress], pitfiend.name);
     await useAttack(page, 'Fiery Mace', 'Lunge');
     const balance = page.getByTestId('use-attack-balance');
-    await expect(balance).toHaveAttribute('data-after', '172');
+    // (stage 6 Part B, 11 December: the Pit Fiend's typed Multiattack reads 113 where it read 43, so its figures here are 70 higher;
+    // scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md)
+    await expect(balance).toHaveAttribute('data-after', '242');
     await expect(page.getByTestId('use-attack-cost')).toHaveCount(0); // 2024 has no cost
     await page.getByTestId('use-attack-once').check();
-    await expect(balance).toHaveAttribute('data-after', '86');
+    await expect(balance).toHaveAttribute('data-after', '156');
     await page.getByTestId('use-attack-save').click();
     await save(page);
     const p = legOf(await stored(page, pitfiend.name)).at(-1);

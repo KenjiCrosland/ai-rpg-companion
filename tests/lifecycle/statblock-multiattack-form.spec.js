@@ -55,11 +55,13 @@ test.describe('Statblock Generator — the Multiattack form', () => {
     });
   }
 
-  test('a mixed routine is priced right on the page: the Pit Fiend reads 43 before and 113 after', async ({ page }) => {
+  // typed, it read 43 until stage 6 Part B (11 December): the page now prices the fields its reader reads, so the typed
+  // routine and the form-made one read the same (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md)
+  test('a mixed routine is priced right on the page: the Pit Fiend reads 113 typed, and 113 after the form', async ({ page }) => {
     await open(page, [pitfiend], pitfiend.name);
-    await expect(panelDpr(page)).toHaveAttribute('data-value', '43');
+    await expect(panelDpr(page)).toHaveAttribute('data-value', '113');
     await page.getByTestId('ma-edit').click();
-    await expect(page.getByTestId('ma-balance')).toHaveAttribute('data-before', '43');
+    await expect(page.getByTestId('ma-balance')).toHaveAttribute('data-before', '113');
     await expect(page.getByTestId('ma-balance')).toHaveAttribute('data-after', '113');
     await page.getByTestId('ma-save').click();
     await expect(panelDpr(page)).toHaveAttribute('data-value', '113');

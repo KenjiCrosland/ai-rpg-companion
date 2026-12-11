@@ -16,6 +16,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const PINNED = JSON.parse(fs.readFileSync(path.join(here, '../fixtures/statblock-recorded-sheets.json'), 'utf8'));
 const pitfiend = PINNED.pitfiend.sheet;
 const iress = PINNED.iress.sheet;
+// test 9's 2024 sheet: the Young Black Dragon (61). The Pit Fiend's typed Multiattack reads 113 since stage 6 Part B (11
+// December), above any 1/Day spell the form offers, so a spell added there no longer moves the panel's damage line
+const dragon = PINNED.dragon.sheet;
 
 async function open(page, sheets, name, { phone = false } = {}) {
   await page.setViewportSize(phone ? { width: 400, height: 860 } : { width: 1440, height: 900 });
@@ -43,7 +46,7 @@ async function add(page, how, name) {
 }
 
 test.describe('Statblock Generator — the spell block form', () => {
-  for (const [ed, sheet] of [['2024', pitfiend], ['2014', iress]]) {
+  for (const [ed, sheet] of [['2024', dragon], ['2014', iress]]) {
     test(`9. ${ed}: two letters, arrow down, Enter; a 1/Day spell; Done, save, reload: the row has its fields and the sentence the panel showed`, async ({ page }) => {
       await open(page, [sheet], sheet.name);
       await page.getByTestId('add-spell-Actions').click();

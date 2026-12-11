@@ -26,8 +26,9 @@ Fable: audit each row, write the result beside it, and delete this file when the
 | `4f524566` | The sheet bar's two Details links read "Hide details" while open | `scripts/smoke-evidence/HANDOFF-details-link-wording-report-2026-12-09.md` | **Yes, 11 Dec (Fable).** The change is right. One gap, now Part 0 item 1 of the stage 6 order: only one of the bar's two mounts is tested |
 | `17b631c9` | The stage 5 report records the owner's ruling: Done stays burgundy | (the report) | Yes, 11 Dec: one line of notes |
 | `30410448` | This file, and its entry in the plans index | | Yes, 11 Dec |
-| (not committed) | Stage 6, Part 0: three test debts | `scripts/smoke-evidence/HANDOFF-generator-fields-part-0-report-2026-12-11.md` | No |
-| (not committed) | Stage 6, Part A: measured, no product code | `scripts/smoke-evidence/HANDOFF-generator-fields-part-a-report-2026-12-11.md` | No. **Kenji's yes or no is in its section 1** |
+| `8a22ea90` | Stage 6, Part 0: three test debts | `scripts/smoke-evidence/HANDOFF-generator-fields-part-0-report-2026-12-11.md` | No |
+| `55e6c030` | Stage 6, Part A: measured, no product code | `scripts/smoke-evidence/HANDOFF-generator-fields-part-a-report-2026-12-11.md` | No. Kenji said yes, 11 Dec |
+| (not committed) | Stage 6, Part B: the page prices a row its reader reads by its fields | `scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md` | No |
 
 ## What to look at
 
@@ -40,6 +41,19 @@ Fable: audit each row, write the result beside it, and delete this file when the
    "mixed" on most sheets because a "one X and one Y" sentence read as one attack. The A2 grouping was a scratch
    script; its counts are in the report. Two readers' leniencies to look at: "*Success:* Half damage only." is read and
    the word dropped (2 rows), and the reader takes the generator's capitalised 2014 Multiattacks.
+3. **Part B.** Four things to look at:
+   - **One change beyond the order** (report section 4): the stored Overall counts now judge damage per round rounded,
+     as the page does, because the Green Dragon Wyrmling's 27.33 landed on a band edge and the page (27) and the file
+     disagreed by one. Typicals and widths still use the unrounded figures. The other choice, the page judging
+     unrounded, would change what the page shows.
+   - **The typical figures differ a little from Part A's table** because the five swap monsters stay as they were:
+     2024 CR 2 goes 15 → 16 (Part A said unchanged), and the 2024 band's high edge is 1.40 (Part A said 1.42).
+   - **About fifteen earlier tests were updated**, each with a dated note; the report lists them. Two changed what
+     they use, not just a number: `spell-block` unit test 5 uses the Pit Fiend without its Multiattack, and the
+     `statblock-spell-block` end-to-end test 9 uses the Young Black Dragon. At 113 the Pit Fiend's attack round beats
+     every 1/Day spell, so neither would prove anything. Check that both still test what their order meant.
+   - **The change stayed in the read the generator's checker shares**, because both replays were exact. That means
+     a future generation could price a mixed Multiattack differently mid-build; nothing in the two forties did.
 
 ## Carried into the stage 6 order, so not lost
 

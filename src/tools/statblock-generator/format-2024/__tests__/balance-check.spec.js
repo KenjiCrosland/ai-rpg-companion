@@ -221,7 +221,9 @@ describe('a caster whose damage reads far under', () => {
     const got = [['2024', 'Couatl'], ['2024', 'Glabrezu'], ['2014', 'Gynosphinx']].map(([ed, n]) => { const r = at(ed, n); return [n, r.stats.find((x) => x.key === 'dpr').spellsNotCounted, r.badges.offense?.level, r.badges.overall?.level]; });
     // 8 December: the Gynosphinx's legendary Claw Attack is counted (the 2014 legendary attacks order), so its damage reads
     // inside the band (26 → 65, typical 69) and the caveat for a caster reading under no longer applies
-    expect(got).toEqual([['Couatl', true, 'on', 'on'], ['Glabrezu', true, 'on', 'on'], ['Gynosphinx', undefined, 'on', 'on']]);
+    // 11 December (stage 6 Part B): the Couatl's damage is unchanged (11), but the 2024 band's low edge moved 0.62 → 0.69
+    // of typical with the rebuilt widths, so its Offense reads slightly under
+    expect(got).toEqual([['Couatl', true, 'slightly-under', 'on'], ['Glabrezu', true, 'on', 'on'], ['Gynosphinx', undefined, 'on', 'on']]);
   });
   test('a caster whose spells are priced is judged on its best three rounds, and the page gets the rounds that made it', () => {
     const r14 = balanceCheck(as2014Page(PRINT_2014_RAW.find((m) => m.name === 'Mage')), { edition: '2014' });
@@ -378,8 +380,14 @@ describe('the generated sample (the recorded forties)', () => {
 // (scripts/smoke-evidence/HANDOFF-unlimited-saves-report-2026-12-07.md), and the Vampire Spawn reads inside the band
 // allInside 182 → 183 (2014) on 8 December: 2014's legendary attacks written as text are counted (the 2014 legendary
 // attacks order); the Androsphinx and Gynosphinx come up into the band, the Adult White Dragon goes over it
-const CALIBRATION = { 2024: { all: 329, allInside: 217, rich: 224, richInside: 136 }, 2014: { all: 327, allInside: 183, rich: 202, richInside: 104 } };
+// On 11 December (stage 6 Part B; scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md): a row the
+// page's reader reads is priced by its fields, so a typed "one with its bite and two with its claws" is priced attack by
+// attack. 2014 allInside 183 → 190 and richInside 104 → 108 (its over-read mixed routines come down into the band);
+// 2024 richInside 136 → 135 (the band's low edge moved 0.62 → 0.69 of typical with the rebuilt widths)
+const CALIBRATION = { 2024: { all: 329, allInside: 217, rich: 224, richInside: 135 }, 2014: { all: 327, allInside: 190, rich: 202, richInside: 108 } };
 // Re-measured 4 December on the forties re-recorded with the generator on the business cards: 2014 card 7 → 8 of 14 and
 // 2014 srd 17 → 18 of 20. The six 2014 sheets still outside at card CRs are not built to the budget: three casters whose
 // spell lists read above, two print bodies (Hydra, Stone Giant) on print's own numbers, and an ooze at AC 10.
-const GENERATED_SAMPLE = { '2014 card': [8, 14], '2014 srd': [18, 20], '2024 card': [19, 23], '2024 srd': [19, 23] };
+// 11 December (stage 6 Part B): 2024 card 19 → 20 of 23 (the Pit Fiend's typed Multiattack reads 113, inside its band);
+// 2014 srd 18 → 17 of 20 (the 2014 band's high edge moved 1.45 → 1.40 of typical with the rebuilt widths)
+const GENERATED_SAMPLE = { '2014 card': [8, 14], '2014 srd': [17, 20], '2024 card': [20, 23], '2024 srd': [19, 23] };

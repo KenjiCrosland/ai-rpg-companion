@@ -29,6 +29,9 @@ const stateOn = (s, attack, over = {}) => ({ ...newUseAttackState(s), row: useAt
 // a later order moved one recorded sheet: 2014's legendary attacks written as text are counted (8 December,
 // scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md)
 const LATER_MOVES = { 'baseline-2026-11-25/19-ancient-gold-dragon.json': 146 };
+// STAGE 6 PART B (11 December) moved 114 sheets on purpose: a row the page's reader reads is priced by its fields
+// (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md). They read the figures it names.
+const PART_B = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-read-rows-2026-12-11.json'), 'utf8'));
 
 describe('1. written and read back to the same fields, in both editions', () => {
   const cases = [
@@ -75,10 +78,12 @@ describe('2. Done adds one row at the end of Legendary Actions; the preview is w
   }
 });
 
+// the Pit Fiend's figures are 70 higher since stage 6 Part B (11 December): its typed Multiattack reads 113 where it read
+// 43 (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md); the legendary rows add what they added
 describe('3. the panel\'s numbers (the order\'s section 5)', () => {
   test.each([
-    ['the Pit Fiend uses Fiery Mace', pitfiend, 'Fiery Mace', {}, 172],
-    ['…once a round', pitfiend, 'Fiery Mace', { once: true }, 86],
+    ['the Pit Fiend uses Fiery Mace', pitfiend, 'Fiery Mace', {}, 172 + 70],
+    ['…once a round', pitfiend, 'Fiery Mace', { once: true }, 86 + 70],
     ['Captain Iress Vane uses Rapier', iress, 'Rapier', {}, 126],
     ['…costing 2', iress, 'Rapier', { cost: 2 }, 84],
   ])('%s: %i', (_, make, attack, over, dpr) => {
@@ -87,7 +92,7 @@ describe('3. the panel\'s numbers (the order\'s section 5)', () => {
   });
   const gust = (s) => ({ ...newSaveState(s), name: 'Gust', who: 'one', range: 30, damage: [{ n: 6, die: 6, type: 'Fire' }], half: false });
   test.each([
-    ['a 6d6 save on the Pit Fiend', pitfiend, {}, 106], ['…once a round', pitfiend, { once: true }, 64],
+    ['a 6d6 save on the Pit Fiend', pitfiend, {}, 106 + 70], ['…once a round', pitfiend, { once: true }, 64 + 70],
     ['a 6d6 save on Iress', iress, {}, 126], ['…costing 2', iress, { cost: 2 }, 84],
   ])('%s: %i', (_, make, lim, dpr) => {
     const s = make(); const st = gust(s);
@@ -137,6 +142,6 @@ describe('7. damage per round is unchanged on every sheet in the data', () => {
   test('SRD 2024 and both forties read what they read before the order', () => {
     const now = { srd: Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m))])), recorded: {} };
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
-    expect(now).toEqual({ srd: BEFORE.srd, recorded: { ...BEFORE.recorded, ...LATER_MOVES } });
+    expect(now).toEqual({ srd: { ...BEFORE.srd, ...PART_B.srd2024 }, recorded: { ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded } });
   });
 });
