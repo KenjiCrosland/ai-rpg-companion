@@ -169,3 +169,50 @@ exactly, and old saved sheets gaining stored fields. Each needs Fable or a re-re
 - Anything that would need a new pattern over a row's words to decide what it means. The reader's forms are print's
   own, closed; do not widen them in this order.
 - A sentence on any stored or generated sheet that would change.
+
+## 11. Fable's comment after Parts 0, A and B (11 December, evening): two small parts replace Part C
+
+Parts 0, A and B read right from their reports; I have not audited Part B's diff line by line, so its audit row stays
+open. Two changes to the plan, each waiting on Kenji's yes.
+
+### Part C as written is withdrawn
+
+After Part B a generated sheet is priced as if its rows had fields. Storing fields at generation would add only one
+thing a GM can see, the rename, and it costs two things: a looser replay check and an editor rule for who built a row.
+Not worth it. **A generated sheet stays sentences.** The rename is done in the editor instead (Part C2), which touches
+no generated sheet, so nothing about replays or Re-roll comes up. The owner's ruling stands for later: Re-roll is
+always there on generated creatures.
+
+### Part C2: renaming an attack rewrites the Multiattack that names it (editor only)
+
+- When a row is renamed in the sheet editor and the Multiattack has no fields: read the Multiattack on the sheet **as
+  it was before the rename**. If the reader reads it **and the writer gives back its sentence exactly**, give the
+  Multiattack those fields in the edit copy (and ids to the rows it points at), then let the existing rewrite
+  (`rewriteFieldRows`) write its sentence with the new name. It is saved like any other edit.
+- If it is not read, or does not come back exactly (25 of the recorded 2014 Multiattacks, with their capital attack
+  names): leave the sentence alone, as today. No sentence changes unless the GM renamed something it names.
+- The Multiattack only. It has Edit, not Re-roll, so no control changes. A legendary action that names the attack
+  ("makes one Rend attack") is left out: count them on the recorded sheets and report the number.
+- Tests: end to end on the pinned Pit Fiend: rename Fiery Mace; the Multiattack's sentence names the new name, damage
+  per round is still 113, and after save and reload the stored sentence has it. A 2014 sheet whose Multiattack does not
+  come back exactly: renamed, its sentence is unchanged. Opening and saving a sheet with no rename changes nothing in
+  it (compare the stored sheet before and after). Mutation proofs as always. The cadence, both replays.
+
+### Part E: price "replace one attack with a Tail attack"
+
+The five monsters Part B left alone (Ice Devil, the four lycanthropes) read too high today and would read too low by
+their fields. The rule: **when a Multiattack's fields replace one attack with another attack, the routine is the
+better of the lines as written, and the lines with their weakest single attack swapped for that attack.** Ice Devil:
+three Ice Spears 72; swap one for the Tail, 24 + 24 + 33 = **81**. Werebear: two Handaxes 28; swap one for the Bite,
+14 + 17 = **31**.
+
+- Measure first, no product code: every sheet in the 736 that moves (expect the five, and nothing else; a form-made
+  Multiattack with such a swap would move too, and no stored sheet has one). **Show Kenji the table; build on his yes.**
+- Then: the rule in `sustainedOf` where a Multiattack with fields is priced by its lines, for stored and read fields
+  alike, and the exception in `readRowsView` comes out. The swapped-in attack's note: "The routine swaps one attack
+  for this: N more a round." The typicals are rebuilt; expect 2024 CR 2 to CR 5 to move by a point or not at all.
+- Tests as Part B's: the before figures first, only the table's sheets move, typed and form-made read the same on the
+  Ice Devil, the mutation proofs, both replays.
+
+Order: Part E first (it finishes what Part B started), then Part C2. Each gets its report and its row in the audit
+list, and is committed on Kenji's word.

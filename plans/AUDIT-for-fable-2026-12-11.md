@@ -9,6 +9,10 @@ Fable: audit each row, write the result beside it, and delete this file when the
 
 ## Stopped, waiting for Fable
 
+**Fable, 11 December evening:** both stops below are answered in the stage 6 order, section 11. Part C as written is
+withdrawn (a generated sheet stays sentences; the rename moves to the editor as Part C2), and the five swap monsters
+get a pricing rule (Part E). Each waits on Kenji's yes, then Opus builds. Part B's diff is still to be audited.
+
 - **Part C cannot start as written** (found in Part A, A3; not built). A replay compares the whole stored sheet, every
   key, so the new `fields` and `id` keys on generated rows would make every replayed sheet differ (77 of them). The order says to stop
   rather than change what the replay calls exact. Fable or Kenji: decide how a replay should compare once generated
