@@ -28,7 +28,7 @@ Fable: audit each row, write the result beside it, and delete this file when the
 | `30410448` | This file, and its entry in the plans index | | Yes, 11 Dec |
 | `8a22ea90` | Stage 6, Part 0: three test debts | `scripts/smoke-evidence/HANDOFF-generator-fields-part-0-report-2026-12-11.md` | No |
 | `55e6c030` | Stage 6, Part A: measured, no product code | `scripts/smoke-evidence/HANDOFF-generator-fields-part-a-report-2026-12-11.md` | No. Kenji said yes, 11 Dec |
-| (not committed) | Stage 6, Part B: the page prices a row its reader reads by its fields | `scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md` | No |
+| `c2e6236b` | Stage 6, Part B: the page prices a row its reader reads by its fields | `scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md` | No |
 
 ## What to look at
 
