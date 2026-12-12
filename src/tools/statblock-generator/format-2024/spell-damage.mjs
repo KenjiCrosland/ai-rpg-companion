@@ -113,9 +113,8 @@ export function spellUses(text, edition, casterLevel) {
  * attack by attack, as the same row made by the form is. A row the reader does not read, a row with fields, and a
  * declared row are left as they are. Ids are given on the copy only.
  *
- * ONE EXCEPTION (Part A, section 1): a Multiattack whose read fields "replace one attack with" another ATTACK keeps no
- * fields here. The fields hold the swap and their price leaves it out (the Ice Devil would read 72; its best routine is
- * 81), so the five such SRD monsters stay priced as before until the swap is priced.
+ * (Until Part E, the same day, a Multiattack whose read fields swap in another attack kept no fields here, because its
+ * price by fields left the swap out; `sustainedOf` now prices the swap, so it is read like any other.)
  */
 export function readRowsView(m, edition = '2024') {
   let v;
@@ -132,9 +131,6 @@ export function readRowsView(m, edition = '2024') {
       Object.assign(row, { fields: res.fields }, res.cost != null ? { cost: res.cost } : {}, res.once ? { once: true } : {}, res.trigger ? { trigger: res.trigger } : {});
     }
   }
-  const multi = (v.sections?.Actions ?? []).find((e) => e.fields?.kind === 'multiattack' && /^Multiattack$/i.test(bareName(e.name)));
-  const stored = (m.sections?.Actions ?? []).find((e) => /^Multiattack$/i.test(bareName(e.name)))?.fields;
-  if (multi && !stored && multi.fields.replace && attackRowsOf(v).some((r) => r.e.id === multi.fields.replace)) delete multi.fields;
   return v;
 }
 
@@ -162,7 +158,7 @@ export function bestThreeRounds(m0, edition = '2024', { readRows = true } = {}) 
   ];
   // a Multiattack with fields is priced line by line, so each attack carries its own amount (action forms, stage 0)
   const pricedRows = s.lines
-    ? s.lines.map((l) => ({ loc: at(l.row), part: 'priced', amount: l.count * l.each }))
+    ? [...s.lines.map((l) => ({ loc: at(l.row), part: 'priced', amount: l.count * l.each })), ...(s.swap ? [{ loc: at(s.swap.row), part: 'swap', amount: s.swap.gain }] : [])]
     : (s.used ? [{ loc: at(s.used), part: 'priced', amount: s.used.avg * s.attacks }] : []);
   const attackRows = [
     ...pricedRows,
@@ -207,7 +203,8 @@ export function bestThreeRounds(m0, edition = '2024', { readRows = true } = {}) 
  *   it); rays / aura / replace — the read's additions to an attacks round; ability — a limited ability in the best three;
  *   spells — the Spellcasting row, with the spells counted; legendary — added to every round; uses — a save the
  *   Multiattack uses, added to each round of attacks; bonus — a bonus-action save with no limit, added to every round
- *   (both the unlimited-saves order); added — a declared row in Traits or Bonus Actions usable every round, added to
+ *   (both the unlimited-saves order); swap — the attack a Multiattack's "replace one attack with" swaps in for its weakest
+ *   attack, with what it adds a round (stage 6, Part E); added — a declared row in Traits or Bonus Actions usable every round, added to
  *   every round (stage 5);
  *   not-counted — a row with damage dice the best three does not use, with the reason: weaker (a round it could have
  *   been is not among the three best), weaker-attack (the routine was priced on a stronger attack), weaker-legendary (a
@@ -236,6 +233,8 @@ export function damagePartsOf(m0, best) {
     if (s.rayRow) add({ section: s.rayRow.sec, entry: s.rayRow.e.name }, 'rays', { perRound: s.rays, rounds: attackRounds });
     for (const r of s.auraRows ?? []) add({ section: r.sec, entry: r.e.name }, 'aura', { rounds: attackRounds });
     if (s.replaceRow) add({ section: s.replaceRow.sec, entry: s.replaceRow.e.name }, 'replace', { perRound: s.replaceAoE, rounds: attackRounds });
+    // the attack the routine swaps in for its weakest (stage 6, Part E)
+    if (s.swap) add({ section: s.swap.row.sec, entry: s.swap.row.e.name }, 'swap', { perRound: s.swap.gain, rounds: attackRounds });
     for (const u of s.unlimited?.uses ?? []) add({ section: u.sec, entry: u.e.name }, 'uses', { perRound: u.value, rounds: attackRounds, area: !!u.area });
   }
   if (s.legendary?.avg) add({ section: s.legendary.sec, entry: s.legendary.e.name }, 'legendary', { perRound: s.legendary.avg });

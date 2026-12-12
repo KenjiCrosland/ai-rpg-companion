@@ -870,7 +870,7 @@
    },
    "dpr": {
     "low": 0.69,
-    "high": 1.4,
+    "high": 1.42,
     "unit": "ratio",
     "n": 160
    }
@@ -1024,7 +1024,7 @@
      "ac": 13,
      "atk": 5,
      "dc": 12,
-     "dpr": 16
+     "dpr": 15
     }
    },
    "3": {
@@ -1612,11 +1612,11 @@
   "srd": {
    "count": 329,
    "scored": 301,
-   "with_outside": 112,
+   "with_outside": 113,
    "with_outside_on_target": 78,
    "overall": {
-    "on": 259,
-    "slightly-over": 9,
+    "on": 258,
+    "slightly-over": 10,
     "slightly-under": 20,
     "under": 8,
     "over": 5
@@ -1629,11 +1629,11 @@
     "under": 7
    },
    "offense": {
-    "on": 211,
-    "slightly-over": 47,
-    "slightly-under": 30,
+    "on": 217,
+    "slightly-over": 45,
+    "slightly-under": 27,
     "under": 8,
-    "over": 5
+    "over": 4
    },
    "unbalanced": []
   }

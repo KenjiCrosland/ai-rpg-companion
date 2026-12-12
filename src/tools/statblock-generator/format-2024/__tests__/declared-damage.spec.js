@@ -22,6 +22,9 @@ const REC = path.resolve(__dirname, '../../reskin/__tests__/fixtures/recordings'
 // STAGE 6 PART B (11 December) moved 114 sheets on purpose: a row the page's reader reads is priced by its fields
 // (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md). They read the figures it names.
 const PART_B = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-read-rows-2026-12-11.json'), 'utf8'));
+// STAGE 6 PART E (11 December) moved five more on purpose: a Multiattack that swaps in another attack is priced
+// (scripts/smoke-evidence/HANDOFF-generator-fields-part-e-report-2026-12-11.md)
+const PART_E = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-swap-2026-12-11.json'), 'utf8'));
 const SRD = (Array.isArray(SRD24) ? SRD24 : Object.values(SRD24)).filter((m) => m.sections);
 const SRD14 = PRINT_2014_RAW.map((x) => [x.name, legacyToBlock(x)]).filter(([, b]) => Number.isFinite(b.cr) && b.hp > 0);
 const edOf = (s) => (s.sections ? '2024' : '2014');
@@ -61,7 +64,7 @@ describe('1. no stored sheet moves', () => {
       now.recorded[key] = dprOf(s);
       carrying += rowsWithIt(s);
     }
-    expect(now).toEqual({ srd2014: { ...BEFORE.srd2014, ...PART_B.srd2014 }, srd2024: { ...BEFORE.srd2024, ...PART_B.srd2024 }, recorded: { ...BEFORE.recorded, ...PART_B.recorded } });
+    expect(now).toEqual({ srd2014: { ...BEFORE.srd2014, ...PART_B.srd2014 }, srd2024: { ...BEFORE.srd2024, ...PART_B.srd2024, ...PART_E.srd2024 }, recorded: { ...BEFORE.recorded, ...PART_B.recorded } });
     expect(carrying).toBe(0);
   });
 });

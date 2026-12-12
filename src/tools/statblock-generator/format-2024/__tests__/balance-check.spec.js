@@ -384,7 +384,10 @@ describe('the generated sample (the recorded forties)', () => {
 // page's reader reads is priced by its fields, so a typed "one with its bite and two with its claws" is priced attack by
 // attack. 2014 allInside 183 → 190 and richInside 104 → 108 (its over-read mixed routines come down into the band);
 // 2024 richInside 136 → 135 (the band's low edge moved 0.62 → 0.69 of typical with the rebuilt widths)
-const CALIBRATION = { 2024: { all: 329, allInside: 217, rich: 224, richInside: 135 }, 2014: { all: 327, allInside: 190, rich: 202, richInside: 108 } };
+// 11 December, later (stage 6 Part E: a Multiattack that swaps in another attack is priced): 2024 allInside 217 → 216 and
+// richInside 135 → 134. CR 2's typical damage goes back from 16 to 15 (the Wererat reads 14), so the Merrow and the
+// Saber-Toothed Tiger (22) step just outside the band and the Sea Hag (11) steps inside
+const CALIBRATION = { 2024: { all: 329, allInside: 216, rich: 224, richInside: 134 }, 2014: { all: 327, allInside: 190, rich: 202, richInside: 108 } };
 // Re-measured 4 December on the forties re-recorded with the generator on the business cards: 2014 card 7 → 8 of 14 and
 // 2014 srd 17 → 18 of 20. The six 2014 sheets still outside at card CRs are not built to the budget: three casters whose
 // spell lists read above, two print bodies (Hydra, Stone Giant) on print's own numbers, and an ooze at AC 10.

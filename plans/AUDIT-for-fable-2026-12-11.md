@@ -37,6 +37,7 @@ get a pricing rule (Part E). Each waits on Kenji's yes, then Opus builds. Part B
 | `8a22ea90` | Stage 6, Part 0: three test debts | `scripts/smoke-evidence/HANDOFF-generator-fields-part-0-report-2026-12-11.md` | No |
 | `55e6c030` | Stage 6, Part A: measured, no product code | `scripts/smoke-evidence/HANDOFF-generator-fields-part-a-report-2026-12-11.md` | No. Kenji said yes, 11 Dec |
 | `c2e6236b` | Stage 6, Part B: the page prices a row its reader reads by its fields | `scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md` | No |
+| (not committed) | Stage 6, Part E: a Multiattack that swaps in another attack, priced (measured, then built on Kenji's yes) | `scripts/smoke-evidence/HANDOFF-generator-fields-part-e-report-2026-12-11.md` | No |
 
 ## What to look at
 
@@ -62,6 +63,10 @@ get a pricing rule (Part E). Each waits on Kenji's yes, then Opus builds. Part B
      every 1/Day spell, so neither would prove anything. Check that both still test what their order meant.
    - **The change stayed in the read the generator's checker shares**, because both replays were exact. That means
      a future generation could price a mixed Multiattack differently mid-build; nothing in the two forties did.
+4. **Part E.** The rule picks the weakest single attack to swap out; no SRD monster tests that choice (each of the five
+   makes one kind of attack), so test 4 builds a mixed routine on the Pit Fiend; check it is a fair case. Also check
+   the three CR 2 monsters that cross the band edge when CR 2's typical returns to 15 (Merrow, Saber-Toothed Tiger out;
+   Sea Hag in): Part B had briefly moved them the other way.
 
 ## Carried into the stage 6 order, so not lost
 

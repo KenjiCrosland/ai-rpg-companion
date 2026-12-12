@@ -31,11 +31,14 @@ const LATER_MOVES = { 'baseline-2026-11-25/19-ancient-gold-dragon.json': 146 };
 // STAGE 6 PART B (11 December) moved 114 sheets on purpose: a row the page's reader reads is priced by its fields
 // (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md). They read the figures it names.
 const PART_B = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-read-rows-2026-12-11.json'), 'utf8'));
+// STAGE 6 PART E (11 December) moved five more on purpose: a Multiattack that swaps in another attack is priced
+// (scripts/smoke-evidence/HANDOFF-generator-fields-part-e-report-2026-12-11.md)
+const PART_E = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-swap-2026-12-11.json'), 'utf8'));
 
 describe('1 to 3. only the sheets the order names move', () => {
   test('1. SRD 2024: the six read their new figures; the other 323 read what they read before', () => {
     const now = Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m), '2024')]));
-    expect(now).toEqual({ ...BEFORE.srd, ...MOVES_SRD, ...PART_B.srd2024 });
+    expect(now).toEqual({ ...BEFORE.srd, ...MOVES_SRD, ...PART_B.srd2024, ...PART_E.srd2024 });
   });
   test('2. the recorded sheets of both forties: the Weeping Icon reads 55; the other 79 read what they read before', () => {
     const now = {};

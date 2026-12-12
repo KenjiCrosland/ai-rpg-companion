@@ -230,6 +230,12 @@ export function sustainedOf(m, edition = null) {
   // count times that attack; a choice ("any of A, B") is its count times the best of them; the routine is the sum. The
   // sentence read's shortcut (one count, priced at the best attack named) was wrong both ways on fixed mixes.
   let lines = null;
+  // A SWAP: "It can replace one attack with a Tail attack" (stage 6, Part E; the owner's yes of 11 December;
+  // scripts/smoke-evidence/HANDOFF-generator-fields-part-e-report-2026-12-11.md). When the fields' `replace` is an ATTACK,
+  // the routine is the better of its lines as written and the same lines with their weakest single attack swapped for
+  // it: `swap` is that attack and what it adds a round (none when it is not stronger). An area row the Multiattack lets
+  // replace an attack is `replaceAoE`'s, below, read from the sentence as before.
+  let swap = null;
   if (multi?.fields?.kind === 'multiattack') {
     lines = [];
     for (const l of multi.fields.lines ?? []) {
@@ -239,6 +245,12 @@ export function sustainedOf(m, edition = null) {
     attacks = lines.reduce((a, l) => a + l.count, 0) || 1;
     used = lines.slice().sort((a, b) => b.each - a.each)[0]?.row ?? used;
     namedRows = lines.map((l) => l.row).filter((r, i, all) => all.indexOf(r) === i);
+    const swapIn = multi.fields.replace ? rows.find((r) => r.e.id === multi.fields.replace) : null;
+    const counted = lines.filter((l) => l.count > 0);
+    if (swapIn && counted.length) {
+      const gain = swapIn.avg - Math.min(...counted.map((l) => l.each));
+      if (gain > 0) swap = { row: swapIn, gain };
+    }
   } else if (multi) {
     // `Number('five') ?? 1` is NaN: ?? only catches null/undefined, so a count word the
     // table lacked read as NaN attacks and the Hydra's offense read 1/4 beside bands "ok"
@@ -288,7 +300,7 @@ export function sustainedOf(m, edition = null) {
     }
     return worst;
   })();
-  const routine = lines ? lines.reduce((a, l) => a + l.count * l.each, 0) : (used?.avg ?? 0) * attacks;
+  const routine = lines ? lines.reduce((a, l) => a + l.count * l.each, 0) + (swap?.gain ?? 0) : (used?.avg ?? 0) * attacks;
   // a save the Multiattack uses ("…and uses Constrict") is part of the routine (the unlimited-saves order, part A)
   const view = readerView(m, edition);
   const unlimited = unlimitedSavesOf(m, edition, view);
@@ -364,6 +376,6 @@ export function sustainedOf(m, edition = null) {
   const dmg = (withLegendary * 3 + uses * Math.max(0, (nova ? nova.avg * (nova.area ? 2 : 1) : 0) - withLegendary)) / 3;
   // the rows behind each part (3 December, additions only): the page tags a row with its part in the damage figure
   const multiRow = multi ? { sec: 'Actions', e: multi } : null;
-  return { attacks, used, lines, sustained: withLegendary, legendary, legendaryOptions, declared: declaredRowsOf(m), nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE, unlimited, usesSave };
+  return { attacks, used, lines, swap, sustained: withLegendary, legendary, legendaryOptions, declared: declaredRowsOf(m), nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE, unlimited, usesSave };
 }
 

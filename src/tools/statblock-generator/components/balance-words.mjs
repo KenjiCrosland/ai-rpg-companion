@@ -92,6 +92,8 @@ export function tagText(tag) {
     case 'named': return { text: `The Multiattack names this attack too; damage is figured with ${tag.pricedAs}, which hits ${tag.weaker ? 'harder' : 'as hard'}.` };
     case 'rays': return { text: `Damage per round uses its rays ${inRounds(tag.rounds)}: ${r(tag.perRound)}.` };
     case 'aura': return { text: tag.rounds >= 3 ? 'Its damage is added to every round of attacks.' : `Its damage is added to each round of attacks (${tag.rounds} of its 3 rounds).` };
+    // the attack a Multiattack swaps in for its weakest (stage 6, Part E)
+    case 'swap': return { text: `The routine swaps one attack for this: ${r(tag.perRound)} more a round.` };
     case 'replace': return { text: `Adds ${r(tag.perRound)} a round: it can replace one attack and hits more than one target.` };
     case 'legendary': return { text: `Adds ${r(tag.perRound)} to every round of damage.` };
     case 'bonus': return { text: `A bonus action with no limit: adds ${r(tag.perRound)} to every round of damage${tag.area ? ' (two targets)' : ''}.` };

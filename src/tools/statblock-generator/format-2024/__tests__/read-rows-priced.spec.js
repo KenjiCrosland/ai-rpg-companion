@@ -20,6 +20,9 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
 const BEFORE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-before-read-rows-2026-12-11.json'), 'utf8'));
 const MOVES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-read-rows-2026-12-11.json'), 'utf8'));
+// STAGE 6 PART E (11 December) moved five more on purpose: a Multiattack that swaps in another attack is priced
+// (scripts/smoke-evidence/HANDOFF-generator-fields-part-e-report-2026-12-11.md)
+const PART_E = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-swap-2026-12-11.json'), 'utf8'));
 const PINNED = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/statblock-recorded-sheets.json'), 'utf8'));
 const REC = path.resolve(__dirname, '../../reskin/__tests__/fixtures/recordings');
 const SRD = (Array.isArray(SRD24) ? SRD24 : Object.values(SRD24)).filter((m) => m.sections);
@@ -36,7 +39,7 @@ describe('1. exactly the sheets Part A named move, to its figures', () => {
     for (const m of SRD) now.srd2024[m.name] = dprOf(clone(m), '2024');
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
     expect(now).toEqual({
-      srd2014: { ...BEFORE.srd2014, ...MOVES.srd2014 }, srd2024: { ...BEFORE.srd2024, ...MOVES.srd2024 }, recorded: { ...BEFORE.recorded, ...MOVES.recorded },
+      srd2014: { ...BEFORE.srd2014, ...MOVES.srd2014 }, srd2024: { ...BEFORE.srd2024, ...MOVES.srd2024, ...PART_E.srd2024 }, recorded: { ...BEFORE.recorded, ...MOVES.recorded },
     });
     expect([MOVES.srd2014, MOVES.srd2024, MOVES.recorded].map((o) => Object.keys(o).length)).toEqual([77, 34, 3]);
     for (const k of ['srd2014', 'srd2024', 'recorded']) for (const n of Object.keys(MOVES[k])) expect([k, n, MOVES[k][n]]).not.toEqual([k, n, BEFORE[k][n]]);
@@ -66,8 +69,9 @@ describe('3. what is priced as before', () => {
     expect(dprOf(srd('Hydra'))).toBe(BEFORE.srd2024.Hydra);
     expect(Math.round(bestThreeRounds(srd('Hydra'), '2024').dpr)).toBe(Math.round(bestThreeRounds(srd('Hydra'), '2024', { readRows: false }).dpr));
   });
-  test.each(['Ice Devil', 'Werebear', 'Wererat', 'Weretiger', 'Werewolf'])('%s: a Multiattack that swaps in another attack keeps today\'s price (Part A, section 1)', (name) => {
-    expect(dprOf(srd(name))).toBe(BEFORE.srd2024[name]);
+  // Part B left these five as they were; Part E (the same day) prices the swap, and they read its figures
+  test.each(['Ice Devil', 'Werebear', 'Wererat', 'Weretiger', 'Werewolf'])('%s: a Multiattack that swaps in another attack reads Part E\'s figure', (name) => {
+    expect(dprOf(srd(name))).toBe(PART_E.srd2024[name]);
   });
   test('a row with stored fields keeps its fields\' price, even when its sentence says otherwise', () => {
     const s = clone(PINNED.pitfiend.sheet);
@@ -84,9 +88,10 @@ describe('4. the typical figures and band widths', () => {
     const dpr = (f, ed) => Object.fromEntries(Object.entries(f[ed].by_cr).filter(([, v]) => v.source === 'srd').map(([k, v]) => [k, v.typical.dpr]));
     // damage per round's typical moves at three 2024 CRs and nowhere in 2014
     const changed = (ed) => Object.entries(dpr(EXPECTED, ed)).filter(([k, v]) => v !== dpr(before, ed)[k]).map(([k, v]) => [k, dpr(before, ed)[k], v]);
-    expect(changed('2024')).toEqual([['2', 15, 16], ['5', 33, 34], ['6', 40, 45]]);
+    // (Part B alone moved CR 2 to 16 and the high edge to 1.40; with Part E's five priced, CR 2 is 15 again and the edge 1.42)
+    expect(changed('2024')).toEqual([['5', 33, 34], ['6', 40, 45]]);
     expect(changed('2014')).toEqual([]);
-    expect(EXPECTED['2024'].widths.dpr).toMatchObject({ low: 0.69, high: 1.4 });
+    expect(EXPECTED['2024'].widths.dpr).toMatchObject({ low: 0.69, high: 1.42 });
     expect(EXPECTED['2014'].widths.dpr).toMatchObject({ low: 0.56, high: 1.4 });
     // no other stat's typical or width moved
     const rest = (f, ed) => JSON.stringify([Object.fromEntries(Object.entries(f[ed].widths).filter(([k]) => k !== 'dpr')),

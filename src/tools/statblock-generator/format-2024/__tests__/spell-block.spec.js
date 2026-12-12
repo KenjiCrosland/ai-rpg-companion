@@ -34,6 +34,9 @@ const LATER_MOVES = { 'baseline-2026-11-25/19-ancient-gold-dragon.json': 146 };
 // STAGE 6 PART B (11 December) moved 114 sheets on purpose: a row the page's reader reads is priced by its fields
 // (scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md). They read the figures it names.
 const PART_B = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-read-rows-2026-12-11.json'), 'utf8'));
+// STAGE 6 PART E (11 December) moved five more on purpose: a Multiattack that swaps in another attack is priced
+// (scripts/smoke-evidence/HANDOFF-generator-fields-part-e-report-2026-12-11.md)
+const PART_E = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-moves-swap-2026-12-11.json'), 'utf8'));
 
 describe('1. the SRD spell list', () => {
   test('319 spells in 2014 and 339 in 2024', () => {
@@ -137,7 +140,7 @@ describe('7. damage per round is unchanged on every sheet in the data', () => {
   test('SRD 2024 and both forties read what they read before the order', () => {
     const now = { srd: Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m))])), recorded: {} };
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
-    expect(now).toEqual({ srd: { ...BEFORE.srd, ...PART_B.srd2024 }, recorded: { ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded } });
+    expect(now).toEqual({ srd: { ...BEFORE.srd, ...PART_B.srd2024, ...PART_E.srd2024 }, recorded: { ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded } });
   });
 });
 

@@ -1,0 +1,12 @@
+{
+ "_about": "The 5 sheets whose damage per round moved with stage 6 Part E (11 December 2026: a Multiattack that can replace one attack with another attack, priced as the better of its attacks as written and with its weakest swapped; scripts/smoke-evidence/HANDOFF-generator-fields-part-e-report-2026-12-11.md), with their new figures. Each earlier order whose test says \"only the sheets it names move\" merges these.",
+ "srd2014": {},
+ "srd2024": {
+  "Ice Devil": 81,
+  "Werebear": 31,
+  "Wererat": 14,
+  "Weretiger": 23,
+  "Werewolf": 23
+ },
+ "recorded": {}
+}
