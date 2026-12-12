@@ -37,8 +37,8 @@ get a pricing rule (Part E). Each waits on Kenji's yes, then Opus builds. Part B
 | `8a22ea90` | Stage 6, Part 0: three test debts | `scripts/smoke-evidence/HANDOFF-generator-fields-part-0-report-2026-12-11.md` | No |
 | `55e6c030` | Stage 6, Part A: measured, no product code | `scripts/smoke-evidence/HANDOFF-generator-fields-part-a-report-2026-12-11.md` | No. Kenji said yes, 11 Dec |
 | `c2e6236b` | Stage 6, Part B: the page prices a row its reader reads by its fields | `scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md` | No |
-| (not committed) | Stage 6, Part E: a Multiattack that swaps in another attack, priced (measured, then built on Kenji's yes) | `scripts/smoke-evidence/HANDOFF-generator-fields-part-e-report-2026-12-11.md` | No |
-| (not committed) | Stage 6, Part C2: a rename in the editor follows into the Multiattack | `scripts/smoke-evidence/HANDOFF-generator-fields-part-c2-report-2026-12-11.md` | No |
+| `13a8af49` | Stage 6, Part E: a Multiattack that swaps in another attack, priced (measured, then built on Kenji's yes) | `scripts/smoke-evidence/HANDOFF-generator-fields-part-e-report-2026-12-11.md` | No |
+| `4755372d` | Stage 6, Part C2: a rename in the editor follows into the Multiattack | `scripts/smoke-evidence/HANDOFF-generator-fields-part-c2-report-2026-12-11.md` | No |
 
 ## What to look at
 
