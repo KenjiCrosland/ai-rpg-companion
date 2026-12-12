@@ -234,8 +234,8 @@ import { modOf } from '../format-2024/row-numbers.mjs';
 import { SIZES, TYPES, ALIGNMENTS } from '../reskin/facts.mjs';
 import { FIELDS, SECTIONS, shownAtOpen, LIST_FIELDS, listKindOf, listSuggestions, isChipLine, listItems, addListItem, removeListItem, openEdit, finishEdit, liveSheet, editSignature, rowsOf, setRows, textKey, newRow, rowFromReroll, rowsFromReroll,
   scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix } from '../format-2024/sheet-edit.mjs';
-import { multiattackState, applyMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow, setMultiattackText } from '../format-2024/multiattack-edit.mjs';
-import { inlineForPage, rowsOfSheet } from '../format-2024/row-fields.mjs';
+import { multiattackState, applyMultiattack, previewMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow, setMultiattackText } from '../format-2024/multiattack-edit.mjs';
+import { inlineForPage, rowsOfSheet, ensureRowIds } from '../format-2024/row-fields.mjs';
 import { isOut, toneOf, fieldLine, tagText, tagsAt, canDeclare, declaredLine } from './balance-words.mjs';
 import DeclareBox from './DeclareBox.vue';
 import { storedDeclaration, limitOf, applyDeclared, removeDeclared } from '../format-2024/declare-edit.mjs';
@@ -530,8 +530,45 @@ function rewriteFieldRows() {
   for (const r of rowsOfSheet(st.value.draft)) if (r.id && r.fields && byId.has(r.id)) r[tk] = byId.get(r.id)[tk];
 }
 const actionsSection = SECTIONS[ed].find((s) => s.id === 'Actions');
+/**
+ * A RENAME FOLLOWS INTO A MULTIATTACK WITH NO FIELDS (stage 6, Part C2; plans/HANDOFF-generator-fills-fields-2026-12-11.md
+ * section 11). Read the Multiattack on the sheet as it was before the rename; when the page reads it, the writer gives
+ * its sentence back exactly, and it names a row that was renamed, the Multiattack takes those fields in the edit copy,
+ * and the rewrite below writes its sentence with the new name. Otherwise nothing changes: a Multiattack the page does
+ * not read, or reads but would word differently (25 recorded 2014 ones with capital attack names), keeps its sentence.
+ * The Multiattack only; a legendary action that names the attack is left as it is.
+ */
+function followRename(wasNames) {
+  const draft = st.value.draft;
+  const rows = rowsOfSheet(draft);
+  if (rows.length !== wasNames.length) return; // a row added or removed, not a rename
+  const ma = rows.find(isMultiattackRow);
+  if (!ma || ma.fields) return; // a Multiattack with fields already follows (`rewriteFieldRows`)
+  const renamed = rows.map((r, i) => (r.name !== wasNames[i] ? i : -1)).filter((i) => i >= 0);
+  if (!renamed.length || renamed.includes(rows.indexOf(ma))) return;
+  const before = JSON.parse(JSON.stringify(draft));
+  rowsOfSheet(before).forEach((r, i) => { r.name = wasNames[i]; });
+  const beforeLive = liveSheet({ ...st.value, draft: before });
+  const read = multiattackState(beforeLive);
+  if (read.state !== 'read') return;
+  let exact = false;
+  try { exact = previewMultiattack(beforeLive, read.fields).text === read.text; } catch { exact = false; }
+  if (!exact) return;
+  // the ids the read pointed at: `multiattackState` gave them on a copy of the same rows, so a copy of the edit copy
+  // given ids the same way names them; the edit copy itself is given ids only when the Multiattack takes its fields
+  const withIds = ensureRowIds(JSON.parse(JSON.stringify(draft)));
+  const ids = rowsOfSheet(withIds).map((r) => r.id);
+  const named = new Set([...(read.fields.lines ?? []).flatMap((l) => l.rows ?? []), read.fields.replace, read.fields.also].filter(Boolean));
+  if (!renamed.some((i) => named.has(ids[i]))) return;
+  ensureRowIds(draft);
+  applyMultiattack(draft, read.fields);
+}
 // a rename keeps the sentences true (the Multiattack names its attacks); its price does not change
-watch(() => rowsOfSheet(st.value.draft).map((e) => e.name).join('\u0000'), (now, was) => { if (now !== was) rewriteFieldRows(); });
+watch(() => rowsOfSheet(st.value.draft).map((e) => e.name).join('\u0000'), (now, was) => {
+  if (now === was) return;
+  followRename(String(was ?? '').split('\u0000'));
+  rewriteFieldRows();
+});
 // a score or CR change moves every attack with fields (its bonus and the damage that follows its ability)
 watch(() => `${scoreKeys(st.value).map((k) => scoreOf(st.value, k)).join(',')}|${pbOf(st.value)}`, () => rewriteFieldRows());
 
