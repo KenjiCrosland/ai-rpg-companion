@@ -1,7 +1,7 @@
 # Report: stage 6, Part A (measured; no product code)
 
 **For:** Kenji (section 1 is the yes-or-no), then Fable auditing. **From:** Opus, 11 December 2026. **Order:**
-`plans/HANDOFF-generator-fills-fields-2026-12-11.md`, section 5.
+`scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md`, section 5.
 
 ## 1. For Kenji: should the page price typed and generated rows the way it prices form-made ones?
 

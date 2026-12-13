@@ -58,7 +58,7 @@ kept it follows the verdicts.
 **For:** Fable, when the owner next switches to it. **Started by:** Opus, 11 December 2026. The owner: "fable will need
 to check our work in a couple of days. Let's continue to make summaries for that audit later."
 
-Opus: after every part of `plans/HANDOFF-generator-fills-fields-2026-12-11.md` (and anything else committed without
+Opus: after every part of `scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md` (and anything else committed without
 Fable), add a row to the queue and a "what to look at" note. If a part stopped, say so **at the top of this file**.
 Fable: audit each row, write the result beside it, and delete this file when the queue is empty and nothing is stopped.
 

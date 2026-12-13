@@ -531,7 +531,7 @@ function rewriteFieldRows() {
 }
 const actionsSection = SECTIONS[ed].find((s) => s.id === 'Actions');
 /**
- * A RENAME FOLLOWS INTO A MULTIATTACK WITH NO FIELDS (stage 6, Part C2; plans/HANDOFF-generator-fills-fields-2026-12-11.md
+ * A RENAME FOLLOWS INTO A MULTIATTACK WITH NO FIELDS (stage 6, Part C2; scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md
  * section 11). Read the Multiattack on the sheet as it was before the rename; when the page reads it, the writer gives
  * its sentence back exactly, and it names a row that was renamed, the Multiattack takes those fields in the edit copy,
  * and the rewrite below writes its sentence with the new name. Otherwise nothing changes: a Multiattack the page does

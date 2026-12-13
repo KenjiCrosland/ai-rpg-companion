@@ -1,5 +1,5 @@
 /**
- * STAGE 6, PART E, MEASURED FIRST (plans/HANDOFF-generator-fills-fields-2026-12-11.md, section 11). No product code.
+ * STAGE 6, PART E, MEASURED FIRST (scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md, section 11). No product code.
  *   node --import ./scripts/alias-loader.mjs scripts/measure-swap.mjs
  * The rule: when a Multiattack's fields replace one attack with another ATTACK, the routine is the better of the lines
  * as written and the lines with their weakest single attack swapped for that attack. For SRD 2024, SRD 2014 and the 80

@@ -1,7 +1,7 @@
 # Report: stage 6, Part E (a Multiattack that swaps in another attack, priced)
 
 **For:** Fable, auditing; then Kenji. **From:** Opus, 11 December 2026. **Order:**
-`plans/HANDOFF-generator-fills-fields-2026-12-11.md`, section 11, Part E. The owner said yes to the measured table
+`scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md`, section 11, Part E. The owner said yes to the measured table
 ("ok keep going", 11 December; the table is `HANDOFF-generator-fields-part-e-measured-2026-12-11.md`). Not committed.
 
 ## 1. What changed

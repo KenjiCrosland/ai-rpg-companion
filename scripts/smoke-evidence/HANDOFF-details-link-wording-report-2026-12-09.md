@@ -39,7 +39,7 @@ the generator reads changed.
 
 Committed as `4f524566` before a review; audited from the diff afterwards. The change is what the order asked: the two
 words, the `panelShown` prop from the page's `checkInSidebar`, and `aria-expanded` on the edit link. One gap, carried into
-`plans/HANDOFF-generator-fills-fields-2026-12-11.md` (Part 0): the bar is mounted twice and the new test opens a sheet
+`scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md` (Part 0): the bar is mounted twice and the new test opens a sheet
 through only one of them; a 2014 case covers the other.
 
 ## The order as written (retired 11 December; it was `plans/HANDOFF-details-link-wording-2026-12-09.md`)

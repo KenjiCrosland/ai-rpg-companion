@@ -1,7 +1,7 @@
 # Report: stage 6, Part 0 (three small debts, tests only)
 
 **For:** Fable, auditing; then Kenji. **From:** Opus, 11 December 2026. **Order:**
-`plans/HANDOFF-generator-fills-fields-2026-12-11.md`, section 4. No product code changed.
+`scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md`, section 4. No product code changed.
 
 1. **The Details test covers both mounts of the sheet bar.** `tests/lifecycle/statblock-edit-feedback.spec.js`: the
    wide-screen test now runs on a 2024 sheet (Tobias) and a 2014 sheet (Captain Iress Vane). Proof: unmutated, 2

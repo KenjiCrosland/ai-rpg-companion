@@ -244,9 +244,11 @@ so that a form-made row and a typed row read the same:
    opens on it and nothing is read into one.
 6. **The generator fills the same fields** when it builds a row from a template, so a generated sheet needs no
    reading at all. This belongs with the generator order.
-   **Ordered 11 December, in parts:** `plans/HANDOFF-generator-fills-fields-2026-12-11.md`. Measured first: only 19 of
-   362 generated rows carry a template, so the page's reader fills the fields, and the engine is left alone; its own
-   pricing by fields stays with the generator order.
+   **Built 11 December and retired 13 December** (`scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md`;
+   audited sound, `scripts/smoke-evidence/AUDIT-stage-6-and-maker-2026-12-13.md`). Measured first: only 19 of 362 generated
+   rows carry a template, so the page's reader does the work: a typed or generated row the page reads is priced by its
+   fields, a Multiattack that swaps in another attack is priced, and a rename in the editor follows into the
+   Multiattack. A generated sheet still stores sentences only; the engine reading by fields stays with the generator order.
 
 ## 8. The owner's decisions
 

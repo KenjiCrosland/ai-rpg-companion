@@ -6,7 +6,7 @@ import { gotoTool } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 
 /**
- * A RENAME FOLLOWS INTO THE MULTIATTACK, END TO END (stage 6, Part C2; plans/HANDOFF-generator-fills-fields-2026-12-11.md
+ * A RENAME FOLLOWS INTO THE MULTIATTACK, END TO END (stage 6, Part C2; scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md
  * section 11; scripts/smoke-evidence/HANDOFF-generator-fields-part-c2-report-2026-12-11.md). On a Multiattack with no
  * fields, renaming an attack it names rewrites its sentence, when the page reads it and would write it back exactly; any
  * other Multiattack keeps its sentence. On the Pit Fiend (2024), the Ancient Gold Dragon (2014, written back exactly) and

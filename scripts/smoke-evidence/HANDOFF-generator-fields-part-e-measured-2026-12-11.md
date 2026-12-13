@@ -1,7 +1,7 @@
 # Report: stage 6, Part E measured (pricing "replace one attack with an attack"; no product code)
 
 **For:** Kenji (the yes or no), then Fable auditing. **From:** Opus, 11 December 2026. **Order:**
-`plans/HANDOFF-generator-fills-fields-2026-12-11.md`, section 11, Part E.
+`scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md`, section 11, Part E.
 
 **The rule:** when a Multiattack can "replace one attack with" another attack, its routine is the better of the
 attacks as written, and the same with its weakest single attack swapped for that one.

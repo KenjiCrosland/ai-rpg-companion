@@ -1,5 +1,5 @@
 /**
- * STAGE 6, PART A1 (plans/HANDOFF-generator-fills-fields-2026-12-11.md, section 5): what moves if the page prices every
+ * STAGE 6, PART A1 (scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md, section 5): what moves if the page prices every
  * row its reader reads by its fields. No product code changes; the "after" is each sheet with `readSheet` run on a copy
  * (fields stamped on every row the reader reads; sentences untouched).
  *   node --import ./scripts/alias-loader.mjs scripts/measure-generator-fields-part-a.mjs [--out <file.md>]

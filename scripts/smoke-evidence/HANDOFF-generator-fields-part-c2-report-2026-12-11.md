@@ -1,7 +1,7 @@
 # Report: stage 6, Part C2 (a rename follows into the Multiattack)
 
 **For:** Fable, auditing; then Kenji. **From:** Opus, 11 December 2026. **Order:**
-`plans/HANDOFF-generator-fills-fields-2026-12-11.md`, section 11, Part C2 ("ok keep going", 11 December). Not committed.
+`scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md`, section 11, Part C2 ("ok keep going", 11 December). Not committed.
 
 ## 1. What changed
 

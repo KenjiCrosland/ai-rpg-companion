@@ -1,6 +1,6 @@
 /**
  * A ROW THE PAGE'S READER READS IS PRICED BY ITS FIELDS (stage 6, Part B; the owner's yes of 11 December;
- * scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md, plans/HANDOFF-generator-fills-fields-2026-12-11.md
+ * scripts/smoke-evidence/HANDOFF-generator-fields-part-b-report-2026-12-11.md, scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md
  * section 6, tests 1 to 4). Numbers only. The "before" figures were written on the code before the change; the moves
  * are Part A's table (scripts/smoke-evidence/HANDOFF-generator-fields-part-a-report-2026-12-11.md, section 6) less the five
  * monsters whose Multiattack swaps in another attack.

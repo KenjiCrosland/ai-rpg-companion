@@ -1,7 +1,7 @@
 # Report: stage 6, Part B (the page prices a row its reader reads by its fields)
 
 **For:** Fable, auditing; then Kenji. **From:** Opus, 11 December 2026. **Order:**
-`plans/HANDOFF-generator-fills-fields-2026-12-11.md`, section 6. The owner said yes on Part A's table (11 December).
+`scripts/smoke-evidence/HANDOFF-generator-fills-fields-order-2026-12-11.md`, section 6. The owner said yes on Part A's table (11 December).
 Not committed.
 
 ## 1. What changed

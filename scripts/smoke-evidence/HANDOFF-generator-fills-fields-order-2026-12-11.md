@@ -1,3 +1,11 @@
+> **Retired 13 December 2026** (the owner: "retire it"). This was `plans/HANDOFF-generator-fills-fields-2026-12-11.md`,
+> the stage 6 order, kept here as written. Built 11 December: Part 0 `8a22ea90`, Part A `55e6c030`, Part B `c2e6236b`,
+> Part E `13a8af49`, Part C2 `4755372d`; Part C withdrawn (section 11). Reports beside this file:
+> `HANDOFF-generator-fields-part-0-report-2026-12-11.md`, `…-part-a-report-…`, `…-part-b-report-…`,
+> `…-part-e-measured-…`, `…-part-e-report-…`, `…-part-c2-report-…`. Audited by Fable, sound:
+> `AUDIT-stage-6-and-maker-2026-12-13.md`. Left for later: the engine's checker reading by fields throughout (the
+> generator order), the 85 rows that do not come back exactly, and legendary actions that name a renamed attack.
+
 # Work order: generated sheets and the fields (action forms, stage 6), in parts
 
 **For:** Opus, building over several days without Fable. **From:** Fable, 11 December 2026. **Owner:** Kenji ("please
