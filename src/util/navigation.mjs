@@ -46,6 +46,8 @@ export function navigateToTool(toolName, params = {}) {
     const toolUrls = {
       'npc-generator': '/rpg-ai-npc-generator/',
       'statblock-generator': '/ai-powered-dnd-5e-monster-statblock-generator/',
+      // the maker's page (plans/PLAN-statblock-maker-2026-12-11.md, M1). NOTE: must match the WordPress page slug
+      'statblock-maker': '/dnd-5e-stat-block-maker/',
       'dungeon-generator': '/kenjis-dungeon-generator-2-0/',
       'setting-generator': '/rpg-setting-generator-and-world-building-tool/',
       'item-generator': '/dnd-5e-magic-item-generator/',

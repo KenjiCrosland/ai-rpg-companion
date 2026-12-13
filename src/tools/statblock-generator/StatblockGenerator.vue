@@ -1,86 +1,11 @@
 <template>
-  <GeneratorLayout :premium="premium" :show-footer="false">
-    <template #sidebar>
-      <!-- WHILE EDITING, THE FULL CHECK TAKES THE LIBRARY'S PLACE (the owner's decision 2, 3 December): the sidebar is
-           already 400 px wide and pinned, so the check sits beside the sheet on every laptop, never above it. -->
-      <div v-if="checkInSidebar" class="sidebar-content parchment sidebar-check" data-testid="sidebar-check">
-        <div class="sidebar-check__head">
-          <h2 class="sidebar-check__title">Balance check</h2>
-          <button type="button" class="sidebar-check__close" data-testid="sidebar-check-close" @click="setPanelOpen(false)">Back to library</button>
-        </div>
-        <div class="sidebar-scroll sidebar-check__body">
-          <BalanceDetails :result="liveCheck" editing narrow id-base="side-panel" @jump="jumpTo" />
-        </div>
-      </div>
-      <div v-else class="sidebar-content parchment">
-        <div class="sidebar-scroll">
-          <ParAccordionGroup>
-            <ParAccordion
-              v-for="(folder, folderName) in filteredMonsters"
-              :key="folderName"
-              :id="`sb-folder-${folderName}`"
-              :label="folderName"
-              :count="folder.length"
-              :level="3"
-              :content-spacing="false"
-              :opened="!!openedFolders[folderName]"
-              @accordion-toggle="openedFolders[folderName] = !openedFolders[folderName]"
-            >
-              <ul class="statblock-list">
-                <li
-                  v-for="(monsterItem, index) in folder"
-                  :key="index"
-                  class="statblock-row"
-                  :class="{ 'statblock-row--active': activeMonsterIndex === index && activeFolder === folderName }"
-                >
-                  <button class="statblock-row__button" @click="selectSheet(folderName, index)">
-                    <span class="statblock-row__name">{{ monsterItem.name }}</span>
-                    <span class="statblock-row__cr">
-                      <span class="statblock-row__cr-label">CR</span> {{ getFirstNumber(monsterItem.challenge_rating) }}
-                    </span>
-                  </button>
-                </li>
-                <li class="statblock-row statblock-row--new">
-                  <button
-                    class="statblock-row__button statblock-row__new"
-                    :class="{ 'statblock-row__new--active': activeMonsterIndex === null && activeFolder === folderName }"
-                    @click="leaveEditThen(() => newMonster(folderName))"
-                  >
-                    + New monster statblock
-                  </button>
-                </li>
-              </ul>
-            </ParAccordion>
-          </ParAccordionGroup>
-        </div>
-
-        <SidebarFooter
-          new-label="+ New monster statblock"
-          data-description="Save your library to a file or restore from a backup. Your data stays on your device."
-          backup-label="Backup / Restore library"
-          delete-all-label="Delete all statblocks"
-          confirm-title="Delete all statblocks?"
-          confirm-body="This will permanently delete every saved statblock in your library. This action cannot be undone."
-          confirm-suggestion="Consider backing up your library first if you might want to restore these later."
-          confirm-cta="Delete all statblocks"
-          @new="leaveEditThen(() => newMonster(activeFolder))"
-          @open-data-manager="leaveEditThen(openDataManager)"
-          @delete-all="leaveEditThen(deleteAllMonsters)"
-        />
-      </div>
-    </template>
-
-    <div class="generator-container" ref="sheetColumn">
-      <!-- a phone: the full check opens in a layer over the sheet, below the strip, closed with one action -->
-      <div v-if="layerOpen && cardEditing && liveCheck" class="check-layer" role="dialog" aria-modal="true" aria-label="Balance check" data-testid="check-layer"
-        @keydown.esc="closeLayer">
-        <div class="check-layer__head">
-          <h2 class="sidebar-check__title">Balance check</h2>
-          <button ref="layerClose" type="button" class="sidebar-check__close" data-testid="check-layer-close" @click="closeLayer">Close</button>
-        </div>
-        <BalanceDetails :result="liveCheck" editing narrow id-base="layer" @jump="jumpTo" />
-      </div>
-      <div class="landing-wrapper" v-if="!monster && !loadingPart1 && !loadingPart2">
+  <!-- THE LIBRARY AND THE SHEET ARE THE SHARED WORKSPACE (the maker plan, M1): this page adds its form, the generation
+       itself and the Regenerate panel. The maker mounts the same workspace with no AI. -->
+  <StatblockWorkspace ref="workspace" :library="library" :premium="premium" :loading-part1="loadingPart1" :loading-part2="loadingPart2"
+    :hide-sheet="!!errorMessage" :fallback-format="format" :draft="generationDraft" :chassis-preview="generationChassis" :notes="sheetNotes"
+    @new-sheet="resetForm" @toggle-regenerate="showRegenerate = !showRegenerate" @format="format = $event" @spent="refreshQuota">
+    <template #landing>
+      <div class="landing-wrapper">
         <!-- ZONE 1: Hero header (lapis editorial register, matches the Item
              Generator) -->
         <div class="hero-header parchment">
@@ -151,104 +76,9 @@
         </div>
 
       </div>
+    </template>
 
-      <div class="statblock-area" v-if="!errorMessage && (monster || loadingPart1 || loadingPart2)">
-        <!-- One header row on the card's top edge: edition tabs left (two
-             printings of the same document — burgundy content-surface
-             register), compact column pill right (lapis chrome register),
-             sharing a single divider baseline. Picking a not-yet-converted
-             printing shows the blurred preview. -->
-        <div class="statblock-tabbar">
-          <ParTabToggle
-            v-if="monster && !loadingPart1 && !loadingPart2"
-            v-model="cardEdition"
-            :options="EDITION_TAB_OPTIONS"
-            data-testid="edition-switch"
-          />
-          <span v-else></span>
-          <!-- hidden while editing: the sheet editor is one column whatever the card's layout (the sheet editor order, 3.2) -->
-          <ParToggleGroup
-            v-if="shouldDisplayInterface && canSwitchColumns && !cardEditing"
-            v-model="userColumnsPreference"
-            size="small"
-            aria-label="Statblock column layout"
-            class="column-toggle-compact"
-          >
-            <ParToggleButton toggleValue="one_column">1 Column</ParToggleButton>
-            <ParToggleButton toggleValue="two_columns">2 Columns</ParToggleButton>
-          </ParToggleGroup>
-        </div>
-
-        <!-- Preview state: the other edition doesn't exist yet. The card below
-             is the DETERMINISTIC shape mapping of the real monster (numbers and
-             structure are exact; only the prose is still source-edition
-             phrased) — blurred, with the one-time Convert action on top. -->
-        <div v-if="previewEdition && monster" class="edition-preview" data-testid="edition-preview">
-          <div class="edition-preview__card">
-            <Statblock v-if="previewEdition === '2014'" :monster="previewMonster" :readonly="true"
-              :width="850" :columns="userColumnsPreference" />
-            <Statblock2024 v-else :monster="previewMonster" :loading="!previewMonster" :readonly="true"
-              :width="850" :columns="userColumnsPreference" />
-          </div>
-          <div class="edition-preview__overlay">
-            <ParButton data-testid="convert-edition" :disabled="converting || !!monster?.language" @click="convertMonsterEdition">
-              {{ converting ? 'Converting…' : `Convert to ${previewEdition} rules` }}
-            </ParButton>
-            <p class="edition-preview__note">One-time AI conversion (counts as one generation) — the numbers stay identical; the wording is rewritten in {{ previewEdition }} style. After that the tabs flip instantly.</p>
-          </div>
-        </div>
-        <template v-else-if="displayFormat === '2014' && (loadingPart1 || loadingPart2 || monster)">
-          <div v-if="loadingPart1 && generationStage" class="sb24-stage-note" data-testid="generation-stage">
-            {{ generationStage }}
-          </div>
-          <div v-if="!loadingPart1 && !loadingPart2 && monster && piAliasNote" class="sb24-stage-note" data-testid="pi-alias-note">
-            “{{ piAliasNote }}” isn’t in the free D&D rules, so this is an original creature in its spirit.
-          </div>
-          <div v-if="!loadingPart1 && !loadingPart2 && monster && languageNote" class="sb24-stage-note" data-testid="language-note">
-            <template v-if="languageState === 'translated'">Translated into {{ languageNote }} by one extra generation; the block was built and checked in English first.</template>
-            <template v-else>The {{ languageNote }} translation didn't go through this time, so this one is in English.</template>
-          </div>
-          <SheetBar v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
-            @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
-            :live="liveCheck" :panel-shown="checkInSidebar" @jump="jumpTo" @details="onStripDetails" />
-          <p v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
-          <Statblock ref="cardRef" :edit-key="sheetKey" :loadingPart1="loadingPart1" @live-check="liveCheck = $event" @cr-change="onCrChanged"
-            :width="850" :loadingPart2="loadingPart2" :monster="monster" :columns="userColumnsPreference" :premium="premium"
-            :linked-npcs-count="linkedNPCs.length" @update-monster="updateMonster"
-            @move-to-folder="leaveEditThen(toggleFolderMover)" @use-in-encounter="leaveEditThen(useInEncounter)" @create-npc="leaveEditThen(createNPC)"
-            @delete="leaveEditThen(deleteStatblock)" @can-switch-columns="canSwitchColumns = $event"
-            @toggle-export="showExports = !showExports" @toggle-regenerate="showRegenerate = !showRegenerate" />
-        </template>
-        <template v-else-if="displayFormat === '2024' && (loadingPart1 || monster)">
-          <div v-if="loadingPart1 && generationStage" class="sb24-stage-note" data-testid="generation-stage">
-            {{ generationStage }}
-          </div>
-          <div v-if="!loadingPart1 && monster && piAliasNote" class="sb24-stage-note" data-testid="pi-alias-note">
-            “{{ piAliasNote }}” isn’t in the free D&D rules, so this is an original creature in its spirit.
-          </div>
-          <div v-if="!loadingPart1 && monster && languageNote" class="sb24-stage-note" data-testid="language-note">
-            Translation is available on 2024-format blocks only, so this 2014 block is in English.
-          </div>
-          <SheetBar v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
-            @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
-            :live="liveCheck" :panel-shown="checkInSidebar" @jump="jumpTo" @details="onStripDetails" />
-          <p v-if="!loadingPart1 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
-          <!-- Staged loading (owner ask, 2026-07-30): the assembled draft
-               renders read-only while the audit/fix ladder polishes it;
-               before that, the skeleton carries the real engine numbers. -->
-          <div v-if="loadingPart1 && generationDraft" class="sb24-draft-revising">
-            <Statblock2024 :monster="generationDraft" :readonly="true" :columns="userColumnsPreference" :width="850" />
-          </div>
-          <Statblock2024 v-else ref="cardRef" :edit-key="sheetKey" @live-check="liveCheck = $event" @cr-change="onCrChanged"
-            :monster="monster" :columns="userColumnsPreference" :width="850" :loading="loadingPart1"
-            :chassis-preview="generationChassis"
-            :premium="premium" @update-monster="updateMonster"
-            @move-to-folder="leaveEditThen(toggleFolderMover)" @use-in-encounter="leaveEditThen(useInEncounter)" @create-npc="leaveEditThen(createNPC)"
-            @delete="leaveEditThen(deleteStatblock)" @can-switch-columns="canSwitchColumns = $event"
-            @toggle-export="showExports = !showExports" @toggle-regenerate="showRegenerate = !showRegenerate" />
-        </template>
-      </div>
-
+    <template #after-sheet>
       <!-- Regenerate panel (toggled by the 🔄 Regenerate action in the
            statblock footer bar). Re-rolls a saved statblock: the gen params
            (name, build, CR, description, spellcaster) were saved with the
@@ -284,35 +114,9 @@
           ↻ Regenerate
         </ParButton>
       </div>
+    </template>
 
-      <!-- Linked NPCs (appears when references exist) -->
-      <div v-if="linkedNPCs.length > 0 && monster && !loadingPart2" class="linked-npcs">
-        Linked NPCs:
-        <span v-for="(npc, index) in linkedNPCs" :key="npc.npc_id">
-          <a href="#" @click.prevent="leaveEditThen(() => navigateToLinkedNPC(npc.folder, npc.name))" class="linked-npc-link">{{ npc.name
-          }}</a><span v-if="index < linkedNPCs.length - 1">, </span>
-        </span>
-      </div>
-
-      <!-- Inline folder mover (appears when toggled) -->
-      <div class="folder-mover parchment" v-if="showFolderMover && monster && !loadingPart2">
-        <div class="folder-mover-inner">
-          <ParField label="Destination folder" class="folder-mover__field">
-            <ParSelect v-model="folderMoveTarget" :options="folderMoveOptions" placeholder="Select a folder" />
-          </ParField>
-          <ParField v-if="folderMoveTarget === '__new__'" label="New folder name" class="folder-mover__field">
-            <ParInput v-model="newFolder" placeholder="e.g., Undead" />
-          </ParField>
-          <ParButton class="folder-mover__move" variant="primary" @click="handleFolderMove" :disabled="!canMove">
-            Move
-          </ParButton>
-        </div>
-      </div>
-
-      <!-- Export options (appears when toggled) -->
-      <StatblockExports v-if="showExports && monster && !loadingPart2" :monster="monster"
-        :loading="loadingPart1 || loadingPart2" :columns="userColumnsPreference" />
-
+    <template #footer>
       <!-- ONE PREMIUM CALLOUT, WITH THE PRICE (Release 1, Part B). It was two copies (the landing page and under a
            finished sheet); this one shows in both states, free users only. -->
       <div class="footer-meta" v-if="!premium && !loadingPart1 && !loadingPart2">
@@ -327,68 +131,31 @@
           </template>
         </PatreonCallout>
       </div>
-    </div>
-
-    <DataManagerModal :opened="showDataManagerModal" @update:opened="showDataManagerModal = $event" :premium="premium"
-      currentApp="monsters" />
-
-    <!-- leaving a sheet with unsaved edits (3 December): Keep editing is the safe answer (Escape, a click outside) -->
-    <ParConfirm
-      :opened="!!leaving"
-      title="Save your changes?"
-      confirm-label="Save and continue"
-      alt-label="Discard changes"
-      cancel-label="Keep editing"
-      @confirm="onLeaveAnswer('save')"
-      @alt="onLeaveAnswer('discard')"
-      @cancel="onLeaveAnswer('keep')"
-    >
-      You have unsaved changes to <strong>{{ monster?.name }}</strong>.
-    </ParConfirm>
-
-    <ParConfirm
-      :opened="pendingStatblockDelete !== null"
-      title="Delete this statblock?"
-      confirm-label="Delete statblock"
-      cancel-label="Cancel"
-      :destructive="true"
-      @confirm="performStatblockDelete"
-      @cancel="pendingStatblockDelete = null"
-    >
-      Deleting <strong>{{ pendingStatblockDelete?.name }}</strong> can't be undone.
-    </ParConfirm>
-  </GeneratorLayout>
+    </template>
+  </StatblockWorkspace>
 </template>
 
 <script setup>
-import { ParButton, ParAccordion, ParAccordionGroup, ParToggleGroup, ParToggleButton, ParField, ParInput, ParSelect, ParTextarea, ParCheckbox, ParConfirm, ParSwitch, ParTabToggle } from "@/parchment";
+import { ParButton, ParField, ParInput, ParSelect, ParTextarea, ParCheckbox, ParSwitch } from "@/parchment";
 import { logger } from "@/util/logger.mjs";
-import { ref, shallowRef, onMounted, onUnmounted, computed, reactive, watch, nextTick } from 'vue';
-import Statblock from '@/components/Statblock.vue';
-import Statblock2024 from '@/components/Statblock2024.vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import {
   generateMonster2024, buildIdentityPrompt, validateIdentityResponse,
   buildSeedSynthesisPrompt, validateSeedSynthesisResponse,
   parseGenerationResponse, pickRandomArchetype, rollEnergy, rollDamageMix, rollNamingConvention, crNumberFor, crKeyFor, ENERGY_TYPES,
-  convertEdition, translateStatblock, to2014Grammar, toLegacyModel, fromLegacyModel,
+  convertEdition, translateStatblock, to2014Grammar, toLegacyModel,
 } from './format-2024/generate.mjs';
 import { readRecent, recordShipped } from './skeleton/frequency-ledger.mjs';
 import { buildRandomConceptSeed, buildSynthesizedConcept, buildSynthesisGuidance, rollRandomCR } from './format-2024/concept-seeds.mjs';
 import { takeRibbonOut, putRibbonIn, ribbonTextFor2014, ribbonsAsked } from './reskin/ribbon.mjs';
-import GeneratorLayout from '@/components/GeneratorLayout.vue';
-import SidebarFooter from '@/components/SidebarFooter.vue';
+import StatblockWorkspace from './components/StatblockWorkspace.vue';
+import { useStatblockLibrary, getFirstNumber } from '@/composables/useStatblockLibrary.js';
 import VersionBadge from '@/components/VersionBadge.vue';
 import PatreonCallout from '@/components/PatreonCallout.vue';
-import SheetBar from './components/SheetBar.vue';
-import BalanceDetails from './components/BalanceDetails.vue';
-import { crChangeText } from './components/balance-words.mjs';
 import { patreonTiersUrl } from '@/util/patreon-urls.mjs';
 import { generateGptResponse, isDegradedMode } from "@/util/ai-client.mjs";
 import { CdrLink, CdrList, IconDownload, IconUpload } from "@rei/cedar";
 import "@rei/cedar/dist/style/cdr-list.css";
-import StatblockExports from './components/StatblockExports.vue';
-import DataManagerModal from '@/components/DataManagerModal.vue';
-import { sweepOrphanReferences } from '@/util/sweep-orphan-references.mjs';
 import challengeRatingData from '@/data/challengeRatings.json';
 import { createStatblockPrompts } from "@/prompts/monster-prompts.mjs";
 import { canGenerateStatblock, quotaLine, MAX_GENERATIONS } from "@/util/can-generate-statblock.mjs";
@@ -399,12 +166,8 @@ import { buildRoutePrompt, validateRouteResponse, chooseLine, routeCreatureType 
 import { buildPathPrompt, validatePathResponse, readPath, dispatch as dispatchPath, pathLine, settleVariantBody } from './reskin/path.mjs';
 import { crFromPrompt, crFromWords, readPhrases, piAliasesIn } from './reskin/lexicon.mjs';
 import { ARCHETYPE_HELP, ARCHETYPE_OPTIONS } from "@/util/embedded-statblock.mjs";
-import { RESERVED_HOST_FIELDS } from "@/util/quota-storage.mjs";
-import { renameStatblockReferences, moveStatblockToNewFolder, writeLibrary } from '@/util/statblock-storage.mjs';
-import { navigateToTool, getNavigationParams } from '@/util/navigation.mjs';
 import { trackEvent } from '@/util/analytics.mjs';
 import { useToast } from '@/composables/useToast';
-import { getReferencesForEntity } from '@/util/reference-storage.mjs';
 
 const toast = useToast();
 
@@ -517,341 +280,62 @@ async function refreshQuota() {
     quota.value = quotaLine({ premium: props.premium, isPrivate: !!privateWindow, quota: q });
   } catch { quota.value = { kind: 'unknown' }; }
 }
-const cardRef = ref(null);
-const cardEditing = computed(() => !!cardRef.value?.isEditing);
-
-// LEAVING A SHEET WHILE EDITING IT (3 December, scripts/smoke-evidence/HANDOFF-unsaved-edit-guard-report-2026-12-03.md). The cards keep their
-// own edit copy, so a switch the card did not hear about let Save write one sheet's edit over another. Every way out
-// of the sheet being edited goes through `leaveEditThen`: not editing, go on; editing with nothing changed, leave edit
-// mode and go on; editing with changes, ask (Save and continue / Discard changes / Keep editing). The cards also end
-// edit mode themselves if the selected sheet changes under them (`editKey`), in case a way out is ever missed.
-const sheetKey = computed(() => (activeMonsterIndex.value == null ? null : `${activeFolder.value}__${activeMonsterIndex.value}`));
-const leaving = shallowRef(null); // the action waiting on the GM's answer
-function leaveEditThen(run) {
-  const card = cardRef.value;
-  if (!card?.isEditing) return run();
-  if (!card.hasUnsavedChanges) { card.cancelEdit(); return run(); }
-  leaving.value = run;
-  return undefined;
-}
-function onLeaveAnswer(answer) {
-  const run = leaving.value;
-  leaving.value = null;
-  if (!run || answer === 'keep') return;
-  // the card's own Save, so its floors and derived numbers apply, and it saves to the sheet it was editing. A row form
-  // open with something it cannot write yet stops the save (the attack form order, section 3): the GM stays on the sheet,
-  // with focus in the form, and nothing is lost
-  if (answer === 'save') { if (cardRef.value?.saveEdit() === false) return; } else cardRef.value?.cancelEdit();
-  run();
-}
-// a click on the sheet already being edited is not a way out
-function selectSheet(folderName, index) {
-  if (cardEditing.value && activeFolder.value === folderName && activeMonsterIndex.value === index) return;
-  leaveEditThen(() => selectMonster(folderName, index));
-}
-const openDataManager = () => { showDataManagerModal.value = true; };
-const toggleFolderMover = () => { showFolderMover.value = !showFolderMover.value; };
-// closing or reloading the tab with unsaved changes: the browser's own prompt
-const cardDirty = computed(() => !!cardRef.value?.hasUnsavedChanges);
-const onBeforeUnload = (e) => { e.preventDefault(); e.returnValue = ''; };
-watch(cardDirty, (dirty) => {
-  if (dirty) window.addEventListener('beforeunload', onBeforeUnload);
-  else window.removeEventListener('beforeunload', onBeforeUnload);
-});
-onUnmounted(() => window.removeEventListener('beforeunload', onBeforeUnload));
-// ONE LIVE RESULT WHILE EDITING (3 December): the card computes the check on its edit copy and hands it here; the strip,
-// the side panel and the card's own lines all read it, so the bar never shows the saved sheet's verdict mid-edit.
-const liveCheck = ref(null);
-watch(cardEditing, (on) => { if (!on) { liveCheck.value = null; layerOpen.value = false; } });
-// the full check beside the sheet: open by default while editing, a closed choice remembered for the session
-const PANEL_KEY = 'statblock-check-panel';
-const readPanel = () => { try { return sessionStorage.getItem(PANEL_KEY) !== 'closed'; } catch { return true; } };
-const panelOpen = ref(readPanel());
-function setPanelOpen(open) {
-  panelOpen.value = open;
-  try { sessionStorage.setItem(PANEL_KEY, open ? 'open' : 'closed'); } catch { /* private window: the choice lasts this page */ }
-}
-const isPhone = computed(() => windowWidth.value <= 768);
-const checkInSidebar = computed(() => cardEditing.value && panelOpen.value && !isPhone.value && !!liveCheck.value);
-// the phone layer: remembers where the GM was and puts them back
-const layerOpen = ref(false);
-const layerClose = ref(null);
-const sheetColumn = ref(null);
-let layerReturn = null;
-function onStripDetails() {
-  if (!isPhone.value) { setPanelOpen(!panelOpen.value); return; }
-  layerReturn = { scroll: sheetColumn.value?.scrollTop ?? 0, focus: document.activeElement };
-  layerOpen.value = true;
-  nextTick(() => layerClose.value?.focus());
-}
-function closeLayer() {
-  layerOpen.value = false;
-  const back = layerReturn; layerReturn = null;
-  nextTick(() => { if (sheetColumn.value && back) sheetColumn.value.scrollTop = back.scroll; back?.focus?.focus?.(); });
-}
-// a CR change while editing (3 December): say what moved, one toast at a time (a GM flips CR up and down to compare)
-const onCrChanged = (summary) => toast.info(crChangeText(summary), 5000, 'cr-change');
-// a stat in the strip or the full check: scroll to its field or section and put focus there
-function jumpTo(key) {
-  if (layerOpen.value) { layerOpen.value = false; layerReturn = null; }
-  nextTick(() => cardRef.value?.focusStat?.(key));
-}
-function openImportHelp() {
-  showExports.value = true;
-  nextTick(() => document.getElementById('statblock-export-help')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-}
-// WHAT IS MISSING FROM THIS SHEET (13 December): the engine's own list, saved on the sheet, so a sheet opened
-// from the library shows it too. The card quotes the GM's own words only, never the model's, and shows only
-// what no ability answers (`open`, `lack`). The check's "partly done" verdicts (`part`) stay in the record:
-// the closing critic read found them a hedge it could not trust (2 or 3 false alarms in 11), so they are not shown.
-const notStatted = computed(() => {
-  const list = monster.value?.generation?.not_statted ?? monster.value?.other_edition?.generation?.not_statted ?? [];
-  return list.filter((x) => x.from === 'open' || x.from === 'lack').map((x) => x.request);
-});
 const languageState = ref(''); // 'translated' | 'failed' | ''
 const selectedChallengeRating = ref(null);
-const monster = ref(null);
 const caster = ref(false);
 const errorMessage = ref('');
-const windowWidth = ref(window.innerWidth);
-const monsters = ref({ 'Uncategorized': [] });
-const newFolder = ref('');
-const activeFolder = ref('Uncategorized');
-const openedFolders = reactive({ 'Uncategorized': true });
-const userColumnsPreference = ref('two_columns');
-const canSwitchColumns = ref(true);
-const shouldDisplayInterface = computed(() => windowWidth.value > 855);
-// Filter out wrapper-owned fields (current quota fields plus legacy
-// pre-Pillar-B quota fields that may still be on the host until
-// migration runs) so they never surface as folders in the sidebar.
-const folderNames = computed(() =>
-  Object.keys(monsters.value).filter((k) => !RESERVED_HOST_FIELDS.includes(k))
-);
-const filteredMonsters = computed(() => {
-  const filtered = { ...monsters.value };
-  for (const k of RESERVED_HOST_FIELDS) delete filtered[k];
-  return filtered;
-});
-const showDataManagerModal = ref(false);
-
-function deleteAllMonsters() {
-  monsters.value = {};
-  writeLibrary({}); // keeps the daily generation count (it lives on this key); writing {} reset it
-  // Reconcile the cross-tool reference graph: any edge pointing at a
-  // now-deleted statblock is dropped. Runs after the store is cleared so the
-  // sweep sees the statblocks as gone.
-  sweepOrphanReferences();
-  monster.value = null;
-  activeMonsterIndex.value = null;
-  activeFolder.value = 'Uncategorized';
-  showDataManagerModal.value = false;
-}
-const showFolderMover = ref(false);
-const showExports = ref(false);
 const showRegenerate = ref(false);
-const folderMoveTarget = ref('');
-
-const folderMoveOptions = computed(() => {
-  const current = activeFolder.value;
-  const folders = folderNames.value
-    .filter(name => name !== current)
-    .map(name => ({ label: name, value: name }));
-  folders.push({ label: '＋ Create new folder...', value: '__new__' });
-  return folders;
-});
-
-const canMove = computed(() => {
-  if (!folderMoveTarget.value) return false;
-  if (folderMoveTarget.value === '__new__') return newFolder.value.trim().length > 0;
-  return true;
-});
-
-// Reactive trigger that bumps when NPC storage / tool-references change
-// in this tab or another. Read inside `linkedNPCs` so the computed re-
-// evaluates when the underlying localStorage caches change (e.g., user
-// renamed an NPC in the NPC Generator and the linked-NPC display here
-// needs to follow). Without this, `getReferencesForEntity` and the
-// localStorage scan are non-reactive and only refresh on page reload.
-const storageVersion = ref(0);
-
-const linkedNPCs = computed(() => {
-  // Track the storageVersion so this computed re-runs on storage events.
-  // eslint-disable-next-line no-unused-expressions
-  storageVersion.value;
-
-  if (!monster.value || !activeFolder.value) return [];
-
-  const statblockId = `${monster.value.name}__${activeFolder.value}`;
-  const references = getReferencesForEntity('statblock', statblockId);
-
-  // Filter for has_statblock relationships where this statblock is the target
-  const linkedRefs = references.filter(
-    ref => ref.relationship === 'has_statblock' && ref.target_type === 'statblock'
-  );
-
-  // Look up each NPC in localStorage to find its folder
-  // Note: We need error handling here because localStorage can be corrupted
-  // (e.g., if user manually edited it, browser storage got corrupted, etc.)
-  // Rather than crash the entire component, we gracefully degrade to empty object
-  let npcGeneratorNPCs = {};
-  try {
-    npcGeneratorNPCs = JSON.parse(localStorage.getItem('npcGeneratorNPCs') || '{}');
-  } catch (error) {
-    logger.warn('Failed to parse npcGeneratorNPCs from localStorage:', error);
-    // Default to empty object - linked NPCs will show "Uncategorized" folder
+// THE SAVED LIBRARY (shared with the maker): the workspace shows it; generation saves into it
+const library = useStatblockLibrary({ onSelected: (sheet, { fillForm }) => { if (fillForm) fillFormFrom(sheet); } });
+const { monsters, activeFolder, activeMonsterIndex, monster } = library;
+const workspace = ref(null);
+// the workspace's guard on leaving a sheet with unsaved edits, for this page's own buttons
+const leaveEditThen = (run) => (workspace.value ? workspace.value.leaveEditThen(run) : run());
+onMounted(() => { refreshQuota(); }); // the counter under the button (Release 1): read once on load, again after each spend
+// the lines above the sheet bar while generating and after (the workspace draws them)
+const sheetNotes = computed(() => {
+  const busy = loadingPart1.value || (displayFormat.value === '2014' && loadingPart2.value);
+  const out = [];
+  if (loadingPart1.value && generationStage.value) out.push({ id: 'generation-stage', text: generationStage.value });
+  if (busy || !monster.value) return out;
+  if (piAliasNote.value) out.push({ id: 'pi-alias-note', text: `“${piAliasNote.value}” isn’t in the free D&D rules, so this is an original creature in its spirit.` });
+  if (languageNote.value) {
+    out.push({ id: 'language-note', text: displayFormat.value === '2024'
+      ? 'Translation is available on 2024-format blocks only, so this 2014 block is in English.'
+      : languageState.value === 'translated'
+        ? `Translated into ${languageNote.value} by one extra generation; the block was built and checked in English first.`
+        : `The ${languageNote.value} translation didn't go through this time, so this one is in English.` });
   }
-
-  return linkedRefs.map(ref => {
-    // Find which folder contains this NPC
-    let npcFolder = 'Uncategorized';
-    for (const [folderName, npcsInFolder] of Object.entries(npcGeneratorNPCs)) {
-      if (Array.isArray(npcsInFolder)) {
-        const foundNPC = npcsInFolder.find(npc =>
-          npc.npc_id === ref.source_id
-        );
-        if (foundNPC) {
-          npcFolder = folderName;
-          break;
-        }
-      }
-    }
-
-    return {
-      name: ref.source_name,
-      folder: npcFolder,
-      npc_id: ref.source_id
-    };
-  });
+  return out;
 });
 
 
-onMounted(() => {
-  refreshQuota(); // the counter under the button (Release 1): read once on load, again after each spend
-  const savedMonsters = localStorage.getItem('monsters');
-  if (savedMonsters) {
-    let allData = JSON.parse(savedMonsters);
-    allData['Uncategorized'] = allData['Uncategorized'] || [];
-    // Backfill: 2024 blocks saved before assembly stamped challenge_rating
-    // lack the field the sidebar label and CR sort read. In-memory only;
-    // the next save persists it.
-    for (const folder of Object.values(allData)) {
-      if (!Array.isArray(folder)) continue;
-      for (const m of folder) {
-        if (m && !m.challenge_rating && m.cr_str) {
-          m.challenge_rating = `${m.cr_str} (XP ${(m.xp ?? 0).toLocaleString('en-US')}; PB ${m.pb >= 0 ? '+' : ''}${m.pb ?? 2})`;
-        }
-      }
-    }
-    monsters.value = allData;
+
+
+// SELECTING A SHEET FILLS THE FORM (unchanged; the library now calls back here). fillForm: false = display-only
+// selection. Generation-complete used to fill the form with its own result, so roll 2's resolve call found roll 1's
+// invented name sitting in the name/concept field and judged it USER-PROVIDED — the same name shipped 3 for 3 (the
+// Grave-Hurler Vulture loop, 2026-08-26). The form only fills on an explicit sidebar selection, where inheriting the
+// identity is the point.
+function fillFormFrom(sheet) {
+  monsterName.value = sheet.name;
+  monsterType.value = sheet.monsterType || 'Random';
+  monsterDescription.value = sheet.monsterDescription || '';
+  selectedChallengeRating.value = sheet.selectedChallengeRating || getFirstNumber(sheet.challenge_rating);
+  caster.value = sheet.caster;
+  // Follow the selected monster's rules version so Regenerate re-rolls in the same format; restore its archetype
+  // choice ('auto' when it was auto-picked).
+  format.value = sheet.format === '2024' ? '2024' : '2014';
+  if (sheet.archetype) {
+    archetype.value = sheet.archetype_source === 'auto' ? 'auto' : sheet.archetype;
   } else {
-    monsters.value = { 'Uncategorized': [] };
-  }
-
-  // Check navigation parameters to open a specific statblock. Reads from
-  // sessionStorage in dev and URL search params in prod via the navigation
-  // substrate, so cross-tool deep links work in both environments.
-  const navParams = getNavigationParams();
-  const monsterName = navParams.monster;
-  const folderName = navParams.folder;
-
-  if (monsterName) {
-    // Check specified folder first
-    if (folderName && monsters.value[folderName]) {
-      const index = monsters.value[folderName].findIndex(
-        m => m.name === monsterName
-      );
-      if (index !== -1) {
-        // Open this folder and select this statblock
-        openedFolders[folderName] = true;
-        selectMonster(folderName, index);
-        // Clean URL
-        window.history.replaceState({}, '', window.location.pathname);
-      }
-    } else {
-      // Fallback: search all folders
-      for (const [folder, monstersInFolder] of Object.entries(monsters.value)) {
-        if (!Array.isArray(monstersInFolder)) continue;
-        const index = monstersInFolder.findIndex(m => m.name === monsterName);
-        if (index !== -1) {
-          openedFolders[folder] = true;
-          selectMonster(folder, index);
-          window.history.replaceState({}, '', window.location.pathname);
-          break;
-        }
-      }
-    }
-  }
-
-  updateWindowWidth();
-  window.addEventListener('resize', updateWindowWidth);
-
-  // Storage event wiring: bump `storageVersion` whenever NPC data or the
-  // reference graph changes so the linked-NPCs panel reflects renames /
-  // new attachments / detachments without requiring a page reload.
-  // - `storage`: fires for changes from OTHER tabs.
-  // - `npc-storage-updated`: same-tab custom event dispatched by the
-  //   shared NPC-rename and save helpers.
-  window.addEventListener('storage', handleStorageChange);
-  window.addEventListener('npc-storage-updated', handleNPCStorageUpdate);
-});
-
-function handleStorageChange(event) {
-  if (
-    event.key === 'tool-references'
-    || event.key === 'npcGeneratorNPCs'
-    || event.key === null
-  ) {
-    storageVersion.value++;
+    // Pre-engine monster: map its old Build value onto the archetype select.
+    archetype.value = BUILD_TO_ARCHETYPE[sheet.monsterType] ?? 'auto';
   }
 }
-
-function handleNPCStorageUpdate() {
-  storageVersion.value++;
-}
-
-onUnmounted(() => {
-  window.removeEventListener('resize', updateWindowWidth);
-  window.removeEventListener('storage', handleStorageChange);
-  window.removeEventListener('npc-storage-updated', handleNPCStorageUpdate);
-});
-
-const activeMonsterIndex = ref(null);
-
-function getFirstNumber(text) {
-  const parts = String(text ?? '').split(' ');
-  for (let part of parts) {
-    if (/^\d+\/\d+$/.test(part) || /^\d+(\.\d+)?$/.test(part)) {
-      return part;
-    }
-  }
-  return null;
-}
-
-function fractionToDecimal(fraction) {
-  if (fraction == null) return NaN;
-  if (fraction.includes('/')) {
-    const [numerator, denominator] = fraction.split('/').map(Number);
-    return numerator / denominator;
-  }
-  return parseFloat(fraction);
-}
-
-function sortMonstersByCR(folderName) {
-  // A monster's numeric `cr` (engine blocks) backstops an absent or
-  // unparsable challenge_rating string (2024 blocks saved before the
-  // challenge_rating stamp existed) — unknowns sort last, never crash.
-  const crOf = (m) => {
-    const parsed = fractionToDecimal(getFirstNumber(m.challenge_rating));
-    if (Number.isFinite(parsed)) return parsed;
-    return typeof m.cr === 'number' ? m.cr : Infinity;
-  };
-  return monsters.value[folderName].sort((a, b) => crOf(a) - crOf(b));
-}
-
-function newMonster(folderName = 'Uncategorized') {
-  activeFolder.value = folderName;
-  activeMonsterIndex.value = null;
-  monster.value = null;
+const selectMonster = (folderName = 'Uncategorized', index, { fillForm = true } = {}) => library.select(folderName, index, { fillForm });
+// "+ New": the workspace has cleared the selection; the form starts empty
+function resetForm() {
   monsterName.value = '';
   monsterType.value = 'Random';
   archetype.value = 'auto';
@@ -859,73 +343,6 @@ function newMonster(folderName = 'Uncategorized') {
   selectedChallengeRating.value = null;
 }
 
-// Build the save payload from in-memory user data only — drop any
-// wrapper-owned fields (current quota or legacy) that may have been loaded
-// into `monsters.value`. Then copy the latest quota fields forward from
-// localStorage so generate gates and saves don't clobber each other's
-// writes on this key.
-function persistMonsters() {
-  writeLibrary(monsters.value);
-}
-
-function updateMonster(updatedMonster) {
-  // Store old name to detect renames
-  const oldMonster = monsters.value[activeFolder.value][activeMonsterIndex.value];
-  const oldName = oldMonster?.name;
-  const newName = updatedMonster.name;
-
-  // An edit invalidates the cached other-edition conversion — the two
-  // printings would silently diverge otherwise. The switch falls back to
-  // the Convert state until re-converted.
-  delete updatedMonster.other_edition;
-
-  // Update the monster
-  monster.value = updatedMonster;
-  monsters.value[activeFolder.value][activeMonsterIndex.value] = updatedMonster;
-  persistMonsters();
-
-  // If the name changed, update all references across other tools
-  if (oldName && newName && oldName !== newName) {
-    const result = renameStatblockReferences(oldName, newName);
-    if (result.totalUpdated > 0) {
-      toast.success(`Renamed "${oldName}" to "${newName}" and updated ${result.totalUpdated} reference${result.totalUpdated > 1 ? 's' : ''} in other tools`);
-    }
-  }
-}
-
-function selectMonster(folderName = 'Uncategorized', index, { fillForm = true } = {}) {
-  activeFolder.value = folderName;
-  activeMonsterIndex.value = index;
-  monster.value = monsters.value[folderName][index];
-  // fillForm: false = display-only selection. Generation-complete used to
-  // fill the form with its own result, so roll 2's resolve call found
-  // roll 1's invented name sitting in the name/concept field and judged
-  // it USER-PROVIDED — the same name shipped 3 for 3 (the Grave-Hurler
-  // Vulture loop, 2026-08-26). The form now only fills on an explicit
-  // sidebar selection, where inheriting the identity is the point.
-  if (!fillForm) return;
-  monsterName.value = monster.value.name;
-  monsterType.value = monster.value.monsterType || 'Random';
-  monsterDescription.value = monster.value.monsterDescription || '';
-  selectedChallengeRating.value = monster.value.selectedChallengeRating || getFirstNumber(monster.value.challenge_rating);
-  caster.value = monster.value.caster;
-  // the folded details open when the sheet has something in them, so Regenerate never hides what it sends
-  // Follow the selected monster's rules version so Regenerate re-rolls in the
-  // same format; restore its archetype choice ('auto' when it was auto-picked).
-  format.value = monster.value.format === '2024' ? '2024' : '2014';
-  if (monster.value.archetype) {
-    archetype.value = monster.value.archetype_source === 'auto'
-      ? 'auto'
-      : monster.value.archetype;
-  } else {
-    // Pre-engine monster: map its old Build value onto the archetype select.
-    archetype.value = BUILD_TO_ARCHETYPE[monster.value.monsterType] ?? 'auto';
-  }
-}
-
-const updateWindowWidth = () => {
-  windowWidth.value = window.innerWidth;
-};
 
 function validationPart1(jsonString) {
   try {
@@ -958,139 +375,7 @@ function validationPart2(jsonString) {
   }
 }
 
-function handleFolderMove() {
-  if (activeMonsterIndex.value === null) return;
 
-  const targetFolder = folderMoveTarget.value === '__new__'
-    ? newFolder.value.trim()
-    : folderMoveTarget.value;
-
-  if (!targetFolder) return;
-
-  const currentMonsterName = monsters.value[activeFolder.value][activeMonsterIndex.value].name;
-  // the same identity rule as the generate path below: two sheets may share a name, so
-  // the row to re-select after the move is this OBJECT, not the first one named like it
-  const movedMonster = monsters.value[activeFolder.value][activeMonsterIndex.value];
-  const previousActiveFolder = activeFolder.value;
-
-  // Create folder if new
-  if (!monsters.value[targetFolder]) {
-    monsters.value[targetFolder] = [];
-  }
-
-  // Move the monster
-  monsters.value[targetFolder].push(...monsters.value[previousActiveFolder].splice(activeMonsterIndex.value, 1));
-  activeFolder.value = targetFolder;
-
-  // Clean up empty folders (except Uncategorized)
-  if (monsters.value[previousActiveFolder].length === 0 && previousActiveFolder !== 'Uncategorized') {
-    delete monsters.value[previousActiveFolder];
-  }
-
-  // Update accordion state
-  if (previousActiveFolder !== activeFolder.value) {
-    openedFolders[previousActiveFolder] = false;
-  }
-  if (!openedFolders[activeFolder.value]) {
-    openedFolders[activeFolder.value] = true;
-  }
-
-  // Sort and re-select
-  monsters.value[activeFolder.value] = sortMonstersByCR(activeFolder.value);
-  // Build the save payload from in-memory user data only — drop any
-  // wrapper-owned fields (current quota or legacy) that may have been
-  // loaded into `monsters.value`. Then copy the latest quota fields
-  // forward from localStorage so generate gates and saves don't
-  // clobber each other's writes on this key.
-  const movedIdentity = monsters.value[activeFolder.value].indexOf(movedMonster);
-  const newIndex = movedIdentity !== -1
-    ? movedIdentity
-    : monsters.value[activeFolder.value].findIndex(m => m.name === currentMonsterName);
-  selectMonster(activeFolder.value, newIndex);
-  persistMonsters();
-
-  // Propagate the folder change across cross-tool stores so NPC links and
-  // the reference graph follow the move. Without this, NPCs that pointed
-  // at `${name}__${previousActiveFolder}` keep stale `statblock_folder`
-  // values, "Edit in Statblock Generator" navigation 404s, and the
-  // linked-NPCs panel here loses its rows.
-  moveStatblockToNewFolder(currentMonsterName, previousActiveFolder, targetFolder);
-
-  // Reset and close
-  showFolderMover.value = false;
-  folderMoveTarget.value = '';
-  newFolder.value = '';
-  toast.success(`Moved to ${targetFolder}.`);
-}
-
-function useInEncounter() {
-  if (!monster.value) return;
-  navigateToTool('encounter-generator', {
-    monster: monster.value.name
-  });
-}
-
-function createNPC() {
-  if (!monster.value) return;
-
-  // Navigate to NPC generator with statblock info
-  navigateToTool('npc-generator', {
-    statblock: monster.value.name,
-    folder: activeFolder.value || 'Uncategorized'
-  });
-}
-
-function navigateToLinkedNPC(npcFolder, npcName) {
-  navigateToTool('npc-generator', {
-    folder: npcFolder,
-    npc_name: npcName
-  });
-}
-
-const pendingStatblockDelete = ref(null);
-
-function deleteStatblock() {
-  if (!monster.value) return;
-  pendingStatblockDelete.value = { name: monster.value.name };
-}
-
-async function performStatblockDelete() {
-  pendingStatblockDelete.value = null;
-
-  const deletedName = monster.value.name;
-  const folderName = activeFolder.value || 'Uncategorized';
-  const statblockId = `${deletedName}__${folderName}`;
-
-  // Remove references for this statblock
-  import('@/util/reference-storage.mjs').then(({ removeReferencesForEntity }) => {
-    removeReferencesForEntity('statblock', statblockId);
-  });
-
-  monsters.value[folderName].splice(activeMonsterIndex.value, 1);
-  monster.value = null;
-  activeMonsterIndex.value = null;
-  if (monsters.value[folderName].length === 0 && folderName !== 'Uncategorized') {
-    delete monsters.value[folderName];
-    activeFolder.value = 'Uncategorized';
-    if (!openedFolders['Uncategorized']) {
-      openedFolders['Uncategorized'] = true;
-    }
-  }
-  // Build the save payload from in-memory user data only — drop any
-  // wrapper-owned fields (current quota or legacy) that may have been
-  // loaded into `monsters.value`. Then copy the latest quota fields
-  // forward from localStorage so generate gates and saves don't
-  // clobber each other's writes on this key.
-  persistMonsters();
-
-  // Delete associated intelligence data
-  try {
-    const { deleteEnrichment } = await import('@/util/statblock-enrichment.mjs');
-    deleteEnrichment(deletedName);
-  } catch (error) {
-    logger.warn(`[ENRICHMENT] Failed to delete intelligence for ${deletedName}:`, error);
-  }
-}
 
 // Save target captured when generation STARTS. Browsing the sidebar during
 // the wait moves activeFolder/activeMonsterIndex, and resolving the target
@@ -2062,103 +1347,6 @@ async function generateStatblockEngine(edition) {
 // saveGeneratedMonster) — propagating edits across editions would be the
 // translation problem again, so we drop and re-convert instead.
 // ---------------------------------------------------------------------------
-const previewEdition = ref(null); // '2014' | '2024' | null
-const converting = ref(false);
-
-const activeEdition = computed(() =>
-  monster.value?.format === '2024' ? '2024' : '2014');
-
-const EDITION_TAB_OPTIONS = [
-  { value: '2014', label: '2014 rules' },
-  { value: '2024', label: '2024 rules' },
-];
-
-// v-model adapter for the edition tabs: shows the printing being viewed
-// (preview target while previewing); picking the other tab toggles.
-const cardEdition = computed({
-  get: () => previewEdition.value ?? activeEdition.value,
-  set: (v) => {
-    if (v !== (previewEdition.value ?? activeEdition.value)) leaveEditThen(toggleEdition);
-  },
-});
-
-// Deterministic target-shape preview of the active monster. null (→ skeleton)
-// only if the mapping throws on a malformed block.
-const previewMonster = computed(() => {
-  if (!previewEdition.value || !monster.value) return null;
-  try {
-    const source = JSON.parse(JSON.stringify(monster.value));
-    delete source.other_edition;
-    return previewEdition.value === '2014' ? toLegacyModel(source) : fromLegacyModel(source);
-  } catch (e) {
-    logger.warn('Edition preview mapping failed:', e);
-    return null;
-  }
-});
-
-// Leaving the monster (select/new/delete/regenerate) leaves preview mode.
-watch(monster, () => { previewEdition.value = null; });
-
-function toggleEdition() {
-  if (!monster.value || converting.value) return;
-  if (previewEdition.value) {
-    previewEdition.value = null; // flip back from an unconverted preview
-    return;
-  }
-  if (monster.value.other_edition) {
-    swapEditions();
-  } else {
-    previewEdition.value = activeEdition.value === '2024' ? '2014' : '2024';
-  }
-}
-
-function swapEditions() {
-  const current = { ...monster.value };
-  const cached = current.other_edition;
-  delete current.other_edition;
-  const next = { ...cached, other_edition: current };
-  monster.value = next;
-  monsters.value[activeFolder.value][activeMonsterIndex.value] = next;
-  persistMonsters();
-  format.value = next.format === '2024' ? '2024' : '2014';
-}
-
-// The one-time Convert action on the blurred preview. One LLM call rewrites
-// the prose into the target edition (convertEdition); numbers never change.
-async function convertMonsterEdition() {
-  if (!monster.value || !previewEdition.value || converting.value) return;
-  // Conversion is one LLM call — it meters like a generation (owner call:
-  // no premium gate; free users spend one of the daily five, premium is
-  // unlimited). canGenerateStatblock also owns the incognito + limit toasts.
-  const canConvert = await canGenerateStatblock(props.premium);
-  refreshQuota();
-  if (!canConvert) return;
-  const target = previewEdition.value;
-  converting.value = true;
-  try {
-    const source = JSON.parse(JSON.stringify(monster.value));
-    delete source.other_edition;
-    const converted = await convertEdition(source, (p, v) => generateGptResponse(p, v, 3), { degraded: isDegradedMode() });
-    // Sanctioned conversion adjustments (e.g. the 2024 B/P/S-package drop)
-    // arrive as transient notes — toast them, never persist them.
-    const conversionNotes = converted._conversionNotes ?? [];
-    delete converted._conversionNotes;
-    converted.other_edition = source;
-    monster.value = converted;
-    monsters.value[activeFolder.value][activeMonsterIndex.value] = converted;
-    persistMonsters();
-    format.value = converted.format === '2024' ? '2024' : '2014';
-    previewEdition.value = null;
-    toast.success(`Converted to the ${target} rules — both printings are saved; use the tabs to flip between them.`);
-    for (const note of conversionNotes) toast.info(note, 8000);
-  } catch (e) {
-    logger.error('Edition conversion failed:', e);
-    toast.error('Failed to convert this statblock. Please try again.');
-  } finally {
-    converting.value = false;
-  }
-}
-
 async function saveGeneratedMonster(finalMonster) {
   // Save into the slot captured at generation start — never the current
   // selection, which may have moved while the user browsed during the wait.
@@ -2191,7 +1379,7 @@ async function saveGeneratedMonster(finalMonster) {
     monster.value = finalMonster;
     monsters.value[folderName].push(finalMonster);
   }
-  monsters.value[folderName] = sortMonstersByCR(folderName);
+  monsters.value[folderName] = library.sortByCR(folderName);
   // IDENTITY, NOT NAME (owner, 2026-11-05: "if I generate two headless horsemans at the
   // same cr the first one displays"). The sheet is pushed, the list is re-sorted, and the
   // index was then recovered by NAME — so `findIndex` returned the FIRST monster with
@@ -2210,7 +1398,7 @@ async function saveGeneratedMonster(finalMonster) {
   // display-only: the form keeps what the user typed (the write-back
   // here is how the Grave-Hurler Vulture named itself 3 rolls running)
   selectMonster(folderName, newIndex, { fillForm: false });
-  persistMonsters();
+  library.persist();
   loadingPart2.value = false;
   toast.success('Statblock generated and saved.');
   trackEvent('generate', { tool: 'statblock-generator' });
@@ -2226,120 +1414,9 @@ async function saveGeneratedMonster(finalMonster) {
   }
 }
 </script>
-
 <style lang="scss" scoped>
 @import '@rei/cdr-tokens/dist/scss/cdr-tokens.scss';
 
-
-/* the full check in the library's place while editing (3 December) */
-.sidebar-check__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.2rem 1.6rem; border-bottom: 1px solid var(--par-color-divider); }
-.sidebar-check__title { margin: 0; font-size: 1.8rem; color: var(--par-color-title); }
-.sidebar-check__close {
-  min-height: 44px; padding: 0 0.8rem; background: none; border: 0; cursor: pointer;
-  font: inherit; font-size: 1.4rem; color: var(--color-action-hover); text-decoration: underline;
-}
-.sidebar-check__body { padding: 1.2rem 1.4rem; }
-.check-layer {
-  position: fixed; left: 0; right: 0; bottom: 0; top: 14rem; z-index: 1002; overflow-y: auto;
-  padding: 1.2rem 1.6rem; background: var(--par-color-surface-card); border-top: 1px solid var(--par-color-border-strong);
-  box-shadow: 0 -6px 18px rgba(60, 40, 20, 0.16);
-}
-.check-layer__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-.sidebar-content {
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  font-family: var(--par-font-serif, 'Source Serif 4', Georgia, 'Times New Roman', serif);
-
-  .sidebar-scroll {
-    flex: 1;
-    overflow-y: auto;
-  }
-}
-
-/* ---- Statblock rows inside a ParAccordion folder ---- */
-.statblock-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.statblock-row__button {
-  width: 100%;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.3rem 1.6rem;
-  text-align: left;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--par-color-divider, #e2dccd);
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color 0.15s ease;
-}
-
-.statblock-row__button:hover {
-  background-color: rgba(243, 235, 218, 0.4);
-}
-
-.statblock-row__button:focus-visible {
-  outline: 2px solid var(--color-action-secondary-rest, #5A7A9A);
-  outline-offset: -2px;
-}
-
-.statblock-row__name {
-  font-size: 1.6rem;
-  color: var(--par-color-text, #222);
-  line-height: 1.3;
-}
-
-.statblock-row__cr {
-  font-size: 1.3rem;
-  color: var(--par-color-text-secondary, #555);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.statblock-row__cr-label {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--par-color-text-muted, #6b6b6b);
-  margin-right: 0.15rem;
-}
-
-.statblock-row--active .statblock-row__button {
-  background-color: var(--par-color-callout-bg, #f3ebda);
-}
-
-.statblock-row--active .statblock-row__name {
-  color: var(--color-action-hover, #2A4D70);
-  font-weight: 600;
-}
-
-/* Per-folder "create new" affordance — lapis (create register), quieter than
-   a monster row, no CR. */
-.statblock-row__new {
-  display: block;
-  font-size: 1.35rem;
-  color: var(--color-action-rest, #365A85);
-}
-
-.statblock-row__new:hover {
-  color: var(--color-action-hover, #2A4D70);
-}
-
-.statblock-row__new--active {
-  background-color: var(--par-color-callout-bg, #f3ebda);
-  color: var(--color-action-hover, #2A4D70);
-  font-weight: 600;
-}
-
-/* ========================================
-   LANDING PAGE: Three-zone layout
-   ======================================== */
 
 .landing-wrapper {
   max-width: 855px;
@@ -2554,49 +1631,6 @@ async function saveGeneratedMonster(finalMonster) {
 /* "Ink still drying": a soft band of light sweeps the draft card while
    the audit/fix ladder revises it. Overlay only — text stays readable,
    nothing shifts. */
-.sb24-draft-revising {
-  position: relative;
-}
-
-.sb24-draft-revising::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 35%,
-    rgba(212, 175, 55, 0.10) 47%,
-    rgba(212, 175, 55, 0.16) 50%,
-    rgba(212, 175, 55, 0.10) 53%,
-    transparent 65%
-  );
-  background-size: 300% 100%;
-  animation: sb24-revising-sweep 3.2s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes sb24-revising-sweep {
-  0% { background-position: 120% 0; }
-  100% { background-position: -80% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sb24-draft-revising::after {
-    animation: none;
-    background: rgba(212, 175, 55, 0.07);
-  }
-}
-
-.sb24-stage-note {
-  font-family: var(--par-font-serif, Georgia, serif);
-  font-style: italic;
-  font-size: 1.4rem;
-  color: #58180D;
-  margin: 0 0 0.8rem;
-}
-
-
-/* RELEASE 1 (the maker brief): who does what, the folded details, the counter, the library note. Tokens only. */
 .page-heading__split {
   display: flex;
   flex-wrap: wrap;
@@ -2630,23 +1664,6 @@ async function saveGeneratedMonster(finalMonster) {
   margin: 0.25rem 0 0.5rem;
 }
 
-.generator-container {
-  height: 100vh;
-  min-height: 100dvh;
-  overflow-y: auto;
-  overflow-x: visible;
-  max-width: 940px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 2rem;
-}
-
-@media (max-width: 2080px) {
-  .generator-container {
-    margin-top: 3rem;
-  }
-}
-
 .monster-form {
   display: flex;
   flex-direction: column;
@@ -2674,64 +1691,11 @@ async function saveGeneratedMonster(finalMonster) {
   max-width: 850px;
 }
 
-.folder-mover {
-  max-width: 850px;
-  margin: 0 auto 2rem;
-  background: var(--par-color-surface-card, #FEFBF4);
-  border: 0.5px solid var(--par-color-border-strong, #c9b99a);
-  border-radius: var(--par-radius-lg, 12px);
-  padding: 1.75rem 2rem;
-}
-
-.folder-mover-inner {
-  display: flex;
-  align-items: flex-end;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-/* Override ParField's default bottom margin so its control aligns with the
-   Move button, and let the fields grow to share the row. */
-.folder-mover .folder-mover__field {
-  flex: 1 1 220px;
-  min-width: 0;
-  margin-bottom: 0;
-}
-
-.folder-mover__move {
-  flex-shrink: 0;
-}
-
-.linked-npcs {
-  max-width: 850px;
-  margin: 0 auto 2rem auto;
-  padding: 0.75rem;
-  color: #6b7280;
-  font-size: 1.4rem;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  line-height: 1.6;
-}
-
-.linked-npc-link {
-  color: #6b7280;
-  text-decoration: none;
-  transition: color 0.2s ease;
-
-  &:hover {
-    color: #374151;
-    text-decoration: underline;
-  }
-}
-
 @media screen and (max-width: 600px) {
   .action-bar {
     flex-direction: column;
   }
 
-  .folder-mover-inner {
-    flex-direction: column;
-    align-items: stretch;
-  }
 }
 
 @media screen and (max-width: 1300px) {
@@ -2777,100 +1741,6 @@ async function saveGeneratedMonster(finalMonster) {
 
 /* Card area: edition tabs sit on the card's top edge like document tabs —
    two printings of the same monster. */
-.statblock-area {
-  max-width: 850px;
-  width: 100%;
-  margin: 0 auto;
-}
-
-.statblock-tabbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.6rem;
-  margin: 1.6rem 0 0;
-  border-bottom: 1px solid var(--par-color-divider, #e2dccd);
-}
-
-/* The row owns the divider so it spans under both controls; strip the tab
-   strip's internal one (the active tab's burgundy underline still overlaps
-   the shared baseline via its own -1px margin). */
-.statblock-tabbar :deep(.par-tab-toggle) {
-  border-bottom: none;
-  margin-bottom: 0;
-}
-
-/* Scaled up from the primitive's default so the tabs hold their own against
-   the column pill on the same row. */
-.statblock-tabbar :deep(.par-tab-toggle__btn) {
-  font-size: 1.4rem;
-  padding: 0.9rem 1.8rem;
-}
-
-/* ParToggleGroup fills its container by design — shrink it to content and
-   lift it just off the baseline. Sized a notch below the group's own
-   "small" so it reads as an accessory to the tabs, not a peer. */
-.statblock-tabbar .column-toggle-compact {
-  width: auto;
-  margin-bottom: 0.5rem;
-  padding: 0.3rem;
-}
-
-.statblock-tabbar .column-toggle-compact :deep(.par-toggle-button__item) {
-  font-size: 1.1rem;
-  padding: 0.35rem 1rem;
-}
-
-/* Tuck both cards up under the tabs' divider baseline so tab + card read
-   as one document (the cards' own top margins assume a bare page). */
-.statblock-area :deep(.container) {
-  margin-top: 0.6rem;
-}
-
-.statblock-area :deep(.sb24-container) {
-  margin-top: 0.6rem;
-}
-
-/* Blurred deterministic preview of the not-yet-converted edition, with the
-   one-time Convert action centered on top. */
-.edition-preview {
-  position: relative;
-}
-
-.edition-preview__card {
-  filter: blur(4px);
-  opacity: 0.75;
-  pointer-events: none;
-  user-select: none;
-}
-
-.edition-preview__overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.2rem;
-  padding: 2rem;
-  text-align: center;
-}
-
-.edition-preview__note {
-  max-width: 42rem;
-  margin: 0;
-  font-size: 1.3rem;
-  font-style: italic;
-  color: var(--par-color-text-secondary, #555);
-  background: var(--par-color-surface, #FBF7F0);
-  border: 1px solid var(--par-color-border, #e8e2d4);
-  border-radius: 6px;
-  padding: 0.6rem 1rem;
-}
-
-/* Archetype helper line (lapis form register). */
-
 .archetype-help {
   margin: -0.4rem 0 1rem;
   font-size: 1.3rem;

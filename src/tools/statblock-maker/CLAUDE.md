@@ -1,0 +1,32 @@
+# Stat Block Maker
+
+Build or check a D&D 5e monster stat block **without AI**. Plan: `plans/PLAN-statblock-maker-2026-12-11.md`; the owner's
+rulings of 11 December: it shares the generator's library (`localStorage['monsters']`), it is its own page for SEO, it
+is not an AI tool, and there are no handoffs to the generator before its first release.
+
+## Structure
+
+- `StatblockMaker.vue`: the page. Mounts the generator's shared workspace
+  (`../statblock-generator/components/StatblockWorkspace.vue`) with `:ai="false"` (no Regenerate, Re-roll or Convert),
+  its own first screen in the `landing` slot, and provides `sheetEditorExtras` so the sheet editor shows the creature
+  template pieces on a template's sheet.
+- `components/TemplateCatalog.vue`: the creature template catalog (CR, search, chips, 24 cards).
+- `components/TemplateEditorTop.vue`, `TemplateRowBlanks.vue`, `BlankPicker.vue`, `PlaceholderTag.vue`,
+  `SignatureSlot.vue`: what the editor shows on a template's sheet.
+- `templates/`: plain modules, no Vue, **no model call, nothing from `reskin/generate.mjs`**.
+  - `template-sheet.mjs`: `sheetFromTemplate(lineId, cr)` (a saved 2024 sheet from `pickDonor`/`scaleDonor`), the
+    `origin` record, the six blank kinds stored as bracket labels (`[damage type]`), filling them, the one-type twin
+    behind "No second type".
+  - `template-catalog.mjs`: each card's numbers come from the sheet it opens.
+  - `template-copy.mjs`: the authored words (family lines, card lines, "Plays like", search tags, and the 93 "Built from" origins). Never
+    derive these from ability text.
+  - `what-fits.mjs`: the signature slot's figures, by trial with the page's own balance check.
+
+## Rules that stand
+
+- A template's sheet arrives with **no arithmetic finding** (hit points pinned to the hit dice, the Spellcasting row in
+  the page's own form). Test 1 in `templates/__tests__/creature-templates.spec.js` holds it for 24 lines × CR 1 to 30.
+- The page word is **"creature template"** (the owner, 13 December), never "body" or "archetype".
+- Measure with `node --import ./scripts/alias-loader.mjs scripts/measure-maker-templates.mjs`.
+- End to end: `tests/lifecycle/maker-templates.spec.js`, `maker-template-sheet.spec.js`; each asserts no request reaches
+  the AI proxy.

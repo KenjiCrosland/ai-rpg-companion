@@ -90,6 +90,8 @@ describe('a duplicate name selects the new sheet, not the first one named like i
     // the sheet just placed in the array is found by reference; the name search is only a
     // fallback behind it
     expect(src).toMatch(/const byIdentity = monsters\.value\[folderName\]\.indexOf\(finalMonster\)/);
-    expect(src).toMatch(/const movedIdentity = monsters\.value\[activeFolder\.value\]\.indexOf\(movedMonster\)/);
+    // the folder move lives in the shared library module now (the maker plan, M1, 13 December 2026)
+    const lib = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'composables', 'useStatblockLibrary.js'), 'utf8');
+    expect(lib).toMatch(/const movedIdentity = monsters\.value\[activeFolder\.value\]\.indexOf\(movedMonster\)/);
   });
 });

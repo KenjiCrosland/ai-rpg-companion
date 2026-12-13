@@ -184,7 +184,8 @@ touching anything under `chassis/` or `format-2024/`.
 
 ```
 src/tools/statblock-generator/
-├── StatblockGenerator.vue          # Main component (both paths)
+├── StatblockGenerator.vue          # The page: form, generation, Regenerate; mounts the workspace
+├── components/StatblockWorkspace.vue  # Library + sheet + editor guard, shared with the Stat Block Maker (13 Dec 2026)
 ├── StatblockGenerator.spec.js      # 2014 flow suite
 ├── chassis/                        # Edition-agnostic math engine
 │   ├── chassis.mjs                 # chassisFor / pbFor / applyArchetype

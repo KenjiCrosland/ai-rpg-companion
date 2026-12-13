@@ -36,6 +36,8 @@ const props = defineProps({
   /** the editor's live sheet, a snapshot: the panel never writes to it */
   sheet: { type: Object, required: true },
   section: { type: String, required: true },
+  /** the form's starting state, when the page asks for one (the maker's signature slot); else a new save */
+  initial: { type: Object, default: null },
 });
 const emit = defineEmits(['apply', 'cancel']);
 
@@ -46,7 +48,7 @@ const panelRef = ref(null);
 const formRef = ref(null);
 const side = ref('form');
 const formKey = ref(0);
-const formInitial = ref(newSaveState(props.sheet));
+const formInitial = ref(props.initial ?? newSaveState(props.sheet));
 const handText = ref('');
 const handName = ref('');
 

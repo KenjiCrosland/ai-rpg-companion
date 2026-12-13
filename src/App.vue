@@ -46,6 +46,8 @@
           <option value="statblock-converter">Statblock Converter</option>
           <option value="statblock-converter-premium">Statblock Converter (Premium)</option>
           <option value="statblock-generator-premium">Statblock Generator (Premium)</option>
+          <option value="statblock-maker">Stat Block Maker</option>
+          <option value="statblock-maker-premium">Stat Block Maker (Premium)</option>
           <option value="npc-generator">NPC Generator</option>
           <option value="npc-generator-premium">NPC Generator (Premium)</option>
           <option value="item-generator">Item Generator</option>
@@ -93,6 +95,8 @@
     <StatblockConverter v-if="currentPage === 'statblock-converter'" />
     <StatblockConverter :premium="true" v-if="currentPage === 'statblock-converter-premium'" />
     <StatblockGenerator :premium="true" v-if="currentPage === 'statblock-generator-premium'" />
+    <StatblockMaker v-if="currentPage === 'statblock-maker'" />
+    <StatblockMaker :premium="true" v-if="currentPage === 'statblock-maker-premium'" />
     <BookGenerator v-if="currentPage === 'book-generator'" />
     <LoreGenerator v-if="currentPage === 'lore-generator'" />
     <DungeonGenerator v-if="currentPage === 'dungeon-generator'" />
@@ -125,6 +129,7 @@ import Dashboard from '@/components/Dashboard.vue';
 import DashboardPlus from '@/components/DashboardPlus.vue';
 import StatblockGenerator from '@/tools/statblock-generator/StatblockGenerator.vue';
 import StatblockConverter from '@/tools/statblock-converter/StatblockConverter.vue';
+import StatblockMaker from '@/tools/statblock-maker/StatblockMaker.vue';
 import BookGenerator from '@/components/BookGenerator.vue';
 import LegacyDungeonGenerator from '@/tools/legacy-tools/dungeon-generator/LegacyDungeonGenerator.vue';
 import LegacyDungeonGeneratorPremium from '@/tools/legacy-tools/dungeon-generator/LegacyDungeonGeneratorPremium.vue';
@@ -153,6 +158,7 @@ export default {
     DashboardPlus,
     StatblockGenerator,
     StatblockConverter,
+    StatblockMaker,
     CdrLink,
     BookGenerator,
     LegacyDungeonGenerator,

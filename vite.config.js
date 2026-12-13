@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
         input: {
           statblock: 'src/entries/statblock.js',
           'statblock-converter': 'src/entries/statblock-converter.js',
+          'statblock-maker': 'src/entries/statblock-maker.js',
           npc: 'src/entries/npc.js',
           item: 'src/entries/item.js',
           encounter: 'src/entries/encounter.js',

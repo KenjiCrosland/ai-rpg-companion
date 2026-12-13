@@ -1,0 +1,135 @@
+<template>
+  <!-- THE STAT BLOCK MAKER (plans/PLAN-statblock-maker-2026-12-11.md): its own page, sharing the generator's library and
+       sheet through the workspace, with no AI (the owner, 11 December 2026: "the maker is not an ai tool"). -->
+  <StatblockWorkspace ref="workspace" :library="library" :premium="premium" :ai="false" new-label="+ New statblock" :notes="notes"
+    @new-sheet="start = 'template'">
+    <template #landing>
+      <div class="maker-landing" data-testid="maker-landing">
+        <header class="maker-hero parchment">
+          <div class="maker-hero__brand">
+            <span class="maker-hero__name">Kenji's Stat Block Maker</span>
+            <span class="maker-hero__free">Free</span>
+          </div>
+          <h1 class="page-heading__title">Build or check a D&amp;D 5e monster stat block</h1>
+          <p class="page-heading__tagline">Start from a blank sheet, a stat block you paste, or a creature template. See how it compares with published monsters as you edit.</p>
+          <p class="maker-hero__plain">Instant and free, with no daily limit.</p>
+        </header>
+
+        <div class="maker-starts" role="group" aria-label="How to start">
+          <button v-for="s in STARTS" :key="s.id" type="button" class="maker-start" :class="{ 'maker-start--on': start === s.id }"
+            :aria-pressed="start === s.id" :disabled="!s.ready" :data-testid="`maker-start-${s.id}`" @click="start = s.id">
+            <span class="maker-start__title">{{ s.title }}</span>
+            <span class="maker-start__line">{{ s.line }}</span>
+            <span v-if="!s.ready" class="maker-start__state">Coming next</span>
+            <span v-else-if="start === s.id" class="maker-start__state">Selected · choose below</span>
+          </button>
+        </div>
+
+        <TemplateCatalog v-if="start === 'template'" @open="openTemplate" />
+      </div>
+    </template>
+  </StatblockWorkspace>
+</template>
+
+<script setup>
+/**
+ * The maker's first screen and its starts. Picking a creature template builds the sheet with no model call
+ * (`sheetFromTemplate`), saves it to the shared library in the folder the GM is in, selects it and opens it in the
+ * editor with the balance check beside it. The blank sheet and paste starts follow (the plan's M2).
+ */
+import { ref, computed, nextTick, provide, markRaw } from 'vue';
+import StatblockWorkspace from '@/tools/statblock-generator/components/StatblockWorkspace.vue';
+import { useStatblockLibrary } from '@/composables/useStatblockLibrary.js';
+import TemplateCatalog from './components/TemplateCatalog.vue';
+import { sheetFromTemplate, isTemplateSheet, blanksLeft } from './templates/template-sheet.mjs';
+import { LINE_COPY, FAMILY_NAMES, TEMPLATE_ORIGINS } from './templates/template-copy.mjs';
+import { builtFromOf } from './templates/template-catalog.mjs';
+import { LINES } from '@/tools/statblock-generator/reskin/route.mjs';
+import TemplateEditorTop from './components/TemplateEditorTop.vue';
+import TemplateRowBlanks from './components/TemplateRowBlanks.vue';
+import PlaceholderTag from './components/PlaceholderTag.vue';
+import SignatureSlot from './components/SignatureSlot.vue';
+
+defineProps({ premium: { type: Boolean, default: false } });
+
+const STARTS = [
+  { id: 'blank', title: 'Blank sheet', line: 'Fill in a stat block from scratch.', ready: false },
+  { id: 'paste', title: 'Paste a stat block', line: 'Bring one from anywhere and check it.', ready: false },
+  { id: 'template', title: 'Pick a creature template', line: 'Choose a role and style at any CR, then make it yours.', ready: true },
+];
+const start = ref('template');
+
+const library = useStatblockLibrary();
+const workspace = ref(null);
+
+// WHAT THE MAKER ADDS TO THE EDITOR on a creature template's sheet (the order, section 5): the note and the blanks above
+// the fields, a picker under each row with a blank, the placeholder tag, the signature slot after Actions, and a line
+// under CR. Adding a row from the slot closes it for good once saved.
+provide('sheetEditorExtras', {
+  applies: isTemplateSheet,
+  top: markRaw(TemplateEditorTop),
+  row: markRaw(TemplateRowBlanks),
+  rowTag: markRaw(PlaceholderTag),
+  actionsEnd: markRaw(SignatureSlot),
+  crNote: 'To rescale it, pick the template again at another CR.',
+  onAdded: (draft) => { if (draft.origin) draft.origin.slot = 'closed'; },
+});
+
+// the lines above the sheet bar on a template's sheet: where it came from, and (outside the editor) what is left to fill
+const notes = computed(() => {
+  const m = library.monster.value;
+  if (!isTemplateSheet(m)) return [];
+  const { line, template, authored_cr: authored, scaled_cr: scaled } = m.origin;
+  const family = FAMILY_NAMES[LINES.find((l) => l.id === line)?.family] ?? '';
+  const name = LINE_COPY[line]?.name ?? '';
+  const kind = !name || name === family ? family : `${family}, ${name.toLowerCase()}`;
+  const out = [{ id: 'template-origin', text: `From a creature template · ${kind} · ${builtFromOf(TEMPLATE_ORIGINS[template], authored, scaled)}` }];
+  const left = blanksLeft(m);
+  if (left && !workspace.value?.cardEditing) out.push({ id: 'template-blanks-left', text: `${left} blank${left === 1 ? '' : 's'} left to fill. Edit the sheet to fill them.` });
+  return out;
+});
+
+async function openTemplate({ line, cr }) {
+  const sheet = sheetFromTemplate(line, cr);
+  const folder = library.activeFolder.value || 'Uncategorized';
+  library.monsters.value[folder] ??= [];
+  library.monsters.value[folder].push(sheet);
+  library.sortByCR(folder);
+  library.openedFolders[folder] = true;
+  // by identity: two template sheets at one CR share an empty name
+  library.select(folder, library.monsters.value[folder].indexOf(sheet));
+  library.persist();
+  await nextTick();
+  workspace.value?.startEdit();
+}
+</script>
+
+<style scoped>
+.maker-landing { display: flex; flex-direction: column; gap: 2.4rem; padding-bottom: 4rem; }
+.maker-hero { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; padding: 1rem 1rem 0; }
+.maker-hero__brand { display: flex; align-items: center; gap: 0.8rem; font-size: 1.5rem; color: var(--color-action-hover); }
+.maker-hero__free {
+  font-size: 1.2rem; font-style: italic; color: var(--par-color-text-secondary);
+  border: 1px solid var(--par-color-border-strong); border-radius: var(--par-radius-sm); padding: 0.1rem 0.6rem;
+}
+.page-heading__title { margin: 0; font-size: 3.6rem; line-height: 1.15; font-weight: 600; color: var(--color-action-hover); }
+.page-heading__tagline { margin: 0; max-width: 72rem; font-size: 1.7rem; font-style: italic; color: var(--par-color-text-secondary); }
+.maker-hero__plain { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.maker-starts { display: flex; flex-wrap: wrap; gap: 1.4rem; }
+.maker-start {
+  flex: 1 1 23rem; display: flex; flex-direction: column; gap: 0.6rem; text-align: left; cursor: pointer;
+  padding: 1.8rem 2rem; font: inherit; color: var(--par-color-text);
+  background: var(--par-color-surface-card); border: 0.5px solid var(--par-color-border-strong); border-radius: var(--par-radius-lg);
+  box-shadow: var(--par-color-card-shadow);
+}
+.maker-start:hover:not(:disabled) { border-color: var(--color-action-hover); }
+.maker-start:focus-visible { outline: 2px solid var(--color-action-hover); outline-offset: 2px; }
+.maker-start:disabled { cursor: default; }
+.maker-start:disabled .maker-start__title { color: var(--par-color-text-muted); }
+.maker-start--on { background: var(--par-color-callout-bg); border: 2px solid var(--color-action-hover); padding: 1.7rem 1.9rem; }
+.maker-start__title { font-size: 2rem; font-weight: 600; color: var(--color-action-hover); }
+.maker-start__line { color: var(--par-color-text-secondary); }
+.maker-start__state { margin-top: auto; font-size: 1.4rem; font-weight: 600; color: var(--color-action-hover); }
+.maker-start:disabled .maker-start__state { font-weight: 400; font-style: italic; color: var(--par-color-text-muted); }
+@media (max-width: 600px) { .page-heading__title { font-size: 2.8rem; } }
+</style>

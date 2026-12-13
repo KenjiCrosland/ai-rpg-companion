@@ -5,6 +5,9 @@
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import StatblockGenerator from '../StatblockGenerator.vue';
+import StatblockWorkspace from '../components/StatblockWorkspace.vue';
+// the library, the linked NPCs and deleting live in the shared workspace the page mounts (the maker plan, M1, 13 December 2026)
+const workspaceOf = (wrapper) => wrapper.findComponent(StatblockWorkspace).vm;
 import * as referenceStorage from '@/util/reference-storage.mjs';
 
 // Mock Cedar components
@@ -255,7 +258,7 @@ describe('StatblockGenerator - Linked NPCs', () => {
       wrapper.vm.selectMonster("Tariel's Cloister", 0);
       await nextTick();
 
-      const linkedNPCs = wrapper.vm.linkedNPCs;
+      const linkedNPCs = workspaceOf(wrapper).linkedNPCs;
       expect(linkedNPCs).toHaveLength(1);
       expect(linkedNPCs[0].folder).toBe("Tariel's Cloister");
     });
@@ -276,7 +279,7 @@ describe('StatblockGenerator - Linked NPCs', () => {
       wrapper.vm.selectMonster('NPC Statblocks', 0);
       await nextTick();
 
-      const linkedNPCs = wrapper.vm.linkedNPCs;
+      const linkedNPCs = workspaceOf(wrapper).linkedNPCs;
       expect(linkedNPCs).toHaveLength(1);
       expect(linkedNPCs[0].folder).toBe('Uncategorized');
     });
@@ -309,7 +312,7 @@ describe('StatblockGenerator - Linked NPCs', () => {
       wrapper.vm.selectMonster('NPC Statblocks', 0);
       await nextTick();
 
-      const linkedNPCs = wrapper.vm.linkedNPCs;
+      const linkedNPCs = workspaceOf(wrapper).linkedNPCs;
       expect(linkedNPCs).toHaveLength(1);
       expect(linkedNPCs[0].name).toBe('Legacy NPC');
     });
@@ -447,8 +450,8 @@ describe('StatblockGenerator - Linked NPCs', () => {
 
       // Delete the statblock (deleteStatblock opens the ParConfirm modal;
       // performStatblockDelete runs the actual deletion on @confirm).
-      wrapper.vm.deleteStatblock();
-      wrapper.vm.performStatblockDelete();
+      workspaceOf(wrapper).deleteStatblock();
+      workspaceOf(wrapper).performStatblockDelete();
       await nextTick();
 
       // Wait for dynamic import to resolve
@@ -483,7 +486,7 @@ describe('StatblockGenerator - Linked NPCs', () => {
       await nextTick();
 
       // Should not throw when deleting
-      expect(() => { wrapper.vm.deleteStatblock(); wrapper.vm.performStatblockDelete(); }).not.toThrow();
+      expect(() => { workspaceOf(wrapper).deleteStatblock(); workspaceOf(wrapper).performStatblockDelete(); }).not.toThrow();
       await nextTick();
 
       await new Promise(resolve => setTimeout(resolve, 100));
@@ -517,8 +520,8 @@ describe('StatblockGenerator - Linked NPCs', () => {
       wrapper.vm.selectMonster('Dragons', 0);
       await nextTick();
 
-      wrapper.vm.deleteStatblock();
-      wrapper.vm.performStatblockDelete();
+      workspaceOf(wrapper).deleteStatblock();
+      workspaceOf(wrapper).performStatblockDelete();
       await nextTick();
 
       const monstersData = JSON.parse(localStorage.getItem('monsters') || '{}');
@@ -551,7 +554,7 @@ describe('StatblockGenerator - Linked NPCs', () => {
       await nextTick();
 
       // Should default to Uncategorized
-      const linkedNPCs = wrapper.vm.linkedNPCs;
+      const linkedNPCs = workspaceOf(wrapper).linkedNPCs;
       expect(linkedNPCs).toHaveLength(1);
       expect(linkedNPCs[0].folder).toBe('Uncategorized');
     });
@@ -575,7 +578,7 @@ describe('StatblockGenerator - Linked NPCs', () => {
       await nextTick();
 
       // Should handle gracefully and default to Uncategorized
-      const linkedNPCs = wrapper.vm.linkedNPCs;
+      const linkedNPCs = workspaceOf(wrapper).linkedNPCs;
       expect(linkedNPCs).toHaveLength(1);
       expect(linkedNPCs[0].folder).toBe('Uncategorized');
     });
@@ -609,7 +612,7 @@ describe('StatblockGenerator - Linked NPCs', () => {
       await nextTick();
 
       // Should skip bad folder and find NPC in Uncategorized
-      const linkedNPCs = wrapper.vm.linkedNPCs;
+      const linkedNPCs = workspaceOf(wrapper).linkedNPCs;
       expect(linkedNPCs).toHaveLength(1);
       expect(linkedNPCs[0].folder).toBe('Uncategorized');
     });
@@ -621,7 +624,7 @@ describe('StatblockGenerator - Linked NPCs', () => {
       await nextTick();
 
       // Don't select any monster (activeFolder is null)
-      const linkedNPCs = wrapper.vm.linkedNPCs;
+      const linkedNPCs = workspaceOf(wrapper).linkedNPCs;
       expect(linkedNPCs).toEqual([]);
     });
 
@@ -632,7 +635,7 @@ describe('StatblockGenerator - Linked NPCs', () => {
       await nextTick();
 
       // monster.value is null
-      const linkedNPCs = wrapper.vm.linkedNPCs;
+      const linkedNPCs = workspaceOf(wrapper).linkedNPCs;
       expect(linkedNPCs).toEqual([]);
     });
 
@@ -662,15 +665,15 @@ describe('StatblockGenerator - Linked NPCs', () => {
       wrapper.vm.selectMonster('NPC Statblocks', 0);
       await nextTick();
 
-      expect(wrapper.vm.linkedNPCs).toHaveLength(1);
-      expect(wrapper.vm.linkedNPCs[0].name).toBe('Eithan Deeproot');
+      expect(workspaceOf(wrapper).linkedNPCs).toHaveLength(1);
+      expect(workspaceOf(wrapper).linkedNPCs[0].name).toBe('Eithan Deeproot');
 
       // Switch to second statblock
       wrapper.vm.selectMonster("Tariel's Cloister", 0);
       await nextTick();
 
-      expect(wrapper.vm.linkedNPCs).toHaveLength(1);
-      expect(wrapper.vm.linkedNPCs[0].name).toBe('Zathira, the Resolute Seer');
+      expect(workspaceOf(wrapper).linkedNPCs).toHaveLength(1);
+      expect(workspaceOf(wrapper).linkedNPCs[0].name).toBe('Zathira, the Resolute Seer');
     });
   });
 });

@@ -152,9 +152,11 @@ disagree with what opens:
   intent; the function's wording may differ. Put all 24 at CR 5 in the report for Fable to read,
 - the scaling badge, only when `authored_cr` differs from the CR ("Scaled up from CR 3", "Scaled down from CR 13").
 
+**Labels renamed by the owner, 13 December (after the build):** "Think of" is **"Plays like"** (published monsters that play like the whole line, the same at every CR) and the origin line is **"Built from …"** (the stat block this CR's sheet was copied from; it changes with the CR). Then, the same day: the line reads **"CR 5 template built from Hill Giant"**, or when the template was scaled **"CR 5 template built from Spirit Naga (adjusted -3 CR from original CR 8)"** (the CR the GM picked first, the template's own CR last; the owner's correction); an original design reads **"CR 5 template, original design"**, with no adjustment (`builtFromOf` in `template-catalog.mjs`), on the card, the sheet's note and the line above the sheet bar; the card's separate scaling badge is gone (the same fact twice). The origins are stored as what follows "built from" ("Hill Giant", "an original design"); the old "Shaped like …" / "Original design" wording below and in section 9 is that of the first build.
+
 **Authored copy, one file** (`template-copy.mjs`), never derived from ability text:
 
-- Per line (24): the GM-facing line, "Think of" examples, and a `tags` list for search ("grapples", "flies",
+- Per line (24): the GM-facing line, "Plays like" examples, and a `tags` list for search ("grapples", "flies",
   "ranged", "swallows", "spells", "breath", …). The lines and examples are in section 9; write the tags.
 - Per family (5): the family line, section 9. Swarm, Ooze and Dragon have one template each and no family line.
 - Per template (93, keyed by the template's id): the origin. For the 53 with a `cite`, a short GM-worded "Shaped like
@@ -211,7 +213,7 @@ On the maker page's first screen, the third start is **"Pick a creature template
 4. The note under the chips, as the board words it (templates are scaled to the CR, any CR from 1 to 30 works, they
    are written in the 2024 rules, instant and free).
 5. **24 cards** grouped under family headings with the family line, each as the board draws it: name, scaling badge,
-   line, "Think of", the three numbers, the composition, the kit, the origin, **Open in editor**.
+   line, "Plays like", the three numbers, the composition, the kit, "Built from", **Open in editor**.
 6. **Open in editor**: `sheetFromTemplate`, save it to the shared library in the current folder (through
    `useStatblockLibrary`), select it, and open it in edit mode with the balance check showing. The library row shows
    the placeholder the page uses for a sheet with no name yet (decide one wording with M1's blank-sheet start and use
@@ -322,7 +324,7 @@ and moves on, with average armor and hit points." · **Lurker** "Strikes from hi
 found." · **Caster** "Magic from a distance. Fragile up close." · **Defender** "Hard to hit. Holds ground and protects
 others."
 
-| Line id | Card name | Line | Think of | Origin of the CR 5 pick |
+| Line id | Card name | Line | Plays like | Origin of the CR 5 pick |
 |---|---|---|---|---|
 | brute | Plain | A plain bruiser. Big weapon or big limbs, stands and trades blows, no trick. | Ogre, Hill Giant, Minotaur | Shaped like Hill Giant |
 | brute-charger | Charger | Runs prey down. A straight rush that hits hardest at the end, then gores and tramples the fallen. | Gorgon, Rhinoceros, Triceratops | Shaped like Gorgon |

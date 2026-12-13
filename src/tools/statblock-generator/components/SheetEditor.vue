@@ -2,6 +2,8 @@
   <div ref="rootEl" class="sheet-editor parchment" data-testid="sheet-editor" :data-edition="ed">
     <!-- THE LAYOUT IS BOARD 1 OF THE MOCKUP, THE LOOK IS BOARD 8 (the sheet editor report, sections 10 and 11): one column of
          lines. The header: the name as the form's title; size, type and alignment labelled, with suggestions. -->
+    <!-- what a page adds to the editor (the maker's creature templates: the note, the blanks); none on the generator -->
+    <component :is="extras.top" v-if="extrasOn && extras.top" :draft="draft" :inert="held" />
     <header class="sheet-editor__head" data-edit-line :inert="held">
       <ParInput :model-value="draft.name" aria-label="Name" data-testid="edit-name" class="sheet-editor__name"
         @update:model-value="(v) => (draft.name = v)" />
@@ -41,7 +43,10 @@
         <ParInput v-else :model-value="draft[f.key]" :data-testid="f.testid" :aria-label="f.aria"
           @update:model-value="(v) => (draft[f.key] = v)" />
         <!-- the balance check under its field (3 December): quiet inside the band, tinted outside it -->
-        <template v-if="f.stat && editStat(f.stat)" #hint>
+        <template v-if="f.kind === 'cr' && extrasOn && extras.crNote" #hint>
+          <span class="sheet-editor__note" data-testid="cr-extra-note">{{ extras.crNote }}</span>
+        </template>
+        <template v-else-if="f.stat && editStat(f.stat)" #hint>
           <span :class="`sheet-editor__fieldline--${toneOf(editStat(f.stat), unflagged)}`"
             :data-testid="`field-line-${f.stat}`" :data-verdict="editStat(f.stat).verdict">
             <ParTooltip v-if="isOut(editStat(f.stat), unflagged) && reassure" :text="reassure"><button type="button" class="sheet-editor__term">{{ fieldLine(editStat(f.stat), unflagged) }}</button></ParTooltip>
@@ -109,12 +114,12 @@
       <div class="sheet-editor__section-head" :inert="held">
         <h3 tabindex="-1" class="sheet-editor__section-title"
           :data-testid="`section-${sec.id}`">{{ sec.id }}</h3>
-        <ParCardButton v-if="sec.rerollAll && (sec.generateWhenEmpty || rowsOf(st, sec).length)" variant="affirmative" size="small"
+        <ParCardButton v-if="ai && sec.rerollAll && (sec.generateWhenEmpty || rowsOf(st, sec).length)" variant="affirmative" size="small"
           class="sheet-editor__reroll-all" :disabled="busySections.has(sec.id)" :data-testid="`reroll-section-${sec.id}`" @click="rerollAll(sec)">
           {{ busySections.has(sec.id) ? '…' : rowsOf(st, sec).length ? 'Re-roll all' : 'Generate' }}</ParCardButton>
       </div>
       <p v-if="sec.emptyNote && !rowsOf(st, sec).length" class="sheet-editor__note" :inert="held">
-        Adding legendary actions makes this creature stronger than its CR says. Add them one at a time, or generate them.
+        Adding legendary actions makes this creature stronger than its CR says. Add them one at a time{{ ai ? ', or generate them' : '' }}.
       </p>
       <div class="sheet-editor__rows">
       <!-- a new Multiattack opens where it will go: the top of Actions -->
@@ -137,8 +142,9 @@
           <div class="sheet-editor__row-bar" :inert="declaring(row) || undefined">
             <ParInput :model-value="row.name" :aria-label="`${sec.id} ${i + 1}: name`" :data-testid="`row-name-${sec.id}-${i}`"
               class="sheet-editor__row-name" @update:model-value="(v) => (row.name = v)" />
+            <component :is="extras.rowTag" v-if="extrasOn && extras.rowTag" :draft="draft" :row="row" />
             <!-- no Re-roll on a row a form made (the owner's ruling): a click must not replace the GM's own choices -->
-            <ParCardButton v-if="!row.fields" variant="muted" size="small" class="sheet-editor__row-btn" :disabled="busyRows.has(`${sec.id}:${i}`)"
+            <ParCardButton v-if="ai && !row.fields" variant="muted" size="small" class="sheet-editor__row-btn" :disabled="busyRows.has(`${sec.id}:${i}`)"
               :data-testid="`reroll-${sec.id}-${i}`" @click="rerollRow(sec, i)">{{ busyRows.has(`${sec.id}:${i}`) ? '…' : 'Re-roll' }}</ParCardButton>
             <!-- the icon ✕ the Multiattack row has (MultiattackRow.vue) -->
             <button type="button" class="sheet-editor__x" :aria-label="`Remove ${row.name || 'this row'}`"
@@ -149,6 +155,7 @@
           <ParTextarea :key="row._link?.flashes ?? 0" :inert="declaring(row) || undefined" :model-value="row[tk]" :rows="2" :aria-label="`${sec.id} ${i + 1}: text`"
             :data-testid="`row-text-${sec.id}-${i}`" :class="{ 'edit-flash': row._link?.flashes }"
             @update:model-value="(v) => typeRowText(row, v)" />
+          <component :is="extras.row" v-if="extrasOn && extras.row" :draft="draft" :row="row" :api="extrasApi" :inert="declaring(row) || undefined" />
           <!-- an attack row's ability: its numbers follow that score (Part E3) -->
           <div v-if="row._link" class="sheet-editor__inline" :inert="declaring(row) || undefined" :data-testid="`attack-link-${sec.id}-${i}`">
             <!-- a label around it names the select (ParSelect puts attributes on its wrapper, not on the select) -->
@@ -183,12 +190,13 @@
       <AttackPanel v-if="panel?.kind === 'attack' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet" :section="sec.id"
         :initial="panel.initial" @apply="onPanelApply" @cancel="closePanel" />
       <SavePanel v-if="panel?.kind === 'save' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet" :section="sec.id"
-        @apply="onPanelApply" @cancel="closePanel" />
+        :initial="panel.initial ?? null" @apply="onPanelApply" @cancel="closePanel" />
       <SpellPanel v-if="panel?.kind === 'spell' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet"
         @apply="onPanelApply" @cancel="closePanel" />
       <UseAttackPanel v-if="panel?.kind === 'use' && panel.secId === sec.id" :ref="setPanel" :sheet="panel.sheet"
         @apply="onPanelApply" @cancel="closePanel" />
       </div>
+      <component :is="extras.actionsEnd" v-if="extrasOn && extras.actionsEnd && sec.id === 'Actions'" :draft="draft" :api="extrasApi" :inert="held" />
       <div class="sheet-editor__adds" :inert="held">
         <ParAddNewButton class="sheet-editor__add" :data-testid="`add-${sec.id}`" @click="rowsOf(st, sec).push(newRow(ed))">+ Add to {{ sec.id }}</ParAddNewButton>
         <ParAddNewButton v-if="isAttackSection(sec)" class="sheet-editor__add" :data-testid="`add-attack-${sec.id}`" @click="openAttack(sec)">+ Add attack</ParAddNewButton>
@@ -223,7 +231,7 @@
  * emits `save` with the sheet to store, or `cancel`. The live balance check goes up as `live-check` (the bar above the
  * sheet and the Balance check panel read it); a CR change goes up as `cr-change` (the page's toast).
  */
-import { ref, computed, watch, nextTick } from 'vue';
+import { ref, computed, watch, nextTick, inject } from 'vue';
 import { ParField, ParInput, ParSelect, ParTextarea, ParCardButton, ParAddNewButton, ParChipInput, ParTooltip, ParConfirm } from '@/parchment';
 import { logger } from '@/util/logger.mjs';
 import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
@@ -254,6 +262,8 @@ const props = defineProps({
   /** the saved sheet, in its own shape; the editor works on a copy */
   monster: { type: Object, required: true },
   premium: { type: Boolean, default: false },
+  /** false on a page with no AI (the maker): no Re-roll, Re-roll all or Generate */
+  ai: { type: Boolean, default: true },
 });
 const emit = defineEmits(['save', 'cancel', 'live-check', 'cr-change']);
 
@@ -423,6 +433,38 @@ const atkState = (sec, i) => attackRows.value[sec.id]?.[i] ?? null;
 const isAttackSection = (sec) => ATTACK_SECTIONS[ed].includes(sec.id);
 
 const panel = ref(null);
+
+// WHAT A PAGE ADDS TO THE EDITOR (the maker's creature templates, 13 December 2026; plans/HANDOFF-maker-creature-templates-order-2026-12-13.md,
+// section 5). A page may provide 'sheetEditorExtras': { applies(draft), top, row, rowTag, actionsEnd (components), crNote,
+// onAdded(draft) }. Each component gets the draft (and 'api' where it acts); none is shown on a sheet 'applies' turns
+// down, and the generator provides none, so it is unchanged.
+const extras = inject('sheetEditorExtras', null);
+const extrasOn = computed(() => !!extras && !!extras.applies?.(st.value.draft));
+const sectionById = (id) => SECTIONS[ed].find((s) => s.id === id);
+const rowNameInput = (secId, i) => rootEl.value?.querySelector('[data-testid="row-name-' + secId + '-' + i + '"]');
+const extrasApi = {
+  /** the sheet as it stands, derived numbers worked out */
+  live: () => liveSheet(st.value),
+  /** a new empty row at the end of a section, its name in focus */
+  async addRow(secId) {
+    const rows = rowsOf(st.value, sectionById(secId));
+    rows.push(newRow(ed));
+    extras?.onAdded?.(st.value.draft);
+    await nextTick();
+    const el = rowNameInput(secId, rows.length - 1);
+    (el?.querySelector?.('input') ?? el)?.focus?.();
+  },
+  /** the Attack form for a new attack, starting from these fields */
+  openAttack(secId, fields) { openAttack(sectionById(secId)); if (fields) panel.value.initial = { name: '', fields }; panel.value.fromPage = true; },
+  /** the Save form for a new save, starting from this state */
+  openSave(secId, initial) { openSave(sectionById(secId)); if (initial) panel.value.initial = initial; panel.value.fromPage = true; },
+  /** the spell block form for an existing Spellcasting row: Done replaces that row where it stands */
+  openSpellOn(row) {
+    const snap = liveSheet(st.value);
+    snap.sections.Actions = (snap.sections.Actions ?? []).filter((r) => r.id !== row.id);
+    panel.value = { kind: 'spell', secId: 'Actions', isNew: true, sheet: snap, row: null, replace: row, back: 'section-Actions' };
+  },
+};
 const panelRef = ref(null);
 // a function ref: a template ref inside the sections' v-for would collect into a list. One panel is open at a time; an
 // unmounting panel clears it only if it is still the one held
@@ -479,6 +521,9 @@ async function closePanel() {
 function onPanelApply(r) {
   const p = panel.value;
   if (!p) return;
+  // a spell form opened on an existing Spellcasting row (the maker's template blanks) replaces that row where it stood
+  const replaceAt = p.kind === 'spell' && p.replace ? rowsOf(st.value, actionsSection).indexOf(p.replace) : -1;
+  if (replaceAt >= 0) rowsOf(st.value, actionsSection).splice(replaceAt, 1);
   if (p.kind === 'declare') { applyDeclared(p.row, r.value); p.back = `declare-change-${p.secId}-${p.index}`; closePanel(); return; }
   if (p.kind === 'ma') {
     if (r.mode === 'fields') applyMultiattackWithQuick(st.value.draft, r.fields, r.quick ?? [], { inline: r.inline });
@@ -495,7 +540,9 @@ function onPanelApply(r) {
   else if (r.mode === 'fields') applyAttack(st.value.draft, p.secId, p.row, { name: r.name, fields: r.fields });
   // an attack or a save written by hand: a row of text at the end of its section
   else setAttackText(st.value.draft, p.secId, p.row, { name: r.name, text: r.text });
+  if (replaceAt >= 0) { const rows = rowsOf(st.value, actionsSection); rows.splice(replaceAt, 0, rows.pop()); }
   rewriteFieldRows();
+  if (p.fromPage) extras?.onAdded?.(st.value.draft);
   closePanel();
 }
 function onPanelRemove() {

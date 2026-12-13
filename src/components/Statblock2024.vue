@@ -6,7 +6,7 @@
 
     <!-- EDIT MODE IS THE SHEET EDITOR (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md): one column of labelled fields in place
          of the card, the same for both editions. The card keeps its edit state's name and its exposed calls. -->
-    <SheetEditor v-else-if="monster && isEditing" ref="editorRef" :monster="monster" :premium="premium"
+    <SheetEditor v-else-if="monster && isEditing" ref="editorRef" :monster="monster" :premium="premium" :ai="ai"
       @save="onEditorSave" @cancel="endEdit" @live-check="(r) => emit('live-check', r)" @cr-change="(s) => emit('cr-change', s)" />
 
     <!-- No role chip here — the card stays canonical (owner call, 2026-07-18);
@@ -97,7 +97,7 @@
           <template #icon>👤</template>
           Create NPC
         </CardFooterAction>
-        <CardFooterAction @click="$emit('toggle-regenerate')">
+        <CardFooterAction v-if="ai" @click="$emit('toggle-regenerate')">
           <template #icon>🔄</template>
           Regenerate
         </CardFooterAction>
@@ -128,6 +128,8 @@ const SheetEditor = defineAsyncComponent(loadSheetEditor);
 const nameWithStop = (n) => { const s = String(n ?? '').trim(); return /[.!?]$/.test(s) ? s : `${s}.`; };
 const props = defineProps({
   monster: { type: Object, default: null },
+  /** false on a page with no AI (the maker, 13 December 2026): no Regenerate, and the editor offers no re-roll */
+  ai: { type: Boolean, default: true },
   /** which saved sheet this is (the page's folder and position): an edit copy belongs to one sheet, so if the key
    *  changes while editing, edit mode ends rather than keep one sheet's edit beside another (3 December) */
   editKey: { type: String, default: null },

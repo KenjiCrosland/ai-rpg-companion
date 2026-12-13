@@ -954,6 +954,18 @@ function vue_app_statblock_generator_premium_shortcode() {
 }
 add_shortcode( 'vue_app_statblock_generator_premium', 'vue_app_statblock_generator_premium_shortcode' );
 
+// The stat block maker (plans/PLAN-statblock-maker-2026-12-11.md, M1): its own page, the generator's library, no AI.
+function vue_app_statblock_maker_shortcode() {
+    $premium = function_exists( 'kenji_is_premium' ) && kenji_is_premium() ? 'true' : 'false';
+    return '<div id="app" data-page="statblock-maker" data-premium="' . $premium . '"></div>';
+}
+add_shortcode( 'vue_app_statblock_maker', 'vue_app_statblock_maker_shortcode' );
+
+function vue_app_statblock_maker_premium_shortcode() {
+	return '<div id="app" data-page="statblock-maker-premium" data-premium="true"></div>';
+}
+add_shortcode( 'vue_app_statblock_maker_premium', 'vue_app_statblock_maker_premium_shortcode' );
+
 function vue_app_npc_generator_shortcode() {
     $premium = function_exists( 'kenji_is_premium' ) && kenji_is_premium() ? 'true' : 'false';
     return '<div id="app" data-page="npc-generator" data-premium="' . $premium . '"></div>';

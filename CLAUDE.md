@@ -113,6 +113,7 @@ npm test -- calculateCR.spec.js            # Run a single test file
 
 **Tool Documentation**: Each tool has its own CLAUDE.md file with tool-specific implementation details:
 - [Statblock Generator](/src/tools/statblock-generator/CLAUDE.md) - D&D 5e monster creation with two-part generation
+- [Stat Block Maker](/src/tools/statblock-maker/CLAUDE.md) - build or check a monster without AI; shares the generator's library and workspace
 - [Item Generator](/src/tools/item-generator/CLAUDE.md) - Magic item creation with rarity enforcement and lore building
 - [Dungeon Generator](/src/tools/dungeon-generator/CLAUDE.md) - Complex dungeon creation with rooms, NPCs, monsters, and map generation
 - [Location Generator](/src/tools/location-generator/CLAUDE.md) - Location creation with contextual details and integration

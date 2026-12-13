@@ -2,7 +2,7 @@
     <div ref="containerRef" :style="widthStyle" :class="isEditing ? 'editor-host' : `container ${columns}`">
         <!-- EDIT MODE IS THE SHEET EDITOR (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md): one column of labelled fields in
              place of the card, the same for both editions. -->
-        <SheetEditor v-if="isEditing" ref="editorRef" :monster="monster" :premium="premium"
+        <SheetEditor v-if="isEditing" ref="editorRef" :monster="monster" :premium="premium" :ai="ai"
             @save="onEditorSave" @cancel="endEdit" @live-check="(r) => emit('live-check', r)" @cr-change="(s) => emit('cr-change', s)" />
         <template v-else>
         <!-- Spec contract (archetype-chassis-spec solo_warning), mirrored
@@ -139,7 +139,7 @@
                     {{ createNpcButtonText }}
                 </CardFooterAction>
 
-                <CardFooterAction @click="$emit('toggle-regenerate')">
+                <CardFooterAction v-if="ai" @click="$emit('toggle-regenerate')">
                     <template #icon>🔄</template>
                     Regenerate
                 </CardFooterAction>
@@ -183,6 +183,8 @@ const props = defineProps({
         type: Object,
         default: () => ({})
     },
+    /** false on a page with no AI (the maker, 13 December 2026): no Regenerate, and the editor offers no re-roll */
+    ai: { type: Boolean, default: true },
     /** which saved sheet this is (the page's folder and position): if it changes while editing, edit mode ends (3 December) */
     editKey: { type: String, default: null },
     columns: {
