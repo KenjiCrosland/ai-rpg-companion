@@ -83,7 +83,14 @@ read it). The parser transcribes and never corrects. Lands on the sheet with the
 `MakerSheet.dc.html` draws it, Regenerate hidden. Tests: the parser round trip from M0 as a unit test; end to end,
 paste, open, edit, save, reload.
 
-**M3. Start from an archetype.** **Needs a board first**: the brief says the catalog is not drawn yet, and the
+**M3. Start from an archetype.** **Boards drawn 13 December by Fable, waiting on the owner**: on the mockup canvas
+(https://claude.ai/artifact/A6PaUt7hreHA99XdUR6t3g), `project/MakerCatalog.dc.html` (the catalog, all 24 bodies with
+their real numbers at CR 5) and `project/MakerBody.dc.html` (the Brute grappler opened in the editor: the "About this
+body" note, the blanks panel, a blank picked in its row, the empty signature slot). Choices on them for the owner to
+overrule: the family line beside each heading is new wording; "Shaped like …" needs a GM-worded origin authored per
+template (the code has engineer notes only); the sheet keeps the editor's CR control with a line saying to pick the
+body again to rescale it; the signature slot offers Write it, Add attack and Add save, and no AI draft (that is M4).
+What was true before the boards: **Needs a board first**: the brief says the catalog is not drawn yet, and the
 mockup's first screen still shows the older "Official monster" card. Fable draws it on the 13th, from the brief's
 "Layout" and "What each card says". Then: the CR control (from CR 1), search, a chip per family plus Artillery and
 Controller, 24 cards each with its body line, "think of" monsters, composition and origin; opening a card builds the
