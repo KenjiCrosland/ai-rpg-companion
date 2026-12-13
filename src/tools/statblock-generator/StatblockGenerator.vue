@@ -399,8 +399,8 @@ import { buildRoutePrompt, validateRouteResponse, chooseLine, routeCreatureType 
 import { buildPathPrompt, validatePathResponse, readPath, dispatch as dispatchPath, pathLine, settleVariantBody } from './reskin/path.mjs';
 import { crFromPrompt, crFromWords, readPhrases, piAliasesIn } from './reskin/lexicon.mjs';
 import { ARCHETYPE_HELP, ARCHETYPE_OPTIONS } from "@/util/embedded-statblock.mjs";
-import { QUOTA_FIELDS, RESERVED_HOST_FIELDS } from "@/util/quota-storage.mjs";
-import { renameStatblockReferences, moveStatblockToNewFolder } from '@/util/statblock-storage.mjs';
+import { RESERVED_HOST_FIELDS } from "@/util/quota-storage.mjs";
+import { renameStatblockReferences, moveStatblockToNewFolder, writeLibrary } from '@/util/statblock-storage.mjs';
 import { navigateToTool, getNavigationParams } from '@/util/navigation.mjs';
 import { trackEvent } from '@/util/analytics.mjs';
 import { useToast } from '@/composables/useToast';
@@ -636,7 +636,7 @@ const showDataManagerModal = ref(false);
 
 function deleteAllMonsters() {
   monsters.value = {};
-  localStorage.setItem('monsters', JSON.stringify({}));
+  writeLibrary({}); // keeps the daily generation count (it lives on this key); writing {} reset it
   // Reconcile the cross-tool reference graph: any edge pointing at a
   // now-deleted statblock is dropped. Runs after the store is cleared so the
   // sweep sees the statblocks as gone.
@@ -865,13 +865,7 @@ function newMonster(folderName = 'Uncategorized') {
 // localStorage so generate gates and saves don't clobber each other's
 // writes on this key.
 function persistMonsters() {
-  const stored = JSON.parse(localStorage.getItem('monsters')) || {};
-  const dataToStore = { ...monsters.value };
-  for (const key of RESERVED_HOST_FIELDS) delete dataToStore[key];
-  for (const key of QUOTA_FIELDS) {
-    if (stored[key] !== undefined) dataToStore[key] = stored[key];
-  }
-  localStorage.setItem('monsters', JSON.stringify(dataToStore));
+  writeLibrary(monsters.value);
 }
 
 function updateMonster(updatedMonster) {
@@ -1008,18 +1002,12 @@ function handleFolderMove() {
   // loaded into `monsters.value`. Then copy the latest quota fields
   // forward from localStorage so generate gates and saves don't
   // clobber each other's writes on this key.
-  const stored = JSON.parse(localStorage.getItem('monsters')) || {};
-  const dataToStore = { ...monsters.value };
-  for (const key of RESERVED_HOST_FIELDS) delete dataToStore[key];
-  for (const key of QUOTA_FIELDS) {
-    if (stored[key] !== undefined) dataToStore[key] = stored[key];
-  }
   const movedIdentity = monsters.value[activeFolder.value].indexOf(movedMonster);
   const newIndex = movedIdentity !== -1
     ? movedIdentity
     : monsters.value[activeFolder.value].findIndex(m => m.name === currentMonsterName);
   selectMonster(activeFolder.value, newIndex);
-  localStorage.setItem('monsters', JSON.stringify(dataToStore));
+  persistMonsters();
 
   // Propagate the folder change across cross-tool stores so NPC links and
   // the reference graph follow the move. Without this, NPCs that pointed
@@ -1093,13 +1081,7 @@ async function performStatblockDelete() {
   // loaded into `monsters.value`. Then copy the latest quota fields
   // forward from localStorage so generate gates and saves don't
   // clobber each other's writes on this key.
-  const stored = JSON.parse(localStorage.getItem('monsters')) || {};
-  const dataToStore = { ...monsters.value };
-  for (const key of RESERVED_HOST_FIELDS) delete dataToStore[key];
-  for (const key of QUOTA_FIELDS) {
-    if (stored[key] !== undefined) dataToStore[key] = stored[key];
-  }
-  localStorage.setItem('monsters', JSON.stringify(dataToStore));
+  persistMonsters();
 
   // Delete associated intelligence data
   try {

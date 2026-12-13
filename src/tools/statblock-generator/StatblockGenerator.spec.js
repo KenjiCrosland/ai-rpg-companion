@@ -701,3 +701,34 @@ describe('StatblockGenerator - mid-generation navigation (save-target capture)',
     expect(names).toEqual(['Tarwurm', 'Test Goblin']);
   });
 });
+
+// "DELETE ALL" KEEPS THE DAILY GENERATION COUNT (the maker plan, M1, 11 December 2026). The count lives on the same
+// `monsters` key as the library; "Delete all" wrote `{}` over it, which handed back the day's free generations.
+describe('StatblockGenerator - Delete all keeps the daily count', () => {
+  let wrapper;
+  let localStorageMock;
+  beforeEach(() => {
+    localStorageMock = new LocalStorageMock();
+    global.localStorage = localStorageMock;
+    jest.clearAllMocks();
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1920 });
+  });
+  afterEach(() => { if (wrapper) wrapper.unmount(); localStorageMock.clear(); });
+
+  it('the library is emptied and the stored count is the same afterwards', async () => {
+    const count = { count: 5, firstAt: 1765400000000 };
+    const seed = JSON.stringify({ Uncategorized: [{ name: 'Test Goblin', challenge_rating: '1/4' }], Raiders: [{ name: 'Tarwurm' }], _q: count });
+    // the page reads and writes whichever storage `localStorage` names here: seed both, read the one written (as the
+    // mid-generation tests above do)
+    localStorageMock.setItem('monsters', seed);
+    try { window.localStorage.setItem('monsters', seed); } catch { /* the mock covers it */ }
+    wrapper = mount(StatblockGenerator, { props: { premium: false } });
+    await flushPromises();
+    wrapper.findComponent({ name: 'SidebarFooter' }).vm.$emit('delete-all');
+    await flushPromises();
+    const saved = JSON.parse(window.localStorage.getItem('monsters'));
+    expect(wrapper.findAll('.statblock-row__button')).toHaveLength(0); // the library on the page is empty
+    expect(saved._q).toEqual(count);
+    expect(Object.keys(saved).filter((k) => k !== '_q')).toEqual([]);
+  });
+});

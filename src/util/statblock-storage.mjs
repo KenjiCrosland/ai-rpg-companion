@@ -6,6 +6,25 @@
  */
 
 import { logger } from './logger.mjs';
+import { QUOTA_FIELDS, RESERVED_HOST_FIELDS } from './quota-storage.mjs';
+
+/**
+ * THE ONE WAY TO WRITE THE WHOLE LIBRARY (the maker plan, M1; 11 December 2026). The `monsters` key also holds the
+ * daily generation count (`QUOTA_FIELDS`, written by quota-storage.mjs). A write of the library keeps the count as it
+ * is stored, and never writes the count, or the legacy count fields, from an in-memory copy (`RESERVED_HOST_FIELDS`).
+ * Before this, "Delete all" wrote `{}` and so reset the daily count.
+ * @param library { [folder]: statblock[] }, as the page holds it
+ * @returns what was stored
+ */
+export function writeLibrary(library) {
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem('monsters')) || {}; } catch { stored = {}; }
+  const data = { ...(library ?? {}) };
+  for (const key of RESERVED_HOST_FIELDS) delete data[key];
+  for (const key of QUOTA_FIELDS) if (stored && stored[key] !== undefined) data[key] = stored[key];
+  localStorage.setItem('monsters', JSON.stringify(data));
+  return data;
+}
 
 /**
  * Save a statblock to shared storage

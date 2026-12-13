@@ -3,6 +3,7 @@
  */
 
 import {
+  writeLibrary,
   getStatblockFromStorage,
   renameStatblockFolder,
   renameStatblockReferences,
@@ -12,6 +13,28 @@ import {
 describe('statblock-storage', () => {
   beforeEach(() => {
     localStorage.clear();
+  });
+
+  // THE ONE LIBRARY WRITER (the maker plan, M1, 11 December 2026): the daily count lives on the same key
+  describe('writeLibrary', () => {
+    const count = { count: 4, firstAt: 1765400000000 };
+    it('keeps the stored daily count, whatever the library written', () => {
+      localStorage.setItem('monsters', JSON.stringify({ Uncategorized: [{ name: 'A' }], _q: count }));
+      writeLibrary({});
+      expect(JSON.parse(localStorage.getItem('monsters'))).toEqual({ _q: count });
+      writeLibrary({ Raiders: [{ name: 'B' }] });
+      expect(JSON.parse(localStorage.getItem('monsters'))).toEqual({ Raiders: [{ name: 'B' }], _q: count });
+    });
+    it('never writes the count, or the legacy count fields, from the copy it is given', () => {
+      localStorage.setItem('monsters', JSON.stringify({ _q: count }));
+      writeLibrary({ Uncategorized: [], _q: { count: 0 }, generationCount: 9, firstGenerationTime: 1 });
+      expect(JSON.parse(localStorage.getItem('monsters'))).toEqual({ Uncategorized: [], _q: count });
+    });
+    it('writes the library when nothing is stored, or what is stored is not JSON', () => {
+      localStorage.setItem('monsters', '{not json');
+      writeLibrary({ Uncategorized: [{ name: 'A' }] });
+      expect(JSON.parse(localStorage.getItem('monsters'))).toEqual({ Uncategorized: [{ name: 'A' }] });
+    });
   });
 
   // ═══════════════════════════════════════════════════════════════════════════

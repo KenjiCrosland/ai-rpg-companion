@@ -112,7 +112,18 @@ purpose); and the extraction is real work, mostly because selecting a sheet writ
 - The brief's open items for the library: which of the two libraries is maintained, GM-facing names for the 42
   categories, and pricing a picked ability onto a sheet the engine did not build (not yet tried).
 
-## 5. For Kenji to say
+## 5. Kenji's answers (11 December)
+
+1. **Shared data, two separate pages.** "they should share the same data … the maker is not an ai tool and maybe we
+   don't do cross pollination until after the first release. generator is an enhancement to maker. I think we want two
+   separate pages for seo purpose." So: decision A (one shared library and workspace), two pages with their own URLs
+   and templates, and **no handoffs between maker and generator in the first release** (no "Have AI reskin this", no
+   "Open in the generator" links beyond the plain cross-link the brief's copy has; Kenji to confirm that link).
+2. **Blank sheet is in**, as the third start.
+3. **The AI read of a messy paste is capped at 20 a day**, free, and does not use a generation.
+4. **Premium as the brief says**: M1 to M3 free; the ability library is the paid step, with the catalog.
+
+## 5b. The questions as they were asked
 
 1. **Decision A** (extract a shared workspace) or another.
 2. **Blank sheet**: in or out of the first version.
