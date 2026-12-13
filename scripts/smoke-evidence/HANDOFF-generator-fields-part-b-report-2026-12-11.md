@@ -99,5 +99,5 @@ the page judge unrounded, would change what the page shows; I did not.
 
 ## 5. Not done, by the order
 
-- Part C (new sheets keep their fields): stopped, see `plans/AUDIT-for-fable-2026-12-11.md`.
+- Part C (new sheets keep their fields): stopped, see `scripts/smoke-evidence/AUDIT-stage-6-and-maker-2026-12-13.md`.
 - The five swap monsters: priced as before until Fable plans pricing the swap.

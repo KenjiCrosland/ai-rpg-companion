@@ -53,7 +53,7 @@ needs all of that and none of the generation form.
 ## 4. The parts, in order
 
 Each part: the cadence (unit tests, build, end-to-end, both replays when generation code is touched), a report in
-`scripts/smoke-evidence/`, a row in `plans/AUDIT-for-fable-2026-12-11.md`, and a commit on Kenji's word.
+`scripts/smoke-evidence/`, a row in `scripts/smoke-evidence/AUDIT-stage-6-and-maker-2026-12-13.md`, and a commit on Kenji's word.
 
 **M0. Measure (no product code).** Three answers before building:
 1. *The paste parser on real blocks*: render every SRD 2014 and 2024 monster as plain text, parse it back, and

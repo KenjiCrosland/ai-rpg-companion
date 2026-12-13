@@ -2,7 +2,7 @@
 
 **For:** Opus, building over several days without Fable. **From:** Fable, 11 December 2026. **Owner:** Kenji ("please
 write the plan fable … I'm setting opus free for a few days for you to audit later", 11 December).
-**Before this:** `plans/PROPOSAL-action-forms-2026-12-03.md` (stage 6), `plans/AUDIT-for-fable-2026-12-11.md` (add a
+**Before this:** `plans/PROPOSAL-action-forms-2026-12-03.md` (stage 6), `scripts/smoke-evidence/AUDIT-stage-6-and-maker-2026-12-13.md` (add a
 row there after every part), `plans/HANDOFF-generator-to-the-cards-2026-12-02.md` section 7d item 5 (the Multiattack
 priced as its best attack), and `scripts/smoke-evidence/HANDOFF-2014-legendary-attacks-report-2026-12-08.md` (the last
 change of this kind, and its method).
@@ -158,7 +158,7 @@ exactly, and old saved sheets gaining stored fields. Each needs Fable or a re-re
    No `src/` edits while a replay runs.
 2. A report in `scripts/smoke-evidence/` (one per part), with the counts, the mutation proofs, and pictures where the
    page changed.
-3. **A row in `plans/AUDIT-for-fable-2026-12-11.md`**: the commit, what it does, and "what to look at": anything you
+3. **A row in `scripts/smoke-evidence/AUDIT-stage-6-and-maker-2026-12-13.md`**: the commit, what it does, and "what to look at": anything you
    were unsure of, any choice this order left open, any test whose first version stayed green under its mutation.
 4. Commit only when Kenji says so, one commit per part. Never push.
 
