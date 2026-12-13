@@ -555,6 +555,9 @@ export function scaleDonor(donor, cr, { legendary = donor.legendary, movement = 
     for (const es of Object.values(scaled.sections)) {
       for (const e of es) {
         if (/escape DC \d+/.test(e.text ?? '')) e.text = e.text.replace(/escape DC \d+/g, `escape DC ${escDC}`);
+        // the one-type twin too: it ships when no second damage type is chosen, and a stale escape DC rode it (the
+        // maker's "No second type", 13 December 2026; the generator's rider-less restore takes the same twin)
+        if (/escape DC \d+/.test(e.text_noRider ?? '')) e.text_noRider = e.text_noRider.replace(/escape DC \d+/g, `escape DC ${escDC}`);
       }
     }
   }
