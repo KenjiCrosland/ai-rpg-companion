@@ -44,8 +44,8 @@ nameless (reproduced). Every other tool finds a monster by its name:
 
 **Recommended fix:** the sheet arrives with a working name from its card, "Unnamed Grappler" ("Unnamed Brute" for a
 family's plain line, "Unnamed Dragon"), with the "placeholder name" tag beside the name box until the GM changes it.
-Then every picker shows something a GM can recognise, and the sidebar needs no special case. **Needs Kenji's word on
-the wording.** Small: `sheetFromTemplate`, the tag, and the two tests that read the sidebar.
+Then every picker shows something a GM can recognise, and the sidebar needs no special case. **Kenji agreed to this wording on 13 December; it is item 3 of
+`plans/HANDOFF-maker-audit-fixes-order-2026-12-13.md`.** Small: `sheetFromTemplate`, the tag, and the two tests that read the sidebar.
 
 ### 3.2 The tool menu now links to a page that is not published yet (hold before deploying)
 

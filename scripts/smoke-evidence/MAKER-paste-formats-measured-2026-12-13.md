@@ -83,6 +83,11 @@ Damage with no average is now seen in two places (Roll20, and hand-typed homebre
 dice is arithmetic on a fixed notation; it is worth doing in the first pass after all. Where a row still cannot be
 priced, the editor already offers "Say what it counts as".
 
+**Corrected the same day (Fable's audit, `AUDIT-maker-paste-and-stands-apart-2026-12-13.md`):** the table above
+overstates the loss. "The abilities the page marks" counted every paragraph opening in bold or italics, and on most
+pages one of those is the italic size-and-type line. With the reader as built, run on the pages' own markup, the declared
+names add abilities on 11 of 14 pages; they do not make 12 of 14 "right".
+
 ## One correction to what was said before
 
 The plan's M0 named "the CR line on a rendered page" as a weak spot (32 of 229 lost it). On the real D&D Beyond page the
