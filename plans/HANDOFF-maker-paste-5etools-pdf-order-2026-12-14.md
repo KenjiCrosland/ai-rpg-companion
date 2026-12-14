@@ -173,8 +173,9 @@ Mutation proofs, each red: T1 off (the foot becomes abilities); T2 off; T3 off; 
   text source. Needs the formatted copy or a rule about wording.
 - Carried from the first paste order, still not fixed on purpose: ability names joined by small words, in plain text
   (it would widen a word list); the open5e layout.
-- Other PDF viewers. These samples are pdf.js. Kenji is asked for one stat block copied from his own viewer, to
-  confirm the line breaks and the split labels look the same.
+- Other PDF viewers. These samples are pdf.js. **Parked by Kenji, 14 December:** a copy from another viewer (Preview,
+  Chrome, Acrobat) is not checked before release. At worst such a paste reads less well and the paste screen says what it
+  could not read; wait for a real report.
 - 5e.tools' own Markdown export, and its "classic" stat block setting, if it has one.
 
 ## 7. Cadence
@@ -182,3 +183,37 @@ Mutation proofs, each red: T1 off (the foot becomes abilities); T2 off; T3 off; 
 `npx jest src/tools/statblock-generator src/tools/statblock-maker src/tools/statblock-converter src/util src/components src/parchment src/composables src/data --maxWorkers=2 --silent`,
 `npm run build`, `npm run test:e2e:mocked`. The converter page uses this parser too: run its tests. No generation code
 is touched; no replay. One report in `scripts/smoke-evidence/`, with the table before and after and every moved block.
+
+## 8. Three fixes from the audit of the build (14 December)
+
+Sections 1 to 7 are built and committed (`0541cd9f`; the name wrap is `09f4c435`). Audit:
+`scripts/smoke-evidence/AUDIT-maker-name-wrap-and-paste-2026-12-14.md`, section 2. All three are small. Not committed;
+commit on Kenji's word.
+
+**8.1 P3 joins only into a word we know.** In `joinWrappedWords`: when neither the joined word nor the hyphenated
+form is in the SRD's ability text, leave both lines untouched (today the lines are joined with the hyphen kept). The
+parser turns a dash into a hyphen first, so "Languages—" above "Challenge 2 (450 XP)" is glued into one line and the
+paste loses its CR. Tests, in `paste-fixes.spec.js`: our Ogre in `printed2014` with its Languages line written
+"Languages—" (and again "Skills—") reads its CR, as it did before P3; the three P3 cases still pass. Mutation proof:
+the guard removed, red.
+
+**8.2 T3 does not decide when the block carries a Treasure line.** In `detectEdition`: the `rows2014 && !rows2024`
+return applies only when the text has no Treasure line (the same pattern the function already scores). D&D Beyond
+shows 2025 monsters with 2014-style attack lines in one view; the pinned Knight keeps 2024 only through its Parry.
+Tests, in `statblock-text-parser.spec.js` beside the Knight: the Knight's paste with its Reactions section taken off
+reads 2024; and in `paste-fixes.spec.js`, T3's test still passes (no 2014 monster in `fiveEtools2014` has a Treasure
+line). Mutation proof: the Treasure condition removed, the new Knight test red.
+
+**8.3 The name box is sized again when the fonts have loaded.** In `SheetEditor.vue`: after mount, refit once
+`document.fonts.ready` resolves (guard for a browser without it). Opened before the bold font arrives, the box is
+sized with the wider fallback and stays a line too tall. Test, end to end, in `statblock-sheet-editor.spec.js` or
+`maker-template-sheet.spec.js`: with the font files held back two seconds (`page.route` on the font requests), open
+a template at 400 px straight after the page loads; once the fonts are in, the name box is one line high (48 px).
+Mutation proof: the refit removed, red.
+
+**Not to build:** the rule the first report proposed for PDF wraps ("a line under a line that does not end a sentence
+continues the ability"). Measured on the ten real 2024 PDF blocks it lowers damage right from 10 to 8 (the audit,
+section 4).
+
+Cadence as section 7. Take the paste snapshot first; no existing block may move.
+
