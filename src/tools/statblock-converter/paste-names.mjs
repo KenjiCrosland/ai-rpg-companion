@@ -22,6 +22,9 @@ function openingBold(block) {
 /**
  * @param html the paste's `text/html`
  * @param parser a DOMParser (the browser's; a test or script passes jsdom's)
+ * A name ends at its first full stop or colon that a space or the end of the bold run follows: an author who bolded
+ * "Vicious Greatsword. Melee Attack Roll:" declared the name "Vicious Greatsword" (the audit of 13 December; 1 of 14 real
+ * homebrew pages). The page's own punctuation, not its wording.
  * @returns the declared names, each as the page wrote it with its closing full stop or colon taken off, in order
  */
 export function namesFromHtml(html, parser = typeof DOMParser !== 'undefined' ? new DOMParser() : null) {
@@ -32,7 +35,8 @@ export function namesFromHtml(html, parser = typeof DOMParser !== 'undefined' ? 
     if (block.querySelector(BLOCKS)) continue; // the innermost block only
     const bold = openingBold(block);
     if (!bold) continue;
-    const name = bold.textContent.replace(/\s+/g, ' ').trim().replace(/[.:]\s*$/, '').trim();
+    const run = bold.textContent.replace(/\s+/g, ' ').trim();
+    const name = (/^(.*?)[.:](?:\s|$)/.exec(run)?.[1] ?? run).trim();
     if (!name || name.length > 80 || !block.textContent.trim().startsWith(bold.textContent.trim())) continue;
     if (!out.includes(name)) out.push(name);
   }

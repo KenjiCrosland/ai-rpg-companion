@@ -64,6 +64,22 @@ test.describe('Stat block maker — start from a creature template', () => {
     const saved = sheets(await library(page)).filter((m) => m.origin?.kind === 'template');
     expect(saved).toHaveLength(1);
     expect([saved[0].ac, saved[0].hp]).toEqual([14, 97]);
-    await expect(page.locator('.statblock-row__name')).toHaveText(['Unnamed monster']);
+    expect(saved[0].name.trim()).not.toBe('');
+    await expect(page.locator('.statblock-row__name')).toHaveText([saved[0].name]);
+  });
+
+  test('the same template opened twice in one folder saves two sheets with two different names', async ({ page }) => {
+    await page.getByTestId('template-open-brute-grappler').click();
+    await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    await page.getByRole('button', { name: 'Back to library' }).click();
+    await page.locator('.sidebar-footer').getByRole('button', { name: '+ New statblock' }).click();
+    await expect(page.getByTestId('template-catalog')).toBeVisible();
+    await page.getByTestId('template-open-brute-grappler').click();
+    await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    const lib = await library(page);
+    const saved = sheets(lib).filter((m) => m.origin?.line === 'brute-grappler');
+    expect(saved).toHaveLength(2);
+    expect(saved.every((m) => m.name.trim() !== '')).toBe(true);
+    expect(new Set(saved.map((m) => m.name)).size).toBe(2);
   });
 });

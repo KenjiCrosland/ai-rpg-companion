@@ -23,7 +23,8 @@
 
     <!-- Mobile Bottom Bar -->
     <div class="mobile-bottom-bar">
-      <select :value="currentSlug" @change="navigate($event.target.value)">
+      <!-- the tool menu, as at the top: hidden where the page stands apart from the other tools (the maker) -->
+      <select v-if="toolNav" data-testid="phone-tool-select" :value="currentSlug" @change="navigate($event.target.value)">
         <optgroup label="Generators">
           <option v-for="tool in mainTools" :key="tool.slug" :value="tool.slug">
             {{ tool.name }}
@@ -35,7 +36,7 @@
           </option>
         </optgroup>
       </select>
-      <button class="menu-button" @click="isSidebarVisible = !isSidebarVisible">
+      <button class="menu-button" data-testid="phone-menu-button" @click="isSidebarVisible = !isSidebarVisible">
         <icon-navigation-menu inherit-color />
         <span>Menu</span>
       </button>
@@ -326,6 +327,7 @@ watch([isSidebarVisible, windowWidth], ([sidebarOpen, width]) => {
 
   .mobile-bottom-bar .menu-button {
     flex-shrink: 0;
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 0.375rem;

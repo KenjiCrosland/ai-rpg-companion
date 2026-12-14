@@ -5,8 +5,11 @@
     <!-- what a page adds to the editor (the maker's creature templates: the note, the blanks); none on the generator -->
     <component :is="extras.top" v-if="extrasOn && extras.top" :draft="draft" :inert="held" />
     <header class="sheet-editor__head" data-edit-line :inert="held">
-      <ParInput :model-value="draft.name" aria-label="Name" data-testid="edit-name" class="sheet-editor__name"
-        @update:model-value="(v) => (draft.name = v)" />
+      <div class="sheet-editor__name-line">
+        <ParInput :model-value="draft.name" aria-label="Name" data-testid="edit-name" class="sheet-editor__name"
+          @update:model-value="(v) => (draft.name = v)" />
+        <component :is="extras.nameTag" v-if="extrasOn && extras.nameTag" :draft="draft" />
+      </div>
       <div class="sheet-editor__kind">
         <ParField v-for="f in FIELDS[ed].kind" :key="f.key" :label="f.label" :class="['sheet-editor__kind-field', `sheet-editor__kind-field--${f.key}`]">
           <ParInput :model-value="draft[f.key]" :list="KIND_LISTS[f.key] ? `sheet-editor-${f.key}s` : undefined" :data-testid="`edit-${f.key}`"
@@ -435,7 +438,7 @@ const isAttackSection = (sec) => ATTACK_SECTIONS[ed].includes(sec.id);
 const panel = ref(null);
 
 // WHAT A PAGE ADDS TO THE EDITOR (the maker's creature templates, 13 December 2026; plans/HANDOFF-maker-creature-templates-order-2026-12-13.md,
-// section 5). A page may provide 'sheetEditorExtras': { applies(draft), top, row, rowTag, actionsEnd (components), crNote,
+// section 5). A page may provide 'sheetEditorExtras': { applies(draft), top, row, rowTag, nameTag, actionsEnd (components), crNote,
 // onAdded(draft) }. Each component gets the draft (and 'api' where it acts); none is shown on a sheet 'applies' turns
 // down, and the generator provides none, so it is unchanged.
 const extras = inject('sheetEditorExtras', null);
@@ -698,7 +701,8 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 
 /* ---- the header: the name as the title, size / type / alignment labelled under it, a burgundy rule ---- */
 .sheet-editor__head { display: flex; flex-direction: column; gap: 1.2rem; padding-bottom: 1.8rem; border-bottom: 2px solid var(--par-color-title); }
-.sheet-editor .sheet-editor__name { width: 100%; height: 48px; font-size: 28px; font-weight: 700; color: var(--par-color-title); }
+.sheet-editor__name-line { display: flex; align-items: center; gap: 1rem; }
+.sheet-editor .sheet-editor__name { flex: 1 1 auto; min-width: 0; width: 100%; height: 48px; font-size: 28px; font-weight: 700; color: var(--par-color-title); }
 .sheet-editor__kind { display: flex; gap: 1rem; }
 .sheet-editor__kind-field { flex: 1 1 0; }
 .sheet-editor__kind-field--size { flex: 0 0 12rem; }

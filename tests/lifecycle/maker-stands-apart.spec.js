@@ -55,6 +55,24 @@ test.describe('The maker stands apart from the AI tools', () => {
     await expect(page.getByTestId('template-catalog')).toBeVisible();
   });
 
+  test('at phone width: the maker shows no tool menu in the bottom bar, its Menu button still opens the library; the generator keeps its menu', async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 860 });
+    await seedStorage(page, 'monsters', { Fiends: [pitfiend] });
+    await gotoTool(page, 'statblock-maker');
+    await expect(page.getByTestId('maker-landing')).toBeVisible();
+    await expect(page.getByTestId('phone-tool-select')).toHaveCount(0);
+    await expect(page.locator('select:visible').filter({ has: page.locator('option[value="statblock-generator"]') })).toHaveCount(0);
+    const fiends = page.getByRole('button', { name: /Fiends/ });
+    await expect(fiends).not.toBeInViewport();
+    // the dev page switcher's button sits over the bar's corner in dev only; production has no switcher
+    await page.addStyleTag({ content: '.dev-switcher { display: none !important; }' });
+    await page.getByTestId('phone-menu-button').click();
+    await expect(fiends).toBeInViewport();
+    // the generator, at the same width, keeps its menu
+    await switchTool(page, 'statblock-generator', { premium: true });
+    await expect(page.getByTestId('phone-tool-select')).toBeVisible();
+  });
+
   test('the maker\'s first screen has no link to the generator', async ({ page }) => {
     await gotoTool(page, 'statblock-maker');
     await expect(page.getByTestId('maker-landing')).toBeVisible();

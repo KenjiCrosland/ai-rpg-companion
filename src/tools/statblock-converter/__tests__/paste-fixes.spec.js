@@ -102,6 +102,26 @@ describe('fix 6: names declared by the formatting', () => {
     const html = '<p><strong>Bite.</strong> It bites.</p><p>It <strong>really</strong> bites.</p><p><b><i>Claw:</i></b> It claws.</p><div><p><strong>Tail</strong> It swings.</p></div>';
     expect(namesFromHtml(html, parser)).toEqual(['Bite', 'Claw', 'Tail']);
   });
+  test('a bold run that runs on past the name declares only the name, and the attack is still priced', () => {
+    expect(namesFromHtml('<p><strong>Vicious Greatsword. Melee Attack Roll:</strong> +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage.</p>', parser)).toEqual(['Vicious Greatsword']);
+    // an invented block written that way (the Bog Lantern with a greatsword)
+    const h = HOMEBREW[0];
+    const swing = 'Vicious Greatsword. Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage.';
+    const text = h.text.replace(/^Scorching Glow\..*$/m, swing);
+    const html = homebrewHtml({ ...h, text }).replace(/<p><strong><em>Vicious Greatsword\.<\/em><\/strong> Melee Attack Roll:/, '<p><strong>Vicious Greatsword. Melee Attack Roll:</strong>');
+    expect(html).toContain('<strong>Vicious Greatsword. Melee Attack Roll:</strong>');
+    const named = parseStatblockText(text, { names: namesFromHtml(html, parser) });
+    const plain = parseStatblockText(text);
+    expect(named.unread).toEqual([]);
+    const withNames = dpr(sheetOf(named), named.edition);
+    expect(withNames).toBeGreaterThan(0);
+    expect(withNames).toBe(dpr(sheetOf(plain), plain.edition));
+  });
+  test('a bolded section heading is not reported as an ability left unread', () => {
+    const h = HOMEBREW[0];
+    const r = parseStatblockText(h.text, { names: ['Traits', 'Actions', 'False light'] });
+    expect(r.unread).toEqual([]);
+  });
 });
 
 describe('fix 5: the SRD\'s renamed spells', () => {

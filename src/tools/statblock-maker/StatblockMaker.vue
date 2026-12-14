@@ -76,6 +76,7 @@ provide('sheetEditorExtras', {
   top: markRaw(TemplateEditorTop),
   row: markRaw(TemplateRowBlanks),
   rowTag: markRaw(PlaceholderTag),
+  nameTag: markRaw(PlaceholderTag),
   actionsEnd: markRaw(SignatureSlot),
   crNote: 'To rescale it, pick the template again at another CR.',
   onAdded: (draft) => { if (draft.origin) draft.origin.slot = 'closed'; },
@@ -85,19 +86,20 @@ provide('sheetEditorExtras', {
 const notes = computed(() => {
   const m = library.monster.value;
   if (!isTemplateSheet(m)) return [];
-  const { line, template, authored_cr: authored, scaled_cr: scaled } = m.origin;
+  const { line, template, scaled_cr: scaled } = m.origin;
   const family = FAMILY_NAMES[LINES.find((l) => l.id === line)?.family] ?? '';
   const name = LINE_COPY[line]?.name ?? '';
   const kind = !name || name === family ? family : `${family}, ${name.toLowerCase()}`;
-  const out = [{ id: 'template-origin', text: `From a creature template · ${kind} · ${builtFromOf(TEMPLATE_ORIGINS[template], authored, scaled)}` }];
+  const out = [{ id: 'template-origin', text: `From a creature template · ${kind} · ${builtFromOf(TEMPLATE_ORIGINS[template], scaled)}` }];
   const left = blanksLeft(m);
   if (left && !workspace.value?.cardEditing) out.push({ id: 'template-blanks-left', text: `${left} blank${left === 1 ? '' : 's'} left to fill. Edit the sheet to fill them.` });
   return out;
 });
 
 /** save a sheet to the shared library in the folder the GM is in, and select it (by identity: names can repeat) */
+const folderNow = () => library.activeFolder.value || 'Uncategorized';
 function saveAndSelect(sheet) {
-  const folder = library.activeFolder.value || 'Uncategorized';
+  const folder = folderNow();
   library.monsters.value[folder] ??= [];
   library.monsters.value[folder].push(sheet);
   library.sortByCR(folder);
@@ -117,8 +119,14 @@ async function openPaste({ sheet, edition, text }) {
   workspace.value?.openDetails();
 }
 
+// A TEMPLATE'S SHEET arrives with its working name ("Unnamed Grappler"); a second one in the same folder takes the next
+// number ("Unnamed Grappler 2"), since other tools tell sheets apart by name and folder. A pasted or generated sheet keeps
+// the name it came with.
 async function openTemplate({ line, cr }) {
   const sheet = sheetFromTemplate(line, cr);
+  const taken = new Set((library.monsters.value[folderNow()] ?? []).map((m) => m.name));
+  const base = sheet.name;
+  for (let n = 2; taken.has(sheet.name); n += 1) sheet.name = `${base} ${n}`;
   saveAndSelect(sheet);
   await nextTick();
   workspace.value?.startEdit();

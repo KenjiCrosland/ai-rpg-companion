@@ -11,6 +11,7 @@ import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-ch
 import { scaleDonor } from '@/tools/statblock-generator/reskin/scale.mjs';
 import { sheetFromTemplate } from './template-sheet.mjs';
 import { FAMILY_LINES, FAMILY_NAMES, LINE_COPY, TEMPLATE_ORIGINS, ORIGINAL_DESIGN } from './template-copy.mjs';
+import srd52 from '@/data/srd52-monsters.json';
 
 /** the two jobs a card can also be filtered by; each is the set of lines `shelfFor` gives that job */
 export const JOBS = [{ id: 'artillery', name: 'Artillery' }, { id: 'controller', name: 'Controller' }];
@@ -54,14 +55,29 @@ export function kitOf(scaled) {
 }
 
 /**
- * Where a sheet came from, as the GM reads it (the owner, 13 December): "CR 5 template built from Hill Giant", and when
- * the template was scaled from another CR, "CR 5 template built from Spirit Naga (adjusted -3 CR from original CR 8)". An
- * original design names no adjustment ("CR 5 template, original design"): its own CR points at nothing a GM can look up.
+ * The published CR of a template's origin, when the origin is exactly one published monster (looked up by its exact name
+ * in our SRD data: print's own fact). A template is a design written AFTER its origin, at a CR of its own, so its own CR
+ * is never the origin's: the Tarrasque-shaped juggernaut starts at CR 17, and the Tarrasque is CR 30. An origin that
+ * blends several monsters ("Scout and Spy", "the wyrmlings") has no one published CR, and gets none.
  */
-export function builtFromOf(origin, authoredCr, cr) {
+const PRINT_CR = new Map(srd52.map((m) => [m.name, m.cr]));
+export const printCrOf = (origin) => PRINT_CR.get(origin) ?? null;
+const crText = (cr) => ({ 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' }[cr] ?? String(cr));
+
+/**
+ * Where a sheet came from, as the GM reads it (the owner, 13 December): "CR 5 template built from Hill Giant", and when
+ * the CR picked differs from the named monster's published CR, "CR 5 template built from Spirit Naga (adjusted -3 CR from
+ * original CR 8)". The original CR is always the published monster's (Kenji caught "built from Tarrasque (… original CR
+ * 17)", 13 December). A blend of several monsters names no adjustment, and neither does an original design ("CR 5
+ * template, original design").
+ */
+export function builtFromOf(origin, cr) {
   if (!origin || origin === ORIGINAL_DESIGN) return `CR ${cr} template, original design`;
-  const by = cr - authoredCr;
-  return `CR ${cr} template built from ${origin}${by ? ` (adjusted ${by > 0 ? '+' : '-'}${Math.abs(by)} CR from original CR ${authoredCr})` : ''}`;
+  const printed = printCrOf(origin);
+  const by = printed == null ? 0 : cr - printed;
+  if (!by) return `CR ${cr} template built from ${origin}`;
+  const amount = Number.isInteger(by) ? ` ${by > 0 ? '+' : '-'}${Math.abs(by)} CR` : '';
+  return `CR ${cr} template built from ${origin} (adjusted${amount} from original CR ${crText(printed)})`;
 }
 
 /** one card: the line at a CR, with the numbers of the sheet it opens */
@@ -87,7 +103,7 @@ export function cardFor(lineId, cr) {
     composition: compositionOf(donor),
     kit: kitOf(scaled),
     origin: TEMPLATE_ORIGINS[donor.id] ?? null,
-    builtFrom: builtFromOf(TEMPLATE_ORIGINS[donor.id], donor.cr, cr),
+    builtFrom: builtFromOf(TEMPLATE_ORIGINS[donor.id], cr),
     template: donor.id,
     authoredCr: donor.cr,
     scaled: donor.cr === cr ? null : donor.cr < cr ? 'up' : 'down',

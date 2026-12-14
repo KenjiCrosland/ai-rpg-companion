@@ -310,7 +310,8 @@ export function parseStatblockText(rawText, { names = null } = {}) {
   const firstSection = lines.findIndex((l) => SECTION_HEADERS.some((h) => l.toLowerCase() === h.toLowerCase()));
   const top = firstSection < 0 ? lines : lines.slice(0, firstSection);
   const unread = (names ?? []).map((n) => n.replace(/[.:]\s*$/, '').trim())
-    .filter((n) => n && !made.has(n) && !/^Legendary Action Uses/i.test(n) && !top.some((l) => l.startsWith(n)));
+    .filter((n) => n && !made.has(n) && !/^Legendary Action Uses/i.test(n) && !top.some((l) => l.startsWith(n))
+      && !SECTION_HEADERS.some((h) => h.toLowerCase() === n.toLowerCase())); // a bolded section heading is not an ability
   return {
     ok: missing.length === 0,
     missing,

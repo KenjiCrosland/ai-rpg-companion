@@ -47,6 +47,19 @@ test.describe('Stat block maker — a creature template in the editor', () => {
     expect(await dprVerdict(page)).toBe('in');
   });
 
+  test('the sheet arrives named, with a placeholder tag by the name that goes once the GM names it; the typed name is saved', async ({ page }) => {
+    await openTemplate(page, 'brute-grappler');
+    const [arrived] = await templateSheets(page);
+    expect(arrived.name.trim()).not.toBe('');
+    await expect(page.getByTestId('edit-name')).toHaveValue(arrived.name);
+    await expect(page.getByTestId('placeholder-name')).toBeVisible();
+    await page.getByTestId('edit-name').fill('Bog Maw');
+    await expect(page.getByTestId('placeholder-name')).toHaveCount(0);
+    await save(page);
+    const [m] = await templateSheets(page);
+    expect(m.name).toBe('Bog Maw');
+  });
+
   test('a rename follows into the Multiattack, and the placeholder tag goes', async ({ page }) => {
     await openTemplate(page, 'brute-grappler');
     const row = page.locator('[data-row-name="Melee Attack"]');

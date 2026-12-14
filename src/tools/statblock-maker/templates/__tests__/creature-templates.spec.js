@@ -9,10 +9,11 @@ import { readRow, rowContext, ensureRowIds } from '@/tools/statblock-generator/f
 import { writeRow } from '@/tools/statblock-generator/format-2024/row-fields.mjs';
 import {
   sheetFromTemplate, blanksOf, fillBlank, oneTypeTextOf, offersNoSecondType, labelOf, BLANK_KINDS,
-  CONDITION_CHOICES, DAMAGE_TYPES, NO_SECOND_TYPE, isPlaceholderName,
+  CONDITION_CHOICES, DAMAGE_TYPES, NO_SECOND_TYPE, isPlaceholderName, isPlaceholderSheetName,
 } from '../template-sheet.mjs';
 import { whatFits } from '../what-fits.mjs';
-import { catalogAt, matchesSearch, matchesChip } from '../template-catalog.mjs';
+import { catalogAt, matchesSearch, matchesChip, printCrOf } from '../template-catalog.mjs';
+import srd52 from '@/data/srd52-monsters.json';
 import { TEMPLATE_ORIGINS, ORIGINAL_DESIGN, LINE_COPY } from '../template-copy.mjs';
 import { useStatblockLibrary } from '@/composables/useStatblockLibrary.js';
 
@@ -201,17 +202,53 @@ describe('a creature template as a saved sheet', () => {
     expect(third.monsters.value.Swamp[0].origin).toEqual({ ...m.origin, slot: 'closed' });
   });
 
-  test('a card names the CR chosen, and when scaled, the adjustment from the template\'s original CR', () => {
-    for (const cr of [1, 5, 17, 30]) {
+  test('a card names the CR chosen; the "original CR" it names is the named monster\'s published CR, never the template\'s own', () => {
+    for (const cr of [1, 5, 17, 19, 30]) {
       for (const c of catalogAt(cr)) {
         expect(c.builtFrom.startsWith(`CR ${cr} template`)).toBe(true);
         // an original design names no adjustment (the owner, 13 December)
         if (c.origin === ORIGINAL_DESIGN) { expect(c.builtFrom).toBe(`CR ${cr} template, original design`); continue; }
+        const printed = srd52.find((m) => m.name === c.origin)?.cr ?? null;
+        if (printed == null) { expect(c.builtFrom).not.toMatch(/original CR/); continue; } // a blend has no one published CR
         const by = /adjusted ([+-]\d+) CR from original CR (\d+)\)$/.exec(c.builtFrom);
-        expect(by ? Number(by[1]) : 0).toBe(cr - c.authoredCr);
-        if (by) expect(Number(by[2])).toBe(c.authoredCr);
+        expect(by ? Number(by[1]) : 0).toBe(cr - printed);
+        if (by) expect(Number(by[2])).toBe(printed);
       }
     }
+  });
+
+  test('the case Kenji caught: the Tarrasque-shaped juggernaut names the Tarrasque\'s published CR, not its own', () => {
+    const card = catalogAt(19).find((c) => c.template === 'brute-17-juggernaut');
+    const tarrasque = srd52.find((m) => m.name === card.origin);
+    expect(card.authoredCr).not.toBe(tarrasque.cr);
+    const by = /adjusted ([+-]\d+) CR from original CR (\d+)\)$/.exec(card.builtFrom);
+    expect([Number(by[1]), Number(by[2])]).toEqual([19 - tarrasque.cr, tarrasque.cr]);
+  });
+
+  test('origins that name one published monster are spelled as our SRD data spells them', () => {
+    const named = Object.values(TEMPLATE_ORIGINS).filter((o) => o !== ORIGINAL_DESIGN && printCrOf(o) != null);
+    expect(new Set(named).size).toBeGreaterThan(30);
+  });
+
+  test('a template\'s sheet arrives named: 24 lines, 24 different names, none blank, the same at every CR', () => {
+    for (const cr of [1, 5, 20]) {
+      const names = LINES.map((l) => sheetFromTemplate(l.id, cr).name);
+      expect(names.every((n) => String(n).trim().length > 0)).toBe(true);
+      expect(new Set(names).size).toBe(LINES.length);
+      expect(names).toEqual(LINES.map((l) => sheetFromTemplate(l.id, 5).name));
+    }
+  });
+
+  test('the name\'s placeholder tag: on arrival and with the number a second sheet takes; gone once the GM names it', () => {
+    const m = sheetFromTemplate('brute-grappler', 5);
+    const arrived = m.name;
+    expect(isPlaceholderSheetName(m)).toBe(true);
+    m.name = `${arrived} 2`;
+    expect(isPlaceholderSheetName(m)).toBe(true);
+    m.name = 'Bog Maw';
+    expect(isPlaceholderSheetName(m)).toBe(false);
+    m.name = `${arrived} of the Fen`;
+    expect(isPlaceholderSheetName(m)).toBe(false);
   });
 
   test('the placeholder name tag goes when a row is renamed', () => {

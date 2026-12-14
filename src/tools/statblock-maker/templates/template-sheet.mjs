@@ -21,6 +21,19 @@ import { hpFormulaFor } from '@/tools/statblock-generator/format-2024/dice.mjs';
 import { DAMAGE_TYPES, ensureRowIds, rowContext, spellcastingLead } from '@/tools/statblock-generator/format-2024/row-fields.mjs';
 import { modOf } from '@/tools/statblock-generator/format-2024/row-numbers.mjs';
 import challengeRatings from '@/data/challengeRatings.json';
+import { LINE_COPY, FAMILY_NAMES } from './template-copy.mjs';
+
+/**
+ * THE NAME A TEMPLATE'S SHEET ARRIVES WITH (agreed by Kenji, 13 December; plans/HANDOFF-maker-audit-fixes-order-2026-12-13.md,
+ * item 3): "Unnamed " and the card's name ("Unnamed Grappler"); a family's own plain line takes the family's name
+ * ("Unnamed Brute"). Every other tool lists a monster by its name, and links between tools are keyed on it, so a sheet
+ * is never saved nameless. 24 lines, 24 names.
+ */
+export function workingNameOf(lineId) {
+  const line = LINES.find((l) => l.id === lineId);
+  if (!line) throw new Error(`no creature template line "${lineId}"`);
+  return `Unnamed ${line.id === line.family ? FAMILY_NAMES[line.family] : LINE_COPY[line.id].name}`;
+}
 
 /** the engine's token → the label stored on the sheet; one kind per token */
 export const BLANK_KINDS = [
@@ -107,7 +120,7 @@ export function sheetFromTemplate(lineId, cr) {
     if (kept.length) sections[sec] = kept;
   }
   const sheet = {
-    name: '',
+    name: workingNameOf(lineId),
     format: '2024',
     cr,
     cr_str: String(cr),
@@ -152,6 +165,17 @@ export function arrivalOf(sheet) {
 }
 const rowsWithSection = (sheet) => Object.entries(sheet?.sections ?? {}).flatMap(([section, rows]) => (rows ?? []).map((row) => ({ section, row })));
 const rowById = (sheet, id) => rowsWithSection(sheet).find(({ row }) => row.id === id) ?? null;
+
+/**
+ * the sheet's name is still the one it arrived with: the working name, or that name with the number the page added for
+ * a second sheet in the same folder ("Unnamed Grappler 2"): the "placeholder name" tag beside the name box
+ */
+export function isPlaceholderSheetName(sheet) {
+  const was = arrivalOf(sheet)?.name;
+  const now = String(sheet?.name ?? '').trim();
+  if (!was) return false;
+  return now === was || (now.startsWith(`${was} `) && /^\d+$/.test(now.slice(was.length + 1)));
+}
 
 /** a row's name is still the template's: the "placeholder name" tag */
 export function isPlaceholderName(sheet, rowId) {
