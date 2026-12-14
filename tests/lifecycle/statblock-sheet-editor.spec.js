@@ -123,3 +123,51 @@ test.describe('Statblock Generator — the sheet editor', () => {
     });
   }
 });
+
+// THE NAME WRAPS, AT ONE SIZE (plans/HANDOFF-maker-name-wrap-and-switch-order-2026-12-14.md, Part 1; Kenji, 14 December:
+// wrap, never scale). Layout and storage only.
+const nameBox = (page) => page.getByTestId('edit-name').evaluate((el) => ({
+  height: el.offsetHeight, font: getComputedStyle(el).fontSize, hidden: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight, value: el.value,
+}));
+
+test.describe('Statblock Generator — the sheet\'s name wraps', () => {
+  for (const [ed, sheet] of [['2024', dragon], ['2014', iress]]) {
+    test(`${ed}: on a 375 px phone a long name grows the box instead of being cut off, at the same size as on a desktop`, async ({ page }) => {
+      await open(page, { ...clone(sheet), name: 'Swarm of Venomous Snakes' }, { phone: true });
+      await page.setViewportSize({ width: 375, height: 860 });
+      await expect.poll(async () => (await nameBox(page)).hidden).toBe(false); // the box refits on the next frame
+      const phone = await nameBox(page);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect.poll(async () => (await nameBox(page)).height).toBeLessThan(phone.height);
+      const desktop = await nameBox(page);
+      expect(phone.hidden).toBe(false);
+      expect(phone.height).toBeGreaterThan(desktop.height);
+      expect(phone.font).toBe(desktop.font);
+      expect(desktop.hidden).toBe(false);
+    });
+  }
+
+  test('a short name is one line high on a phone and a desktop, the height it has always had', async ({ page }) => {
+    await open(page, { ...clone(dragon), name: 'Ogre' }, { phone: true });
+    await page.setViewportSize({ width: 375, height: 860 });
+    await expect.poll(async () => (await nameBox(page)).height).toBe(48);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(async () => (await nameBox(page)).height).toBe(48);
+  });
+
+  test('a name stays one line of text: Enter adds none, and a pasted line break is saved as a space', async ({ page }) => {
+    await open(page, { ...clone(dragon), name: 'Ogre' });
+    const box = page.getByTestId('edit-name');
+    await box.click();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    expect((await nameBox(page)).value).toBe('Ogre');
+    await box.selectText();
+    await page.keyboard.insertText('Ogre\nBattle Hammer');
+    expect((await nameBox(page)).value).toBe('Ogre Battle Hammer');
+    await page.getByTestId('bar-save-edit').click();
+    await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
+    expect((await stored(page, 'Ogre Battle Hammer'))?.name).toBe('Ogre Battle Hammer');
+  });
+});
+

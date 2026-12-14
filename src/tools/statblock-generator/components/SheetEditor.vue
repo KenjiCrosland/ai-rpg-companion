@@ -6,8 +6,10 @@
     <component :is="extras.top" v-if="extrasOn && extras.top" :draft="draft" :inert="held" />
     <header class="sheet-editor__head" data-edit-line :inert="held">
       <div class="sheet-editor__name-line">
-        <ParInput :model-value="draft.name" aria-label="Name" data-testid="edit-name" class="sheet-editor__name"
-          @update:model-value="(v) => (draft.name = v)" />
+        <!-- THE NAME WRAPS, AT ONE SIZE (Kenji, 14 December: wrap, never scale). A box that grows a line when the name
+             needs one, so a long name is never cut off on a phone; still one line of text (Enter adds none). -->
+        <textarea ref="nameEl" :value="draft.name" rows="1" aria-label="Name" data-testid="edit-name" class="sheet-editor__name parchment"
+          spellcheck="false" @keydown.enter.prevent @input="onNameInput" />
         <component :is="extras.nameTag" v-if="extrasOn && extras.nameTag" :draft="draft" />
       </div>
       <div class="sheet-editor__kind">
@@ -234,7 +236,7 @@
  * emits `save` with the sheet to store, or `cancel`. The live balance check goes up as `live-check` (the bar above the
  * sheet and the Balance check panel read it); a CR change goes up as `cr-change` (the page's toast).
  */
-import { ref, computed, watch, nextTick, inject } from 'vue';
+import { ref, computed, watch, nextTick, inject, onMounted, onBeforeUnmount } from 'vue';
 import { ParField, ParInput, ParSelect, ParTextarea, ParCardButton, ParAddNewButton, ParChipInput, ParTooltip, ParConfirm } from '@/parchment';
 import { logger } from '@/util/logger.mjs';
 import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
@@ -442,6 +444,35 @@ const panel = ref(null);
 // onAdded(draft) }. Each component gets the draft (and 'api' where it acts); none is shown on a sheet 'applies' turns
 // down, and the generator provides none, so it is unchanged.
 const extras = inject('sheetEditorExtras', null);
+
+// THE NAME BOX GROWS WITH THE NAME (plans/HANDOFF-maker-name-wrap-and-switch-order-2026-12-14.md, Part 1). A name is one
+// line of text: a line break pasted in becomes a space. The box is sized to its content whenever the name or the box's
+// width changes, so nothing of the name is hidden and no scrollbar shows.
+const nameEl = ref(null);
+const oneLineName = (v) => String(v ?? '').replace(/\s*[\r\n]+\s*/g, ' ');
+function fitName() {
+  const el = nameEl.value;
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+}
+function onNameInput(e) {
+  const v = oneLineName(e.target.value);
+  if (v !== e.target.value) e.target.value = v;
+  st.value.draft.name = v;
+  fitName();
+}
+let nameObserver = null;
+onMounted(() => {
+  fitName();
+  if (typeof ResizeObserver !== 'undefined' && nameEl.value) {
+    let width = nameEl.value.clientWidth;
+    nameObserver = new ResizeObserver(() => { const w = nameEl.value?.clientWidth; if (w !== width) { width = w; fitName(); } });
+    nameObserver.observe(nameEl.value);
+  }
+});
+onBeforeUnmount(() => nameObserver?.disconnect());
+watch(() => st.value?.draft?.name, () => nextTick(fitName));
 const extrasOn = computed(() => !!extras && !!extras.applies?.(st.value.draft));
 const sectionById = (id) => SECTIONS[ed].find((s) => s.id === id);
 const rowNameInput = (secId, i) => rootEl.value?.querySelector('[data-testid="row-name-' + secId + '-' + i + '"]');
@@ -702,7 +733,13 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 /* ---- the header: the name as the title, size / type / alignment labelled under it, a burgundy rule ---- */
 .sheet-editor__head { display: flex; flex-direction: column; gap: 1.2rem; padding-bottom: 1.8rem; border-bottom: 2px solid var(--par-color-title); }
 .sheet-editor__name-line { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-.sheet-editor .sheet-editor__name { flex: 1 1 36rem; min-width: 0; width: 100%; height: 48px; font-size: 28px; font-weight: 700; color: var(--par-color-title); }
+.sheet-editor .sheet-editor__name {
+  flex: 1 1 36rem; min-width: 0; width: 100%; box-sizing: border-box; display: block; margin: 0;
+  min-height: 48px; padding: 6px 1rem; overflow: hidden; resize: none; overflow-wrap: anywhere;
+  border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); background: var(--par-color-callout-bg-light);
+  font-family: var(--par-font-serif); font-size: 28px; line-height: 34px; font-weight: 700; color: var(--par-color-title);
+}
+.sheet-editor .sheet-editor__name:focus { border-color: var(--par-color-action-primary); outline: 2px solid var(--par-color-action-primary-hover-bg); outline-offset: 0; }
 .sheet-editor__kind { display: flex; gap: 1rem; }
 .sheet-editor__kind-field { flex: 1 1 0; }
 .sheet-editor__kind-field--size { flex: 0 0 12rem; }

@@ -77,7 +77,7 @@ test.describe('Stat block maker — a creature template in the editor', () => {
       await page.setViewportSize({ width, height: 900 });
       const state = await page.evaluate(() => {
         const el = document.querySelector('[data-testid="edit-name"]');
-        const input = el.matches('input') ? el : el.querySelector('input');
+        const input = el.matches('input, textarea') ? el : el.querySelector('input, textarea');
         const box = input.getBoundingClientRect();
         const tag = document.querySelector('[data-testid="placeholder-name"]').getBoundingClientRect();
         return { under: tag.top >= box.bottom, fits: input.scrollWidth <= input.clientWidth };

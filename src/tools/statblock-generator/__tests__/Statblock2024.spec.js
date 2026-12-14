@@ -169,7 +169,7 @@ describe('Statblock2024', () => {
 
     test('entries can be edited, added, and removed', async () => {
       const wrapper = await enterEdit(engineMonster());
-      const textarea = wrapper.findAll('textarea')[0];
+      const textarea = wrapper.findAll('textarea').filter((t) => t.attributes('data-testid') !== 'edit-name')[0]; // the first row's text (the name is a text box too)
       await textarea.setValue('It breathes air and water, begrudgingly.');
       const addButtons = wrapper.findAll('button').filter((b) => b.text().startsWith('+ Add to'));
       await addButtons[0].trigger('click'); // add a Trait

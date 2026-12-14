@@ -74,10 +74,11 @@
             </p>
           </form>
         </div>
-        <!-- THE ONE LINK TO THE MAKER (plans/HANDOFF-maker-stands-apart-order-2026-12-13.md, 1.4; wording proposed, waiting on
-             the owner). The maker has no link back on its first screen; its FAQ names the generator. -->
-        <p class="maker-link" data-testid="maker-link">Have a stat block already, or want to build one by hand?
-          <a href="#" @click.prevent="leaveEditThen(() => navigateToTool('statblock-maker'))">Open the Stat Block Maker.</a></p>
+        <!-- THE ONE LINK TO THE MAKER (wording Kenji's, 14 December; plans/HANDOFF-maker-name-wrap-and-switch-order-2026-12-14.md,
+             Part 2). One tool with two ways to start, so the line names no other product. The maker has no link back on its
+             first screen; its FAQ names the generator. A switch between the two pages is parked (Part 3). -->
+        <p class="maker-link" data-testid="maker-link">Already have a stat block, or want to build one by hand?
+          <a href="#" @click.prevent="leaveEditThen(() => navigateToTool('statblock-maker'))">Start here.</a></p>
 
       </div>
     </template>
