@@ -56,3 +56,28 @@ under it. Mutation proof: the wrap removed, red.
 - **3.4 Sheets saved nameless before this commit stay nameless.** Only dev browsers hold any; nothing was released.
 - **3.5 The origin test still reads our wording by pattern,** as it did before; the numbers it checks now come from
   the SRD data.
+
+## 4. Audit of the phone fix (commit `07f10d2c`), the same day
+
+**Right at 400 px and 1440 px, where it was checked; wrong in between.** My order gave the name box an asking width of
+24rem, and that number was mine and unmeasured. Measured now at every 10 px from 320 to 1440, with the tag beside the
+name whenever the line has room for 24rem plus the tag:
+
+| Name | Cut off because the tag is beside it |
+|---|---|
+| Unnamed Grappler | 8 widths between 480 and 830 px |
+| Unnamed Regenerator (the longest) | 18 widths between 480 and 880 px |
+
+Two bands, because the sidebar appears at 768 px and the sheet narrows again: about 480 to 560 px, and 800 to 880 px.
+The second holds an iPad held upright (810 to 834 px), where "Unnamed Grappler" is cut.
+
+**Fix, measured before ordering:** an asking width of **36rem**. With it, at every width, no name is cut while the tag
+sits beside it (tried with the override in the browser, on "Unnamed Grappler 4" and "Unnamed Regenerator 4", longer than
+any name a GM gets first), and the tag is still beside the name at 1440 px. 30rem and 34rem each leave some widths.
+Ordered as section 5b of `plans/HANDOFF-maker-audit-fixes-order-2026-12-13.md`.
+
+**Not the tag's doing, and not ordered:** under about 430 px the longest names do not fit the name box even at the
+line's full width, because the name is set at 28 px. That is the sheet editor's own title size on any long monster
+name, on the generator too.
+
+The whole end-to-end suite on `07f10d2c`: **238 passed**.

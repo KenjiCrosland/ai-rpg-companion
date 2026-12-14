@@ -80,6 +80,19 @@ beside it on a desktop. Test, in `maker-template-sheet.spec.js` at 400 px wide: 
 field under it, and the tag is still visible. Mutation proof: the wrap removed, red. Check by eye at 400 px and 1440 px.
 Cadence: the maker's end-to-end specs and the build; nothing else is touched.
 
+## 5b. The asking width was too small (audit of `07f10d2c`, 13 December)
+
+Section 5 is built and committed. My 24rem was unmeasured: between 480 and 880 px the tag still sits beside the name
+and cuts it off (an iPad held upright is in that range). Audit: `scripts/smoke-evidence/AUDIT-maker-audit-fixes-2026-12-13.md`,
+section 4.
+
+**Change one value** in `SheetEditor.vue`: the name box `flex: 1 1 36rem` (was 24rem). Measured with that override
+at every 10 px from 320 to 1440: no name is cut while the tag is beside it, and at 1440 the tag is still beside the name.
+
+**Test**, in `maker-template-sheet.spec.js`, with the regenerator's sheet (the longest working name), at 500, 820 and
+880 px wide: either the tag is under the name box, or the name fits its box (the input's `scrollWidth` is no more than
+its `clientWidth`). Keep the 400 px test. Mutation proof: 24rem back, red. The maker's end-to-end specs and the build.
+
 ## 6. Not in this order
 
 The wordings of the generator's link and the two FAQ answers: Kenji's. The drafts stay as they are until he changes
