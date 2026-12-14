@@ -60,6 +60,17 @@ test.describe('Stat block maker — a creature template in the editor', () => {
     expect(m.name).toBe('Bog Maw');
   });
 
+  test('at phone width the name box keeps the full width, and the placeholder tag sits under it', async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 860 });
+    await openTemplate(page, 'brute-grappler');
+    const name = await page.getByTestId('edit-name').boundingBox();
+    const size = await page.getByTestId('edit-size').boundingBox();
+    const tag = await page.getByTestId('placeholder-name').boundingBox();
+    expect(Math.abs(name.width - size.width)).toBeLessThan(2);
+    expect(tag.y).toBeGreaterThanOrEqual(name.y + name.height);
+    await expect(page.getByTestId('placeholder-name')).toBeVisible();
+  });
+
   test('a rename follows into the Multiattack, and the placeholder tag goes', async ({ page }) => {
     await openTemplate(page, 'brute-grappler');
     const row = page.locator('[data-row-name="Melee Attack"]');

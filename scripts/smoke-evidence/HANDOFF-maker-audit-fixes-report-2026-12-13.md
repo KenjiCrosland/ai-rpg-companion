@@ -74,3 +74,12 @@ something about scale too, that is wording for you.
 
 Jest (the usual subset) **7,273 passed**, 358 suites; build clean; `npm run test:e2e:mocked` **237 passed** (234
 before, plus these 3). No generation code touched; no replay run.
+
+## 6. The fix from Fable's audit: the name box on a phone (order, section 5)
+
+`SheetEditor.vue`: the name line wraps (`flex-wrap: wrap`) and the name box asks for 24rem (`flex: 1 1 24rem`). At
+400 px the box is 294 px wide, the full width of the fields under it, with the tag on the line below; at 1440 px the box
+is 568 px with the tag beside it, as before. The generator shows no tag, so its name box is unchanged.
+
+Test (`maker-template-sheet.spec.js`, at 400 px): the name box is as wide as the size field, and the tag sits under it
+and is visible. Mutation proof: the wrap removed, red. Build clean; the four maker end-to-end specs, **20 passed**.
