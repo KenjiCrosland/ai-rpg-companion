@@ -134,7 +134,7 @@
                 </CardFooterAction>
 
 
-                <CardFooterAction @click="$emit('create-npc')">
+                <CardFooterAction v-if="toolLinks" @click="$emit('create-npc')" data-testid="card-create-npc">
                     <template #icon>👤</template>
                     {{ createNpcButtonText }}
                 </CardFooterAction>
@@ -185,6 +185,8 @@ const props = defineProps({
     },
     /** false on a page with no AI (the maker, 13 December 2026): no Regenerate, and the editor offers no re-roll */
     ai: { type: Boolean, default: true },
+    /** false on the maker: no "Create NPC", a link into another tool (the maker stands apart from the AI tools (the owner, 13 December 2026; plans/HANDOFF-maker-stands-apart-order-2026-12-13.md)) */
+    toolLinks: { type: Boolean, default: true },
     /** which saved sheet this is (the page's folder and position): if it changes while editing, edit mode ends (3 December) */
     editKey: { type: String, default: null },
     columns: {

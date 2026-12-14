@@ -9,6 +9,11 @@
  */
 import { crNumberFor, crKeyFor } from '@/tools/statblock-generator/format-2024/generate.mjs';
 import challengeRatings from '@/data/challengeRatings.json';
+import srd52 from '@/data/srd52-monsters.json';
+
+// THE SRD'S OWN SPELLING OF A MONSTER'S NAME, by its capitals (fix 4 of the maker's paste order): a name copied in
+// capitals ("ADULT RED DRAGON", D&D Beyond's 2024 pages) is shown as the SRD spells it. Print names, a closed fact.
+const SRD_NAME_BY_UPPER = new Map((Array.isArray(srd52) ? srd52 : Object.values(srd52)).filter((m) => m?.name).map((m) => [m.name.toUpperCase(), m.name]));
 
 const STAT_ORDER = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
@@ -103,7 +108,7 @@ function detailValue(text, labels) {
   return undefined;
 }
 
-function splitSections(text, edition) {
+function splitSections(text, edition, names = null) {
   // Locate standalone section-header lines; 2014 pastes often omit the
   // Traits header, so everything between the stat/detail block and the
   // first header is treated as Traits.
@@ -128,7 +133,7 @@ function splitSections(text, edition) {
   const firstHeaderIdx = ordered.length ? ordered[0][1] : lines.length;
   const implicitTraits = lines.slice(detailEnd + 1, firstHeaderIdx).filter(Boolean);
   if (implicitTraits.length && !headerAt.has('Traits')) {
-    const entries = parseEntries(implicitTraits);
+    const entries = parseEntries(implicitTraits, names);
     if (entries.length) sections.Traits = entries;
   }
 
@@ -137,22 +142,44 @@ function splitSections(text, edition) {
     const body = lines.slice(start + 1, end).filter(Boolean)
       // Legendary boilerplate/uses lines are structural, not entries.
       .filter((l) => !/^(?:The [\w' -]+ can take \d+ legendary actions|Legendary Action Uses:|Only one legendary action)/i.test(l));
-    const entries = parseEntries(body);
+    const entries = parseEntries(body, names);
     if (entries.length) sections[name] = entries;
   });
   return sections;
 }
 
-function parseEntries(lines) {
+/**
+ * A SPELL LIST'S OWN LINE (fix 1 of the maker's paste order): print writes a 2014 Spellcasting trait's levels and an
+ * innate list's uses each on a line of its own ("Cantrips (at will): …", "1st level (4 slots): …", "At will: …",
+ * "3/day each: …"; 2024's "At Will: …", "1/Day Each: …"). Such a line belongs to the row above it, on a line of its
+ * own as print has it (the balance check prices a group only on its own line). Print's labels, a closed form.
+ */
+const SPELL_TIER_LINE = /^(?:Cantrips?(?:\s*\(at will\))?|At will|Constant|\d+\/day(?: each)?|\d+(?:st|nd|rd|th)[- ]level(?:\s*\(\d+ slots?\))?)\s*:/i;
+
+function parseEntries(lines, names = null) {
   const entries = [];
+  // NAMES THE PASTE ITSELF DECLARED (fix 6): the formatted copy of a web page marks each ability's name in bold, and a
+  // line that opens with one starts a row with exactly that name. The patterns below judge only where no name was
+  // declared. Longest first, so "Bite Attack" wins over "Bite".
+  const hinted = names?.length ? [...names].sort((a, b) => b.length - a.length) : null;
   // An entry opens with a short Title-Case name ending in "." or ":".
   // Any short parenthetical tag is allowed — official suffixes (Recharge,
   // X/Day, Costs N Actions) but also homebrew tags like "(Primary)".
   const OPEN_RE = /^([A-Z][\w'’ -]{0,60}?(?:\s*\([^)\n]{1,40}\))?)\s*[.:]\s+(\S.*)$/;
   for (const line of lines) {
+    const hint = hinted?.find((n) => line.startsWith(n) && /^(?:[.:]\s*|\s+|$)/.test(line.slice(n.length)));
+    if (hint) {
+      entries.push({ name: hint.replace(/[.:]\s*$/, '').trim(), text: line.slice(hint.length).replace(/^[.:]?\s*/, '').trim() });
+      continue;
+    }
+    if (entries.length && SPELL_TIER_LINE.test(line)) {
+      entries[entries.length - 1].text += `\n${line}`;
+      continue;
+    }
     const m = OPEN_RE.exec(line);
     const nameWords = m ? m[1].replace(/\(.*\)/, '').trim().split(/\s+/) : [];
-    const tierLabel = m && /^(At Will|Cantrips?|\d+\/Day(?: Each)?|Constant)$/i.test(m[1].trim());
+    // a spell list's label is followed by a colon ("At will: …"); "Cantrip. The lich casts a cantrip." is a legendary action
+    const tierLabel = m && line.slice(m[1].length).trimStart().startsWith(':') && /^(At Will|Cantrips?|\d+\/Day(?: Each)?|Constant)$/i.test(m[1].trim());
     const looksLikeName = m && !tierLabel && nameWords.length <= 6
       && nameWords.every((w) => /^[A-Z0-9]/.test(w) || ['of', 'the', 'and', 'from', 'a', 'in'].includes(w));
     if (looksLikeName) {
@@ -164,10 +191,38 @@ function parseEntries(lines) {
   return entries;
 }
 
-export function parseStatblockText(rawText) {
+/**
+ * HOMEBREWERY MARKDOWN AS PLAIN LINES (fix 2 of the maker's paste order): what our own exports write, and the older
+ * blockquote form. Only when the paste carries Homebrewery's own marks; every other paste is untouched.
+ */
+const HOMEBREWERY = /\{\{monster|^>\s*##\s|^\*\*(?:Armor Class|AC|Hit Points|HP)\*\*\s*::/m;
+function fromHomebrewery(text) {
+  return text.split('\n')
+    .map((l) => l.replace(/^>\s?/, ''))
+    .filter((l) => !/^\s*(?:\{\{.*|\}\}|_{3,}|:|\\column|\\page)\s*$/.test(l))
+    .filter((l) => !/^\s*\|[\s:|-]+\|\s*$/.test(l))
+    .map((l) => l
+      .replace(/^#{2,3}\s+/, '')
+      .replace(/^\s*-\s+(?=\*\*)/, '')
+      .replace(/^\*\*([^*]+)\*\*\s*::\s*/, '$1 ')
+      .replace(/^\*\*([^*]+)\*\*\s+/, '$1 ')
+      .replace(/^\*\*\*([^*]+?)\*\*\*\s*/, '$1 ')
+      .replace(/^\s*\|(.*)\|\s*$/, (m0, cells) => cells.split('|').map((c) => c.trim().replace(/^--(\d+)$/, '-$1')).filter(Boolean).join('\t')) // Homebrewery writes a minus as "--"
+      .replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1')
+      .replace(/^\s*-\s+/, ''))
+    .join('\n');
+}
+
+/**
+ * @param rawText the paste as text
+ * @param opts.names ability names the paste's formatted copy declared (`namesFromHtml`); none, and the patterns judge
+ * @returns { ok, missing, edition, model, read: { [section]: rows }, unread: [declared names no row was made for] }
+ */
+export function parseStatblockText(rawText, { names = null } = {}) {
   // Real-world copies (D&D Beyond, PDFs) use en/em dashes for negative
   // modifiers and non-breaking spaces; normalize before any matching.
-  const text = rawText.replace(/\r/g, '').replace(/[\u2013\u2014\u2212]/g, '-')
+  const unmarked = HOMEBREWERY.test(rawText) ? fromHomebrewery(rawText) : rawText;
+  const text = unmarked.replace(/\r/g, '').replace(/[\u2013\u2014\u2212]/g, '-')
     .replace(/\u00a0/g, ' ')
     .replace(/\)(?=(?:AC|HP|Initiative|Speed)\b)/g, ')\n')
     .trim();
@@ -175,7 +230,12 @@ export function parseStatblockText(rawText) {
   const edition = detectEdition(text);
   const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
 
-  const name = lines[0] ?? '';
+  // a name copied in capitals is shown in ordinary case: the SRD's spelling when it is an SRD monster's, else each word
+  // capitalised (the GM can change it in the editor)
+  const firstLine = lines[0] ?? '';
+  const name = /[A-Z]/.test(firstLine) && !/[a-z]/.test(firstLine)
+    ? (SRD_NAME_BY_UPPER.get(firstLine) ?? firstLine.toLowerCase().replace(/(^|[\s(-])(\p{L})/gu, (m0, a, c) => a + c.toUpperCase()))
+    : firstLine;
   const typeMatch = matchLine(text, [
     new RegExp(`^((?:${SIZES.join('|')})(?:\\s+or\\s+(?:${SIZES.join('|')}))?)\\s+([^,\\n]+?),\\s*(.+)$`, 'mi'),
   ]);
@@ -187,8 +247,8 @@ export function parseStatblockText(rawText) {
   const type = typeMatch ? typeMatch[2].trim() : '';
   const alignment = typeMatch ? typeMatch[3].trim() : 'Unaligned';
 
-  const acMatch = matchLine(text, [/^(?:Armor Class|AC)\s*:?\s*(\d+)\s*(?:\(([^)\n]+)\))?/m]);
-  const hpMatch = matchLine(text, [/^(?:Hit Points|HP)\s*:?\s*(\d+)\s*(?:\(([^)\n]+)\))?/m]);
+  const acMatch = matchLine(text, [/^(?:Armor Class|AC)\s*:?\s*(\d+)\s*(?:\(([^)\n]+)\))?/mi]);
+  const hpMatch = matchLine(text, [/^(?:Hit Points|HP)\s*:?\s*(\d+)\s*(?:\(([^)\n]+)\))?/mi]);
   const speed = detailValue(text, ['Speed']);
   const initMatch = /^Initiative\s*([+-]?\d+)\s*\((\d+)\)/m.exec(text);
 
@@ -200,13 +260,13 @@ export function parseStatblockText(rawText) {
     }
   }
 
-  const crMatch = matchLine(text, [/^(?:CR|Challenge)\s*:?\s*([\d/]+)\s*(?:\(([^)\n]*)\))?/m]);
+  const crMatch = matchLine(text, [/^(?:CR|Challenge)\s*:?\s*([\d/]+)\s*(?:\(([^)\n]*)\))?/mi]);
   const crToken = crMatch?.[1] ?? null;
   const cr = crToken ? crNumberFor(crToken) : null;
   const pbMatch = /(?:Proficiency Bonus\s*:?\s*|PB\s+)\+(\d+)/.exec(text);
   const pb = pbMatch ? Number(pbMatch[1]) : (cr != null ? (challengeRatings[crKeyFor(cr)]?.proficiency_bonus ?? 2) : 2);
 
-  const sections = splitSections(text, edition);
+  const sections = splitSections(text, edition, names);
 
   const missing = [];
   if (!name) missing.push('name');
@@ -242,9 +302,20 @@ export function parseStatblockText(rawText) {
     sections,
   };
 
+  // WHAT WAS READ, IN COUNTS (fix 7): the paste screen says "2 traits, 4 actions", never "in full" from the top of the
+  // block alone; and a name the paste declared that no row was made for is named, so the GM sees the loss
+  const read = Object.fromEntries(Object.entries(sections).map(([k, v]) => [k, v.filter((e) => !/^Legendary Action Uses/i.test(e.name)).length]));
+  const made = new Set(Object.values(sections).flat().map((e) => e.name));
+  // a declared name that opens a line above the first section is a label of the block's top (AC, HP), not an ability
+  const firstSection = lines.findIndex((l) => SECTION_HEADERS.some((h) => l.toLowerCase() === h.toLowerCase()));
+  const top = firstSection < 0 ? lines : lines.slice(0, firstSection);
+  const unread = (names ?? []).map((n) => n.replace(/[.:]\s*$/, '').trim())
+    .filter((n) => n && !made.has(n) && !/^Legendary Action Uses/i.test(n) && !top.some((l) => l.startsWith(n)));
   return {
     ok: missing.length === 0,
     missing,
+    read,
+    unread,
     edition,
     model: edition === '2024' ? to2024Model(base) : to2014Legacy(base),
   };

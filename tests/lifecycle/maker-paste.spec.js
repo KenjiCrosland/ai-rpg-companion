@@ -1,0 +1,181 @@
+import { test, expect } from '@playwright/test';
+import { gotoTool } from '../helpers/page-nav.js';
+
+/**
+ * THE MAKER'S PASTE START, END TO END (plans/HANDOFF-maker-paste-order-2026-12-13.md, sections 4 and 5). Pasted text is
+ * read with no AI: what was read is said in counts, a 2014 caster keeps its spells, a homebrew block pasted with its
+ * formatted copy keeps every named ability, and our own Homebrewery export reads back. No request reaches the AI proxy
+ * in any of these; the daily generation count does not move.
+ *
+ * The blocks are written here: a 2014 caster in D&D Beyond's 2014 page layout from SRD 5.1 text, an invented homebrew
+ * monster, and a block as our own 2024 Homebrewery export writes it. No site's text.
+ */
+const MAGE_2014 = `Mage
+Medium humanoid (any race), any alignment
+Armor Class 12 (15 with mage armor)
+Hit Points 40 (9d8)
+Speed 30 ft.
+STR
+9 (-1)
+DEX
+14 (+2)
+CON
+11 (+0)
+INT
+17 (+3)
+WIS
+12 (+1)
+CHA
+11 (+0)
+Saving Throws Int +6, Wis +4
+Skills Arcana +6, History +6
+Senses passive Perception 11
+Languages any four languages
+Challenge 6 (2,300 XP)
+Proficiency Bonus +3
+Traits
+
+Spellcasting. The mage is a 9th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 14, +6 to hit with spell attacks). The mage has the following wizard spells prepared:
+
+Cantrips (at will): fire bolt, light, mage hand, prestidigitation
+
+1st level (4 slots): detect magic, mage armor, magic missile, shield
+
+2nd level (3 slots): misty step, suggestion
+
+3rd level (3 slots): counterspell, fireball, fly
+
+4th level (3 slots): greater invisibility, ice storm
+
+5th level (1 slot): cone of cold
+
+Actions
+
+Dagger. Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.`;
+
+const HOMEBREW = `Rustjaw Hound
+Medium Monstrosity, Unaligned
+AC 15 (natural armor)    Initiative +2 (12)
+HP 52 (8d8 + 16)
+Speed 40 ft.
+		MOD	SAVE
+STR	17	+3	+3
+DEX	14	+2	+2
+CON	15	+2	+2
+		MOD	SAVE
+INT	3	−4	−4
+WIS	12	+1	+1
+CHA	6	−2	−2
+Senses Passive Perception 13
+Languages None
+CR 3 (XP 700; PB +2)
+Traits
+Iron hunger. The hound can smell metal within 60 feet.
+Rust bite aura: Nonmagical metal that touches the hound corrodes.
+Actions
+Multiattack: The hound makes two bite attacks.
+Bite: Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1d10+3 piercing damage plus 1d4 acid damage.`;
+const HOMEBREW_HTML = HOMEBREW.split('\n').map((l) => {
+  const m = /^(Iron hunger|Rust bite aura|Multiattack|Bite)([.:])(.*)$/.exec(l);
+  return m ? `<p><strong><em>${m[1]}${m[2]}</em></strong>${m[3]}</p>` : `<p>${l}</p>`;
+}).join('');
+
+const HOMEBREWERY_2024 = `{{monster,frame
+## Bog Lantern
+*Small Fey, Chaotic Neutral*
+
+**AC**         :: 13
+**HP**         :: 27 (6d6 + 6)
+**Speed**      :: 10 ft., Fly 40 ft. (hover)
+
+**Initiative** :: +3 (13)
+
+|   |   | MOD | SAVE |   |   | MOD | SAVE |   |   | MOD | SAVE |
+|:--|:-:|:---:|:----:|:--|:-:|:---:|:----:|:--|:-:|:---:|:----:|
+|Str| 6| --2 | --2 |Dex| 16| +3 | +3 |Con| 12| +1 | +1 |
+|Int| 10| +0 | +0 |Wis| 14| +2 | +2 |Cha| 15| +2 | +2 |
+
+**Senses**     :: Darkvision 60 ft.; Passive Perception 12
+**Languages**  :: Sylvan
+**CR**         :: 2 (XP 450; PB +2)
+
+### Traits
+
+***False Light.*** The lantern looks like a lit window from more than 30 feet away.
+
+### Actions
+
+***Scorching Glow.*** *Melee Attack Roll:* +5, reach 5 ft. 10 (2d6 + 3) Fire damage.
+}}`;
+
+const library = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('monsters') || '{}'));
+const sheets = (lib) => Object.values(lib).filter(Array.isArray).flat();
+const quotaOf = (lib) => Object.fromEntries(Object.entries(lib).filter(([, v]) => !Array.isArray(v)));
+/** a real paste event, carrying a plain copy and (optionally) a formatted one */
+async function paste(page, text, html = '') {
+  await page.getByTestId('paste-box').focus();
+  await page.getByTestId('paste-box').evaluate((el, { text, html }) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    if (html) data.setData('text/html', html);
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    el.value = text;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, { text, html });
+}
+
+let aiCalls;
+test.beforeEach(async ({ page }) => {
+  aiCalls = [];
+  page.on('request', (r) => { if (r.url().includes('/api/ai/')) aiCalls.push(r.url()); });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoTool(page, 'statblock-maker');
+  await page.getByTestId('maker-start-paste').click();
+  await expect(page.getByTestId('paste-start')).toBeVisible();
+});
+test.afterEach(() => { expect(aiCalls).toEqual([]); });
+
+test.describe('Stat block maker — paste a stat block', () => {
+  test('a 2014 caster from D&D Beyond\'s 2014 page: read in counts, opened with its spells, damage as published', async ({ page }) => {
+    await paste(page, MAGE_2014);
+    await expect(page.getByTestId('paste-edition')).toHaveText('Detected: 2014 rules');
+    await expect(page.getByTestId('paste-read')).toHaveText('Read: name, AC, HP, ability scores, CR, 1 trait, 1 action');
+    const before = quotaOf(await library(page));
+    await page.getByTestId('paste-open').click();
+    await expect(page.getByTestId('paste-origin')).toBeVisible();
+    await expect(page.locator('#sheet-bar-details')).toBeVisible(); // the balance check's details open
+    const [m] = sheets(await library(page));
+    expect(m.name).toBe('Mage');
+    expect(m.origin).toMatchObject({ kind: 'paste', edition: '2014' });
+    expect(m.abilities.find((a) => a.name === 'Spellcasting').description).toMatch(/5th level \(1 slot\): cone of cold/);
+    expect(quotaOf(await library(page))).toEqual(before);
+  });
+
+  test('a homebrew block with its formatted copy keeps every named ability; as plain text it says which it lost', async ({ page }) => {
+    await paste(page, HOMEBREW, HOMEBREW_HTML);
+    await expect(page.getByTestId('paste-read')).toHaveText(/2 traits, 2 actions/);
+    await expect(page.getByTestId('paste-unread')).toHaveCount(0);
+    // the same text, typed (no formatted copy): the patterns read what they can, and the screen says what was read
+    await page.getByTestId('paste-box').fill('');
+    await page.getByTestId('paste-box').fill(HOMEBREW);
+    await expect(page.getByTestId('paste-read')).not.toHaveText(/2 traits/);
+    await paste(page, HOMEBREW, HOMEBREW_HTML);
+    await page.getByTestId('paste-open').click();
+    const [m] = sheets(await library(page));
+    expect((m.abilities ?? []).map((a) => a.name)).toEqual(expect.arrayContaining(['Iron hunger', 'Rust bite aura']));
+  });
+
+  test('our own 2024 Homebrewery export reads back; saved, reloaded, the pasted text is still there', async ({ page }) => {
+    await paste(page, HOMEBREWERY_2024);
+    await expect(page.getByTestId('paste-edition')).toHaveText('Detected: 2024 rules');
+    await expect(page.getByTestId('paste-read')).toHaveText('Read: name, AC, HP, ability scores, CR, 1 trait, 1 action');
+    await page.getByTestId('paste-open').click();
+    const [m] = sheets(await library(page));
+    expect([m.name, m.ac, m.hp, m.stats.STR, m.stats.DEX]).toEqual(['Bog Lantern', 13, 27, 6, 16]);
+    await page.reload();
+    await page.locator('.statblock-row__button', { hasText: 'Bog Lantern' }).click();
+    await page.getByTestId('paste-view').click();
+    await expect(page.getByTestId('paste-text')).toContainText('***Scorching Glow.***');
+  });
+
+});

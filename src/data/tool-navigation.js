@@ -2,8 +2,6 @@ import { trackEvent } from '@/util/analytics.mjs';
 
 export const tools = [
   { name: 'Monster Statblock Generator', slug: 'statblock-generator', url: 'https://cros.land/ai-powered-dnd-5e-monster-statblock-generator/' },
-  // the maker (plans/PLAN-statblock-maker-2026-12-11.md, M1); the URL must match its WordPress page slug, as in navigation.mjs
-  { name: 'Stat Block Maker', slug: 'statblock-maker', url: 'https://cros.land/dnd-5e-stat-block-maker/' },
   { name: 'Dungeon Generator', slug: 'dungeon-generator', url: 'https://cros.land/kenjis-dungeon-generator-2-0/' },
   { name: 'Magic Item Generator', slug: 'item-generator', url: 'https://cros.land/dnd-5e-magic-item-generator/' },
   { name: 'Encounter Generator', slug: 'encounter-generator', url: 'https://cros.land/dnd-5e-encounter-generator/' },

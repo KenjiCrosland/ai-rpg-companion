@@ -324,8 +324,7 @@ function rpg_statblock_seo_content() {
         <h2>D&amp;D 5e stat block maker</h2>
 
         <p>
-          Build a D&amp;D 5th edition monster without AI. Start from a creature
-          template: a brute, a skirmisher, a lurker, a caster, a defender, a
+          Build a D&amp;D 5th edition monster from a creature template: a brute, a skirmisher, a lurker, a caster, a defender, a
           swarm, an ooze or a dragon, each already scaled to any Challenge
           Rating from 1 to 30. Name it, choose its damage types, write its
           signature ability, and a balance check compares the sheet with
@@ -334,11 +333,44 @@ function rpg_statblock_seo_content() {
 
         <p>
           Building, checking and exporting are instant and free, with no daily
-          limit. Monsters you make here are saved in your browser, beside the
-          ones from the monster statblock generator, and can be dropped into the
-          <a href="/dnd-5e-encounter-generator/">encounter generator</a> or attached to
-          <a href="/rpg-ai-npc-generator/">NPCs</a>.
+          limit. Your monsters are saved in your browser.
         </p>
+
+        <h3>Frequently asked questions</h3>
+
+        <!-- Both answers are drafts waiting on the owner (plans/HANDOFF-maker-stands-apart-order-2026-12-13.md, section 2).
+             Facts behind the second: 53 of the 93 templates follow an SRD monster and 40 are original designs. -->
+        <div class="rpg-faq" itemscope itemtype="https://schema.org/FAQPage">
+
+          <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary itemprop="name">Does the stat block maker use AI?</summary>
+            <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <p itemprop="text">
+                No. Nothing on your sheet is generated, and nothing you type is
+                sent to an AI model. A creature template is fixed text scaled by
+                arithmetic, and the balance check compares your numbers with the
+                monsters in the D&amp;D System Reference Document. If you want a
+                first draft written from an idea, the
+                <a href="/ai-powered-dnd-5e-monster-statblock-generator/">statblock generator</a>
+                is a separate tool that does that with AI.
+              </p>
+            </div>
+          </details>
+
+          <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary itemprop="name">Was AI used to make it?</summary>
+            <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <p itemprop="text">
+                Yes, in building it. The code was written with an AI coding
+                assistant, which also helped derive the creature templates from
+                monsters in the System Reference Document. Where a template
+                follows a published monster its card says which one; the rest are
+                original designs and are marked that way.
+              </p>
+            </div>
+          </details>
+
+        </div>
 
       </div>
     </section>

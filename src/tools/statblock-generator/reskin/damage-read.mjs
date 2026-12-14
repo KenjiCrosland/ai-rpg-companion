@@ -6,6 +6,7 @@
  * 766 kB). So the read and the small definitions it rests on live here, importing only the spell table, and
  * checker.mjs, templates.mjs and generate.mjs re-export them: one copy, every caller unchanged.
  */
+import { DAMAGE_TYPES } from './facts.mjs'; // the thirteen damage types (already in the page's chunk through row-fields)
 import SPELL_TABLE from '@/data/spell-damage.json'; // one spell table (3 December): a small data file, safe in the page's chunk
 import { numbersOf, numbersContext } from '../format-2024/row-numbers.mjs'; // a row with fields: its numbers come from them (action forms, stage 0)
 import { readRow, rowContext, ensureRowIds, inlineForPage, isPlainWho } from '../format-2024/row-fields.mjs'; // which rows are saves: the reader's answer (the unlimited-saves order)
@@ -13,6 +14,29 @@ import { readRow, rowContext, ensureRowIds, inlineForPage, isPlainWho } from '..
 // ---------------------------------------------------------------- the helpers (from checker.mjs)
 export const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 export const avgOf = (s) => Number(/(\d+) \(\d+d\d+/.exec(s)?.[1] ?? 0);
+
+/**
+ * DAMAGE WRITTEN AS DICE WITH NO AVERAGE, PRICED AT THE DICE'S AVERAGE (fix 8 of the maker's paste order,
+ * plans/HANDOFF-maker-paste-order-2026-12-13.md). Roll20 prints "Hit: (2d8 + 4) bludgeoning damage", and homebrew is
+ * often typed "Hit: 1d4+4 piercing damage" or "12 (2d8+4)". Every reader here wants print's own form, "13 (2d8 + 4)
+ * Bludgeoning damage", so the balance check's working copy of a sheet is given that form before it is read: the dice's
+ * average (rounded down, as print does) is put in front, and the spacing made print's. A printed average is never
+ * changed. Only dice followed by one of the thirteen damage types and "damage" (a closed list, the rules' own); the
+ * sheet itself is never rewritten.
+ */
+const TYPES_RE = DAMAGE_TYPES.join('|');
+const SPACED = /(\d+) \((\d+)d(\d+)\s*([+-])\s*(\d+)\)/g;
+const BARE = new RegExp(`(?<!\\d \\(?)(?<![\\dd(])\\(?(\\d+)d(\\d+)(?:\\s*([+-])\\s*(\\d+))?\\)?(\\s+(?:${TYPES_RE})\\s+damage)`, 'gi');
+export function withAverages(text) {
+  if (typeof text !== 'string' || !/\d+d\d+/.test(text)) return text;
+  return text
+    .replace(SPACED, (m0, avg, n, die, sign, flat) => `${avg} (${n}d${die} ${sign} ${flat})`)
+    .replace(BARE, (m0, n, die, sign, flat, rest) => {
+      const add = flat ? (sign === '-' ? -1 : 1) * Number(flat) : 0;
+      const avg = Math.max(1, Math.floor((Number(n) * (Number(die) + 1)) / 2 + add));
+      return `${avg} (${n}d${die}${flat ? ` ${sign} ${flat}` : ''})${rest}`;
+    });
+}
 export const allRows = (m) => Object.entries(m.sections ?? {}).flatMap(([sec, es]) => (es ?? []).filter((e) => !/^Legendary Action Uses/.test(e?.name ?? '')).map((e) => ({ sec, e }))); // the 2024 preamble is not a row
 export const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');

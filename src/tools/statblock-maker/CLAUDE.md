@@ -1,6 +1,6 @@
 # Stat Block Maker
 
-Build or check a D&D 5e monster stat block **without AI**. Plan: `plans/PLAN-statblock-maker-2026-12-11.md`; the owner's
+Build or check a D&D 5e monster stat block; nothing on it calls a model, and its page makes no claim about AI beyond one FAQ entry (`plans/HANDOFF-maker-stands-apart-order-2026-12-13.md`). Plan: `plans/PLAN-statblock-maker-2026-12-11.md`; the owner's
 rulings of 11 December: it shares the generator's library (`localStorage['monsters']`), it is its own page for SEO, it
 is not an AI tool, and there are no handoffs to the generator before its first release.
 
@@ -13,6 +13,7 @@ is not an AI tool, and there are no handoffs to the generator before its first r
 - `components/TemplateCatalog.vue`: the creature template catalog (CR, search, chips, 24 cards).
 - `components/TemplateEditorTop.vue`, `TemplateRowBlanks.vue`, `BlankPicker.vue`, `PlaceholderTag.vue`,
   `SignatureSlot.vue`: what the editor shows on a template's sheet.
+- `components/PasteStart.vue`, `PasteOrigin.vue`: the paste start (the parser in `../statblock-converter/statblock-text-parser.mjs`, names from a paste's formatting in `paste-names.mjs`; no AI). Measure the parser with `scripts/measure-maker-paste.mjs`; its layouts are `../statblock-converter/paste-layouts.mjs`.
 - `templates/`: plain modules, no Vue, **no model call, nothing from `reskin/generate.mjs`**.
   - `template-sheet.mjs`: `sheetFromTemplate(lineId, cr)` (a saved 2024 sheet from `pickDonor`/`scaleDonor`), the
     `origin` record, the six blank kinds stored as bracket labels (`[damage type]`), filling them, the one-type twin

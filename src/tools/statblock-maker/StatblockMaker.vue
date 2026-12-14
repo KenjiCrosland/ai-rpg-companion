@@ -1,7 +1,7 @@
 <template>
   <!-- THE STAT BLOCK MAKER (plans/PLAN-statblock-maker-2026-12-11.md): its own page, sharing the generator's library and
        sheet through the workspace, with no AI (the owner, 11 December 2026: "the maker is not an ai tool"). -->
-  <StatblockWorkspace ref="workspace" :library="library" :premium="premium" :ai="false" new-label="+ New statblock" :notes="notes"
+  <StatblockWorkspace ref="workspace" :library="library" :premium="premium" :ai="false" :tool-links="false" new-label="+ New statblock" :notes="notes"
     @new-sheet="start = 'template'">
     <template #landing>
       <div class="maker-landing" data-testid="maker-landing">
@@ -26,7 +26,11 @@
         </div>
 
         <TemplateCatalog v-if="start === 'template'" @open="openTemplate" />
+        <PasteStart v-if="start === 'paste'" @open="openPaste" />
       </div>
+    </template>
+    <template #above-bar="{ sheet }">
+      <PasteOrigin v-if="sheet.origin?.kind === 'paste'" :origin="sheet.origin" />
     </template>
   </StatblockWorkspace>
 </template>
@@ -41,6 +45,8 @@ import { ref, computed, nextTick, provide, markRaw } from 'vue';
 import StatblockWorkspace from '@/tools/statblock-generator/components/StatblockWorkspace.vue';
 import { useStatblockLibrary } from '@/composables/useStatblockLibrary.js';
 import TemplateCatalog from './components/TemplateCatalog.vue';
+import PasteStart from './components/PasteStart.vue';
+import PasteOrigin from './components/PasteOrigin.vue';
 import { sheetFromTemplate, isTemplateSheet, blanksLeft } from './templates/template-sheet.mjs';
 import { LINE_COPY, FAMILY_NAMES, TEMPLATE_ORIGINS } from './templates/template-copy.mjs';
 import { builtFromOf } from './templates/template-catalog.mjs';
@@ -54,7 +60,7 @@ defineProps({ premium: { type: Boolean, default: false } });
 
 const STARTS = [
   { id: 'blank', title: 'Blank sheet', line: 'Fill in a stat block from scratch.', ready: false },
-  { id: 'paste', title: 'Paste a stat block', line: 'Bring one from anywhere and check it.', ready: false },
+  { id: 'paste', title: 'Paste a stat block', line: 'Bring one from anywhere and check it.', ready: true },
   { id: 'template', title: 'Pick a creature template', line: 'Choose a role and style at any CR, then make it yours.', ready: true },
 ];
 const start = ref('template');
@@ -89,16 +95,31 @@ const notes = computed(() => {
   return out;
 });
 
-async function openTemplate({ line, cr }) {
-  const sheet = sheetFromTemplate(line, cr);
+/** save a sheet to the shared library in the folder the GM is in, and select it (by identity: names can repeat) */
+function saveAndSelect(sheet) {
   const folder = library.activeFolder.value || 'Uncategorized';
   library.monsters.value[folder] ??= [];
   library.monsters.value[folder].push(sheet);
   library.sortByCR(folder);
   library.openedFolders[folder] = true;
-  // by identity: two template sheets at one CR share an empty name
   library.select(folder, library.monsters.value[folder].indexOf(sheet));
   library.persist();
+}
+
+// A PASTED SHEET (the paste order, Part C): saved as the parser read it, in its own edition's shape, nothing converted;
+// it keeps what was pasted, and a paste with no name is "Unnamed monster" so other tools can list it. It opens in view
+// mode with the balance check's details open.
+async function openPaste({ sheet, edition, text }) {
+  if (!String(sheet.name ?? '').trim()) sheet.name = 'Unnamed monster';
+  sheet.origin = { kind: 'paste', edition, text };
+  saveAndSelect(sheet);
+  await nextTick();
+  workspace.value?.openDetails();
+}
+
+async function openTemplate({ line, cr }) {
+  const sheet = sheetFromTemplate(line, cr);
+  saveAndSelect(sheet);
   await nextTick();
   workspace.value?.startEdit();
 }

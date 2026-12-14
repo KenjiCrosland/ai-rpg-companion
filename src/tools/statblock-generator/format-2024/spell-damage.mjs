@@ -16,7 +16,7 @@
  */
 import SPELLS from '@/data/spell-damage.json';
 import SRD_SPELLS from '@/data/srd-spells.json';
-import { allRows, sustainedOf, novasOf, attackRowsOf, declaredOf } from '../reskin/damage-read.mjs';
+import { allRows, sustainedOf, novasOf, attackRowsOf, declaredOf, withAverages } from '../reskin/damage-read.mjs';
 import { readRow, rowContext, ensureRowIds, bareName, ACTION_SECTIONS } from './row-fields.mjs';
 
 export const FIGHT_ROUNDS = 3;
@@ -29,7 +29,38 @@ const NOT_DAMAGE = new Set(SPELLS._meta.not_damage.map((n) => n.toLowerCase()));
  * price. Only a spell that deals damage with no figure, or a name the SRD does not have, is listed. No figure moves.
  */
 const SRD = new Map(SRD_SPELLS.spells.map((x) => [x.name.toLowerCase(), x]));
-const dealsNoDamage = (name) => NOT_DAMAGE.has(name.toLowerCase()) || SRD.get(name.toLowerCase())?.damage === false;
+
+/**
+ * THE PRINTED NAMES THE SRD RENAMED (fix 5 of the maker's paste order, plans/HANDOFF-maker-paste-order-2026-12-13.md).
+ * The SRD drops the wizards' names from these spells, and D&D Beyond and the books print them ("Melf's Acid Arrow"); a
+ * pasted block keeps the name it was pasted with, and the check reads it as the SRD's spell. Print names, a closed list:
+ * every entry names a spell in src/data/srd-spells.json (a unit test holds it). Not a rule about possessives.
+ */
+export const SRD_NAME_OF_PRINT_NAME = {
+  "melf's acid arrow": 'Acid Arrow',
+  "bigby's hand": 'Arcane Hand',
+  "tasha's hideous laughter": 'Hideous Laughter',
+  "otiluke's freezing sphere": 'Freezing Sphere',
+  "otiluke's resilient sphere": 'Resilient Sphere',
+  "leomund's tiny hut": 'Tiny Hut',
+  "leomund's secret chest": 'Secret Chest',
+  "mordenkainen's sword": 'Arcane Sword',
+  "mordenkainen's faithful hound": 'Faithful Hound',
+  "mordenkainen's magnificent mansion": 'Magnificent Mansion',
+  "mordenkainen's private sanctum": 'Private Sanctum',
+  "nystul's magic aura": "Arcanist's Magic Aura",
+  "rary's telepathic bond": 'Telepathic Bond',
+  "drawmij's instant summons": 'Instant Summons',
+  "evard's black tentacles": 'Black Tentacles',
+  "otto's irresistible dance": 'Irresistible Dance',
+  "tenser's floating disk": 'Floating Disk',
+};
+/** a spell's name as the check looks it up: lower case, a curly apostrophe made straight, a printed name made the SRD's */
+const spellKey = (name) => {
+  const k = String(name ?? '').trim().toLowerCase().replace(/[\u2018\u2019]/g, "'");
+  return (SRD_NAME_OF_PRINT_NAME[k] ?? k).toLowerCase();
+};
+const dealsNoDamage = (name) => NOT_DAMAGE.has(spellKey(name)) || SRD.get(spellKey(name))?.damage === false;
 
 /**
  * WHAT THE SPELL BLOCK FORM SAYS BESIDE A SPELL (the spell block order, section 3): the SRD's name and level for the
@@ -40,7 +71,7 @@ const dealsNoDamage = (name) => NOT_DAMAGE.has(name.toLowerCase()) || SRD.get(na
  *   { srd: true, name, level, damage: 'unpriced' }         deals damage, with no figure in the table: not counted
  */
 export function spellFacts(name, edition, casterLevel = 1) {
-  const x = SRD.get(String(name ?? '').trim().toLowerCase());
+  const x = SRD.get(spellKey(name));
   if (!x) return { srd: false };
   // a spell the SRD has in the other edition only is still an SRD spell to the check (it prices Ice Knife on a 2014
   // sheet from the 2024 figure), so its note says so (the spell block layout order, section 4)
@@ -59,7 +90,7 @@ export const cantripDice = (level) => (level >= 17 ? 4 : level >= 11 ? 3 : level
 
 /** one casting's average damage for the edition, or null; a spell missing from the edition's SRD takes the other edition's figure */
 export function spellDamage(name, edition, casterLevel) {
-  const s = TABLE.get(String(name ?? '').toLowerCase());
+  const s = TABLE.get(spellKey(name));
   if (!s) return null;
   if (s.cantrip) return { name: s.name, avg: s.cantrip.die_avg * s.cantrip.dice * cantripDice(casterLevel), area: s.area, level: 0 };
   const avg = s[edition] ?? s[edition === '2014' ? '2024' : '2014'];
@@ -119,6 +150,8 @@ export function spellUses(text, edition, casterLevel) {
 export function readRowsView(m, edition = '2024') {
   let v;
   try { v = ensureRowIds(JSON.parse(JSON.stringify(m))); } catch { return m; }
+  // damage written as dice with no average is read at the dice's average (`withAverages`, the maker's paste order)
+  for (const rows of Object.values(v.sections ?? {})) for (const row of rows ?? []) if (typeof row?.text === 'string') row.text = withAverages(row.text);
   const ctx = rowContext(v, { edition });
   // attacks and saves first, so a Multiattack or a legendary row can point at a row already read (as `readSheet`)
   const order = (r) => (/^Multiattack$/i.test(bareName(r.name)) ? 1 : 0);

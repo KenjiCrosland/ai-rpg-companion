@@ -73,3 +73,64 @@ function compare(label, cases) {
 compare('SRD 2024, source A (springbov; its text has no Reactions, so they are not counted)', blocks24.map((b) => ({ ed: '2024', text: b.text, source: byName.get(b.name), noReactions: true })));
 compare('SRD 2024, source B (oldmanumby; laid out as a rendered page)', blocksB.map((b) => ({ ed: '2024', text: b.text, source: byName.get(b.name) })));
 compare('SRD 2014 (rendered as printed)', PRINT_2014_RAW.map((x) => ({ ed: '2014', text: render14(x), source: legacyToBlock(x) })).filter((c) => Number.isFinite(c.source.cr) && c.source.hp > 0));
+
+// ---------------------------------------------------------------- the sites' layouts (the paste order, Part A)
+// Each SRD monster written as a site lays it out (src/tools/statblock-converter/paste-layouts.mjs), parsed, and compared
+// with the data it was written from. One table: per layout, blocks, read in full, name right, AC/HP/CR/scores right,
+// rows per section right, damage per round the same.
+const L = await import('../src/tools/statblock-converter/paste-layouts.mjs');
+const { namesFromHtml } = await import('../src/tools/statblock-converter/paste-names.mjs');
+const { JSDOM } = await import('jsdom');
+const domParser = new (new JSDOM('').window.DOMParser)();
+const srd24 = [...byName.values()];
+const raw14 = PRINT_2014_RAW.filter((x) => Number.isFinite(legacyToBlock(x).cr) && legacyToBlock(x).hp > 0);
+const countsOf = (x) => Object.entries(x.sections ?? {}).map(([k, v]) => [k, (v ?? []).filter((e) => !/^Legendary Action Uses/.test(e.name ?? '')).length])
+  .filter(([, n]) => n).sort().map(([k, n]) => `${k}:${n}`).join(' ');
+export function layoutRow(label, cases) {
+  const t = { n: 0, full: 0, name: 0, numbers: 0, rows: 0, dpr: 0 };
+  const per = [];
+  for (const c of cases) {
+    t.n += 1;
+    const r = parseStatblockText(c.text, c.opts);
+    if (r.ok) t.full += 1;
+    const m = r.model ? (r.model.sections ? r.model : fromLegacyModel(r.model)) : null;
+    const s = c.source;
+    const ok = {
+      name: !!m && m.name === s.name,
+      numbers: !!m && Number(m.ac) === Number(s.ac) && Number(m.hp) === Number(s.hp) && Number(m.cr) === Number(s.cr) && STATS.every((k) => Number(m.stats?.[k]) === Number(s.stats?.[k])),
+      rows: !!m && countsOf(m) === countsOf(s),
+      dpr: !!r.model && dpr(r.model, c.ed) === dpr(s, c.ed),
+    };
+    for (const k of Object.keys(ok)) if (ok[k]) t[k] += 1;
+    per.push({ name: s.name, ...ok });
+  }
+  console.log(`| ${label} | ${t.n} | ${t.full} | ${t.name} | ${t.numbers} | ${t.rows} | ${t.dpr} |`);
+  return per;
+}
+const STATS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+const block14 = (x) => legacyToBlock(x);
+console.log('\n| Layout | Blocks | Read in full | Name right | AC, HP, CR, scores right | Rows right | Damage per round the same |\n|---|---|---|---|---|---|---|');
+layoutRow('D&D Beyond, 2024 free rules', srd24.map((m) => ({ ed: '2024', text: L.ddb2024(m), source: m })));
+layoutRow('D&D Beyond, 2014 monster page', raw14.map((x) => ({ ed: '2014', text: L.ddb2014(x), source: block14(x) })));
+layoutRow('Printed 2014, tab table (aidedd, dandwiki, 5esrd)', raw14.map((x) => ({ ed: '2014', text: L.printed2014(x), source: block14(x) })));
+layoutRow('5e.d20srd.org', raw14.map((x) => ({ ed: '2014', text: L.d20srd2014(x), source: block14(x) })));
+layoutRow('Roll20, no damage averages', raw14.map((x) => ({ ed: '2014', text: L.roll20_2014(x), source: block14(x) })));
+layoutRow('open5e 2024 (measured, not fixed)', srd24.map((m) => ({ ed: '2024', text: L.open5e2024(m), source: m })));
+layoutRow('Homebrewery, our 2014 export', raw14.map((x) => ({ ed: '2014', text: L.homebrewery2014(x), source: block14(x) })));
+layoutRow('Homebrewery, our 2024 export', srd24.map((m) => ({ ed: '2024', text: L.homebrewery2024(m), source: m })));
+layoutRow('Homebrewery, blockquote form (2014)', raw14.map((x) => ({ ed: '2014', text: L.homebreweryQuote2014(x), source: block14(x) })));
+
+// hand-typed homebrew: no data to compare with, so the rows each block has (as a GM would count them)
+for (const withHtml of [false, true]) {
+  let right = 0; const got = [];
+  for (const h of L.HOMEBREW) {
+    const opts = withHtml ? { names: namesFromHtml(L.homebrewHtml(h), domParser) } : undefined;
+    const r = parseStatblockText(h.text, opts);
+    const sheet = r.model ? (r.model.sections ? r.model : fromLegacyModel(r.model)) : null; // a block in 2014 wording comes back in the 2014 shape
+    const counts = Object.fromEntries(Object.entries(sheet?.sections ?? {}).map(([k, v]) => [k, (v ?? []).filter((e) => !/^Legendary Action Uses/.test(e.name ?? '')).length]).filter(([, n]) => n));
+    const same = JSON.stringify(Object.entries(counts).sort()) === JSON.stringify(Object.entries(h.rows).sort());
+    if (same) right += 1;
+    got.push(`${h.name} ${JSON.stringify(counts)}${same ? '' : ` (a GM counts ${JSON.stringify(h.rows)})`}`);
+  }
+  console.log(`\nHand-typed homebrew, ${withHtml ? 'pasted with its formatted copy' : 'plain text'}: rows right on ${right} of ${L.HOMEBREW.length}\n  ${got.join('\n  ')}`);
+}

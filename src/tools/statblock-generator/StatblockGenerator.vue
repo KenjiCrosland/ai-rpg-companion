@@ -74,6 +74,10 @@
             </p>
           </form>
         </div>
+        <!-- THE ONE LINK TO THE MAKER (plans/HANDOFF-maker-stands-apart-order-2026-12-13.md, 1.4; wording proposed, waiting on
+             the owner). The maker has no link back on its first screen; its FAQ names the generator. -->
+        <p class="maker-link" data-testid="maker-link">Have a stat block already, or want to build one by hand?
+          <a href="#" @click.prevent="leaveEditThen(() => navigateToTool('statblock-maker'))">Open the Stat Block Maker.</a></p>
 
       </div>
     </template>
@@ -150,6 +154,7 @@ import { buildRandomConceptSeed, buildSynthesizedConcept, buildSynthesisGuidance
 import { takeRibbonOut, putRibbonIn, ribbonTextFor2014, ribbonsAsked } from './reskin/ribbon.mjs';
 import StatblockWorkspace from './components/StatblockWorkspace.vue';
 import { useStatblockLibrary, getFirstNumber } from '@/composables/useStatblockLibrary.js';
+import { navigateToTool } from '@/util/navigation.mjs';
 import VersionBadge from '@/components/VersionBadge.vue';
 import PatreonCallout from '@/components/PatreonCallout.vue';
 import { patreonTiersUrl } from '@/util/patreon-urls.mjs';
@@ -1741,6 +1746,14 @@ async function saveGeneratedMonster(finalMonster) {
 
 /* Card area: edition tabs sit on the card's top edge like document tabs —
    two printings of the same monster. */
+.maker-link {
+  margin: 1.6rem 0 0;
+  text-align: center;
+  font-size: 1.5rem;
+  color: var(--par-color-text-secondary);
+}
+.maker-link a { color: var(--color-action-hover); }
+
 .archetype-help {
   margin: -0.4rem 0 1rem;
   font-size: 1.3rem;

@@ -19,7 +19,7 @@
       </div>
       <p class="tcat__note">
         Every template below is already scaled to <strong>CR {{ cr }}</strong>, and any CR from 1 to 30 works. Templates are
-        written in the 2024 rules. The numbers are what you will open. Instant and free: no AI is used.
+        written in the 2024 rules. The numbers are what you will open.
       </p>
     </div>
 

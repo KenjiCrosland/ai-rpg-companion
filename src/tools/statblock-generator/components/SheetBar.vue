@@ -38,7 +38,7 @@
         <span class="sheet-bar__sr" aria-live="polite">{{ stripVerdict }}</span>
       </div>
       <div v-if="!editing" class="sheet-bar__actions">
-        <ParButton variant="primary" size="small" data-testid="bar-use-in-encounter" @click="$emit('use-in-encounter')">Use in encounter</ParButton>
+        <ParButton v-if="toolLinks" variant="primary" size="small" data-testid="bar-use-in-encounter" @click="$emit('use-in-encounter')">Use in encounter</ParButton>
         <div class="sheet-bar__menu-wrap" @keydown.esc="menuOpen = false" @focusout="onMenuFocusOut">
           <ParButton variant="secondary-filled" size="small" data-testid="bar-export" aria-haspopup="true"
             :aria-expanded="menuOpen ? 'true' : 'false'" aria-controls="sheet-bar-export-menu" @click="menuOpen = !menuOpen">
@@ -76,6 +76,8 @@ import { toneOf, stripText, overallWord, overallShort, STRIP_LABEL, SPELLS_NOT_C
 const props = defineProps({
   /** the sheet as saved: the 2024 shape, or the 2014 legacy shape on the 2014 tab */
   monster: { type: Object, required: true },
+  /** false on the maker: no "Use in encounter", a link into another tool (the maker stands apart from the AI tools (the owner, 13 December 2026; plans/HANDOFF-maker-stands-apart-order-2026-12-13.md)) */
+  toolLinks: { type: Boolean, default: true },
   columns: { type: String, default: 'two_columns' },
   /** the card is in edit mode: the bar's Edit reads "Save changes" and saves through the card */
   editing: { type: Boolean, default: false },
@@ -89,6 +91,8 @@ defineEmits(['use-in-encounter', 'edit', 'save', 'how-to-import', 'apply-fix', '
 // ONE RESULT: the card's live check while editing, the saved sheet's otherwise
 const result = computed(() => (props.editing && props.live ? props.live : balanceCheck(props.monster)));
 const detailsOpen = ref(false);
+/** open the balance check's details (the maker shows a pasted sheet with them open) */
+defineExpose({ openDetails: () => { detailsOpen.value = true; } });
 const menuOpen = ref(false);
 const copied = ref(null);
 

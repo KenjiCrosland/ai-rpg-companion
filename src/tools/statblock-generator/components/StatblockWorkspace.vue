@@ -1,5 +1,5 @@
 <template>
-  <GeneratorLayout :premium="premium" :show-footer="false">
+  <GeneratorLayout :premium="premium" :show-footer="false" :tool-nav="toolLinks">
     <template #sidebar>
       <!-- WHILE EDITING, THE FULL CHECK TAKES THE LIBRARY'S PLACE (the owner's decision 2, 3 December): the sidebar is
            already 400 px wide and pinned, so the check sits beside the sheet on every laptop, never above it. -->
@@ -130,20 +130,22 @@
         </div>
         <template v-else-if="displayFormat === '2014' && (loadingPart1 || loadingPart2 || monster)">
           <div v-for="note in notes" :key="note.id" class="sb24-stage-note" :data-testid="note.id">{{ note.text }}</div>
-          <SheetBar v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
+          <slot v-if="monster && !loadingPart1" name="above-bar" :sheet="monster" />
+          <SheetBar ref="barRef" :tool-links="toolLinks" v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
             @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
             :live="liveCheck" :panel-shown="checkInSidebar" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
           <Statblock ref="cardRef" :edit-key="sheetKey" :loadingPart1="loadingPart1" @live-check="liveCheck = $event" @cr-change="onCrChanged"
             :width="850" :loadingPart2="loadingPart2" :monster="monster" :columns="userColumnsPreference" :premium="premium"
-            :linked-npcs-count="linkedNPCs.length" :ai="ai" @update-monster="updateMonster"
+            :linked-npcs-count="linkedNPCs.length" :ai="ai" :tool-links="toolLinks" @update-monster="updateMonster"
             @move-to-folder="leaveEditThen(toggleFolderMover)" @use-in-encounter="leaveEditThen(useInEncounter)" @create-npc="leaveEditThen(createNPC)"
             @delete="leaveEditThen(deleteStatblock)" @can-switch-columns="canSwitchColumns = $event"
             @toggle-export="showExports = !showExports" @toggle-regenerate="emit('toggle-regenerate')" />
         </template>
         <template v-else-if="displayFormat === '2024' && (loadingPart1 || monster)">
           <div v-for="note in notes" :key="note.id" class="sb24-stage-note" :data-testid="note.id">{{ note.text }}</div>
-          <SheetBar v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
+          <slot v-if="monster && !loadingPart1" name="above-bar" :sheet="monster" />
+          <SheetBar ref="barRef" :tool-links="toolLinks" v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
             @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
             :live="liveCheck" :panel-shown="checkInSidebar" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
@@ -155,7 +157,7 @@
           </div>
           <Statblock2024 v-else ref="cardRef" :edit-key="sheetKey" @live-check="liveCheck = $event" @cr-change="onCrChanged"
             :monster="monster" :columns="userColumnsPreference" :width="850" :loading="loadingPart1"
-            :chassis-preview="chassisPreview" :ai="ai"
+            :chassis-preview="chassisPreview" :ai="ai" :tool-links="toolLinks"
             :premium="premium" @update-monster="updateMonster"
             @move-to-folder="leaveEditThen(toggleFolderMover)" @use-in-encounter="leaveEditThen(useInEncounter)" @create-npc="leaveEditThen(createNPC)"
             @delete="leaveEditThen(deleteStatblock)" @can-switch-columns="canSwitchColumns = $event"
@@ -281,6 +283,8 @@ const props = defineProps({
   /** lines above the sheet bar: [{ id (its test id), text }] */
   notes: { type: Array, default: () => [] },
   newLabel: { type: String, default: '+ New monster statblock' },
+  /** false on the maker: no tool menu, no "Use in encounter" or "Create NPC" (the maker stands apart from the AI tools (the owner, 13 December 2026; plans/HANDOFF-maker-stands-apart-order-2026-12-13.md)) */
+  toolLinks: { type: Boolean, default: true },
 });
 /**
  * new-sheet (folder): the GM chose "+ New" (the library has already cleared the selection)
@@ -593,8 +597,11 @@ onUnmounted(() => {
 
 /** open the selected sheet in the editor (the maker opens a sheet it has just built) */
 const startEdit = () => cardRef.value?.startEdit();
+/** open the sheet bar's balance check details (the maker shows a pasted sheet with them open) */
+const barRef = ref(null);
+const openDetails = () => barRef.value?.openDetails?.();
 
-defineExpose({ leaveEditThen, cardEditing, startEdit, linkedNPCs, deleteStatblock, performStatblockDelete, updateMonster });
+defineExpose({ leaveEditThen, cardEditing, startEdit, openDetails, linkedNPCs, deleteStatblock, performStatblockDelete, updateMonster });
 </script>
 
 <style lang="scss" scoped>

@@ -1,6 +1,6 @@
 <template>
   <div class="layout-wrapper">
-    <ToolNavigation />
+    <ToolNavigation v-if="toolNav" />
     <div class="app-container">
       <!-- Overlay to close sidebar on click (mobile only) -->
       <div class="overlay" v-show="isSidebarVisible && windowWidth <= 768" @click="isSidebarVisible = false"></div>
@@ -78,6 +78,11 @@ const props = defineProps({
     default: false
   },
   showFooter: {
+    type: Boolean,
+    default: true
+  },
+  /** the "Current Tool" menu across the top; false on the stat block maker (the maker stands apart from the AI tools (the owner, 13 December 2026; plans/HANDOFF-maker-stands-apart-order-2026-12-13.md)) */
+  toolNav: {
     type: Boolean,
     default: true
   }
