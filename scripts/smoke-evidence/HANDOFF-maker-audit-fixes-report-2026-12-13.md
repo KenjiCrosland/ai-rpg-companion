@@ -52,10 +52,10 @@ block search (`StatblockFuzzySearch.vue`) removes duplicates by folder and name 
 ## 4. Kenji's catch: "built from Tarrasque (adjusted +2 CR from original CR 17)"
 
 The Tarrasque is CR 30. The card printed the template's own CR as the "original CR": every template is a design written
-*after* a published monster, at a CR of its own. Checked all 53 named origins against our SRD data: 15 differ, among them
-Tarrasque (template CR 17, published 30), Kraken (17 against 23), Doppelganger (2 against 3), Phase Spider (5 against 3)
-and Guard Captain (5 against 4). Several more blend two or more monsters ("Scout and Spy", "the wyrmlings"), which have
-no one published CR.
+*after* a published monster, at a CR of its own. Checked all 53 named origins against our SRD data. 36 name one published monster, and five of those printed a wrong
+original CR: Tarrasque (template CR 17, published 30), Kraken (17 against 23), Doppelganger (2 against 3), Phase Spider
+(5 against 3) and Guard Captain (5 against 4). The other 17 blend two or more monsters ("Scout and Spy", "the
+wyrmlings"), which have no one published CR. (Count corrected by Fable's audit; this report first said "15 differ".)
 
 Fix (`template-catalog.mjs`, `builtFromOf(origin, cr)`): when the origin is exactly one published monster (its exact
 name in `srd52-monsters.json`, print's own fact), the adjustment and "original CR" are against that monster's published

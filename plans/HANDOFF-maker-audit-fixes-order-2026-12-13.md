@@ -69,7 +69,18 @@ by name.
 `npm run build`, `npm run test:e2e:mocked`. No generation code is touched; no replay needed. One short report in
 `scripts/smoke-evidence/`.
 
-## 5. Not in this order
+## 5. One fix left, from the audit of the build (13 December)
+
+Items 1 to 3 are built and committed (`157f2427`); audit: `scripts/smoke-evidence/AUDIT-maker-audit-fixes-2026-12-13.md`.
+
+**On a phone the "placeholder name" tag squeezes the name box.** At 400 px the box is 168 px wide and "Unnamed
+Grappler" shows as "Unnamed (". In `SheetEditor.vue`: `.sheet-editor__name-line { flex-wrap: wrap; }` and the name
+box `flex: 1 1 24rem` (it keeps `min-width: 0`), so the tag drops under the box when the line is narrow and stays
+beside it on a desktop. Test, in `maker-template-sheet.spec.js` at 400 px wide: the name box is as wide as the size
+field under it, and the tag is still visible. Mutation proof: the wrap removed, red. Check by eye at 400 px and 1440 px.
+Cadence: the maker's end-to-end specs and the build; nothing else is touched.
+
+## 6. Not in this order
 
 The wordings of the generator's link and the two FAQ answers: Kenji's. The drafts stay as they are until he changes
 them.

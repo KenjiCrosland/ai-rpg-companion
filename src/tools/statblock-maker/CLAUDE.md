@@ -28,10 +28,10 @@ is not an AI tool, and there are no handoffs to the generator before its first r
 - A template's sheet arrives with **no arithmetic finding** (hit points pinned to the hit dice, the Spellcasting row in
   the page's own form). Test 1 in `templates/__tests__/creature-templates.spec.js` holds it for 24 lines × CR 1 to 30.
 - A template's sheet is **never saved nameless**: it arrives as "Unnamed Grappler" (`workingNameOf`), a second in the
-  same folder takes a number, and a "placeholder name" tag sits by the name box until the GM renames it (Kenji, 13 December).
+  same folder takes the lowest free name ("Unnamed Grappler 2"; a name freed by a rename is used again), and a "placeholder name" tag sits by the name box until the GM renames it (Kenji, 13 December).
 - A card's "original CR" is the **named monster's published CR** (`printCrOf`, from our SRD data), never the template's own:
   a template is a design written after its origin, at a CR of its own. An origin that blends several monsters names no
-  adjustment.
+  adjustment and says nothing about scale (Kenji, 13 December).
 - The page word is **"creature template"** (the owner, 13 December), never "body" or "archetype".
 - Measure with `node --import ./scripts/alias-loader.mjs scripts/measure-maker-templates.mjs`.
 - End to end: `tests/lifecycle/maker-templates.spec.js`, `maker-template-sheet.spec.js`; each asserts no request reaches
