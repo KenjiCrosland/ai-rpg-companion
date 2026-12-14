@@ -81,3 +81,18 @@ line's full width, because the name is set at 28 px. That is the sheet editor's 
 name, on the generator too.
 
 The whole end-to-end suite on `07f10d2c`: **238 passed**.
+
+## 5. Audit of the asking width (commit `237209a2`), the same day
+
+**Sound. Nothing left to fix in this order.** Checked myself, on the committed value:
+
+| Check | Result |
+|---|---|
+| The maker, "Unnamed Regenerator 3" (the longest name, numbered), every 10 px from 320 to 1440 (113 widths) | never cut off by the tag; beside the name at 70 widths, where the box is at least 368 px |
+| The same sheet at 820 px, by eye (an iPad held upright) | the whole name reads, the tag under it |
+| The generator's editor, every 20 px from 320 to 1440 | the name box is the whole line at every width; no tag |
+| The new test | reads the layout, not our wording; red with 24rem back (Opus's proof) |
+| The whole end-to-end suite | 239 passed |
+
+Still true and still not ordered: under about 430 px the longest names do not fit the name box at its full width,
+because the title is set at 28 px (section 4).
