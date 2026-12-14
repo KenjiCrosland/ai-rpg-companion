@@ -281,6 +281,11 @@ Parry. *Trigger:* The knight is hit by a melee attack roll while holding a weapo
     expect(detectEdition(PASTE)).toBe('2024');
   });
 
+  // a 2025 monster with attack lines only (the audit of 14 December, 2.2): its Treasure line keeps it 2024
+  test('without its Parry, the same paste is still 2024', () => {
+    expect(detectEdition(PASTE.slice(0, PASTE.indexOf('\nReactions')))).toBe('2024');
+  });
+
   test('stat-name-then-unsigned-mod rows and the Saving Throws line parse', () => {
     const r = parseStatblockText(PASTE);
     expect(r.ok).toBe(true);

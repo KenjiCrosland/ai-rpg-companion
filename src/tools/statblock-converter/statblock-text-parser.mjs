@@ -38,7 +38,7 @@ const LABEL_SET = new Set(PRINT_LABELS.map((l) => l.toLowerCase()));
 let srdWords = null;
 const wordsOfSrd = () => (srdWords ??= new Set((Array.isArray(srd52) ? srd52 : Object.values(srd52))
   .flatMap((m) => Object.values(m.sections ?? {}).flat().flatMap((e) => [e.name, e.text])).join(' ').toLowerCase()
-  .match(/[a-z’']+(?:-[a-z’']+)*/g)));
+  .match(/[a-z0-9’']+(?:-[a-z0-9’']+)*/g))); // with digits, so "15-foot" is a word of the SRD's
 const modOf = (score) => Math.floor((score - 10) / 2);
 
 // ---------------------------------------------------------------------------
@@ -69,10 +69,12 @@ export function detectEdition(rawText) {
   if (/must (?:make|succeed on) a DC \d+/.test(text)) score -= 1;
   // T3, THE ROWS DECIDE (5e.tools draws a 2014 monster under the 2024 top): rows written only in 2014's grammar make a
   // 2014 sheet, rows only in 2024's a 2024 sheet, whatever the top looks like. Rows in both (D&D Beyond's 2025 Knight:
-  // 2014 attack lines and a 2024 Parry) and rows in neither are left to the score above.
+  // 2014 attack lines and a 2024 Parry) and rows in neither are left to the score above. A Treasure line is the 2025
+  // Monster Manual's own: a block that carries one is left to the score even when its rows read 2014 (the Knight with
+  // no Parry; the audit of 14 December, 2.2). No 2014 page measured carries one.
   const rows2014 = /\bto hit\b|(?:Weapon|Spell) Attack:|must (?:make|succeed on) a DC \d+/.test(text);
   const rows2024 = /Attack Roll:|\bTrigger:|Saving Throw:\s*\*?\s*DC \d+|\bFailure:/.test(text);
-  if (rows2014 && !rows2024) return '2014';
+  if (rows2014 && !rows2024 && !/^Treasure\s*:?\s+[^.\n]+$/m.test(text)) return '2014';
   if (rows2024 && !rows2014) return '2024';
   return score >= 0 ? '2024' : '2014';
 }
@@ -302,14 +304,18 @@ export function parseStatblockText(rawText, { names = null } = {}) {
 /**
  * P3, A WORD HYPHENATED AT A LINE'S END (a PDF's column wrap): joined to the next line's start. The hyphen goes when the
  * joined word is in the SRD's ability text and the hyphenated form is not ("with-" "out", "El-" "dritch"); it stays
- * otherwise ("Shape-" "Shift"). Measured on 25 in 20 PDF blocks: all 25 right.
+ * otherwise ("Shape-" "Shift"). Measured on 25 in 20 PDF blocks: all 25 right. When neither is a word of the SRD's,
+ * the two lines are left as they are: a dash at a line's end is often not a wrap at all ("Languages—" above the CR
+ * line, the dash already turned into a hyphen; the audit of 14 December, 2.1).
  */
 function joinWrappedWords(text) {
   if (!/[A-Za-z0-9]-\n[A-Za-z]/.test(text)) return text;
   return text.replace(/([A-Za-z0-9’']+)-\n([A-Za-z’']+)/g, (m0, a, b) => {
     const words = wordsOfSrd();
-    const drop = words.has(`${a}${b}`.toLowerCase()) && !words.has(`${a}-${b}`.toLowerCase());
-    return drop ? `${a}${b}` : `${a}-${b}`;
+    const joined = words.has(`${a}${b}`.toLowerCase());
+    const hyphenated = words.has(`${a}-${b}`.toLowerCase());
+    if (!joined && !hyphenated) return m0;
+    return joined && !hyphenated ? `${a}${b}` : `${a}-${b}`;
   });
 }
 

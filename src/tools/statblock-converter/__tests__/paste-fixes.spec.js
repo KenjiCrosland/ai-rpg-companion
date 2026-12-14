@@ -11,7 +11,7 @@ import { PRINT_2014_RAW } from '@/tools/statblock-generator/reskin/print-2014.mj
 import SRD52 from '@/data/srd52-monsters.json';
 import { namesFromHtml } from '../paste-names.mjs';
 import { pasteCorpus, fingerprintOf } from './paste-corpus.mjs';
-import { HOMEBREW, homebrewHtml, fiveEtools2014, pdf2024, ddb2024 } from '../paste-layouts.mjs';
+import { HOMEBREW, homebrewHtml, fiveEtools2014, pdf2024, ddb2024, printed2014 } from '../paste-layouts.mjs';
 import { fromLegacyModel } from '@/tools/statblock-generator/format-2024/generate.mjs';
 import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
 import { spellDamage, SRD_NAME_OF_PRINT_NAME } from '@/tools/statblock-generator/format-2024/spell-damage.mjs';
@@ -221,6 +221,24 @@ describe('a PDF copy', () => {
     const rows = Object.values(sheetOf(r).sections).flat();
     expect(rows.map((e) => e.name)).toEqual(['Mind Lash', 'Shape-Shift']);
     expect(rows[0].text).toMatch(/within 30 feet\. Failure: .* take Reactions until/);
+  });
+});
+
+describe('a dash at a line\'s end that is not a wrap (the audit of 14 December, 2.1)', () => {
+  const ogre14 = PRINT_2014_RAW.find((x) => x.name === 'Ogre');
+  for (const line of ['Languages—', 'Skills—']) {
+    test(`"${line}" above the Challenge line keeps the CR`, () => {
+      const plain = parseStatblockText(printed2014(ogre14));
+      const text = printed2014(ogre14).replace(/^(?:Languages|Skills) .*$/m, '').replace(/^Challenge /m, `${line}\nChallenge `);
+      const r = parseStatblockText(text);
+      expect(r.missing).not.toContain('CR');
+      expect(r.model.challenge_rating).toBe(plain.model.challenge_rating);
+    });
+  }
+  test('a number hyphenated at a line\'s end stays one word ("15-" / "foot cone")', () => {
+    const lines = ['Actions', 'Blinding Breath (Recharge 6). The creature exhales a 15-', 'foot Cone of dust. Constitution Saving Throw: DC 11, each creature in the Cone.'];
+    const r = parseStatblockText([...pdf2024(ogre, { split: false }).split('\nActions\n')[0].split('\n'), ...lines].join('\n'));
+    expect(Object.values(sheetOf(r).sections).flat()[0].text).toMatch(/a 15-foot Cone/);
   });
 });
 

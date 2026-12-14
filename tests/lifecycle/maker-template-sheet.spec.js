@@ -86,6 +86,17 @@ test.describe('Stat block maker — a creature template in the editor', () => {
     }
   });
 
+  test('opened before its font has loaded, the name box settles to one line once the font is in', async ({ page }) => {
+    // the font files held back two seconds: the box is first sized with the wider fallback font (the audit of 14 December, 2.3)
+    await page.route(/\.(woff2?|ttf|otf)(\?.*)?$/, async (route) => { await new Promise((r) => setTimeout(r, 2000)); await route.continue(); });
+    await page.setViewportSize({ width: 400, height: 860 });
+    await gotoTool(page, 'statblock-maker');
+    await page.getByTestId('template-open-brute-grappler').click();
+    await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    await page.waitForFunction(() => document.fonts.status === 'loaded' && document.fonts.check('700 28px "Source Serif 4"'), null, { timeout: 15000 });
+    await expect.poll(() => page.getByTestId('edit-name').evaluate((el) => el.offsetHeight)).toBe(48);
+  });
+
   test('a rename follows into the Multiattack, and the placeholder tag goes', async ({ page }) => {
     await openTemplate(page, 'brute-grappler');
     const row = page.locator('[data-row-name="Melee Attack"]');

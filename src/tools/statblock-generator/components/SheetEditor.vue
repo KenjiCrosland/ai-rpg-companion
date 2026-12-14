@@ -463,15 +463,22 @@ function onNameInput(e) {
   fitName();
 }
 let nameObserver = null;
+// THE FONT CAN ARRIVE AFTER THE BOX IS SIZED (the audit of 14 December, 2.3): measured with the wider fallback, the box
+// is a line too tall until the next keystroke. Refit when the page's fonts are ready, and whenever a font finishes
+// loading (the bold face is asked for only once the name is drawn, after `ready` may already have resolved).
+const fonts = typeof document !== 'undefined' ? document.fonts : null;
+const refitOnFont = () => fitName();
 onMounted(() => {
   fitName();
+  fonts?.ready?.then(refitOnFont);
+  fonts?.addEventListener?.('loadingdone', refitOnFont);
   if (typeof ResizeObserver !== 'undefined' && nameEl.value) {
     let width = nameEl.value.clientWidth;
     nameObserver = new ResizeObserver(() => { const w = nameEl.value?.clientWidth; if (w !== width) { width = w; fitName(); } });
     nameObserver.observe(nameEl.value);
   }
 });
-onBeforeUnmount(() => nameObserver?.disconnect());
+onBeforeUnmount(() => { nameObserver?.disconnect(); fonts?.removeEventListener?.('loadingdone', refitOnFont); });
 watch(() => st.value?.draft?.name, () => nextTick(fitName));
 const extrasOn = computed(() => !!extras && !!extras.applies?.(st.value.draft));
 const sectionById = (id) => SECTIONS[ed].find((s) => s.id === id);
