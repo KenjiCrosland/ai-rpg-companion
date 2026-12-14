@@ -86,3 +86,20 @@ Opus proposed it for the PDF layouts' residue, and did not build it. Measured as
 On real copies a row's last line often ends without a full stop (a spell list, a legendary action's cost), so the rule
 glues real abilities together. The synthetic layout wraps at a flat 56 characters and overstates the problem; the real
 copies read 9 of 10 without it. **Do not build it.**
+
+## 5. Audit of the three fixes (commit `82a9fd37`), the same day
+
+**Sound. Nothing left in that order.** Checked myself on the committed code:
+
+| Check | Result |
+|---|---|
+| Every unit test in the repo | 9,153 passed |
+| "Languages—", "Skills—" above the Challenge line | the CR is read (lost before the fix) |
+| The Knight's paste without its Parry | 2024 (2014 before the fix) |
+| Every existing paste block against the snapshot taken before the fixes (5,149) | none moved |
+| The real copies | PDF 9 of 10 and 8 of 10, 5e.tools 11 of 12, homebrew damage on 14 pages: all unchanged |
+| The name box with the fonts held back 2.5 seconds, five widths | settles at the right height every time (48 px where the name fits one line) |
+| The editor opened and closed three times | same height each time, no error |
+
+Opus's one change beyond the order (the SRD word list takes digits, so "15-" / "foot" still joins to "15-foot") is
+right: without it the guard I ordered made four blocks' text worse.
