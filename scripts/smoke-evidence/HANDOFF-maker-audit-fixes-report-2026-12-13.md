@@ -83,3 +83,13 @@ is 568 px with the tag beside it, as before. The generator shows no tag, so its 
 
 Test (`maker-template-sheet.spec.js`, at 400 px): the name box is as wide as the size field, and the tag sits under it
 and is visible. Mutation proof: the wrap removed, red. Build clean; the four maker end-to-end specs, **20 passed**.
+
+## 7. The asking width (order, section 5b)
+
+`SheetEditor.vue`: the name box asks for 36rem (was 24rem). Fable's sweep, rerun on the built value at every 10 px
+from 320 to 1440: "Unnamed Grappler" and "Unnamed Regenerator" are never cut off while the tag is beside them, and at
+1440 px the tag is beside the name. Under 430 px the longest name is still cut at the line's full width, which is the
+title size and not the tag (not in the order).
+
+Test (`maker-template-sheet.spec.js`, the regenerator's sheet at 500, 820 and 880 px): the tag is under the box, or
+the name fits. Mutation proof: 24rem back, red. Build clean; the four maker end-to-end specs, **21 passed**.

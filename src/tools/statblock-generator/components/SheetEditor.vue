@@ -702,7 +702,7 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 /* ---- the header: the name as the title, size / type / alignment labelled under it, a burgundy rule ---- */
 .sheet-editor__head { display: flex; flex-direction: column; gap: 1.2rem; padding-bottom: 1.8rem; border-bottom: 2px solid var(--par-color-title); }
 .sheet-editor__name-line { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-.sheet-editor .sheet-editor__name { flex: 1 1 24rem; min-width: 0; width: 100%; height: 48px; font-size: 28px; font-weight: 700; color: var(--par-color-title); }
+.sheet-editor .sheet-editor__name { flex: 1 1 36rem; min-width: 0; width: 100%; height: 48px; font-size: 28px; font-weight: 700; color: var(--par-color-title); }
 .sheet-editor__kind { display: flex; gap: 1rem; }
 .sheet-editor__kind-field { flex: 1 1 0; }
 .sheet-editor__kind-field--size { flex: 0 0 12rem; }

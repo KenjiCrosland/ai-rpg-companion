@@ -71,6 +71,21 @@ test.describe('Stat block maker — a creature template in the editor', () => {
     await expect(page.getByTestId('placeholder-name')).toBeVisible();
   });
 
+  test('between phone and desktop widths the placeholder tag never cuts the name off: it is under the box, or the name fits', async ({ page }) => {
+    await openTemplate(page, 'brute-regenerator'); // the longest working name
+    for (const width of [500, 820, 880]) {
+      await page.setViewportSize({ width, height: 900 });
+      const state = await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="edit-name"]');
+        const input = el.matches('input') ? el : el.querySelector('input');
+        const box = input.getBoundingClientRect();
+        const tag = document.querySelector('[data-testid="placeholder-name"]').getBoundingClientRect();
+        return { under: tag.top >= box.bottom, fits: input.scrollWidth <= input.clientWidth };
+      });
+      expect([width, state.under || state.fits]).toEqual([width, true]);
+    }
+  });
+
   test('a rename follows into the Multiattack, and the placeholder tag goes', async ({ page }) => {
     await openTemplate(page, 'brute-grappler');
     const row = page.locator('[data-row-name="Melee Attack"]');
