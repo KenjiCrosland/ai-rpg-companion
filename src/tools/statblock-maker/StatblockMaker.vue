@@ -27,6 +27,7 @@
 
         <TemplateCatalog v-if="start === 'template'" @open="openTemplate" />
         <PasteStart v-if="start === 'paste'" @open="openPaste" />
+        <BlankStart v-if="start === 'blank'" @open="openBlank" />
       </div>
     </template>
     <template #above-bar="{ sheet }">
@@ -39,7 +40,8 @@
 /**
  * The maker's first screen and its starts. Picking a creature template builds the sheet with no model call
  * (`sheetFromTemplate`), saves it to the shared library in the folder the GM is in, selects it and opens it in the
- * editor with the balance check beside it. The blank sheet and paste starts follow (the plan's M2).
+ * editor with the balance check beside it. A blank sheet does the same in the rules the GM picks; a paste opens in view
+ * mode with the balance check's details open.
  */
 import { ref, computed, nextTick, provide, markRaw } from 'vue';
 import StatblockWorkspace from '@/tools/statblock-generator/components/StatblockWorkspace.vue';
@@ -47,6 +49,8 @@ import { useStatblockLibrary } from '@/composables/useStatblockLibrary.js';
 import TemplateCatalog from './components/TemplateCatalog.vue';
 import PasteStart from './components/PasteStart.vue';
 import PasteOrigin from './components/PasteOrigin.vue';
+import BlankStart from './components/BlankStart.vue';
+import { blankSheet } from './templates/blank-sheet.mjs';
 import { sheetFromTemplate, isTemplateSheet, blanksLeft } from './templates/template-sheet.mjs';
 import { LINE_COPY, FAMILY_NAMES, TEMPLATE_ORIGINS } from './templates/template-copy.mjs';
 import { builtFromOf } from './templates/template-catalog.mjs';
@@ -59,7 +63,7 @@ import SignatureSlot from './components/SignatureSlot.vue';
 defineProps({ premium: { type: Boolean, default: false } });
 
 const STARTS = [
-  { id: 'blank', title: 'Blank sheet', line: 'Fill in a stat block from scratch.', ready: false },
+  { id: 'blank', title: 'Blank sheet', line: 'Fill in a stat block from scratch.', ready: true },
   { id: 'paste', title: 'Paste a stat block', line: 'Bring one from anywhere and check it.', ready: true },
   { id: 'template', title: 'Pick a creature template', line: 'Choose a role and style at any CR, then make it yours.', ready: true },
 ];
@@ -119,15 +123,25 @@ async function openPaste({ sheet, edition, text }) {
   workspace.value?.openDetails();
 }
 
-// A TEMPLATE'S SHEET arrives with its working name ("Unnamed Grappler"); a second one in the same folder takes the next
-// number ("Unnamed Grappler 2"), since other tools tell sheets apart by name and folder. A pasted or generated sheet keeps
-// the name it came with.
-async function openTemplate({ line, cr }) {
-  const sheet = sheetFromTemplate(line, cr);
+// A WORKING NAME, FREE IN ITS FOLDER: a template's sheet ("Unnamed Grappler") and a blank one ("Unnamed Monster") take the
+// next free number when the name is taken ("Unnamed Grappler 2"), since other tools tell sheets apart by name and folder.
+// A pasted or generated sheet keeps the name it came with.
+function freeName(sheet) {
   const taken = new Set((library.monsters.value[folderNow()] ?? []).map((m) => m.name));
   const base = sheet.name;
   for (let n = 2; taken.has(sheet.name); n += 1) sheet.name = `${base} ${n}`;
-  saveAndSelect(sheet);
+  return sheet;
+}
+
+async function openTemplate({ line, cr }) {
+  saveAndSelect(freeName(sheetFromTemplate(line, cr)));
+  await nextTick();
+  workspace.value?.startEdit();
+}
+
+// A BLANK SHEET, in the rules picked, opened in the editor (plans/HANDOFF-maker-blank-sheet-order-2026-12-14.md)
+async function openBlank({ edition }) {
+  saveAndSelect(freeName(blankSheet(edition)));
   await nextTick();
   workspace.value?.startEdit();
 }
