@@ -79,6 +79,8 @@ unchanged.
 
 **M1 built 13 December** (Opus): `scripts/smoke-evidence/HANDOFF-maker-m1-report-2026-12-13.md`. The generator's 218 end-to-end tests passed unchanged after the extraction. Four points wait on Kenji there (the URL, the SEO text, no generator link, the two "Coming next" starts).
 
+**M2 has its order (13 December): `plans/HANDOFF-maker-paste-order-2026-12-13.md`.** It replaces the paragraph below where they differ: no AI read on the maker (the owner, 13 December), eight reading fixes chosen from a measurement of real sites, and "Read:" with counts in place of "Read in full". The M0 note that a rendered page loses its CR line was a test artefact; the real D&D Beyond page reads on all 328.
+
 **M2. Paste a stat block.** As `Maker.dc.html` draws it: the paste box, "Detected: 2014 rules", what was read in
 full, Open in editor; when something was not read, the three choices (fix the text, fill it in the editor, have AI
 read it). The parser transcribes and never corrects. Lands on the sheet with the balance check open, as
