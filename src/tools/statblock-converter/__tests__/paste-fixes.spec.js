@@ -257,3 +257,67 @@ describe('the three closed lists hold to the data (section 3 of the order)', () 
     expect(PRINT_LABELS.filter((l) => names.has(l.toLowerCase()))).toEqual([]);
   });
 });
+
+// ---------------------------------------------------------------- the messy-block order (14 December 2026)
+// plans/HANDOFF-maker-paste-messy-block-order-2026-12-14.md: a real homebrew block showed each of these; the blocks here
+// are invented in its shapes.
+const MESSY_TOP = [
+  'Ironbark Sentinel',
+  'Large Construct (Guardian, Warforged, Tree), Lawful Neutral',
+  'AC 16    Initiative +7 (17)',
+  'HP 52 (8d10 + 8)',
+  'Speed 30 ft.',
+  'STR\t16\t+3\t+3', 'DEX\t10\t+0\t+0', 'CON\t12\t+1\t+1', 'INT\t6\t−2\t−2', 'WIS\t10\t+0\t+0', 'CHA\t6\t−2\t−2',
+  'Senses Passive Perception 10',
+  'Languages —',
+  'CR 3 (XP 700; PB +2)',
+];
+
+describe('the messy-block order', () => {
+  test('1: Initiative on the AC line is read as pasted, not from Dexterity', () => {
+    const r = parseStatblockText([...MESSY_TOP, 'Actions', 'Slam. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage.'].join('\n'));
+    expect([r.model.initiative_bonus, r.model.initiative_score]).toEqual([7, 17]);
+  });
+  test('1: every 2024 layout that prints initiative is read as our data has it (source B prints the 27 our data has wrong)', () => {
+    const TARGET = { 'D&D Beyond 2024': 329, 'source A': 329, 'Homebrewery 2024': 329, '5e.tools 2024': 329, 'PDF 2024': 329, 'source B': 197 };
+    for (const [kind, want] of Object.entries(TARGET)) {
+      const got = CORPUS.filter((c) => c.kind === kind && c.source?.initiative_bonus != null)
+        .filter((c) => { const m = parseStatblockText(c.text).model; return Number(m.initiative_bonus) === Number(c.source.initiative_bonus) && Number(m.initiative_score) === Number(c.source.initiative_score); }).length;
+      expect([kind, got]).toEqual([kind, want]);
+    }
+  });
+  test('2: a type with commas inside its brackets stays whole, and the alignment is what follows it', () => {
+    const m = parseStatblockText([...MESSY_TOP, 'Actions', 'Slam. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage.'].join('\n')).model;
+    expect([m.type, m.alignment]).toEqual(['Construct (Guardian, Warforged, Tree)', 'Lawful Neutral']);
+  });
+  test('3: text that becomes part of no ability is returned, by section; the abilities around it are read', () => {
+    const r = parseStatblockText([...MESSY_TOP,
+      'Traits', 'Rooted sentinel', 'While it stands on soil, the sentinel can\'t be moved against its will.',
+      'Barkskin. The sentinel has Resistance to Piercing damage.',
+      'Actions', 'Slam. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage.',
+      'Bonus Actions', 'Grasping roots', 'One creature within 10 feet has the Restrained condition until the start of the sentinel\'s next turn.'].join('\n'));
+    expect(r.unplaced.map((u) => u.section)).toEqual(['Traits', 'Bonus Actions']);
+    expect(r.unplaced[0].text).toMatch(/^Rooted sentinel\nWhile it stands/);
+    expect(rowsIn(r)).toEqual(['Barkskin', 'Slam']);
+  });
+  test('3: the clean layouts place nearly everything (the count per layout, measured 14 December)', () => {
+    const TARGET = { 'D&D Beyond 2024': 1, 'Homebrewery 2024': 1, '5e.tools 2024': 1, 'PDF 2024': 1, 'source A': 1, 'printed 2014': 3, 'D&D Beyond 2014': 3, Roll20: 3, 'PDF 2014': 4 };
+    for (const [kind, want] of Object.entries(TARGET)) {
+      expect([kind, CORPUS.filter((c) => c.kind === kind && parseStatblockText(c.text).unplaced.length).length]).toEqual([kind, want]);
+    }
+  });
+  test('4: "Mythic Actions" ends the abilities and is named as not read', () => {
+    const r = parseStatblockText([...MESSY_TOP, 'Actions', 'Slam. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage.',
+      'Mythic Actions', 'Second Wind. The sentinel regains 20 Hit Points.'].join('\n'));
+    expect(rowsIn(r)).toEqual(['Slam']);
+    expect(r.unread).toEqual(['Mythic Actions']);
+  });
+  test('5: a name in ornamental letters is saved in ordinary ones; accents and other scripts are kept', () => {
+    const rest = [...MESSY_TOP.slice(1), 'Actions', 'Slam. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage.'];
+    const name = (n) => parseStatblockText([n, ...rest].join('\n')).model.name;
+    expect(name('𝕴𝖗𝖔𝖓𝖇𝖆𝖗𝖐 𝕾𝖊𝖓𝖙𝖎𝖓𝖊𝖑')).toBe('Ironbark Sentinel');
+    expect(name('Éowyn the Brave')).toBe('Éowyn the Brave');
+    expect(name('ᛉᛖᛈᚺᛁᚱ')).toBe('ᛉᛖᛈᚺᛁᚱ');
+  });
+});
+

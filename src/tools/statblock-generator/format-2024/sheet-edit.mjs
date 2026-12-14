@@ -174,7 +174,7 @@ export const hasSpellcasting = (st) => (st.edition === '2024'
 const changed = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
 const wholeAtLeast = (v, floor, fallback) => Math.max(floor, Math.round(Number(v) || fallback));
 
-function derive2024(d, open) {
+function derive2024(d, open, fixes = null) {
   if (changed(d.ac, open.ac)) d.ac = wholeAtLeast(d.ac, FLOOR.ac, 10);
   if (changed(d.hp, open.hp)) d.hp = wholeAtLeast(d.hp, FLOOR.hp, 1);
   const was = open.stats ?? {};
@@ -184,6 +184,9 @@ function derive2024(d, open) {
   // save as it was.
   const pbNow = Number(d.pb) || 2; const pbWas = Number(open.pb) || 2;
   if (d.saves && open.saves) for (const s of Object.keys(d.saves)) {
+    // a save the GM set with a fix button: its modifier, or its modifier and the proficiency bonus, and it follows both
+    const fix = fixes?.saves?.[s];
+    if (fix && d.stats[s] != null) { d.saves[s] = modOf(d.stats[s]) + (fix === 'prof' ? pbNow : 0); continue; }
     if (was[s] == null || d.stats[s] == null || open.saves[s] == null) continue;
     const modWas = modOf(was[s]);
     const prof = open.saves[s] > modWas;
@@ -196,6 +199,8 @@ function derive2024(d, open) {
     if (open.initiative_bonus != null) d.initiative_bonus = open.initiative_bonus + delta;
     if (open.initiative_score != null) d.initiative_score = open.initiative_score + delta;
   }
+  // the initiative score set with its fix button: 10 plus the bonus, whatever the bonus is (it need not be the DEX modifier)
+  if (fixes?.initiative) d.initiative_score = 10 + (d.initiative_bonus ?? modOf(d.stats.DEX ?? 10));
 }
 
 function derive2014(d, st) {
@@ -207,7 +212,7 @@ function derive2014(d, st) {
 /** the edit copy as the sheet it would save, before empty rows are dropped: what the balance check reads while editing */
 export function liveSheet(st) {
   const d = clone(st.draft);
-  if (st.edition === '2024') derive2024(d, st.open); else derive2014(d, st);
+  if (st.edition === '2024') derive2024(d, st.open, st.fixes); else derive2014(d, st);
   return d;
 }
 
@@ -238,7 +243,7 @@ export function finishEdit(st) {
  * and a row's working state counts only as the GM's own choice of ability, so typing something and taking it out again,
  * or a CR change and back, is not a change.
  */
-export const editSignature = (st) => JSON.stringify({ d: st.draft, s: st.scores },
+export const editSignature = (st) => JSON.stringify({ d: st.draft, s: st.scores, f: st.fixes },
   (k, v) => (k === '_link' ? (v?.userSet ? (v.ability ?? 'none') : undefined) : v === '' ? undefined : v));
 
 // ---------------------------------------------------------------- challenge rating
@@ -282,6 +287,84 @@ export function hpFix(st) {
 export function applyHpFix(st, { hp, formula }) {
   if (st.edition === '2024') { st.draft.hp = hp; st.draft.hp_formula = formula; return; }
   st.draft.hit_points = formatHpLine({ hp, formula });
+}
+
+// ---------------------------------------------------------------- the other arithmetic findings: one-click fixes
+// (plans/HANDOFF-maker-paste-messy-block-order-2026-12-14.md, part 6; Kenji's yes, 14 December). Beside a finding, never
+// applied on their own, no "fix all": a homebrew block may break the arithmetic on purpose. A saving throw offers both
+// right answers, its modifier and its modifier plus the proficiency bonus. Initiative's only rule is its score = 10 + its
+// bonus; the bonus need not be the DEX modifier, and no fix offers it.
+
+const STAT_LABEL = (k) => k; // 2014 writes "DEX +7": the same capitals as the stat keys
+const signedNum = (n) => (n >= 0 ? `+${n}` : `${n}`);
+/** the saving throws the linter flags (not the modifier, nor with the bonus once or twice), in the order it checks them */
+function flaggedSaves(st) {
+  const live = liveSheet(st);
+  const pb = pbOf(st);
+  const saves = st.edition === '2024' ? (live.saves ?? {}) : (() => {
+    const out = Object.fromEntries(STAT_KEYS.map((k) => [k, scoreMod(st, k)]));
+    for (const m of String(live.saving_throws ?? '').matchAll(/(STR|DEX|CON|INT|WIS|CHA)\s*([+-]\s*\d+)/g)) out[m[1]] = Number(m[2].replace(/\s/g, ''));
+    return out;
+  })();
+  const out = [];
+  for (const [ab, save] of Object.entries(saves)) {
+    const score = st.edition === '2024' ? live.stats?.[ab] : scoreOf(st, ab);
+    if (typeof score !== 'number') continue;
+    const mod = modOf(score);
+    if (![mod, mod + pb, mod + 2 * pb].includes(save)) out.push({ ab, mod, prof: mod + pb });
+  }
+  return out;
+}
+
+/**
+ * The fix buttons for each finding, in the findings' order: [[{ id, label, fix }], …]. A saving throw finding is matched
+ * to the save the linter checked in the same place; one that does not match gets no button.
+ */
+export function findingFixes(st, findings) {
+  const saves = flaggedSaves(st);
+  let k = 0;
+  return (findings ?? []).map((f) => {
+    if (f.rule === 'saves') {
+      const at = saves[k]; k += 1;
+      if (!at || !String(f.message ?? '').startsWith(`${at.ab} save`)) return [];
+      return [
+        { id: `save-mod-${at.ab}`, label: `Set ${at.ab} save to ${signedNum(at.mod)}`, fix: { kind: 'save', ab: at.ab, prof: false } },
+        { id: `save-prof-${at.ab}`, label: `Set ${at.ab} save to ${signedNum(at.prof)} (proficient)`, fix: { kind: 'save', ab: at.ab, prof: true } },
+      ];
+    }
+    if (f.rule === 'initiative' && st.edition === '2024' && f.expected != null) return [{ id: 'initiative', label: `Set the initiative score to ${f.expected}`, fix: { kind: 'initiative' } }];
+    if (f.rule === 'pb' && f.expected != null) return [{ id: 'pb', label: `Set proficiency bonus to +${f.expected}`, fix: { kind: 'pb', value: f.expected } }];
+    if (f.rule === 'xp' && f.expected != null) return [{ id: 'xp', label: `Set XP to ${Number(f.expected).toLocaleString('en-US')}`, fix: { kind: 'xp', value: f.expected } }];
+    return [];
+  });
+}
+
+/** apply one fix to the edit state, in the sheet's own shape */
+export function applyFindingFix(st, fix) {
+  if (!fix) return;
+  if (fix.kind === 'save') {
+    if (st.edition === '2024') { st.fixes ??= {}; st.fixes.saves = { ...(st.fixes.saves ?? {}), [fix.ab]: fix.prof ? 'prof' : 'mod' }; return; }
+    // 2014: a save equal to its modifier is not listed; a proficient one is
+    const list = Object.fromEntries([...String(st.draft.saving_throws ?? '').matchAll(/(STR|DEX|CON|INT|WIS|CHA)\s*([+-]\s*\d+)/g)].map((m) => [m[1], Number(m[2].replace(/\s/g, ''))]));
+    if (fix.prof) list[fix.ab] = scoreMod(st, fix.ab) + pbOf(st); else delete list[fix.ab];
+    st.draft.saving_throws = STAT_KEYS.filter((k) => list[k] != null).map((k) => `${STAT_LABEL(k)} ${signedNum(list[k])}`).join(', ');
+    return;
+  }
+  if (fix.kind === 'initiative' && st.edition === '2024') { st.fixes ??= {}; st.fixes.initiative = true; return; }
+  if (fix.kind === 'pb') { if (st.edition === '2024') st.draft.pb = fix.value; else st.draft.proficiency_bonus = `+${fix.value}`; return; }
+  if (fix.kind === 'xp') {
+    if (st.edition === '2024') { st.draft.xp = fix.value; return; }
+    const cr = String(st.draft.challenge_rating ?? '');
+    const xp = `(${Number(fix.value).toLocaleString('en-US')} XP)`;
+    st.draft.challenge_rating = /\([\d,]+\s*XP\)/.test(cr) ? cr.replace(/\([\d,]+\s*XP\)/, xp) : `${cr.trim()} ${xp}`;
+  }
+}
+
+/** a saved sheet with one fix applied, as the editor would save it (the balance check's details offer these in view mode) */
+export function sheetWithFix(sheet, fix) {
+  const st = openEdit(sheet);
+  applyFindingFix(st, fix);
+  return finishEdit(st);
 }
 
 // ---------------------------------------------------------------- the list lines: resistances, immunities and the rest

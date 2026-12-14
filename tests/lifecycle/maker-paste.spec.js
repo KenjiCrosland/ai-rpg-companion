@@ -91,6 +91,30 @@ Protective Magic (3/Day). The mage casts Counterspell or
 Shield in response to the spell's trigger, using the same
 spellcasting ability as Spellcasting.`;
 
+// AN INVENTED HOMEBREW BLOCK IN THE SHAPES A REAL MESSY PASTE SHOWED (the messy-block order, 14 December): Initiative on
+// the AC line above its DEX modifier, a type with commas inside its brackets, a trait whose name stands alone on its line
+// (it lands in no ability), and saving throws that break the arithmetic (STR +9 on STR 16 with PB +2).
+const MESSY = `Ironbark Sentinel
+Large Construct (Guardian, Warforged, Tree), Lawful Neutral
+AC 16    Initiative +7 (17)
+HP 52 (8d10 + 8)
+Speed 30 ft.
+STR\t16\t+3\t+9
+DEX\t10\t+0\t+0
+CON\t12\t+1\t+1
+INT\t6\t−2\t−2
+WIS\t10\t+0\t+0
+CHA\t6\t−2\t−2
+Senses Passive Perception 10
+Languages —
+CR 3 (XP 700; PB +2)
+Traits
+Rooted sentinel
+While it stands on soil, the sentinel can't be moved against its will.
+Barkskin. The sentinel has Resistance to Piercing damage.
+Actions
+Slam. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage.`;
+
 const HOMEBREW = `Rustjaw Hound
 Medium Monstrosity, Unaligned
 AC 15 (natural armor)    Initiative +2 (12)
@@ -214,6 +238,22 @@ test.describe('Stat block maker — paste a stat block', () => {
     expect(m.sections.Actions.map((e) => e.name)).toEqual(['Multiattack', 'Arcane Burst', 'Spellcasting']);
     expect(m.sections.Actions.find((e) => e.name === 'Spellcasting').text).toMatch(/using Intelligence/);
     await expect(page.locator('#sheet-bar-details').getByTestId('check-dpr')).toHaveAttribute('data-value', '61'); // the details the paste opens
+  });
+
+  test('a messy homebrew block: unplaced text is named; the initiative and the whole type are kept; a save is fixed in one click', async ({ page }) => {
+    await paste(page, MESSY);
+    await expect(page.getByTestId('paste-unplaced')).toBeVisible();
+    await expect(page.getByTestId('paste-unplaced')).toContainText('Rooted sentinel');
+    await expect(page.getByTestId('paste-open')).toHaveText(/fill it in/);
+    await page.getByTestId('paste-open').click();
+    let [m] = sheets(await library(page));
+    expect([m.initiative_bonus, m.initiative_score, m.type, m.alignment]).toEqual([7, 17, 'Construct (Guardian, Warforged, Tree)', 'Lawful Neutral']);
+    // the details the paste opens: the save finding and its two fixes; the proficient one
+    await expect(page.locator('#sheet-bar-details').getByTestId('bar-fix-save-prof-STR')).toBeVisible();
+    await page.locator('#sheet-bar-details').getByTestId('bar-fix-save-prof-STR').click();
+    await expect.poll(async () => sheets(await library(page))[0].saves.STR).toBe(5);
+    [m] = sheets(await library(page));
+    expect([m.saves.STR, m.initiative_score]).toEqual([5, 17]); // the fix changed the save and nothing else it was not asked to
   });
 
   test('our own 2024 Homebrewery export reads back; saved, reloaded, the pasted text is still there', async ({ page }) => {

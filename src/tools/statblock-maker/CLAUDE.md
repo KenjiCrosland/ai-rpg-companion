@@ -13,7 +13,9 @@ is not an AI tool, and there are no handoffs to the generator before its first r
 - `components/TemplateCatalog.vue`: the creature template catalog (CR, search, chips, 24 cards).
 - `components/TemplateEditorTop.vue`, `TemplateRowBlanks.vue`, `BlankPicker.vue`, `PlaceholderTag.vue`,
   `SignatureSlot.vue`: what the editor shows on a template's sheet.
-- `components/PasteStart.vue`, `PasteOrigin.vue`: the paste start (the parser in `../statblock-converter/statblock-text-parser.mjs`, names from a paste's formatting in `paste-names.mjs`; no AI). Measure the parser with `scripts/measure-maker-paste.mjs`; its layouts are `../statblock-converter/paste-layouts.mjs` (D&D Beyond, open5e, Homebrewery, printed 2014, Roll20, 5e.tools and the SRD PDFs). The parser's three layout lists (`PAGE_FOOT`, `AFTER_THE_BLOCK`, `PRINT_LABELS`) were approved by Kenji on 14 December; do not add to them without his word.
+- `components/BlankStart.vue` and `templates/blank-sheet.mjs`: the blank sheet start (the rules, "Start blank"; an empty CR 0
+  creature in either edition's shape, `origin: { kind: 'blank' }`, named by the same free-name rule as a template's sheet).
+- `components/PasteStart.vue`, `PasteOrigin.vue`: the paste start (the parser in `../statblock-converter/statblock-text-parser.mjs`, names from a paste's formatting in `paste-names.mjs`; no AI). Measure the parser with `scripts/measure-maker-paste.mjs`; its layouts are `../statblock-converter/paste-layouts.mjs` (D&D Beyond, open5e, Homebrewery, printed 2014, Roll20, 5e.tools and the SRD PDFs). The parser's three layout lists (`PAGE_FOOT`, `AFTER_THE_BLOCK`, `PRINT_LABELS`) were approved by Kenji on 14 December ("Mythic Actions" added the same day); do not add to them without his word. The paste screen names text that became part of no ability (`unplaced`), so it never says more was read than was.
 - `templates/`: plain modules, no Vue, **no model call, nothing from `reskin/generate.mjs`**.
   - `template-sheet.mjs`: `sheetFromTemplate(lineId, cr)` (a saved 2024 sheet from `pickDonor`/`scaleDonor`), the
     `origin` record, the six blank kinds stored as bracket labels (`[damage type]`), filling them, the one-type twin
@@ -32,6 +34,10 @@ is not an AI tool, and there are no handoffs to the generator before its first r
 - A card's "original CR" is the **named monster's published CR** (`printCrOf`, from our SRD data), never the template's own:
   a template is a design written after its origin, at a CR of its own. An origin that blends several monsters names no
   adjustment and says nothing about scale (Kenji, 13 December).
+- **Fix buttons beside an arithmetic finding** (`findingFixes` / `applyFindingFix` in `format-2024/sheet-edit.mjs`): a saving
+  throw offers its modifier and its modifier plus PB; initiative only sets its score to 10 + its bonus (in 2024 the
+  bonus need not be the DEX modifier, and no fix offers it); PB and XP from the CR. Never applied on their own, no "fix
+  all" (Kenji, 14 December).
 - The page word is **"creature template"** (the owner, 13 December), never "body" or "archetype".
 - Measure with `node --import ./scripts/alias-loader.mjs scripts/measure-maker-templates.mjs`.
 - End to end: `tests/lifecycle/maker-templates.spec.js`, `maker-template-sheet.spec.js`; each asserts no request reaches

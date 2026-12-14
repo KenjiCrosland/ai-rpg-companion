@@ -18,9 +18,13 @@
       <p v-if="result.unread.length" class="paste__warn" data-testid="paste-unread">
         Named in what you pasted but not read: {{ result.unread.join(', ') }}. Fix the text, or add them in the editor.
       </p>
+      <!-- text of the abilities that became part of no ability: named, so the screen never says more was read than was -->
+      <p v-if="unplaced.length" class="paste__warn" data-testid="paste-unplaced">
+        <strong>Not placed in any ability:</strong> {{ unplacedLine }}. Add {{ unplaced.length === 1 ? 'it' : 'them' }} in the editor.
+      </p>
       <div class="paste__actions">
         <ParButton variant="primary" data-testid="paste-open" :disabled="!result.model" @click="open">
-          {{ result.missing.length || result.unread.length ? 'Open in editor and fill it in' : 'Open in editor' }}
+          {{ result.missing.length || result.unread.length || unplaced.length ? 'Open in editor and fill it in' : 'Open in editor' }}
         </ParButton>
       </div>
     </template>
@@ -52,6 +56,14 @@ function onType(v) {
   text.value = v;
   if (!v.trim()) names.value = [];
 }
+
+// each passage by its first few words, and how many there are (the messy-block order, part 3)
+const unplaced = computed(() => result.value?.unplaced ?? []);
+const firstWords = (t) => { const w = String(t).replace(/\s+/g, ' ').trim().split(' '); return w.length > 5 ? `${w.slice(0, 5).join(' ')}…` : w.join(' '); };
+const unplacedLine = computed(() => {
+  const list = unplaced.value.map((u) => `“${firstWords(u.text)}” (${u.section})`);
+  return `${list.length} passage${list.length === 1 ? '' : 's'}: ${list.join(', ')}`;
+});
 
 const SECTION_WORDS = { Traits: 'trait', Actions: 'action', 'Bonus Actions': 'bonus action', Reactions: 'reaction', 'Legendary Actions': 'legendary action' };
 const readLine = computed(() => {

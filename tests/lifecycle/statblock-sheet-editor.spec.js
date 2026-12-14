@@ -171,3 +171,21 @@ test.describe('Statblock Generator — the sheet\'s name wraps', () => {
   });
 });
 
+// FIX BUTTONS BESIDE A FINDING, IN THE EDITOR (the messy-block order, part 6): a wrong save offers its modifier and its
+// modifier plus the proficiency bonus; the one chosen is what Save stores, and the finding goes.
+test.describe('Statblock Generator — fixing a finding in the editor', () => {
+  test('a wrong save: the proficient fix clears the finding and Save stores it', async ({ page }) => {
+    const sheet = { ...clone(dragon), name: 'Fix Test Dragon' };
+    const mod = Math.floor((sheet.stats.DEX - 10) / 2);
+    sheet.saves = { ...sheet.saves, DEX: mod + 11 };
+    await open(page, sheet);
+    await expect(page.getByTestId('fix-save-prof-DEX')).toBeVisible();
+    await page.getByTestId('fix-save-prof-DEX').click();
+    await expect(page.getByTestId('fix-save-prof-DEX')).toHaveCount(0);
+    await page.getByTestId('bar-save-edit').click();
+    await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
+    const m = await stored(page, 'Fix Test Dragon');
+    expect(m.saves.DEX).toBe(mod + m.pb);
+  });
+});
+

@@ -22,8 +22,8 @@
 
     <div v-for="(a, i) in result.arithmetic ?? []" :key="i" class="bc__fact" data-testid="check-arithmetic">
       <p class="bc__fact-text"><strong v-if="FACT_LABEL[a.rule]">{{ FACT_LABEL[a.rule] }}.</strong> {{ a.message }}</p>
-      <div v-if="!editing && fixesFor(a).length" class="bc__fixes">
-        <ParButton v-for="f in fixesFor(a)" :key="f.label" variant="primary" size="small" :data-testid="`bar-fix-${f.id}`"
+      <div v-if="!editing && fixesFor(a, i).length" class="bc__fixes">
+        <ParButton v-for="f in fixesFor(a, i)" :key="f.label" variant="primary" size="small" :data-testid="`bar-fix-${f.id}`"
           @click="$emit('apply-fix', f.sheet)">{{ f.label }}</ParButton>
       </div>
     </div>
@@ -106,6 +106,7 @@ import { ref, computed } from 'vue';
 import { ParButton, ParTooltip } from '@/parchment';
 import { SOURCES, cardTypical } from '../format-2024/expected-values.mjs';
 import { hpFixes, parseHpLine, applySheetFix, modOf } from '../format-2024/edit-help.mjs';
+import { openEdit, findingFixes, sheetWithFix } from '../format-2024/sheet-edit.mjs';
 import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum } from './balance-words.mjs';
 
 const props = defineProps({
@@ -172,8 +173,17 @@ const tileClass = (key) => {
 const sheetHp = computed(() => (props.monster?.sections
   ? { hp: Number(props.monster.hp), formula: props.monster.hp_formula, con: props.monster.stats?.CON }
   : { ...(parseHpLine(props.monster?.hit_points) ?? {}), con: Number(/CON\s+(\d+)/.exec(props.monster?.attributes ?? '')?.[1]) }));
-function fixesFor(a) {
+// the other findings (a saving throw, initiative, PB, XP): the editor's own fixes, applied to the saved sheet as the editor
+// would save it (the messy-block order, part 6)
+const otherFixes = computed(() => {
+  if (!props.monster || !props.result?.arithmetic?.length) return [];
+  try { return findingFixes(openEdit(props.monster), props.result.arithmetic); } catch { return []; }
+});
+function fixesFor(a, i) {
   if (!props.monster) return [];
+  if (['saves', 'initiative', 'pb', 'xp'].includes(a.rule)) {
+    return (otherFixes.value[i] ?? []).map((x) => ({ id: x.id, label: x.label, sheet: sheetWithFix(props.monster, x.fix) }));
+  }
   if (a.rule === 'hp-formula') {
     const h = sheetHp.value;
     const f = hpFixes({ hp: h.hp, formula: h.formula, conMod: modOf(Number(h.con) || 10) });

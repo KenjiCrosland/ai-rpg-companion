@@ -24,7 +24,7 @@ const SECTION_HEADERS = ['Traits', 'Actions', 'Bonus Actions', 'Reactions', 'Leg
 /** 5e.tools' foot under a stat block (T1): the line and everything after it are not abilities */
 export const PAGE_FOOT = /^(?:Habitat|Treasure|Source):/;
 /** what follows a stat block (T2): a heading that ends the rows; each found is named as not read */
-export const AFTER_THE_BLOCK = /^(?:Lair Actions|Regional Effects|Variant:.*)$/;
+export const AFTER_THE_BLOCK = /^(?:Lair Actions|Regional Effects|Mythic Actions|Variant:.*)$/; // Mythic Actions: Kenji's yes, 14 December
 /** print's labels inside an ability (P2): a line that opens with one continues the ability above it */
 export const PRINT_LABELS = [
   'Hit', 'Miss', 'Hit or Miss', 'Failure', 'Success', 'Failure or Success', 'First Failure', 'Second Failure', 'Subsequent Failures',
@@ -157,6 +157,8 @@ function splitSections(text, edition, names = null) {
   });
 
   const sections = {};
+  const unplaced = [];
+  const unplacedOf = (section) => { const passages = []; unplaced.push({ section, passages }); return passages; };
   const ordered = [...headerAt.entries()].sort((a, b) => a[1] - b[1]);
   const detailEnd = (() => {
     // Last line that looks like a labelled stat/detail line.
@@ -170,7 +172,7 @@ function splitSections(text, edition, names = null) {
   const firstHeaderIdx = ordered.length ? ordered[0][1] : lines.length;
   const implicitTraits = lines.slice(detailEnd + 1, firstHeaderIdx).filter(Boolean);
   if (implicitTraits.length && !headerAt.has('Traits')) {
-    const entries = parseEntries(implicitTraits, names);
+    const entries = parseEntries(implicitTraits, names, unplacedOf('Traits'));
     if (entries.length) sections.Traits = entries;
   }
 
@@ -179,10 +181,14 @@ function splitSections(text, edition, names = null) {
     const body = lines.slice(start + 1, end).filter(Boolean)
       // Legendary boilerplate/uses lines are structural, not entries.
       .filter((l) => !/^(?:The [\w' -]+ can take \d+ legendary actions|Legendary Action Uses:|Only one legendary action)/i.test(l));
-    const entries = parseEntries(body, names);
+    const entries = parseEntries(body, names, unplacedOf(name));
     if (entries.length) sections[name] = entries;
   });
-  return { sections, after: endAt < 0 ? [] : all.slice(endAt).filter((l) => AFTER_THE_BLOCK.test(l)) };
+  return {
+    sections,
+    after: endAt < 0 ? [] : all.slice(endAt).filter((l) => AFTER_THE_BLOCK.test(l)),
+    unplaced: unplaced.flatMap(({ section, passages }) => passages.map((p) => ({ section, text: p.join('\n') }))),
+  };
 }
 
 /**
@@ -219,8 +225,9 @@ function isBareName(prev) {
   return !!m && nameWordsOk(m[1]);
 }
 
-function parseEntries(lines, names = null) {
+function parseEntries(lines, names = null, unplaced = null) {
   const entries = [];
+  let orphan = null; // the passage being collected: lines before the section's first ability (the messy-block order, part 3)
   // NAMES THE PASTE ITSELF DECLARED (fix 6): the formatted copy of a web page marks each ability's name in bold, and a
   // line that opens with one starts a row with exactly that name. The patterns below judge only where no name was
   // declared. Longest first, so "Bite Attack" wins over "Bite".
@@ -256,6 +263,9 @@ function parseEntries(lines, names = null) {
       entries.push({ name: m[1].trim(), text: m[2].trim() });
     } else if (entries.length) {
       entries[entries.length - 1].text += ` ${line}`;
+    } else if (unplaced) {
+      if (!orphan) unplaced.push(orphan = []);
+      orphan.push(line);
     }
     prev = line;
   }
@@ -287,7 +297,8 @@ function fromHomebrewery(text) {
 /**
  * @param rawText the paste as text
  * @param opts.names ability names the paste's formatted copy declared (`namesFromHtml`); none, and the patterns judge
- * @returns { ok, missing, edition, model, read: { [section]: rows }, unread: [declared names no row was made for] }
+ * @returns { ok, missing, edition, model, read: { [section]: rows }, unread: [declared names no row was made for],
+ *   unplaced: [{ section, text }]: passages of the abilities' text that became part of no ability }
  */
 export function parseStatblockText(rawText, { names = null } = {}) {
   // Real-world copies (D&D Beyond, PDFs) use en/em dashes for negative
@@ -328,9 +339,10 @@ function parseNormalized(text, { names = null } = {}) {
   const firstLine = lines[0] ?? '';
   const name = /[A-Z]/.test(firstLine) && !/[a-z]/.test(firstLine)
     ? (SRD_NAME_BY_UPPER.get(firstLine) ?? firstLine.toLowerCase().replace(/(^|[\s(-])(\p{L})/gu, (m0, a, c) => a + c.toUpperCase()))
-    : firstLine;
+    : firstLine.normalize('NFKC'); // ornamental letters ("𝕾𝖎𝖊𝖌𝖋𝖗𝖎𝖊𝖉") saved as ordinary ones; ordinary letters, accents and other scripts unchanged (Kenji's yes, 14 December)
   const typeMatch = matchLine(text, [
-    new RegExp(`^((?:${SIZES.join('|')})(?:\\s+or\\s+(?:${SIZES.join('|')}))?)\\s+([^,\\n]+?),\\s*(.+)$`, 'mi'),
+    // the type may hold commas inside its brackets ("Humanoid (Barbarian, Sorcerer), Chaotic Good"): split at the first comma outside them
+    new RegExp(`^((?:${SIZES.join('|')})(?:\\s+or\\s+(?:${SIZES.join('|')}))?)\\s+((?:[^,(\\n]|\\([^)\\n]*\\))+?),\\s*(.+)$`, 'mi'),
   ]);
   const size = typeMatch
     ? typeMatch[1].split(/\s+/)
@@ -343,7 +355,8 @@ function parseNormalized(text, { names = null } = {}) {
   const acMatch = matchLine(text, [/^(?:Armor Class|AC)\s*:?\s*(\d+)\s*(?:\(([^)\n]+)\))?/mi]);
   const hpMatch = matchLine(text, [/^(?:Hit Points|HP)\s*:?\s*(\d+)\s*(?:\(([^)\n]+)\))?/mi]);
   const speed = detailValue(text, ['Speed']);
-  const initMatch = /^Initiative\s*([+-]?\d+)\s*\((\d+)\)/m.exec(text);
+  // Initiative wherever it stands on its line: D&D Beyond writes "AC 17 Initiative +7 (17)" (the messy-block order, part 1)
+  const initMatch = /(?:^|[ \t])Initiative\s*:?\s*([+-]?\d+)\s*\((\d+)\)/m.exec(text); // a colon after the label, as every other label allows
 
   const { stats, saves } = parseStats(text);
   const savesLine = detailValue(text, ['Saving Throws']);
@@ -359,7 +372,7 @@ function parseNormalized(text, { names = null } = {}) {
   const pbMatch = /(?:Proficiency Bonus\s*:?\s*|PB\s+)\+(\d+)/.exec(text);
   const pb = pbMatch ? Number(pbMatch[1]) : (cr != null ? (challengeRatings[crKeyFor(cr)]?.proficiency_bonus ?? 2) : 2);
 
-  const { sections, after } = splitSections(text, edition, names);
+  const { sections, after, unplaced } = splitSections(text, edition, names);
 
   const missing = [];
   if (!name) missing.push('name');
@@ -411,6 +424,7 @@ function parseNormalized(text, { names = null } = {}) {
     missing,
     read,
     unread,
+    unplaced, // text of the abilities that became part of no ability: [{ section, text }]
     edition,
     model: edition === '2024' ? to2024Model(base) : to2014Legacy(base),
   };

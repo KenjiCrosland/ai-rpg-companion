@@ -110,8 +110,12 @@
     </div>
 
     <!-- an arithmetic finding with no place of its own -->
-    <div v-if="unplacedFindings.length" class="sheet-editor__finding" data-testid="unplaced-findings" :inert="held">
-      <p v-for="m in unplacedFindings" :key="m" class="sheet-editor__finding-msg">{{ m }}</p>
+    <div v-if="unplacedFindings.length" class="sheet-editor__findings" data-testid="unplaced-findings" :inert="held">
+      <div v-for="u in unplacedFindings" :key="u.message" class="sheet-editor__finding">
+        <p class="sheet-editor__finding-msg">{{ u.message }}</p>
+        <ParCardButton v-for="x in u.fixes" :key="x.id" size="small" :data-testid="`fix-${x.id}`"
+          @click="applyFindingFix(st, x.fix)">{{ x.label }}</ParCardButton>
+      </div>
     </div>
 
     <section v-for="sec in SECTIONS[ed]" :key="sec.id" class="sheet-editor__section" data-edit-line
@@ -246,7 +250,7 @@ import { inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES, h
 import { modOf } from '../format-2024/row-numbers.mjs';
 import { SIZES, TYPES, ALIGNMENTS } from '../reskin/facts.mjs';
 import { FIELDS, SECTIONS, shownAtOpen, LIST_FIELDS, listKindOf, listSuggestions, isChipLine, listItems, addListItem, removeListItem, openEdit, finishEdit, liveSheet, editSignature, rowsOf, setRows, textKey, newRow, rowFromReroll, rowsFromReroll,
-  scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix } from '../format-2024/sheet-edit.mjs';
+  scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix, findingFixes, applyFindingFix } from '../format-2024/sheet-edit.mjs';
 import { multiattackState, applyMultiattack, previewMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow, setMultiattackText } from '../format-2024/multiattack-edit.mjs';
 import { inlineForPage, rowsOfSheet, ensureRowIds } from '../format-2024/row-fields.mjs';
 import { isOut, toneOf, fieldLine, tagText, tagsAt, canDeclare, declaredLine } from './balance-words.mjs';
@@ -308,7 +312,12 @@ const reassure = computed(() => {
 });
 const hpFinding = computed(() => editCheck.value?.arithmetic?.find((f) => f.rule === 'hp-formula') ?? null);
 const hpFixNow = computed(() => (hpFinding.value ? hpFix(st.value) : null));
-const unplacedFindings = computed(() => (editCheck.value?.arithmetic ?? []).filter((x) => !x.loc && x.rule !== 'hp-formula').map((x) => x.message));
+// the findings with no place of their own, each with its fix buttons (a saving throw, initiative, PB, XP; the messy-block order, part 6)
+const unplacedFindings = computed(() => {
+  const all = editCheck.value?.arithmetic ?? [];
+  const fixes = findingFixes(st.value, all);
+  return all.map((x, i) => ({ ...x, fixes: fixes[i] })).filter((x) => !x.loc && x.rule !== 'hp-formula');
+});
 const rowTags = (sec, row) => tagsAt(editCheck.value, placeOf(st.value, sec, row));
 const findingsFor = (sec, row) => {
   const at = placeOf(st.value, sec, row);
@@ -775,6 +784,7 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 .sheet-editor__fieldline--far { color: var(--par-color-verdict-far-text); font-weight: 600; }
 .sheet-editor__term { padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 0.3rem; }
 
+.sheet-editor__findings { display: flex; flex-direction: column; gap: 0.6rem; }
 .sheet-editor__finding { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin: 0; }
 .sheet-editor__finding-msg { margin: 0; padding: 0.3rem 0.6rem; border-radius: var(--par-radius-sm); background: var(--par-color-verdict-off-bg); color: var(--par-color-verdict-off-text); font-family: var(--par-font-sans); font-size: 13px; }
 
