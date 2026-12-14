@@ -10,6 +10,7 @@
  */
 import { statblockToMarkdown } from '@/util/convertToMarkdown.mjs';
 import { renderStatblock2024Homebrewery } from '@/tools/statblock-generator/format-2024/render.mjs';
+import challengeRatings from '@/data/challengeRatings.json';
 
 const STATS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const modOf = (s) => Math.floor((Number(s) - 10) / 2);
@@ -131,6 +132,114 @@ export function homebreweryQuote2014(x) {
     for (const e of rows) out.push(`***${e.name}.*** ${String(e.description ?? '').trim()}`, '');
   }
   return out.map((l) => (l ? `> ${l}` : '>')).join('\n');
+}
+
+// ---------------------------------------------------------------- 5e.tools (plans/HANDOFF-maker-paste-5etools-pdf-order-2026-12-14.md)
+// What selecting a 5e.tools stat block and copying gives (measured on 12 pages, 14 December): a source tag and a page
+// line under the name, the score grid one cell a line, a blank line between abilities, and the page's foot ("Habitat:",
+// "Treasure:", "Source:"). After a legendary monster's actions the page carries lair text and insets; every word of
+// those here is ours, invented.
+const titleCase = (t) => String(t).replace(/(^|[\s(-])(\p{L})/gu, (m0, a, c) => a + c.toUpperCase());
+const grid5e = (scores, saves) => [...['mod', 'save', 'mod', 'save', 'mod', 'save'],
+  ...STATS.flatMap((k) => [k[0] + k.slice(1).toLowerCase(), String(scores[k]), signed(modOf(scores[k])), signed(saves?.[k] ?? modOf(scores[k]))])];
+const INVENTED_AFTER = (name, i) => [
+  'Lair Actions',
+  `On initiative count 20 (losing initiative ties), the ${name.toLowerCase()} takes a lair action to cause one of the following effects.`,
+  'The ground within 30 feet of the creature heaves; each creature there must succeed on a DC 15 Strength saving throw or fall Prone.',
+  'Regional Effects',
+  'The region around the lair is warped by the creature\'s presence: wells taste of ash within 1 mile.',
+  ...(i % 2 ? [] : ['Variant: Older Lairs', 'An older lair may hold one more effect of your choosing.']),
+];
+const foot5e = (ed, page) => [`Habitat: Hill, Mountain`, ...(ed === '2024' ? ['Treasure: Any'] : []), `Source: ${ed === '2024' ? "MM'25" : "MM'14"}, page ${page}. Available in the SRD.`];
+
+/** 5e.tools, a 2024 monster */
+export function fiveEtools2024(m, i = 0) {
+  const out = ['', m.name, "MM'25", `p${200 + (i % 150)}`, typeLine24(m), `AC ${m.ac}${m.ac_note ? ` (${m.ac_note})` : ''}`,
+    `Initiative ${signed(m.initiative_bonus ?? modOf(m.stats.DEX))} (${m.initiative_score ?? 10 + modOf(m.stats.DEX)})`, `HP ${m.hp} (${m.hp_formula})`, `Speed ${m.speed}`,
+    ...grid5e(m.stats, m.saves)];
+  for (const [k, v] of [['Skills', m.skills], ['Vulnerabilities', m.vulnerabilities], ['Resistances', m.resistances], ['Immunities', m.immunities], ['Gear', m.gear], ['Senses', m.senses], ['Languages', m.languages]]) {
+    if (String(v ?? '').trim()) out.push(`${k} ${v}`);
+  }
+  out.push(`CR ${m.cr_str} (XP ${Number(m.xp ?? 0).toLocaleString('en-US')}; PB +${m.pb}) `);
+  for (const sec of SEC24) {
+    const rows = m.sections?.[sec] ?? [];
+    if (!rows.length) continue;
+    out.push(sec);
+    for (const r of rows) out.push(`${r.name}. ${plain(r.text).replace(/\n\n+/g, '\n')}`, ''); // a spell list or a named sub-item keeps its own line, as the site shows it
+  }
+  if (m.sections?.['Legendary Actions']?.length) out.push(...INVENTED_AFTER(m.name, i));
+  else if (i % 3 === 0) out.push('Variant: A Second Form', 'This creature may also appear in a second form of your choosing.');
+  return [...out, ...foot5e('2024', 200 + (i % 150)), ''].join('\n');
+}
+
+/** 5e.tools, a 2014 monster: the site draws its 2024 top (Initiative, the grid, "CR 2 (XP 450; PB +2)") over the 2014 rows */
+export function fiveEtools2014(x, i = 0) {
+  const scores = Object.fromEntries(scores14(x));
+  const saves = Object.fromEntries(STATS.map((k) => {
+    const m = new RegExp(`\\b${k}\\b\\s*([+-]\\d+)`, 'i').exec(String(x.saving_throws ?? ''));
+    return [k, m ? Number(m[1]) : modOf(scores[k])];
+  }));
+  const cr = challengeRatings[String(x.challenge_rating).trim()] ?? {};
+  const out = ['', x.name, "MM'14", 'ʟ', `p${200 + (i % 150)}`, titleCase(x.type_and_alignment), `AC ${x.armor_class}`,
+    `Initiative ${signed(modOf(scores.DEX))} (${10 + modOf(scores.DEX)})`, `HP ${x.hit_points}`, `Speed ${String(x.speed).trim()}`, ...grid5e(scores, saves),
+    ...detailPairs14(x).filter(([k]) => k !== 'Saving Throws').map(([k, v]) => `${k} ${v}`),
+    `CR ${String(x.challenge_rating).trim()} (XP ${Number(cr.XP ?? 0).toLocaleString('en-US')}; PB +${cr.proficiency_bonus ?? 2}) `];
+  for (const [key, head] of SEC14) {
+    const rows = rows14(x, key);
+    if (!rows.length) continue;
+    out.push(head ?? 'Traits');
+    for (const r of rows) out.push(r, '');
+  }
+  if (x.legendary_actions?.length) out.push(...INVENTED_AFTER(x.name, i));
+  else if (i % 3 === 0) out.push('Variant: A Second Form', 'This creature may also appear in a second form of your choosing.');
+  return [...out, ...foot5e('2014', 200 + (i % 150)), ''].join('\n');
+}
+
+// ---------------------------------------------------------------- a PDF (the SRD's own, read as a viewer's copy gives it)
+// Measured on 20 stat blocks of the two SRD PDFs with pdf.js (Firefox's viewer), 14 December: lines break where the
+// column ends (about 56 characters at most), and in 2024 three scores share a line, the small-capital labels sometimes
+// split ("D ex"). The minus sign is "−".
+const wrap = (t, width = 56) => {
+  const out = []; let cur = '';
+  for (const w of String(t).split(/\s+/).filter(Boolean)) {
+    if (cur && `${cur} ${w}`.length > width) { out.push(cur); cur = w; } else cur = cur ? `${cur} ${w}` : w;
+  }
+  if (cur) out.push(cur);
+  return out;
+};
+const minus = (t) => String(t).replace(/(^|[\s(])-(\d)/g, '$1−$2');
+
+/** a 2024 stat block copied from the SRD 5.2 PDF; `split` writes the labels as small capitals copy ("D ex") */
+export function pdf2024(m, { split = true } = {}) {
+  const lab = (k) => ({ STR: 'Str', DEX: split ? 'D ex' : 'Dex', CON: 'Con', INT: split ? 'I nt' : 'Int', WIS: 'WIS', CHA: split ? 'C ha' : 'Cha' }[k]);
+  const cell = (k) => `${lab(k)} ${m.stats[k]} ${signed(modOf(m.stats[k]), '−')} ${signed(m.saves?.[k] ?? modOf(m.stats[k]), '−')}`;
+  const out = [m.name, typeLine24(m), `AC ${m.ac} Initiative ${signed(m.initiative_bonus ?? modOf(m.stats.DEX), '−')} (${m.initiative_score ?? 10 + modOf(m.stats.DEX)})`,
+    `HP ${m.hp} (${m.hp_formula})`, `Speed ${m.speed}`, 'MOD SAVE MOD SAVE MOD SAVE', ['STR', 'DEX', 'CON'].map(cell).join(' '), ['INT', 'WIS', 'CHA'].map(cell).join(' ')];
+  for (const [k, v] of [['Skills', m.skills], ['Vulnerabilities', m.vulnerabilities], ['Resistances', m.resistances], ['Immunities', m.immunities], ['Gear', m.gear], ['Senses', m.senses], ['Languages', m.languages]]) {
+    if (String(v ?? '').trim()) out.push(...wrap(`${k} ${v}`));
+  }
+  out.push(`CR ${m.cr_str} (XP ${Number(m.xp ?? 0).toLocaleString('en-US')}; PB +${m.pb})`);
+  for (const sec of SEC24) {
+    const rows = m.sections?.[sec] ?? [];
+    if (!rows.length) continue;
+    out.push(sec);
+    for (const r of rows) out.push(...wrap(minus(`${r.name}. ${plain(r.text).replace(/\n+/g, ' ')}`)));
+  }
+  return out.join('\n');
+}
+
+/** a 2014 stat block copied from the SRD 5.1 PDF: the printed layout, the scores' header and values on two lines */
+export function pdf2014(x) {
+  const out = [x.name, x.type_and_alignment, `Armor Class ${x.armor_class}`, `Hit Points ${x.hit_points}`, `Speed ${String(x.speed).trim()}`,
+    STATS.join(' '), scores14(x).map(([, v]) => `${v} (${signed(modOf(v), '−')})`).join(' '),
+    ...details14(x).flatMap((l) => wrap(l)), `Challenge ${x.challenge_rating} (${Number(challengeRatings[String(x.challenge_rating).trim()]?.XP ?? 0).toLocaleString('en-US')} XP)`];
+  for (const [key, head] of SEC14) {
+    const rows = rows14(x, key);
+    if (!rows.length) continue;
+    if (head) out.push(head);
+    for (const r of rows) out.push(...wrap(minus(r)));
+  }
+  return out.join('\n');
 }
 
 // ---------------------------------------------------------------- hand-typed homebrew (invented monsters of ours)

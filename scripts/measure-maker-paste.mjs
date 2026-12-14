@@ -119,6 +119,10 @@ layoutRow('open5e 2024 (measured, not fixed)', srd24.map((m) => ({ ed: '2024', t
 layoutRow('Homebrewery, our 2014 export', raw14.map((x) => ({ ed: '2014', text: L.homebrewery2014(x), source: block14(x) })));
 layoutRow('Homebrewery, our 2024 export', srd24.map((m) => ({ ed: '2024', text: L.homebrewery2024(m), source: m })));
 layoutRow('Homebrewery, blockquote form (2014)', raw14.map((x) => ({ ed: '2014', text: L.homebreweryQuote2014(x), source: block14(x) })));
+layoutRow('5e.tools, 2024', srd24.map((m, i) => ({ ed: '2024', text: L.fiveEtools2024(m, i), source: m })));
+layoutRow('5e.tools, 2014 (the 2024 top over 2014 rows)', raw14.map((x, i) => ({ ed: '2014', text: L.fiveEtools2014(x, i), source: block14(x) })));
+layoutRow('PDF, SRD 5.2 (labels split on every other)', srd24.map((m, i) => ({ ed: '2024', text: L.pdf2024(m, { split: i % 2 === 0 }), source: m })));
+layoutRow('PDF, SRD 5.1', raw14.map((x) => ({ ed: '2014', text: L.pdf2014(x), source: block14(x) })));
 
 // hand-typed homebrew: no data to compare with, so the rows each block has (as a GM would count them)
 for (const withHtml of [false, true]) {

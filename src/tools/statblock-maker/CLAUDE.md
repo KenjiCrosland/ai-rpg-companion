@@ -13,7 +13,7 @@ is not an AI tool, and there are no handoffs to the generator before its first r
 - `components/TemplateCatalog.vue`: the creature template catalog (CR, search, chips, 24 cards).
 - `components/TemplateEditorTop.vue`, `TemplateRowBlanks.vue`, `BlankPicker.vue`, `PlaceholderTag.vue`,
   `SignatureSlot.vue`: what the editor shows on a template's sheet.
-- `components/PasteStart.vue`, `PasteOrigin.vue`: the paste start (the parser in `../statblock-converter/statblock-text-parser.mjs`, names from a paste's formatting in `paste-names.mjs`; no AI). Measure the parser with `scripts/measure-maker-paste.mjs`; its layouts are `../statblock-converter/paste-layouts.mjs`.
+- `components/PasteStart.vue`, `PasteOrigin.vue`: the paste start (the parser in `../statblock-converter/statblock-text-parser.mjs`, names from a paste's formatting in `paste-names.mjs`; no AI). Measure the parser with `scripts/measure-maker-paste.mjs`; its layouts are `../statblock-converter/paste-layouts.mjs` (D&D Beyond, open5e, Homebrewery, printed 2014, Roll20, 5e.tools and the SRD PDFs). The parser's three layout lists (`PAGE_FOOT`, `AFTER_THE_BLOCK`, `PRINT_LABELS`) were approved by Kenji on 14 December; do not add to them without his word.
 - `templates/`: plain modules, no Vue, **no model call, nothing from `reskin/generate.mjs`**.
   - `template-sheet.mjs`: `sheetFromTemplate(lineId, cr)` (a saved 2024 sheet from `pickDonor`/`scaleDonor`), the
     `origin` record, the six blank kinds stored as bracket labels (`[damage type]`), filling them, the one-type twin

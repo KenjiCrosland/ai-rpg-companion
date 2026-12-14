@@ -48,6 +48,11 @@ export function pasteCorpus(root) {
     ['D&D Beyond 2014', L.ddb2014, raw14, '2014'], ['printed 2014 tab table', L.printed2014, raw14, '2014'], ['d20srd', L.d20srd2014, raw14, '2014'],
     ['Roll20', L.roll20_2014, raw14, '2014'], ['Homebrewery 2014', L.homebrewery2014, raw14, '2014'], ['Homebrewery blockquote', L.homebreweryQuote2014, raw14, '2014'],
   ]) list.forEach((m) => out.push({ id: `${kind}:${m.name}`, kind, ed, text: f(m), source: ed === '2014' ? legacyToBlock(m) : m }));
+  // the 5e.tools and PDF layouts (14 December); the PDF's labels are split on every other monster, whole on the rest
+  for (const [kind, f, list, ed] of [
+    ['5e.tools 2024', L.fiveEtools2024, srd24, '2024'], ['5e.tools 2014', L.fiveEtools2014, raw14, '2014'],
+    ['PDF 2024', (m, i) => L.pdf2024(m, { split: i % 2 === 0 }), srd24, '2024'], ['PDF 2014', L.pdf2014, raw14, '2014'],
+  ]) list.forEach((m, i) => out.push({ id: `${kind}:${m.name}`, kind, ed, text: f(m, i), source: ed === '2014' ? legacyToBlock(m) : m }));
   L.HOMEBREW.forEach((h) => out.push({ id: `homebrew:${h.name}`, kind: 'homebrew', ed: null, text: h.text, source: null, rows: h.rows, html: L.homebrewHtml(h) }));
   return out;
 }

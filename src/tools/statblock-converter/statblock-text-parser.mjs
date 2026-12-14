@@ -18,6 +18,27 @@ const SRD_NAME_BY_UPPER = new Map((Array.isArray(srd52) ? srd52 : Object.values(
 const STAT_ORDER = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
 const SECTION_HEADERS = ['Traits', 'Actions', 'Bonus Actions', 'Reactions', 'Legendary Actions'];
+
+// THREE CLOSED LISTS OF HOW A PAGE IS LAID OUT (plans/HANDOFF-maker-paste-5etools-pdf-order-2026-12-14.md, section 3;
+// Kenji's yes, 14 December). Facts about print and one site, like the section headings above; none reads what a GM meant.
+/** 5e.tools' foot under a stat block (T1): the line and everything after it are not abilities */
+export const PAGE_FOOT = /^(?:Habitat|Treasure|Source):/;
+/** what follows a stat block (T2): a heading that ends the rows; each found is named as not read */
+export const AFTER_THE_BLOCK = /^(?:Lair Actions|Regional Effects|Variant:.*)$/;
+/** print's labels inside an ability (P2): a line that opens with one continues the ability above it */
+export const PRINT_LABELS = [
+  'Hit', 'Miss', 'Hit or Miss', 'Failure', 'Success', 'Failure or Success', 'First Failure', 'Second Failure', 'Subsequent Failures',
+  'Trigger', 'Response',
+  ...['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma'].map((a) => `${a} Saving Throw`),
+  'Melee Attack Roll', 'Ranged Attack Roll', 'Melee or Ranged Attack Roll',
+  'Melee Weapon Attack', 'Ranged Weapon Attack', 'Melee or Ranged Weapon Attack', 'Melee Spell Attack', 'Ranged Spell Attack',
+];
+const LABEL_SET = new Set(PRINT_LABELS.map((l) => l.toLowerCase()));
+/** the words of the SRD's own ability text (P3: is a word hyphenated at a line's end one word, or a compound?) */
+let srdWords = null;
+const wordsOfSrd = () => (srdWords ??= new Set((Array.isArray(srd52) ? srd52 : Object.values(srd52))
+  .flatMap((m) => Object.values(m.sections ?? {}).flat().flatMap((e) => [e.name, e.text])).join(' ').toLowerCase()
+  .match(/[a-z’']+(?:-[a-z’']+)*/g)));
 const modOf = (score) => Math.floor((score - 10) / 2);
 
 // ---------------------------------------------------------------------------
@@ -46,6 +67,13 @@ export function detectEdition(rawText) {
   if (/Damage Immunities|Condition Immunities|Damage Resistances/i.test(text)) score -= 2;
   if (/^Challenge\b/m.test(text)) score -= 2;
   if (/must (?:make|succeed on) a DC \d+/.test(text)) score -= 1;
+  // T3, THE ROWS DECIDE (5e.tools draws a 2014 monster under the 2024 top): rows written only in 2014's grammar make a
+  // 2014 sheet, rows only in 2024's a 2024 sheet, whatever the top looks like. Rows in both (D&D Beyond's 2025 Knight:
+  // 2014 attack lines and a 2024 Parry) and rows in neither are left to the score above.
+  const rows2014 = /\bto hit\b|(?:Weapon|Spell) Attack:|must (?:make|succeed on) a DC \d+/.test(text);
+  const rows2024 = /Attack Roll:|\bTrigger:|Saving Throw:\s*\*?\s*DC \d+|\bFailure:/.test(text);
+  if (rows2014 && !rows2024) return '2014';
+  if (rows2024 && !rows2014) return '2024';
   return score >= 0 ? '2024' : '2014';
 }
 
@@ -69,7 +97,9 @@ function parseStats(text) {
   // "STR 24 +7 +12" (score, mod, save — whitespace-joined table cells).
   for (const stat of STAT_ORDER) {
     // Case-insensitive: official 2024 copies print "Str"/"Dex".
-    const grid = new RegExp(`(?<![A-Za-z])${stat}(?=[\\s\\d])\\s*(\\d{1,2})\\s*([+-]\\d+)\\s*([+-]\\d+)`, 'i').exec(compact);
+    // P1: a PDF's small capitals copy as "D ex", "I nt", "C ha": a space after the label's first letter is allowed
+    const label = `${stat[0]} ?${stat.slice(1)}`;
+    const grid = new RegExp(`(?<![A-Za-z])${label}(?=[\\s\\d])\\s*(\\d{1,2})\\s*([+-]\\d+)\\s*([+-]\\d+)`, 'i').exec(compact);
     if (grid) {
       stats[stat] = Number(grid[1]);
       saves[stat] = Number(grid[3]);
@@ -112,7 +142,12 @@ function splitSections(text, edition, names = null) {
   // Locate standalone section-header lines; 2014 pastes often omit the
   // Traits header, so everything between the stat/detail block and the
   // first header is treated as Traits.
-  const lines = text.split('\n').map((l) => l.trim());
+  const all = text.split('\n').map((l) => l.trim());
+  // T1, T2: after the first section heading, the page's foot ("Habitat:", "Source:") or a heading of what follows the
+  // stat block ("Lair Actions", "Variant: …") ends the rows; nothing from there on is read into a section
+  const firstHead = all.findIndex((l) => SECTION_HEADERS.some((h) => l.toLowerCase() === h.toLowerCase()));
+  const endAt = firstHead < 0 ? -1 : all.findIndex((l, i) => i > firstHead && (PAGE_FOOT.test(l) || AFTER_THE_BLOCK.test(l)));
+  const lines = endAt < 0 ? all : all.slice(0, endAt);
   const headerAt = new Map();
   lines.forEach((l, i) => {
     const name = SECTION_HEADERS.find((h) => l.toLowerCase() === h.toLowerCase());
@@ -145,7 +180,7 @@ function splitSections(text, edition, names = null) {
     const entries = parseEntries(body, names);
     if (entries.length) sections[name] = entries;
   });
-  return sections;
+  return { sections, after: endAt < 0 ? [] : all.slice(endAt).filter((l) => AFTER_THE_BLOCK.test(l)) };
 }
 
 /**
@@ -155,6 +190,32 @@ function splitSections(text, edition, names = null) {
  * own as print has it (the balance check prices a group only on its own line). Print's labels, a closed form.
  */
 const SPELL_TIER_LINE = /^(?:Cantrips?(?:\s*\(at will\))?|At will|Constant|\d+\/day(?: each)?|\d+(?:st|nd|rd|th)[- ]level(?:\s*\(\d+ slots?\))?)\s*:/i;
+
+/**
+ * P2, A PRINT LABEL AT A LINE'S START: a line that opens with one of print's labels inside an ability ("Hit:",
+ * "Failure:", "Wisdom Saving Throw:"), or whose opening words complete one begun at the end of the line above ("Wisdom
+ * Saving" / "Throw:", "Melee Weapon" / "Attack:"), continues the ability above. It never starts a new one. Not after a
+ * name standing alone on its line ("Hand Crossbow (Humanoid or Hybrid Form Only)." then "Ranged Attack Roll: …", a
+ * layout that puts the text under the name): there the patterns read it as they always have.
+ */
+function continuesRow(line, prev) {
+  const m = /^([A-Z][A-Za-z’']*(?:\s+(?:or|[A-Z][A-Za-z’']*)){0,4}):/.exec(line);
+  if (!m || isBareName(prev)) return false;
+  const head = m[1].toLowerCase();
+  if (LABEL_SET.has(head)) return true;
+  const tail = String(prev ?? '').trim().split(/\s+/);
+  for (let k = 1; k <= 4 && k <= tail.length; k += 1) if (LABEL_SET.has(`${tail.slice(-k).join(' ')} ${head}`.toLowerCase())) return true;
+  return false;
+}
+
+/** an ability's name in the shape the patterns read one (at most six words, each capitalised or a small word) */
+const NAME_SMALL_WORDS = ['of', 'the', 'and', 'from', 'a', 'in'];
+const nameWordsOk = (name) => { const w = name.replace(/\(.*\)/, '').trim().split(/\s+/); return w.length <= 6 && w.every((x) => /^[A-Z0-9]/.test(x) || NAME_SMALL_WORDS.includes(x)); };
+/** a line that is only a name and its full stop ("Hand Crossbow (Humanoid or Hybrid Form Only).") */
+function isBareName(prev) {
+  const m = /^([A-Z][\w'’ -]{0,60}?(?:\s*\([^)\n]{1,40}\))?)\.$/.exec(String(prev ?? '').trim());
+  return !!m && nameWordsOk(m[1]);
+}
 
 function parseEntries(lines, names = null) {
   const entries = [];
@@ -166,27 +227,35 @@ function parseEntries(lines, names = null) {
   // Any short parenthetical tag is allowed — official suffixes (Recharge,
   // X/Day, Costs N Actions) but also homebrew tags like "(Primary)".
   const OPEN_RE = /^([A-Z][\w'’ -]{0,60}?(?:\s*\([^)\n]{1,40}\))?)\s*[.:]\s+(\S.*)$/;
+  let prev = '';
   for (const line of lines) {
     const hint = hinted?.find((n) => line.startsWith(n) && /^(?:[.:]\s*|\s+|$)/.test(line.slice(n.length)));
     if (hint) {
       entries.push({ name: hint.replace(/[.:]\s*$/, '').trim(), text: line.slice(hint.length).replace(/^[.:]?\s*/, '').trim() });
+      prev = line;
+      continue;
+    }
+    if (entries.length && continuesRow(line, prev)) {
+      entries[entries.length - 1].text += ` ${line}`;
+      prev = line;
       continue;
     }
     if (entries.length && SPELL_TIER_LINE.test(line)) {
       entries[entries.length - 1].text += `\n${line}`;
+      prev = line;
       continue;
     }
     const m = OPEN_RE.exec(line);
-    const nameWords = m ? m[1].replace(/\(.*\)/, '').trim().split(/\s+/) : [];
+
     // a spell list's label is followed by a colon ("At will: …"); "Cantrip. The lich casts a cantrip." is a legendary action
     const tierLabel = m && line.slice(m[1].length).trimStart().startsWith(':') && /^(At Will|Cantrips?|\d+\/Day(?: Each)?|Constant)$/i.test(m[1].trim());
-    const looksLikeName = m && !tierLabel && nameWords.length <= 6
-      && nameWords.every((w) => /^[A-Z0-9]/.test(w) || ['of', 'the', 'and', 'from', 'a', 'in'].includes(w));
+    const looksLikeName = m && !tierLabel && nameWordsOk(m[1]);
     if (looksLikeName) {
       entries.push({ name: m[1].trim(), text: m[2].trim() });
     } else if (entries.length) {
       entries[entries.length - 1].text += ` ${line}`;
     }
+    prev = line;
   }
   return entries;
 }
@@ -227,6 +296,24 @@ export function parseStatblockText(rawText, { names = null } = {}) {
     .replace(/\)(?=(?:AC|HP|Initiative|Speed)\b)/g, ')\n')
     .trim();
   if (!text) return { ok: false, missing: ['everything'], edition: '2024', model: null };
+  return parseNormalized(joinWrappedWords(text), { names });
+}
+
+/**
+ * P3, A WORD HYPHENATED AT A LINE'S END (a PDF's column wrap): joined to the next line's start. The hyphen goes when the
+ * joined word is in the SRD's ability text and the hyphenated form is not ("with-" "out", "El-" "dritch"); it stays
+ * otherwise ("Shape-" "Shift"). Measured on 25 in 20 PDF blocks: all 25 right.
+ */
+function joinWrappedWords(text) {
+  if (!/[A-Za-z0-9]-\n[A-Za-z]/.test(text)) return text;
+  return text.replace(/([A-Za-z0-9’']+)-\n([A-Za-z’']+)/g, (m0, a, b) => {
+    const words = wordsOfSrd();
+    const drop = words.has(`${a}${b}`.toLowerCase()) && !words.has(`${a}-${b}`.toLowerCase());
+    return drop ? `${a}${b}` : `${a}-${b}`;
+  });
+}
+
+function parseNormalized(text, { names = null } = {}) {
   const edition = detectEdition(text);
   const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
 
@@ -266,7 +353,7 @@ export function parseStatblockText(rawText, { names = null } = {}) {
   const pbMatch = /(?:Proficiency Bonus\s*:?\s*|PB\s+)\+(\d+)/.exec(text);
   const pb = pbMatch ? Number(pbMatch[1]) : (cr != null ? (challengeRatings[crKeyFor(cr)]?.proficiency_bonus ?? 2) : 2);
 
-  const sections = splitSections(text, edition, names);
+  const { sections, after } = splitSections(text, edition, names);
 
   const missing = [];
   if (!name) missing.push('name');
@@ -311,7 +398,8 @@ export function parseStatblockText(rawText, { names = null } = {}) {
   const top = firstSection < 0 ? lines : lines.slice(0, firstSection);
   const unread = (names ?? []).map((n) => n.replace(/[.:]\s*$/, '').trim())
     .filter((n) => n && !made.has(n) && !/^Legendary Action Uses/i.test(n) && !top.some((l) => l.startsWith(n))
-      && !SECTION_HEADERS.some((h) => h.toLowerCase() === n.toLowerCase())); // a bolded section heading is not an ability
+      && !SECTION_HEADERS.some((h) => h.toLowerCase() === n.toLowerCase())) // a bolded section heading is not an ability
+    .concat(after.filter((h) => !(names ?? []).includes(h))); // T2: what followed the stat block, named so the GM sees it was not read
   return {
     ok: missing.length === 0,
     missing,

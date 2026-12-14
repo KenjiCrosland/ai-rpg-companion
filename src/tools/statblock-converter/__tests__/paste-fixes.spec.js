@@ -6,10 +6,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseStatblockText } from '../statblock-text-parser.mjs';
+import { parseStatblockText, PRINT_LABELS } from '../statblock-text-parser.mjs';
+import { PRINT_2014_RAW } from '@/tools/statblock-generator/reskin/print-2014.mjs';
+import SRD52 from '@/data/srd52-monsters.json';
 import { namesFromHtml } from '../paste-names.mjs';
 import { pasteCorpus, fingerprintOf } from './paste-corpus.mjs';
-import { HOMEBREW, homebrewHtml } from '../paste-layouts.mjs';
+import { HOMEBREW, homebrewHtml, fiveEtools2014, pdf2024, ddb2024 } from '../paste-layouts.mjs';
 import { fromLegacyModel } from '@/tools/statblock-generator/format-2024/generate.mjs';
 import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
 import { spellDamage, SRD_NAME_OF_PRINT_NAME } from '@/tools/statblock-generator/format-2024/spell-damage.mjs';
@@ -18,7 +20,10 @@ import SRD_SPELLS from '@/data/srd-spells.json';
 
 const ROOT = path.join(__dirname, '../../../..');
 const BEFORE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-parse-before-2026-12-13.json'), 'utf8'));
-const MOVES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-parse-moves-2026-12-13.json'), 'utf8')).moved;
+const MOVES = [...new Set([
+  ...JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-parse-moves-2026-12-13.json'), 'utf8')).moved,
+  ...JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-parse-moves-2026-12-14.json'), 'utf8')).moved, // the 5e.tools and PDF order
+])];
 const STATS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const parser = new DOMParser(); // jest's own browser-like environment
 const sheetOf = (r) => (r.model?.sections ? r.model : r.model ? fromLegacyModel(r.model) : null);
@@ -45,6 +50,12 @@ describe('every layout reads to its target (the "after" table of the Part B repo
     'Homebrewery 2014': [327, 327, 327, 318],
     'Homebrewery 2024': [329, 329, 329, 324],
     'Homebrewery blockquote': [327, 327, 327, 318],
+    // the 5e.tools and PDF order (14 December): 5e.tools reads as D&D Beyond 2024 and printed 2014 do; the PDFs' residue
+    // is a column wrap that starts a line with a name-like phrase (the report lists them)
+    '5e.tools 2024': [329, 329, 329, 324],
+    '5e.tools 2014': [327, 327, 327, 321],
+    'PDF 2024': [329, 329, 329, 294],
+    'PDF 2014': [327, 327, 327, 313],
   };
   for (const [kind, target] of Object.entries(TARGET)) {
     test(kind, () => {
@@ -155,5 +166,76 @@ describe('fix 4: a name in capitals', () => {
     const c = CORPUS.find((x) => x.id === 'D&D Beyond 2024:Adult Red Dragon');
     expect(parseStatblockText(c.text).model.name).toBe('Adult Red Dragon');
     expect(parseStatblockText(c.text.replace('ADULT RED DRAGON', 'BOG LANTERN QUEEN')).model.name).toBe('Bog Lantern Queen');
+  });
+});
+
+// ---------------------------------------------------------------- the 5e.tools and PDF order (14 December 2026)
+const ogre = SRD52.find((m) => m.name === 'Ogre');
+const lich = SRD52.find((m) => m.name === 'Lich');
+const rowsIn = (r) => Object.values(sheetOf(r).sections ?? {}).flat().filter((e) => !/^Legendary Action Uses/.test(e.name ?? '')).map((e) => e.name);
+const sameRows = (r, m) => countsOf(sheetOf(r)) === countsOf(m);
+
+describe('5e.tools: the page\'s foot and what follows the stat block are not abilities', () => {
+  test('T1: "Habitat:", "Treasure:" and "Source:" under the rows end them', () => {
+    const text = `${pdf2024(ogre, { split: false })}\nHabitat: Hill, Mountain\nTreasure: Any\nSource: SRD, page 1.`;
+    const r = parseStatblockText(text);
+    expect(rowsIn(r)).toEqual(ogre.sections.Actions.map((e) => e.name));
+  });
+  test('T2: "Lair Actions", "Regional Effects" and a "Variant:" inset end the rows, and each is named as not read', () => {
+    const tail = ['Lair Actions', 'On initiative count 20 the lich shakes the crypt.', 'Bone Storm. Each creature in the lair takes 7 (2d6) Necrotic damage.',
+      'Regional Effects', 'Candles gutter within 1 mile.', 'Variant: Older Lichs', 'An older lich may know one more spell.'];
+    const r = parseStatblockText(`${ddb2024(lich)}\n${tail.join('\n')}`);
+    expect(sameRows(r, lich)).toBe(true);
+    expect(rowsIn(r)).not.toContain('Bone Storm');
+    expect(r.unread).toEqual(['Lair Actions', 'Regional Effects', 'Variant: Older Lichs']);
+  });
+  test('T3: a 2014 monster under 5e.tools\' 2024-style top is read as 2014 whenever its rows show it', () => {
+    // a monster with no attack or save written out (the Frog: two traits) has nothing in its text to tell the editions
+    // apart; it keeps the edition the top shows (4 of 327, named in the report)
+    const told = (t) => /\bto hit\b|(?:Weapon|Spell) Attack:|must (?:make|succeed on) a DC \d+/.test(t);
+    const texts = PRINT_2014_RAW.map((x, i) => [x.name, fiveEtools2014(x, i)]);
+    expect(texts.filter(([, t]) => !told(t)).map(([n]) => n).sort()).toEqual(['Frog', 'Gold Dragon Wyrmling', 'Sea Horse', 'Shrieker']);
+    expect(texts.filter(([, t]) => told(t) && parseStatblockText(t).edition !== '2014').map(([n]) => n)).toEqual([]);
+  });
+});
+
+describe('a PDF copy', () => {
+  test('P1: three scores to a line, labels split ("D ex") or whole, read all six', () => {
+    for (const split of [true, false]) {
+      const r = parseStatblockText(pdf2024(ogre, { split }));
+      expect(r.missing).not.toContain('ability scores');
+      expect(sheetOf(r).stats).toEqual(ogre.stats);
+    }
+  });
+  test('P2: a print label at a line\'s start continues the ability, also when the line break splits the label', () => {
+    const lines = ['Actions', 'Gaze. Wisdom Saving', 'Throw: DC 15, one creature the basilisk can see within 30 feet.',
+      'Failure: The target has the Frightened condition until the end of its next turn.', 'Success: The target is immune to this Gaze for 24 hours.',
+      'Claw. Melee Attack Roll: +5, reach 5 ft.', 'Hit: 7 (1d8 + 3) Slashing damage.'];
+    const r = parseStatblockText([...pdf2024(ogre, { split: false }).split('\nActions\n')[0].split('\n'), ...lines].join('\n'));
+    expect(rowsIn(r)).toEqual(['Gaze', 'Claw']);
+  });
+  test('P3: a word hyphenated at a line\'s end is joined, its hyphen kept only for a compound', () => {
+    const lines = ['Actions', 'Mind Lash. Wisdom Saving Throw: DC 14, one creature with-', 'in 30 feet. Failure: 10 (3d6) Psychic damage, and it can\'t take Re-',
+      'actions until the end of its next turn.', 'Shape-', 'Shift. The creature shape-shifts into a Medium animal or back into its true form.'];
+    const r = parseStatblockText([...pdf2024(ogre, { split: false }).split('\nActions\n')[0].split('\n'), ...lines].join('\n'));
+    const rows = Object.values(sheetOf(r).sections).flat();
+    expect(rows.map((e) => e.name)).toEqual(['Mind Lash', 'Shape-Shift']);
+    expect(rows[0].text).toMatch(/within 30 feet\. Failure: .* take Reactions until/);
+  });
+});
+
+describe('the three closed lists hold to the data (section 3 of the order)', () => {
+  const text24 = SRD52.flatMap((m) => Object.values(m.sections ?? {}).flat().map((e) => e.text)).join('\n');
+  const text14 = PRINT_2014_RAW.flatMap((x) => ['abilities', 'actions', 'reactions', 'legendary_actions'].flatMap((k) => (x[k] ?? []).map((e) => e.description ?? ''))).join('\n');
+  const bare = (n) => String(n).replace(/\s*\(.*\)$/, '').replace(/\.$/, '').toLowerCase();
+  const names = new Set([
+    ...SRD52.flatMap((m) => Object.values(m.sections ?? {}).flat().map((e) => bare(e.name))),
+    ...PRINT_2014_RAW.flatMap((x) => ['abilities', 'actions', 'reactions', 'legendary_actions'].flatMap((k) => (x[k] ?? []).map((e) => bare(e.name))))]);
+  test('every print label occurs in our SRD ability text', () => {
+    const absent = PRINT_LABELS.filter((l) => !new RegExp(`\\b${l.replace(/ /g, '\\s+')}\\b`).test(`${text24}\n${text14}`));
+    expect(absent).toEqual([]);
+  });
+  test('no print label is the name of an ability in either SRD', () => {
+    expect(PRINT_LABELS.filter((l) => names.has(l.toLowerCase()))).toEqual([]);
   });
 });

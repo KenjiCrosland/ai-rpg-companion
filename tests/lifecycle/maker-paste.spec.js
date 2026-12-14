@@ -53,6 +53,44 @@ Actions
 
 Dagger. Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d4 + 2) piercing damage.`;
 
+// THE 2024 MAGE AS A COPY FROM A PDF GIVES IT (the 5e.tools and PDF order, 14 December): written here from our own SRD 5.2
+// data in the layout measured on the SRD PDF. Lines break where the column ends, three scores share a line, the
+// small-capital labels come out split ("D ex"), the minus is "−", a label starts a line ("Hit:"), and one word is
+// hyphenated at a line's end ("us-" / "ing").
+const MAGE_PDF_2024 = `Mage
+Medium or Small Humanoid, Neutral
+AC 15 Initiative +2 (12)
+HP 81 (18d8)
+Speed 30 ft.
+MOD SAVE MOD SAVE MOD SAVE
+Str 9 −1 −1 D ex 14 +2 +2 Con 11 +0 +0
+I nt 17 +3 +6 WIS 12 +1 +4 C ha 11 +0 +0
+Skills Arcana +6, History +6, Perception +4
+Gear Wand
+Senses Passive Perception 14
+Languages Common and any three languages
+CR 6 (XP 2,300; PB +3)
+Actions
+Multiattack. The mage makes three Arcane Burst attacks.
+Arcane Burst. Melee or Ranged Attack Roll: +6, reach 5
+ft. or range 120 ft.
+Hit: 16 (3d8 + 3) Force damage.
+Spellcasting. The mage casts one of the following spells,
+us-
+ing Intelligence as the spellcasting ability (spell save
+DC 14):
+At Will: Detect Magic, Light, Mage Armor, Mage Hand,
+Prestidigitation
+2/Day Each: Fireball, Invisibility
+1/Day Each: Cone of Cold, Fly
+Bonus Actions
+Misty Step (3/Day). The mage casts Misty Step, using the
+same spellcasting ability as Spellcasting.
+Reactions
+Protective Magic (3/Day). The mage casts Counterspell or
+Shield in response to the spell's trigger, using the same
+spellcasting ability as Spellcasting.`;
+
 const HOMEBREW = `Rustjaw Hound
 Medium Monstrosity, Unaligned
 AC 15 (natural armor)    Initiative +2 (12)
@@ -163,6 +201,19 @@ test.describe('Stat block maker — paste a stat block', () => {
     await page.getByTestId('paste-open').click();
     const [m] = sheets(await library(page));
     expect((m.abilities ?? []).map((a) => a.name)).toEqual(expect.arrayContaining(['Iron hunger', 'Rust bite aura']));
+  });
+
+  test('a 2024 stat block copied from a PDF: every ability score read, opened, its damage a round the published one', async ({ page }) => {
+    await paste(page, MAGE_PDF_2024);
+    await expect(page.getByTestId('paste-edition')).toHaveText('Detected: 2024 rules');
+    await expect(page.getByTestId('paste-read')).toContainText('ability scores');
+    await expect(page.getByTestId('paste-start')).not.toContainText(/Couldn.t read:[^.]*ability scores/);
+    await page.getByTestId('paste-open').click();
+    const [m] = sheets(await library(page));
+    expect(m.stats).toEqual({ STR: 9, DEX: 14, CON: 11, INT: 17, WIS: 12, CHA: 11 });
+    expect(m.sections.Actions.map((e) => e.name)).toEqual(['Multiattack', 'Arcane Burst', 'Spellcasting']);
+    expect(m.sections.Actions.find((e) => e.name === 'Spellcasting').text).toMatch(/using Intelligence/);
+    await expect(page.locator('#sheet-bar-details').getByTestId('check-dpr')).toHaveAttribute('data-value', '61'); // the details the paste opens
   });
 
   test('our own 2024 Homebrewery export reads back; saved, reloaded, the pasted text is still there', async ({ page }) => {

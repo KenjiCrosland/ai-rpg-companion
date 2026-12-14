@@ -1,0 +1,20 @@
+{
+ "_note": "Blocks of the existing corpus whose read changed with the 5e.tools and PDF order (14 December 2026; plans/HANDOFF-maker-paste-5etools-pdf-order-2026-12-14.md). Each was judged against our data with the old parser beside the new: all 15 read closer to it (a print label at a line start, such as Hit: or Failure:, no longer makes an ability of its own). None reads worse.",
+ "moved": [
+  "srcB:Aboleth:0",
+  "srcB:Air Elemental:1",
+  "srcB:Centaur Trooper:49",
+  "srcB:Cloaker:54",
+  "srcB:Couatl:59",
+  "srcB:Ghost:85",
+  "srcB:Gibbering Mouther:87",
+  "srcB:Gnoll Warrior:90",
+  "srcB:Gorgon:95",
+  "srcB:Incubus:118",
+  "srcB:Manticore:130",
+  "srcB:Priest Acolyte:156",
+  "srcB:Priest:157",
+  "srcB:Scout:172",
+  "srcB:Treant:192"
+ ]
+}
