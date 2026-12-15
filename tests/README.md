@@ -9,6 +9,7 @@ tools. Separate from the Jest unit suite — **`npm test` is still Jest.**
 npm run test:e2e         # FULL suite: mocked specs + 2 real-endpoint smoke tests
 npm run test:e2e:mocked  # mocked-only (fast, zero API cost) — for tight iteration
 npm run test:e2e:smoke   # just the real-endpoint smoke tests
+npm run test:e2e:gate    # the maker's release gate: ten long journeys (tests/gate/), never in the two above
 npm run test:e2e:headed  # full suite, visible browser
 npm run test:e2e:ui      # Playwright UI mode (development)
 ```
@@ -31,6 +32,13 @@ if you already have `npm run dev` running it'll be reused.
 
 - While iterating: `npm run test:e2e:mocked` (fast, no API)
 - Before every push: `npm run test:e2e` (full — includes the real-API smoke tests)
+- **Before a release of the stat block maker**, and after any change to the sheet editor, the paste reader or the
+  statblock library: `npm run test:e2e:gate`. Ten journeys a GM could follow by hand (blank, paste and template
+  starts in both editions; create, change and delete on every kind of row; a phone; the edit guard; the library
+  shared with the generator; backup and restore). About half a minute, no AI calls, no key. Every gate test is
+  tagged `@gate`; `test:e2e` and `test:e2e:mocked` leave them out by `--grep-invert`. A gate paste fixture built
+  from our SRD data is regenerated with `node --import ./scripts/alias-loader.mjs scripts/gate-paste-fixtures.mjs`
+  (plans/HANDOFF-maker-release-gate-order-2026-12-14.md).
 
 ## How it works (the parts that differ from a generic Playwright setup)
 

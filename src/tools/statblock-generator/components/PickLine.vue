@@ -21,7 +21,7 @@
           <ParCheckbox :model-value="level(it) === 2" class="pick-line__check" :data-testid="`skill-expertise-${i}`"
             @update:model-value="emitLine(toggleExpertise(modelValue, it.name, scores, pb))">expertise<span class="pick-line__sr">{{ ` in ${it.name}` }}</span></ParCheckbox>
         </template>
-        <input v-else class="pick-line__text" :value="it.text" :aria-label="`${label}: kept as written`" :data-testid="`pick-skills-text-${i}`"
+        <input v-else class="pick-line__text" :value="it.text" :size="Math.max(8, String(it.text).length + 1)" :aria-label="`${label}: kept as written`" :data-testid="`pick-skills-text-${i}`"
           @change="(e) => setText(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
         <button type="button" class="pick-line__x" :aria-label="`Remove ${it.name ?? it.text}`" :data-testid="`pick-skills-remove-${i}`" @click="remove(i)">×</button>
       </span>
@@ -39,7 +39,7 @@
           </span>
           <span v-if="it.note" class="pick-line__note">{{ it.note }}</span>
         </template>
-        <input v-else class="pick-line__text" :value="it.text" :aria-label="`${label}: kept as written`" :data-testid="`pick-senses-text-${i}`"
+        <input v-else class="pick-line__text" :value="it.text" :size="Math.max(8, String(it.text).length + 1)" :aria-label="`${label}: kept as written`" :data-testid="`pick-senses-text-${i}`"
           @change="(e) => setText(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
         <button type="button" class="pick-line__x" :aria-label="`Remove ${it.sense ?? it.text}`" :data-testid="`pick-senses-remove-${i}`" @click="remove(i)">×</button>
       </span>
@@ -60,7 +60,7 @@
             @update:model-value="emitLine(toggleHover(modelValue, i))">hover</ParCheckbox>
           <span v-if="it.note" class="pick-line__note">{{ it.note }}</span>
         </template>
-        <input v-else class="pick-line__text" :value="it.text" :aria-label="`${label}: kept as written`" :data-testid="`pick-speed-text-${i}`"
+        <input v-else class="pick-line__text" :value="it.text" :size="Math.max(8, String(it.text).length + 1)" :aria-label="`${label}: kept as written`" :data-testid="`pick-speed-text-${i}`"
           @change="(e) => setText(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
         <button v-if="i > 0 || it.mode !== 'walk'" type="button" class="pick-line__x" :aria-label="`Remove ${it.mode ? modeName(it) : it.text}`"
           :data-testid="`pick-speed-remove-${i}`" @click="remove(i)">×</button>
@@ -164,6 +164,7 @@ function remove(i) {
 
 <style scoped>
 .pick-line__chip {
+  max-width: 100%;
   display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 4px 0 10px; box-sizing: border-box;
   border: 1px solid var(--par-color-border-strong); border-radius: var(--par-radius-md); background: var(--par-color-surface-card);
   font-family: var(--par-font-serif); font-size: 14.5px; color: var(--par-color-text); white-space: nowrap;
@@ -199,7 +200,10 @@ function remove(i) {
 .pick-line__step-num:focus { outline: 2px solid var(--color-action-rest); outline-offset: -2px; }
 .pick-line__note { font-size: 13px; font-style: italic; color: var(--par-color-text-secondary); white-space: normal; }
 .pick-line__text {
-  min-width: 12em; height: 26px; padding: 0 6px; border: 1px dashed var(--par-color-border-strong); border-radius: var(--par-radius-sm);
+  /* as wide as its text (the size attribute), never wider than the line: print's Swarm of Insects keeps "Climb or Fly
+     20 ft. (GM's choice)" whole (the gate order, 1.1) */
+  width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; box-sizing: border-box; height: 26px; padding: 0 6px;
+  border: 1px dashed var(--par-color-border-strong); border-radius: var(--par-radius-sm);
   background: transparent; font-family: var(--par-font-serif); font-size: 14.5px; color: var(--par-color-text);
 }
 .pick-line__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -212,5 +216,6 @@ function remove(i) {
   .pick-line__step { width: 40px; height: 36px; font-size: 20px; }
   .pick-line__step-num { width: 4.2em; height: 36px; font-size: 15px; }
   .pick-line__num { height: 36px; }
+  .pick-line__text { height: 36px; }
 }
 </style>

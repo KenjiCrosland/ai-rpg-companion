@@ -5,6 +5,7 @@
  */
 import { convertToFoundryVTT } from './convertToFoundryVTT.mjs';
 import { convertToImprovedInitiative } from './convertToImprovedInitiative.mjs';
+import { toLegacyModel } from '@/tools/statblock-generator/format-2024/generate.mjs';
 
 const monster2024 = {
   name: 'Iron Sentinel', format: '2024', size: 'Large', type: 'Construct',
@@ -75,6 +76,14 @@ describe('2024 exports', () => {
     const out = convertToImprovedInitiative(legacy2014);
     expect(out.Abilities.Str).toBe(16);
     expect(out.BonusActions).toEqual([]);
+  });
+});
+
+describe('Improved Initiative: the creature carries its name', () => {
+  test('a 2024 and a 2014 block each export their name', () => {
+    expect(convertToImprovedInitiative(monster2024).Name).toBe('Iron Sentinel');
+    const legacy = toLegacyModel(monster2024); // the 2014 shape
+    expect([legacy.format, convertToImprovedInitiative(legacy).Name]).toEqual(['2014', 'Iron Sentinel']);
   });
 });
 

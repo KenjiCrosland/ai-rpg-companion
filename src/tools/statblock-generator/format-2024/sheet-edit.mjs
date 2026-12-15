@@ -225,14 +225,16 @@ function derive2024(d, open, fixes = null) {
   // proficient when the save was above the modifier when editing began). On an unedited sheet this gives back each
   // save as it was.
   const pbNow = Number(d.pb) || 2; const pbWas = Number(open.pb) || 2;
-  if (d.saves && open.saves) for (const s of Object.keys(d.saves)) {
+  // a sheet opened with no saves (an imported file) reads as every save at its modifier when it opened
+  const openSaves = open.saves ?? Object.fromEntries(STAT_KEYS.map((k) => [k, modOf(was[k] ?? 10)]));
+  if (d.saves) for (const s of Object.keys(d.saves)) {
     // a save the GM set with a fix button: its modifier, or its modifier and the proficiency bonus, and it follows both
     const fix = fixes?.saves?.[s];
     if (fix && d.stats[s] != null) { d.saves[s] = modOf(d.stats[s]) + (fix === 'prof' ? pbNow : 0); continue; }
-    if (was[s] == null || d.stats[s] == null || open.saves[s] == null) continue;
+    if (was[s] == null || d.stats[s] == null || openSaves[s] == null) continue;
     const modWas = modOf(was[s]);
-    const prof = open.saves[s] > modWas;
-    const extra = open.saves[s] - (modWas + (prof ? pbWas : 0));
+    const prof = openSaves[s] > modWas;
+    const extra = openSaves[s] - (modWas + (prof ? pbWas : 0));
     d.saves[s] = modOf(d.stats[s]) + (prof ? pbNow : 0) + extra;
   }
   // initiative follows Dexterity, keeping any proficiency it carried
@@ -444,6 +446,9 @@ export function saveOf(st, ab, live = liveSheet(st)) {
  * do) and lets it go again when it gives what the sheet had anyway, so pressing twice is no change.
  */
 export function setSaveProficient(st, ab, on) {
+  // a 2024 sheet with no saves at all (an imported file) gets them, each its modifier, when a save is first ticked
+  // (the gate order, 1.1); a sheet opened and saved untouched never gains them
+  if (st.edition === '2024' && !st.draft.saves) st.draft.saves = Object.fromEntries(STAT_KEYS.map((k) => [k, scoreMod(st, k)]));
   applyFindingFix(st, { kind: 'save', ab, prof: on });
   if (st.edition !== '2024') return;
   const withChoice = liveSheet(st).saves?.[ab];

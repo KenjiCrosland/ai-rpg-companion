@@ -8,11 +8,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "jest --verbose",
-    "test:e2e": "playwright test",
-    "test:e2e:mocked": "playwright test --grep-invert smoke",
+    "test:e2e": "playwright test --grep-invert @gate",
+    "test:e2e:mocked": "playwright test --grep-invert \"smoke|@gate\"",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:smoke": "playwright test smoke.spec.js",
+    "test:e2e:gate": "playwright test tests/gate --grep @gate",
     "generate-srd-index": "node scripts/generate-srd-index.mjs"
   },
   "dependencies": {

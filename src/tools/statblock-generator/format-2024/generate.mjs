@@ -1326,8 +1326,10 @@ export function fromLegacyModel(legacy) {
   const stats = parseLegacyAttributes(legacy.attributes)
     ?? Object.fromEntries(STAT_ORDER.map((s) => [s, 10]));
   const saves = Object.fromEntries(STAT_ORDER.map((s) => [s, modOf(stats[s])]));
-  for (const m of (legacy.saving_throws ?? '').matchAll(/(STR|DEX|CON|INT|WIS|CHA)\s*([+-]\s*\d+)/g)) {
-    saves[m[1]] = Number(m[2].replace(/\s/g, ''));
+  // any case: our sheets write "CON +6", print 2014 and a pasted block "Con +6" (the maker's release gate found a pasted
+  // block's wrong saves passing the balance check unread, 15 Dec 2026)
+  for (const m of (legacy.saving_throws ?? '').matchAll(/\b(STR|DEX|CON|INT|WIS|CHA)\s*([+-]\s*\d+)/gi)) {
+    saves[m[1].toUpperCase()] = Number(m[2].replace(/\s/g, ''));
   }
 
   // "Large aberration (titan), lawful evil" → size/type/subtype/alignment.

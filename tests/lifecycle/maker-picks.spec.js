@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gotoTool } from '../helpers/page-nav.js';
+import { seedStorage } from '../helpers/storage.js';
+
+const SRD = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../src/data/srd52-monsters.json'), 'utf8'));
 
 /**
  * PICK IT, DON'T TYPE IT, END TO END (Kenji, 14 December, "as drawn"): on a blank sheet, the speed, skills and senses
@@ -138,6 +144,25 @@ test.describe('Stat block maker — pick skills, saves, senses and speeds', () =
     await page.getByRole('checkbox', { name: 'expertise in Stealth', exact: true }).check();
     await expect(page.getByTestId('pick-skills-chip-0')).toHaveAttribute('data-level', '2');
   });
+
+  for (const width of [1440, 400]) {
+    test(`a long kept text is shown whole, at ${width} wide (print's Swarm of Insects; the gate order, 1.1)`, async ({ page }) => {
+      const swarm = SRD.find((m) => m.name === 'Swarm of Insects');
+      await page.setViewportSize({ width, height: 900 });
+      await seedStorage(page, 'monsters', { Uncategorized: [swarm] });
+      await gotoTool(page, 'statblock-maker');
+      if (width < 600) await page.getByRole('button', { name: /Menu|Toggle menu/ }).first().evaluate((b) => b.click());
+      await page.locator('.statblock-row__button', { hasText: swarm.name }).click();
+      if (width < 600) await page.locator('.overlay').first().evaluate((e) => e.click()).catch(() => {});
+      await page.getByTestId('edit-statblock').click();
+      await expect(page.getByTestId('sheet-editor')).toBeVisible();
+      const kept = page.getByTestId('pick-speed').locator('.pick-line__text');
+      await expect(kept).toHaveValue(/Climb or Fly/);
+      const fit = await kept.evaluate((e) => ({ cut: e.scrollWidth > e.clientWidth + 1, sideways: document.documentElement.scrollWidth > window.innerWidth, tall: e.getBoundingClientRect().height }));
+      expect([fit.cut, fit.sideways]).toEqual([false, false]);
+      if (width < 600) expect(fit.tall).toBeGreaterThanOrEqual(36);
+    });
+  }
 
   test('at 400 wide: nothing scrolls sideways, no chip runs past its box, every button or checkbox on a chip or a save is at least 36 px tall', async ({ page }) => {
     await startBlank(page, '2024', 400);

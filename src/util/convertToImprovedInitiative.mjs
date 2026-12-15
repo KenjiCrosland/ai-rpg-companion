@@ -36,6 +36,9 @@ export function convertToImprovedInitiative(monster) {
     const challengeRegex = /(\d+)\s\((.*)\)/;
 
     const output = {
+        // the creature's name: Improved Initiative lists and finds an imported creature by it (missing until 15 Dec
+        // 2026, when the maker's release gate exported one; plans/HANDOFF-maker-release-gate-order-2026-12-14.md)
+        "Name": monster.name ?? "",
         "Source": "", // There's no source info in the input object
         "Type": monster.type_and_alignment,
         "HP": {

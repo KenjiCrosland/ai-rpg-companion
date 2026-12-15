@@ -1,0 +1,34 @@
+Mire Warden
+Large construct (guardian, peat), lawful neutral
+Armor Class 15 (natural armor)    Initiative +1 (11)
+Hit Points 85 (10d10 + 30)
+Speed 30 ft.
+STR
+18 (+4)
+DEX
+12 (+1)
+CON
+16 (+3)
+INT
+6 (-2)
+WIS
+12 (+1)
+CHA
+8 (-1)
+Saving Throws Con +8, Wis +4
+Skills Perception +4
+Senses darkvision 60 ft., passive Perception 14
+Languages understands Common but can't speak
+Challenge 5 (2,000 XP)
+Proficiency Bonus +2
+Peat Body. The warden has advantage on saving throws against being knocked prone.
+Actions
+Multiattack. The warden makes two slam attacks.
+Slam. Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) bludgeoning damage.
+Legendary Actions
+The warden can take 2 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The warden regains spent legendary actions at the start of its turn.
+Lurch. The warden moves up to half its speed.
+Bog Slam. The warden makes one slam attack.
+Mythic Actions
+Sinking Ground. The ground within 10 feet of the warden becomes difficult terrain until the end of its next turn.
+Invented for the release gate; no published monster.

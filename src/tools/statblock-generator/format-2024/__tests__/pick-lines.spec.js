@@ -165,3 +165,19 @@ describe('the picks fix order (plans/HANDOFF-maker-picks-fixes-order-2026-12-14.
     });
   }
 });
+
+describe('the gate order, 1.1: a 2024 sheet with no saves', () => {
+  const bare = () => { const m = srd('Assassin'); delete m.saves; return m; };
+  test('opened and saved untouched, it is unchanged (no saves added)', () => {
+    const m = bare();
+    expect(finishEdit(openEdit(m))).toEqual(m);
+  });
+  test('WIS ticked is the modifier plus PB and reads ticked; it follows the score and the CR; the others are their modifiers', () => {
+    const m = bare(); const st = openEdit(m);
+    setSaveProficient(st, 'WIS', true);
+    expect(saveOf(st, 'WIS')).toEqual({ value: 0 + m.pb, pressed: true, rules: true });
+    setScore(st, 'WIS', 16); setScore(st, 'DEX', 20); changeCr(st, '13'); // WIS +3, DEX +5, PB +5
+    const out = finishEdit(st);
+    expect([out.saves.WIS, out.saves.DEX, out.saves.STR]).toEqual([3 + 5, 5, 0]);
+  });
+});
