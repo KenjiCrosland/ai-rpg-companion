@@ -176,9 +176,12 @@ async function openBlank({ edition }) {
 .page-heading__title { margin: 0; font-size: 3.6rem; line-height: 1.15; font-weight: 600; color: var(--color-action-hover); }
 .page-heading__tagline { margin: 0; max-width: 72rem; font-size: 1.7rem; font-style: italic; color: var(--par-color-text-secondary); }
 .maker-hero__plain { margin: 0; font-size: 1.5rem; font-weight: 600; }
-.maker-starts { display: flex; flex-wrap: wrap; gap: 1.4rem; }
+/* four equal starts, the same weight each (Kenji, 15 December): four across, two by two when narrower, one on a phone */
+.maker-starts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+@media (max-width: 1100px) { .maker-starts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .maker-starts { grid-template-columns: minmax(0, 1fr); } }
 .maker-start {
-  flex: 1 1 23rem; display: flex; flex-direction: column; gap: 0.6rem; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 0.6rem; text-align: left; cursor: pointer;
   padding: 1.8rem 2rem; font: inherit; color: var(--par-color-text);
   background: var(--par-color-surface-card); border: 0.5px solid var(--par-color-border-strong); border-radius: var(--par-radius-lg);
   box-shadow: var(--par-color-card-shadow);
