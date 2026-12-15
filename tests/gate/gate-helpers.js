@@ -15,7 +15,8 @@ export const stored = async (page, name) => sheetsOf(await library(page)).find((
 // the rules
 export const mod = (score) => Math.floor((score - 10) / 2);
 const PB = [[4, 2], [8, 3], [12, 4], [16, 5], [20, 6], [24, 7], [28, 8], [30, 9]];
-export const pbAt = (cr) => PB.find(([top]) => Number(cr) <= top)[1];
+const crValue = (cr) => (String(cr).includes('/') ? Number(String(cr).split('/')[0]) / Number(String(cr).split('/')[1]) : Number(cr));
+export const pbAt = (cr) => PB.find(([top]) => crValue(cr) <= top)[1];
 export const signed = (n) => (n < 0 ? `${n}` : `+${n}`);
 const XP = { 0: 10, '1/8': 25, '1/4': 50, '1/2': 100, 1: 200, 2: 450, 3: 700, 4: 1100, 5: 1800, 6: 2300, 7: 2900, 8: 3900, 9: 5000, 10: 5900, 11: 7200, 12: 8400, 13: 10000 };
 export const xpAt = (cr) => XP[cr];

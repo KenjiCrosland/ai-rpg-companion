@@ -29,10 +29,12 @@ export function convertToImprovedInitiative(monster) {
         out.Traits = out.Traits.filter((t) => !/\((?:Bonus Action|Reaction)\)$/i.test(t.Name));
         return out;
     }
-    const hpRegex = /(\d+)\s\((.*)\)/;
+    // Nothing below may throw on a sheet the tools can hold (plans/HANDOFF-maker-export-order-2026-12-15.md): hit
+    // points with no dice ("45"), a CR with no XP in brackets, a sheet with no senses or no rows.
+    const hp = /(\d+)(?:\s*\((.*)\))?/.exec(String(monster.hit_points ?? ''));
     const attributeRegex = /([A-Z]{3})\s(\d+)/g;
     const sensesRegex = /(\w+ \d+ ft.)/g;
-    const challengeRegex = /(\d+)\s\((.*)\)/;
+    const ac = String(monster.armor_class ?? '');
 
     const output = {
         // the creature's name: Improved Initiative lists and finds an imported creature by it (missing until 15 Dec
@@ -40,14 +42,11 @@ export function convertToImprovedInitiative(monster) {
         "Name": monster.name ?? "",
         "Source": "", // There's no source info in the input object
         "Type": monster.type_and_alignment,
-        "HP": {
-            "Value": Number(hpRegex.exec(monster.hit_points)[1]),
-            "Notes": hpRegex.exec(monster.hit_points)[2]
-        },
-        "AC": monster.armor_class ? {
-            "Value": Number(monster.armor_class.match(/\d+/)[0]),
-            "Notes": (monster.armor_class.match(/\((.*?)\)/) || [])[1] || ""
-          } : {"Value": null, "Notes": ""},          
+        "HP": { "Value": hp ? Number(hp[1]) : 0, "Notes": hp?.[2] ?? "" },
+        "AC": /\d/.test(ac) ? {
+            "Value": Number(ac.match(/\d+/)[0]),
+            "Notes": (ac.match(/\((.*?)\)/) || [])[1] || ""
+          } : {"Value": null, "Notes": ""},
         "InitiativeModifier": 0, // There's no initiative info in the input object
         "InitiativeAdvantage": false, // There's no initiative info in the input object
         "Speed": [monster.speed],
@@ -58,11 +57,12 @@ export function convertToImprovedInitiative(monster) {
         "ConditionImmunities": (monster.condition_immunities ?? '').split(', ').filter(Boolean),
         "Saves": [],
         "Skills": [],
-        "Senses": monster.senses.match(sensesRegex) ? monster.senses.match(sensesRegex) : [],
+        "Senses": String(monster.senses ?? '').match(sensesRegex) ?? [],
         "Languages": [monster.languages],
-        "Challenge": challengeRegex.exec(monster.challenge_rating)[1],
-        "Traits": monster.abilities.map(ability => ({ "Name": ability.name, "Content": ability.description })),
-        "Actions": monster.actions.map(action => ({ "Name": action.name, "Content": action.description })),
+        // the CR as the sheet writes it: "1/4", not "4" (fractions were cut to their last number until 15 Dec 2026)
+        "Challenge": /(\d+\/\d+|\d+)/.exec(String(monster.challenge_rating ?? ''))?.[1] ?? "0",
+        "Traits": (monster.abilities ?? []).map(ability => ({ "Name": ability.name, "Content": ability.description })),
+        "Actions": (monster.actions ?? []).map(action => ({ "Name": action.name, "Content": action.description })),
         "BonusActions": [], // There's no bonus actions info in the input object
         "Reactions": [], // There's no reactions info in the input object
         "LegendaryActions": monster?.legendary_actions?.map(action => ({ "Name": action.name, "Content": action.description })),

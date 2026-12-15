@@ -18,6 +18,10 @@
       <p v-if="result.unread.length" class="paste__warn" data-testid="paste-unread">
         Named in what you pasted but not read: {{ result.unread.join(', ') }}. Fix the text, or add them in the editor.
       </p>
+      <!-- what a 2014 sheet has no place for (an Initiative line): named, not dropped; nothing to add in the editor -->
+      <p v-if="leftOut.length" class="paste__warn" data-testid="paste-left-out">
+        Left out: {{ leftOut.map((t) => `“${t}”`).join(', ') }}. 2014 stat blocks have no initiative.
+      </p>
       <!-- text of the abilities that became part of no ability: named, so the screen never says more was read than was -->
       <p v-if="unplaced.length" class="paste__warn" data-testid="paste-unplaced">
         <strong>Not placed in any ability:</strong> {{ unplacedLine }}. Add {{ unplaced.length === 1 ? 'it' : 'them' }} in the editor.
@@ -59,6 +63,7 @@ function onType(v) {
 
 // each passage by its first few words, and how many there are (the messy-block order, part 3)
 const unplaced = computed(() => result.value?.unplaced ?? []);
+const leftOut = computed(() => result.value?.leftOut ?? []);
 const firstWords = (t) => { const w = String(t).replace(/\s+/g, ' ').trim().split(' '); return w.length > 5 ? `${w.slice(0, 5).join(' ')}…` : w.join(' '); };
 const unplacedLine = computed(() => {
   const list = unplaced.value.map((u) => `“${firstWords(u.text)}” (${u.section})`);

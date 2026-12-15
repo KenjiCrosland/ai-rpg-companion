@@ -105,3 +105,18 @@ as a test: every SRD sheet, both editions, name, CR, hit points, skills and save
   sheet has nowhere to add it. It should say it was left out, and why.
 - A note on a saves line ("Con +6 (+8 while raging)") is dropped when any save is ticked, because the line is
   written again from its saves. Print has no such line (0 of 120). No action asked.
+
+## 6. The export build (uncommitted when audited): sound
+
+Report: `HANDOFF-maker-export-report-2026-12-15.md`. Its three specs rerun by me: `Tests: 20 passed, 20 total`. The
+gate: `10 passed (31.2s)`.
+
+| Checked, with my own script and not the new test | Result |
+|---|---|
+| Improved Initiative over the 329 SRD 5.2 sheets in both editions (658): name, CR, hit points | 0 wrong (156 before, on the CR) |
+| The same export over our 2014 SRD file (327 sheets, a corpus the new test does not run) | 0 threw, 0 CR wrong |
+| A blank sheet in each edition, the caster template at CR 20, a pasted CR 1/8 creature | All export; "1/8" stays "1/8" |
+| A 2014 paste's initiative | In `leftOut`, not among `unplaced` |
+
+Our own sample of Improved Initiative's format (`src/data/improved-initiative-format.json`) names saves "Dex" and
+"Con", so the change from "DEX" to "Dex" in the last build matches their format. Nothing to fix.

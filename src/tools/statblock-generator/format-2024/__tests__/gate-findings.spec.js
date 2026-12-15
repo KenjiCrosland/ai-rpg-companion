@@ -66,10 +66,10 @@ describe('a 2014 paste names the initiative it cannot keep (the gate follow-ups 
   const fs = require('node:fs');
   const path = require('node:path');
   const text = fs.readFileSync(path.join(__dirname, '../../../../../tests/fixtures/gate/mire-warden-2014-messy.txt'), 'utf8');
-  test('the Mire Warden: "Initiative +1 (11)" is among what was not placed; a 2024 paste keeps its initiative and names nothing', () => {
+  test('the Mire Warden: "Initiative +1 (11)" is named as left out, not among the passages to place; a 2024 paste keeps its initiative', () => {
     const r = parseStatblockText(text);
-    expect([r.edition, r.unplaced.map((u) => u.text)]).toEqual(['2014', ['Initiative +1 (11)']]);
+    expect([r.edition, r.leftOut, r.unplaced]).toEqual(['2014', ['Initiative +1 (11)'], []]);
     const r24 = parseStatblockText('Bog Imp\nTiny Fiend, Neutral Evil\nAC 13    Initiative +3 (13)\nHP 10 (3d4 + 3)\nSpeed 20 ft.\nCR 1 (XP 200; PB +2)');
-    expect([r24.edition, r24.unplaced, r24.model.initiative_bonus]).toEqual(['2024', [], 3]);
+    expect([r24.edition, r24.leftOut, r24.model.initiative_bonus]).toEqual(['2024', [], 3]);
   });
 });

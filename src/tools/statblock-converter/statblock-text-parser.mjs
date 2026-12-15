@@ -424,9 +424,10 @@ function parseNormalized(text, { names = null } = {}) {
     missing,
     read,
     unread,
-    // text of the abilities that became part of no ability: [{ section, text }]; and on a 2014 sheet, which has no
-    // initiative, the Initiative it could not keep, named rather than dropped (the gate follow-ups order, item 2)
-    unplaced: edition === '2014' && initMatch ? [...unplaced, { section: 'top of the block', text: initMatch[0].trim() }] : unplaced,
+    unplaced, // text of the abilities that became part of no ability: [{ section, text }]
+    // what the sheet has no place for at all, named rather than dropped: a 2014 sheet has no initiative (the gate
+    // follow-ups order, item 2; its own sentence on the paste result, the export order, item 5)
+    leftOut: edition === '2014' && initMatch ? [initMatch[0].trim()] : [],
     edition,
     model: edition === '2024' ? to2024Model(base) : to2014Legacy(base),
   };

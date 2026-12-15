@@ -339,7 +339,8 @@ test.describe('Maker release gate', () => {
       await pasteBlock(page, fixture('mire-warden-2014-messy.txt'));
       await expect(page.getByTestId('paste-edition')).toContainText('2014');
       await expect(page.getByTestId('paste-unread')).toContainText('Mythic Actions');
-      await expect(page.getByTestId('paste-unplaced')).toContainText('Initiative +1 (11)'); // a 2014 sheet has no initiative: named, not dropped
+      await expect(page.getByTestId('paste-left-out')).toContainText('Initiative +1 (11)'); // a 2014 sheet has no initiative: named, not dropped
+      await expect(page.getByTestId('paste-unplaced')).toHaveCount(0); // and not among the passages to add in the editor
       await page.getByTestId('paste-open').click();
       const m = await stored(page, NAME);
       expect([m.format, m.type_and_alignment, rowsIn(m, 'Legendary Actions').map((r) => r.name)])
@@ -532,16 +533,17 @@ test.describe('Maker release gate', () => {
     });
   });
 
-  test('G7. at 400 wide: a blank sheet built, saved, reloaded through the phone bar, and a row deleted; nothing scrolls sideways and every control has a name', GATE, async ({ page }) => {
+  test('G7. at 400 wide: a blank sheet built at CR 1/2, saved, reloaded through the phone bar, and a row deleted; nothing scrolls sideways and every control has a name', GATE, async ({ page, context }) => {
     test.setTimeout(120_000);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const NAME = 'Gate Pocket Imp';
     await openMaker(page, 400);
     await guard.markQuota(page);
-    await test.step('1. start blank; name, scores, CR 1', async () => {
+    await test.step('1. start blank; name, scores, CR 1/2', async () => {
       await startBlank(page, '2024');
       await page.getByTestId('edit-name').fill(NAME);
       for (const [k, v] of Object.entries({ STR: 8, DEX: 16, CON: 12, INT: 10, WIS: 12, CHA: 14 })) await setScore(page, k, v);
-      await setCr(page, '1');
+      await setCr(page, '1/2');
       await phoneSound(page);
     });
     await test.step('2. an attack, a save action, a skill, a sense, a speed, a saving throw', async () => {
@@ -558,7 +560,8 @@ test.describe('Maker release gate', () => {
       await page.reload();
       await selectSheet(page, NAME, { phone: true });
       const m = await stored(page, NAME);
-      const pb = pbAt(1);
+      const pb = pbAt('1/2');
+      expect([m.cr_str, await listedCr(page, NAME)]).toEqual(['1/2', '1/2']);
       expect([toHitIn(rowNamed(m, 'Actions', 'Sting')), dcIn(rowNamed(m, 'Actions', 'Sulfur Puff')), skill(m.skills, 'Stealth'), m.saves.DEX])
         .toEqual([mod(16) + pb, 8 + pb + mod(14), mod(16) + pb, mod(16) + pb]);
       expect([m.senses.split(';')[0], m.speed]).toEqual(['darkvision 120 ft.', '30 ft., Fly 80 ft.']);
@@ -569,6 +572,7 @@ test.describe('Maker release gate', () => {
       await removeRow(page, 'Actions', 'Sulfur Puff');
       await saveEdit(page);
       expect(rowsIn(await stored(page, NAME), 'Actions').map((r) => r.name)).toEqual(['Sting']);
+      expect(JSON.parse(await exported(page, 'improved-initiative')).Challenge).toBe('1/2'); // a fraction, not "2"
       await expectBalanceRead(page);
       await phoneSound(page);
     });
