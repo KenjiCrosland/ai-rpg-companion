@@ -21,6 +21,8 @@ import { hpFormulaFor } from '@/tools/statblock-generator/format-2024/dice.mjs';
 import { DAMAGE_TYPES, ensureRowIds, rowContext, spellcastingLead } from '@/tools/statblock-generator/format-2024/row-fields.mjs';
 import { modOf } from '@/tools/statblock-generator/format-2024/row-numbers.mjs';
 import { crLine2024 } from '@/tools/statblock-generator/format-2024/cr-line.mjs';
+import { toLegacyModel } from '@/tools/statblock-generator/format-2024/generate.mjs';
+import { rowText2014, spellRows2014 } from './template-2014.mjs';
 import challengeRatings from '@/data/challengeRatings.json';
 import { LINE_COPY, FAMILY_NAMES } from './template-copy.mjs';
 
@@ -94,20 +96,26 @@ function spellcastingText(sheet, text) {
 }
 
 /** the template behind a line at a CR, scaled; with no other option the generator would pass */
-function scaledTemplate(lineId, cr) {
+function scaledTemplate(lineId, cr, edition = '2024') {
   const line = lineOf(lineId);
   const donor = pickDonor(cr, line.style ?? null, line.family);
-  return { line, donor, scaled: scaleDonor(donor, cr, {}) };
+  // a 2014 template is priced on 2014's tables, as every generated 2014 monster is (the 2014 templates order, 15 Dec)
+  return { line, donor, scaled: scaleDonor(donor, cr, edition === '2014' ? { edition: '2014' } : {}) };
 }
+/** a row's name as printed: its limit in the name, as print and the generator write it ("Area Nova (Recharge 5-6)") */
+const nameWithGate = (r) => (r.gate && !/\(/.test(String(r.name)) ? `${r.name} (${r.gate})` : r.name);
 
 /**
- * The saved 2024 sheet for a line at a CR, with no model call.
+ * The saved sheet for a line at a CR, with no model call, in 2024 or 2014 rules.
+ * A 2014 sheet (the 2014 templates order, 15 December): the body scaled on 2014's tables, each row in 2014's wording
+ * (`rowText2014`: hand-written text for the rows the generator's grammar pass cannot finish, the pass for the rest),
+ * then the 2014 page shape (`toLegacyModel`).
  * @param lineId an id of `LINES` ("brute-grappler")
  * @param cr a whole CR from 1 to 30
  */
-export function sheetFromTemplate(lineId, cr) {
+export function sheetFromTemplate(lineId, cr, { edition = '2024' } = {}) {
   if (!Number.isInteger(cr) || cr < 1 || cr > 30) throw new Error(`a creature template is built at a CR from 1 to 30, not ${cr}`);
-  const { line, donor, scaled } = scaledTemplate(lineId, cr);
+  const { line, donor, scaled } = scaledTemplate(lineId, cr, edition);
   const mods = Object.fromEntries(Object.entries(scaled.stats).map(([k, v]) => [k, modOf(v)]));
   const size = 'Medium';
   // hit points pinned to the hit dice, as the generator does: a sheet must arrive with no arithmetic finding
@@ -117,7 +125,7 @@ export function sheetFromTemplate(lineId, cr) {
   const sections = {};
   for (const [sec, rows] of Object.entries(scaled.sections ?? {})) {
     const kept = (rows ?? []).filter((r) => !r.wildcard_slot)
-      .map((r) => Object.fromEntries(SAVED_ROW_KEYS.filter((k) => r[k] != null).map((k) => [k, k === 'text' ? labelled(r[k]) : r[k]])));
+      .map((r) => Object.fromEntries(SAVED_ROW_KEYS.filter((k) => r[k] != null).map((k) => [k, k === 'text' ? labelled(r[k]) : k === 'name' ? nameWithGate(r) : r[k]])));
     if (kept.length) sections[sec] = kept;
   }
   const sheet = {
@@ -148,8 +156,21 @@ export function sheetFromTemplate(lineId, cr) {
   for (const rows of Object.values(sections)) {
     for (const r of rows) if (/^Spellcasting\b/.test(r.name) && r.text.includes(labelOf('spell_at_will'))) r.text = spellcastingText(sheet, r.text);
   }
-  return ensureRowIds(sheet);
+  ensureRowIds(sheet);
+  if (edition !== '2014') return sheet;
+  for (const rows of Object.values(sheet.sections)) for (const r of rows) {
+    r.name = String(r.name).replace(/\bBloodied\b/g, 'Wounded');
+    r.text = rowText2014(r);
+  }
+  const legacy = toLegacyModel(sheet);
+  spellRows2014(legacy, sheet);
+  // with no creature type the 2014 line would read "Medium , unaligned" (as the blank 2014 sheet)
+  legacy.type_and_alignment = String(legacy.type_and_alignment).replace(/\s+,/, ',');
+  return { ...legacy, cr, cr_str: String(cr), origin: { ...sheet.origin, edition: '2014' } };
 }
+
+/** the rules a template's sheet is in */
+export const editionOfTemplate = (sheet) => (sheet?.origin?.edition === '2014' ? '2014' : '2024');
 
 /** true for a sheet the maker built from a creature template */
 export const isTemplateSheet = (sheet) => sheet?.origin?.kind === 'template';
@@ -158,13 +179,22 @@ const arrivals = new Map();
 /** the sheet as it arrived (rebuilt from its origin; null when the sheet is not a template's) */
 export function arrivalOf(sheet) {
   if (!isTemplateSheet(sheet)) return null;
-  const key = `${sheet.origin.line}@${sheet.origin.scaled_cr}`;
+  const edition = editionOfTemplate(sheet);
+  const key = `${sheet.origin.line}@${sheet.origin.scaled_cr}@${edition}`;
   if (!arrivals.has(key)) {
-    try { arrivals.set(key, sheetFromTemplate(sheet.origin.line, sheet.origin.scaled_cr)); } catch { arrivals.set(key, null); }
+    try { arrivals.set(key, sheetFromTemplate(sheet.origin.line, sheet.origin.scaled_cr, { edition })); } catch { arrivals.set(key, null); }
   }
   return arrivals.get(key);
 }
-const rowsWithSection = (sheet) => Object.entries(sheet?.sections ?? {}).flatMap(([section, rows]) => (rows ?? []).map((row) => ({ section, row })));
+// A 2014 SHEET KEEPS ITS ROWS IN LISTS, its text in `description` (the 2014 templates order): every helper below reads
+// rows and text through these, so the blanks, the placeholder tag and the one-type swap work in both shapes
+const LEGACY_SECTIONS = [['abilities', 'Traits'], ['actions', 'Actions'], ['reactions', 'Reactions'], ['legendary_actions', 'Legendary Actions']];
+const rowsWithSection = (sheet) => (sheet?.sections
+  ? Object.entries(sheet.sections).flatMap(([section, rows]) => (rows ?? []).map((row) => ({ section, row })))
+  : LEGACY_SECTIONS.flatMap(([key, section]) => (sheet?.[key] ?? []).map((row) => ({ section, row }))));
+/** a row's text, in either shape */
+export const textOfRow = (row) => String(row?.text ?? row?.description ?? '');
+const setTextOfRow = (row, t) => { if (row.description != null && row.text == null) row.description = t; else row.text = t; };
 const rowById = (sheet, id) => rowsWithSection(sheet).find(({ row }) => row.id === id) ?? null;
 
 /**
@@ -223,18 +253,20 @@ export function oneTypeTextOf(sheet, rowId) {
   const arrival = arrivalOf(sheet);
   const at = rowById(arrival, rowId);
   const now = rowById(sheet, rowId);
-  if (!at || !now || !at.row.text.includes(labelOf('damage_type_2'))) return null;
-  const { scaled } = scaledTemplate(sheet.origin.line, sheet.origin.scaled_cr);
-  const rows = scaled.sections?.[at.section]?.filter((r) => !r.wildcard_slot) ?? [];
-  const index = arrival.sections[at.section].indexOf(at.row);
-  const twin = rows[index]?.text_noRider;
+  if (!at || !now || !textOfRow(at.row).includes(labelOf('damage_type_2'))) return null;
+  const edition = editionOfTemplate(sheet);
+  const { scaled } = scaledTemplate(sheet.origin.line, sheet.origin.scaled_cr, edition);
+  // the twin is found by the row's id: ids are given in section order, the same in both editions
+  const ordered = Object.values(scaled.sections ?? {}).flatMap((rows) => (rows ?? []).filter((r) => !r.wildcard_slot));
+  const index = Number(String(at.row.id).replace(/^r/, '')) - 1;
+  const twin = ordered[index]?.text_noRider;
   if (!twin) return null;
-  const { re, kinds } = arrivalPattern(at.row.text);
-  const m = re.exec(String(now.row.text));
+  const { re, kinds } = arrivalPattern(textOfRow(at.row));
+  const m = re.exec(textOfRow(now.row));
   if (!m) return null;
   const filled = {};
   kinds.forEach((k, i) => { if (m[i + 1] !== labelOf(k) && filled[k] == null) filled[k] = m[i + 1]; });
-  let text = labelled(twin);
+  let text = edition === '2014' ? rowText2014({ name: ordered[index].name, text: labelled(twin) }) : labelled(twin);
   for (const [k, v] of Object.entries(filled)) if (k !== 'damage_type_2') text = text.split(labelOf(k)).join(v);
   return text;
 }
@@ -252,12 +284,12 @@ export function blanksOf(sheet) {
   const rows = rowsWithSection(sheet);
   const out = [];
   for (const b of BLANK_KINDS) {
-    const places = rows.map(({ section, row }) => ({ section, rowId: row.id, count: countIn(row.text, b.label) })).filter((p) => p.count > 0);
+    const places = rows.map(({ section, row }) => ({ section, rowId: row.id, count: countIn(textOfRow(row), b.label) })).filter((p) => p.count > 0);
     const left = places.reduce((n, p) => n + p.count, 0);
     let filled = null;
     if (arrival) {
-      const was = rowsWithSection(arrival).filter(({ row }) => countIn(row.text, b.label) > 0);
-      if (was.length && was.every(({ row }) => rowById(sheet, row.id))) filled = Math.max(0, was.reduce((n, { row }) => n + countIn(row.text, b.label), 0) - left);
+      const was = rowsWithSection(arrival).filter(({ row }) => countIn(textOfRow(row), b.label) > 0);
+      if (was.length && was.every(({ row }) => rowById(sheet, row.id))) filled = Math.max(0, was.reduce((n, { row }) => n + countIn(textOfRow(row), b.label), 0) - left);
       if (!was.length && !left) continue;
     } else if (!left) continue;
     if (!left && !filled) continue;
@@ -288,14 +320,16 @@ export function fillBlank(sheet, { kind, value, rowId = null }) {
   const allowed = valuesFor(kind);
   if (allowed ? !allowed.includes(v) : !v || /[[\]\n]/.test(v)) throw new Error(`"${value}" does not fill a ${label} blank`);
   const out = clone(sheet);
+  // 2014 prose writes a damage type and a condition in lower case ("fire damage", "is frightened")
+  const written = !sheet?.sections && (kind === 'damage_type' || kind === 'damage_type_2' || kind === 'condition') ? v.toLowerCase() : v;
   for (const { row } of rowsWithSection(out)) {
     if (rowId && row.id !== rowId) continue;
-    if (!row.text?.includes(label)) continue;
+    if (!textOfRow(row).includes(label)) continue;
     if (kind === 'damage_type_2' && v === NO_SECOND_TYPE) {
       const twin = oneTypeTextOf(sheet, row.id);
-      if (twin != null) row.text = twin;
+      if (twin != null) setTextOfRow(row, twin);
     } else {
-      row.text = row.text.split(label).join(v);
+      setTextOfRow(row, textOfRow(row).split(label).join(written));
     }
   }
   return out;
@@ -310,13 +344,25 @@ export const offersNoSecondType = (sheet, rowId) => oneTypeTextOf(sheet, rowId) 
  */
 export function fillBlankInPlace(sheet, opts) {
   const next = fillBlank(sheet, opts);
-  const texts = new Map(rowsWithSection(next).map(({ row }) => [row.id, row.text]));
-  for (const { row } of rowsWithSection(sheet)) if (texts.has(row.id) && texts.get(row.id) !== row.text) row.text = texts.get(row.id);
+  const texts = new Map(rowsWithSection(next).map(({ row }) => [row.id, textOfRow(row)]));
+  for (const { row } of rowsWithSection(sheet)) if (texts.has(row.id) && texts.get(row.id) !== textOfRow(row)) setTextOfRow(row, texts.get(row.id));
   return sheet;
 }
 
 /** the blank kinds in one row, in `BLANK_KINDS` order */
-export const blankKindsIn = (row) => BLANK_KINDS.filter((b) => String(row?.text ?? '').includes(b.label)).map((b) => b.kind);
+export const blankKindsIn = (row) => BLANK_KINDS.filter((b) => textOfRow(row).includes(b.label)).map((b) => b.kind);
+
+/**
+ * A TEMPLATE SHEET SAVED BEFORE ITS LIMITS WERE PRINTED (15 December): a row carrying a recorded limit (`gate`) with
+ * none in its name gets it, as a fresh sheet now has it ("Area Nova" → "Area Nova (Recharge 5-6)"). The limit was always
+ * counted by the check; only the printed name lacked it. Mutates; returns whether anything changed.
+ */
+export function healTemplateNames(sheet) {
+  if (!isTemplateSheet(sheet)) return false;
+  let changed = false;
+  for (const { row } of rowsWithSection(sheet)) { const n = nameWithGate(row); if (n !== row.name) { row.name = n; changed = true; } }
+  return changed;
+}
 
 /** what the page calls each kind of blank */
 export const BLANK_NAMES = {

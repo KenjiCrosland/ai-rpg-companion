@@ -17,9 +17,15 @@ is not an AI tool, and there are no handoffs to the generator before its first r
   creature in either edition's shape, `origin: { kind: 'blank' }`, named by the same free-name rule as a template's sheet).
 - `components/PasteStart.vue`, `PasteOrigin.vue`: the paste start (the parser in `../statblock-converter/statblock-text-parser.mjs`, names from a paste's formatting in `paste-names.mjs`; no AI). Measure the parser with `scripts/measure-maker-paste.mjs`; its layouts are `../statblock-converter/paste-layouts.mjs` (D&D Beyond, open5e, Homebrewery, printed 2014, Roll20, 5e.tools and the SRD PDFs). The parser's three layout lists (`PAGE_FOOT`, `AFTER_THE_BLOCK`, `PRINT_LABELS`) were approved by Kenji on 14 December ("Mythic Actions" added the same day); do not add to them without his word. The paste screen names text that became part of no ability (`unplaced`), so it never says more was read than was.
 - `templates/`: plain modules, no Vue, **no model call, nothing from `reskin/generate.mjs`**.
-  - `template-sheet.mjs`: `sheetFromTemplate(lineId, cr)` (a saved 2024 sheet from `pickDonor`/`scaleDonor`), the
-    `origin` record, the six blank kinds stored as bracket labels (`[damage type]`), filling them, the one-type twin
-    behind "No second type".
+  - `template-sheet.mjs`: `sheetFromTemplate(lineId, cr, { edition })` (a saved sheet from `pickDonor`/`scaleDonor`, in
+    2024 or 2014 rules; `origin.edition` is '2014' on a 2014 one), the `origin` record, the six blank kinds stored as
+    bracket labels (`[damage type]`), filling them (2014 prose in lower case), the one-type twin behind "No second
+    type". Every helper reads rows in either page shape (`textOfRow`). A row's limit is in its name ("Area Nova
+    (Recharge 5-6)"); the library adds it to template sheets saved before 15 December.
+  - `template-2014.mjs`: a template row in 2014 rules, with no model call: hand-written 2014 sentences (SRD 5.1 idiom)
+    for the rows the generator's grammar pass cannot finish, keyed by the exact 2024 sentence, else the pass itself with
+    the blanks standing in as words. A new row the pass cannot finish fails the guard in
+    `templates/__tests__/templates-2014.spec.js`: write its 2014 sentence there.
   - `template-catalog.mjs`: each card's numbers come from the sheet it opens.
   - `template-copy.mjs`: the authored words (family lines, card lines, "Plays like", search tags, and the 93 "Built from" origins). Never
     derive these from ability text.

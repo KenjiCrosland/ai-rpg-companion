@@ -66,6 +66,12 @@ export function useStatblockLibrary({ onSelected = null } = {}) {
       if (!Array.isArray(folder)) continue;
       for (const m of folder) {
         if (m && m.cr_str != null && (m.format === '2024' || m.sections || !m.challenge_rating)) m.challenge_rating = crLine2024(m);
+        // A CREATURE TEMPLATE'S LIMITS IN ITS NAMES (15 December): a template sheet saved before then printed "Area Nova"
+        // for a row the check counted as Recharge 5-6 (its recorded `gate`). The limit goes into the name, as a fresh
+        // template sheet and print write it. Same rule as `healTemplateNames` in the maker's template-sheet.mjs.
+        if (m?.origin?.kind === 'template') {
+          for (const r of Object.values(m.sections ?? {}).flat()) if (r?.gate && !String(r.name ?? '').includes('(')) r.name = `${r.name} (${r.gate})`;
+        }
       }
     }
     monsters.value = allData;

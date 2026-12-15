@@ -133,8 +133,8 @@ function freeName(sheet) {
   return sheet;
 }
 
-async function openTemplate({ line, cr }) {
-  saveAndSelect(freeName(sheetFromTemplate(line, cr)));
+async function openTemplate({ line, cr, edition = '2024' }) {
+  saveAndSelect(freeName(sheetFromTemplate(line, cr, { edition })));
   await nextTick();
   workspace.value?.startEdit();
 }

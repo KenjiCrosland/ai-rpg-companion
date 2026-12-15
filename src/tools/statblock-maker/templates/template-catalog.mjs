@@ -81,12 +81,12 @@ export function builtFromOf(origin, cr) {
 }
 
 /** one card: the line at a CR, with the numbers of the sheet it opens */
-export function cardFor(lineId, cr) {
+export function cardFor(lineId, cr, edition = '2024') {
   const line = LINES.find((l) => l.id === lineId);
   const donor = pickDonor(cr, line.style ?? null, line.family);
-  const scaled = scaleDonor(donor, cr, {});
-  const sheet = sheetFromTemplate(lineId, cr);
-  const check = balanceCheck(sheet, { edition: '2024' });
+  const scaled = scaleDonor(donor, cr, edition === '2014' ? { edition: '2014' } : {});
+  const sheet = sheetFromTemplate(lineId, cr, { edition });
+  const check = balanceCheck(sheet, { edition });
   const copy = LINE_COPY[line.id];
   return {
     id: line.id,
@@ -97,8 +97,9 @@ export function cardFor(lineId, cr) {
     playsLike: copy.playsLike,
     tags: copy.tags,
     jobs: JOBS.filter((j) => JOB_LINES[j.id].has(line.id)).map((j) => j.id),
-    ac: sheet.ac,
-    hp: sheet.hp,
+    // at 2014 the 2014 sheet's own numbers (the 2014 templates order)
+    ac: edition === '2014' ? Number.parseInt(sheet.armor_class, 10) : sheet.ac,
+    hp: edition === '2014' ? Number.parseInt(sheet.hit_points, 10) : sheet.hp,
     dpr: check.stats.find((s) => s.key === 'dpr')?.value ?? null,
     composition: compositionOf(donor),
     kit: kitOf(scaled),
@@ -111,10 +112,11 @@ export function cardFor(lineId, cr) {
 }
 
 const memo = new Map();
-/** the 24 cards at a CR, in `LINES` order */
-export function catalogAt(cr) {
-  if (!memo.has(cr)) memo.set(cr, LINES.map((l) => cardFor(l.id, cr)));
-  return memo.get(cr);
+/** the 24 cards at a CR, in `LINES` order, in 2024 or 2014 rules */
+export function catalogAt(cr, edition = '2024') {
+  const key = `${cr}@${edition}`;
+  if (!memo.has(key)) memo.set(key, LINES.map((l) => cardFor(l.id, cr, edition)));
+  return memo.get(key);
 }
 
 /** a card matches what the GM typed when every word typed appears in what the card shows or its tags (case ignored) */

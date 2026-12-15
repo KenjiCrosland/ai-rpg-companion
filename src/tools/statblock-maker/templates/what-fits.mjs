@@ -20,9 +20,14 @@ const SHAPES = {
 
 const over = (sheet, edition) => balanceCheck(sheet, { edition }).stats.find((s) => s.key === 'dpr')?.verdict === 'above';
 
-/** the sheet with one more row, the original untouched */
+/** the sheet with one more row, the original untouched; a 2014 sheet folds a bonus action into its traits, as it is written */
 function withRow(sheet, { section, name, declared }) {
   const copy = JSON.parse(JSON.stringify(sheet));
+  if (!copy.sections && (copy.actions || copy.abilities)) {
+    if (section === 'Bonus Actions') (copy.abilities ??= []).push({ name: `${name} (Bonus Action)`, description: '', declared });
+    else (copy.actions ??= []).push({ name, description: '', declared });
+    return copy;
+  }
   copy.sections ??= {};
   (copy.sections[section] ??= []).push({ name, text: '', declared });
   return copy;
@@ -41,7 +46,7 @@ function largest(fits) {
  * @param sheet a 2024 sheet (sections)
  * @returns { everyRound, recharge, rechargeArea } whole damage figures (per creature for the area)
  */
-export function whatFits(sheet, edition = '2024') {
+export function whatFits(sheet, edition = sheet?.sections ? '2024' : '2014') {
   if (over(sheet, edition)) return { everyRound: 0, recharge: 0, rechargeArea: 0 };
   const out = {};
   for (const [key, shape] of Object.entries(SHAPES)) {

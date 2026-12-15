@@ -42,12 +42,12 @@
 <script setup>
 import { computed, reactive } from 'vue';
 import { ParCardButton, ParInput, ParSelect } from '@/parchment';
-import { blanksOf, fillBlankInPlace, valuesFor, NO_SECOND_TYPE, BLANK_NAMES } from '../templates/template-sheet.mjs';
+import { blanksOf, fillBlankInPlace, valuesFor, NO_SECOND_TYPE, BLANK_NAMES, editionOfTemplate } from '../templates/template-sheet.mjs';
 import { cardFor } from '../templates/template-catalog.mjs';
 
 const props = defineProps({ draft: { type: Object, required: true } });
 
-const card = computed(() => { try { return cardFor(props.draft.origin.line, props.draft.origin.scaled_cr); } catch { return null; } });
+const card = computed(() => { try { return cardFor(props.draft.origin.line, props.draft.origin.scaled_cr, editionOfTemplate(props.draft)); } catch { return null; } });
 const blanks = computed(() => blanksOf(props.draft));
 const shown = computed(() => blanks.value.filter((b) => b.left > 0));
 const left = computed(() => shown.value.reduce((n, b) => n + b.left, 0));

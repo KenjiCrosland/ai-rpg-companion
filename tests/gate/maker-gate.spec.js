@@ -533,6 +533,47 @@ test.describe('Maker release gate', () => {
     });
   });
 
+  // THE CASTER IN 2014 RULES (the 2014 templates order, 15 December): G6's first journey with the catalog on 2014. The
+  // spell chooser takes the 2014 Spellcasting row, the sentence keeps 2014's labels, and the check reads the sheet.
+  test('G11. template caster at CR 20 in 2014 rules: a 2014 sheet; its spells chosen in the row\'s own chooser; a legendary save added; saved, reloaded', GATE, async ({ page }) => {
+    test.setTimeout(120_000);
+    const NAME = 'Gate Old Lich';
+    const spellRow = (m) => rowsIn(m, 'Actions').find((r) => /^Spellcasting/.test(r.name));
+    await openMaker(page);
+    await guard.markQuota(page);
+    await page.getByTestId('template-rules').click();
+    await expect(page.getByTestId('template-rules')).toHaveAttribute('aria-checked', 'false');
+    await page.getByTestId('template-cr').locator('select').selectOption('20');
+    await page.getByTestId('template-open-caster').click();
+    await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    await page.getByTestId('edit-name').fill(NAME);
+    await page.locator('[data-testid^="choose-spells-"]').click();
+    await expect(page.getByTestId('spell-form')).toBeVisible();
+    await addSpell(page, 0, 'Mage Hand');
+    await addSpell(page, 1, 'Cone of Cold');
+    await page.getByTestId('spell-save').click();
+    await expect(page.getByTestId('spell-form')).toHaveCount(0);
+    await page.getByTestId('add-save-Legendary Actions').click();
+    await page.getByTestId('save-name').fill('Grave Chill');
+    await page.getByTestId('save-ability').selectOption('CON');
+    await page.getByTestId('save-dmg-n-0').fill('4');
+    await page.getByTestId('save-dmg-type-0').selectOption('Cold');
+    await page.getByTestId('save-save').click();
+    await expect(page.getByTestId('save-form')).toHaveCount(0);
+    await saveEdit(page);
+    await page.reload();
+    await selectSheet(page, NAME);
+    const m = await stored(page, NAME);
+    expect([m.format, !!m.sections]).toEqual(['2014', false]);
+    const sc = spellRow(m);
+    expect(sc.fields.groups).toEqual([{ uses: 0, spells: ['Mage Hand'] }, { uses: 1, spells: ['Cone of Cold'] }]);
+    expect(textOf(sc)).toMatch(/\*\*At will:\*\* \*Mage Hand\*/);
+    expect(textOf(sc)).not.toMatch(/\[[a-z -]+\]/);
+    const chill = rowsIn(m, 'Legendary Actions').find((r) => r.name.startsWith('Grave Chill'));
+    expect([dcIn(chill) > 0, /saving throw/.test(textOf(chill)), /Saving Throw\*/.test(textOf(chill))]).toEqual([true, true, false]);
+    await expectBalanceRead(page);
+  });
+
   test('G7. at 400 wide: a blank sheet built at CR 1/2, saved, reloaded through the phone bar, and a row deleted; nothing scrolls sideways and every control has a name', GATE, async ({ page, context }) => {
     test.setTimeout(120_000);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);

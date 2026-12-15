@@ -22,12 +22,26 @@ export function legacyToBlock(x) {
 }
 export const PRINT_2014 = (Array.isArray(SRD2014) ? SRD2014 : []).map(legacyToBlock).filter((b) => Number.isFinite(b.cr) && b.hp > 0);
 /** print's HP at a CR: the median at the exact CR when three or more blocks sit there, else pooled one CR either side */
-export function hpAim2014(cr) {
+function hpAimFromPrint(cr) {
   let pool = PRINT_2014.filter((b) => b.cr === cr);
   if (pool.length < 3) pool = PRINT_2014.filter((b) => Math.abs(b.cr - cr) <= 1);
   if (!pool.length) return null;
   const hp = pool.map((b) => b.hp).sort((a, b) => a - b);
   return hp[Math.floor(hp.length / 2)];
+}
+/**
+ * …and where SRD 5.1 has no monster within one CR (CR 26 to 28), the straight line between the nearest CRs either side
+ * that have one (CR 25 and CR 29). It returned nothing there before, and the scaler's fallback gave a CR 26 sheet 391 hit
+ * points against CR 25's 540 (found by the 2014 templates order, 15 December 2026).
+ */
+export function hpAim2014(cr) {
+  const own = hpAimFromPrint(cr);
+  if (own != null || !(cr > 1)) return own;
+  let lo = null; let hi = null;
+  for (let c = Math.floor(cr) - 1; c >= 1 && lo == null; c -= 1) { const v = hpAimFromPrint(c); if (v != null) lo = { c, v }; }
+  for (let c = Math.ceil(cr) + 1; c <= 30 && hi == null; c += 1) { const v = hpAimFromPrint(c); if (v != null) hi = { c, v }; }
+  if (!lo || !hi) return null;
+  return Math.round(lo.v + ((hi.v - lo.v) * (cr - lo.c)) / (hi.c - lo.c));
 }
 
 /**

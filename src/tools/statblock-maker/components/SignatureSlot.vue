@@ -51,7 +51,8 @@ const fits = ref(null);
 const crText = computed(() => props.draft.cr_str ?? props.draft.cr);
 const work = () => { try { fits.value = whatFits(props.api.live()); } catch { fits.value = null; } };
 let timer = null;
-watch(() => JSON.stringify([props.draft.sections, props.draft.stats, props.draft.cr, props.draft.ac, props.draft.hp]), () => {
+// either page shape: a 2014 sheet's rows are its lists, its numbers its text fields (the 2014 templates order)
+watch(() => JSON.stringify([props.draft.sections, props.draft.abilities, props.draft.actions, props.draft.legendary_actions, props.draft.stats, props.draft.cr, props.draft.ac, props.draft.hp, props.draft.armor_class, props.draft.hit_points, props.draft.challenge_rating]), () => {
   clearTimeout(timer);
   timer = setTimeout(work, 400);
 }, { immediate: false });

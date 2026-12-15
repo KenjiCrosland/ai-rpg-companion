@@ -537,7 +537,9 @@ const extrasApi = {
   /** the spell block form for an existing Spellcasting row: Done replaces that row where it stands */
   openSpellOn(row) {
     const snap = liveSheet(st.value);
-    snap.sections.Actions = (snap.sections.Actions ?? []).filter((r) => r.id !== row.id);
+    // either page shape: a 2014 template's Spellcasting row is in its actions list (the 2014 templates order)
+    if (snap.sections) snap.sections.Actions = (snap.sections.Actions ?? []).filter((r) => r.id !== row.id);
+    else snap.actions = (snap.actions ?? []).filter((r) => r.id !== row.id);
     panel.value = { kind: 'spell', secId: 'Actions', isNew: true, sheet: snap, row: null, replace: row, back: 'section-Actions' };
   },
 };

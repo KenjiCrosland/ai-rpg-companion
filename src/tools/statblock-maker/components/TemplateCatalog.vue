@@ -7,6 +7,8 @@
         <ParField label="Challenge rating" class="tcat__cr">
           <ParSelect v-model="crChoice" :options="CR_OPTIONS" data-testid="template-cr" />
         </ParField>
+        <!-- the rules, as the blank start offers them: at 2014 the cards show the 2014 sheet's numbers -->
+        <ParSwitch v-model="is2024" class="tcat__rules" data-testid="template-rules" off-label="2014 rules" on-label="2024 rules" aria-label="Use 2024 rules" />
         <ParField label="Search" class="tcat__search">
           <ParInput v-model="query" placeholder="Grapples, flies, ranged" data-testid="template-search" />
         </ParField>
@@ -18,8 +20,8 @@
         </button>
       </div>
       <p class="tcat__note">
-        Every template below is already scaled to <strong>CR {{ cr }}</strong>, and any CR from 1 to 30 works. Templates are
-        written in the 2024 rules. The numbers are what you will open.
+        Every template below is already scaled to <strong>CR {{ cr }}</strong>, and any CR from 1 to 30 works. The numbers
+        are what you will open.
       </p>
     </div>
 
@@ -44,7 +46,7 @@
           <p class="tcat__kit"><span class="tcat__label">Kit</span> {{ card.kit }}.</p>
           <p class="tcat__origin" :data-testid="`template-origin-${card.id}`">{{ card.builtFrom }}</p>
           <ParButton class="tcat__open" variant="primary" :full-width="true" :data-testid="`template-open-${card.id}`"
-            @click="emit('open', { line: card.id, cr })">Open in editor</ParButton>
+            @click="emit('open', { line: card.id, cr, edition })">Open in editor</ParButton>
         </article>
       </div>
     </section>
@@ -58,11 +60,11 @@
  * synonyms, no word table.
  */
 import { ref, computed } from 'vue';
-import { ParButton, ParField, ParInput, ParSelect } from '@/parchment';
+import { ParButton, ParField, ParInput, ParSelect, ParSwitch } from '@/parchment';
 import { catalogAt, matchesSearch, matchesChip, FAMILIES, JOBS } from '../templates/template-catalog.mjs';
 
 const props = defineProps({ initialCr: { type: Number, default: 5 } });
-/** open ({ line, cr }): build the sheet for this template at this CR */
+/** open ({ line, cr, edition }): build the sheet for this template at this CR, in these rules */
 const emit = defineEmits(['open']);
 
 const CR_OPTIONS = Array.from({ length: 30 }, (_, i) => ({ label: String(i + 1), value: String(i + 1) }));
@@ -71,7 +73,9 @@ const cr = computed(() => Number(crChoice.value) || 5);
 const query = ref('');
 const chip = ref('all');
 
-const cards = computed(() => catalogAt(cr.value));
+const is2024 = ref(true);
+const edition = computed(() => (is2024.value ? '2024' : '2014'));
+const cards = computed(() => catalogAt(cr.value, edition.value));
 const chips = computed(() => [
   { id: 'all', label: `All ${cards.value.length}` },
   ...FAMILIES.map((f) => ({ id: f.id, label: f.name })),
@@ -92,6 +96,7 @@ const groups = computed(() => FAMILIES
 .tcat__row { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: flex-end; }
 .tcat__cr { flex: 0 0 12rem; }
 .tcat__search { flex: 1 1 24rem; }
+.tcat__rules { flex: 0 0 auto; padding-bottom: 0.6rem; }
 .tcat__chips { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; }
 .tcat__chip {
   min-height: 4rem; padding: 0 1.4rem; border-radius: 999px; cursor: pointer;
