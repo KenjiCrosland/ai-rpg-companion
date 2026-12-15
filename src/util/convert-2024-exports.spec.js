@@ -87,6 +87,17 @@ describe('Improved Initiative: the creature carries its name', () => {
   });
 });
 
+describe('Improved Initiative: whole skill names and negative numbers (the gate follow-ups order, item 3)', () => {
+  for (const [ed, make] of [['2024', () => ({ ...monster2024, skills: 'Animal Handling +3, Sleight of Hand +5, Stealth -1', saves: { ...monster2024.saves, INT: -1 } })],
+    ['2014', () => ({ ...toLegacyModel(monster2024), skills: 'Animal Handling +3, Sleight of Hand +5, Stealth -1', saving_throws: 'Str +7, Int -1' })]]) {
+    test(`${ed}: "Sleight of Hand +5" and "Stealth -1" export whole; a save of -1 is kept`, () => {
+      const out = convertToImprovedInitiative(make());
+      expect(out.Skills).toEqual([{ Name: 'Animal Handling', Modifier: 3 }, { Name: 'Sleight of Hand', Modifier: 5 }, { Name: 'Stealth', Modifier: -1 }]);
+      expect(out.Saves).toEqual(expect.arrayContaining([{ Name: 'Int', Modifier: -1 }, { Name: 'Str', Modifier: 7 }]));
+    });
+  }
+});
+
 describe('Homebrewery 2024 monster frame (owner-provided example format)', () => {
   test('renders the frame, :: stat lines, three-group table, and legend block', async () => {
     const { renderStatblock2024Homebrewery } = await import('@/tools/statblock-generator/format-2024/render.mjs');

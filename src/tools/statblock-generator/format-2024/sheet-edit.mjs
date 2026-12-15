@@ -18,6 +18,7 @@ import { modOf, pbForCr } from './row-numbers.mjs';
 import { clampScore, FLOOR, floorLeading, parseHpLine, formatHpLine, hpFixes, placeOf2014 } from './edit-help.mjs';
 import { changeCr2024, changeCr2014, CR_KEYS, pbAt, crKeyOf, crOption2014, moveAbilityList, perceptionOf, followPassive } from './cr-change.mjs';
 import { crLine2024 } from './cr-line.mjs';
+import { readSaveLine, writeSaveLine, saveLineStyle } from './save-line-2014.mjs';
 import { DAMAGE_TYPES, CONDITIONS } from '../reskin/facts.mjs';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -354,13 +355,8 @@ export function applyHpFix(st, { hp, formula }) {
  * A 2014 saving throws line as { DEX: 7, … } (any case: our data writes "DEX +7", a pasted print block "Dex +7"), and
  * written back in the case the line used ("DEX" when it had none).
  */
-const SAVE_ITEM = /\b(STR|DEX|CON|INT|WIS|CHA)\s*([+-]\s*\d+)/gi;
-const readSaves2014 = (line) => Object.fromEntries([...String(line ?? '').matchAll(SAVE_ITEM)].map((m) => [m[1].toUpperCase(), Number(m[2].replace(/\s/g, ''))]));
-function writeSaves2014(list, was) {
-  const first = SAVE_ITEM.exec(String(was ?? '')); SAVE_ITEM.lastIndex = 0;
-  const label = first && first[1] !== first[1].toUpperCase() ? (k) => k[0] + k.slice(1).toLowerCase() : (k) => k;
-  return STAT_KEYS.filter((k) => list[k] != null).map((k) => `${label(k)} ${signedNum(list[k])}`).join(', ');
-}
+const readSaves2014 = (line) => readSaveLine(line);
+const writeSaves2014 = (list, was) => writeSaveLine(list, saveLineStyle(was));
 const signedNum = (n) => (n >= 0 ? `+${n}` : `${n}`);
 /** the saving throws the linter flags (not the modifier, nor with the bonus once or twice), in the order it checks them */
 function flaggedSaves(st) {

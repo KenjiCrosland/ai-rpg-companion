@@ -169,6 +169,8 @@ export async function exported(page, key) {
 export async function balanceState(page) {
   if (!(await page.getByTestId('check-details').isVisible().catch(() => false))) await page.getByTestId('check-details-toggle').click();
   await expect(page.getByTestId('check-details')).toBeVisible();
+  // a CR 0 sheet has no comparison: the check says so in its own note instead of badges
+  if (await page.getByTestId('check-cr0').isVisible().catch(() => false)) return { level: 'cr0', verdicts: ['cr0'] };
   const level = await page.getByTestId('badge-overall').getAttribute('data-level');
   const verdicts = await page.getByTestId('check-details').locator('[data-verdict]').evaluateAll((els) => els.map((e) => e.dataset.verdict));
   return { level, verdicts };

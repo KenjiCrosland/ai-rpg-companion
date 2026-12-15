@@ -21,6 +21,7 @@ import { writeFieldRows, inlineForPage } from './row-fields.mjs'; // a row with 
 import { imposedCondition } from '../reskin/author.mjs'; // one definition: the condition a finished row imposes // 4a: armour proficiency is a closed fact from the rules
 import { seedLeakTokens, rollNameBans, TYPE_ESSENCES } from './concept-seeds.mjs';
 import { crLine2024 } from './cr-line.mjs';
+import { readSaveLine } from './save-line-2014.mjs';
 import spec from '@/data/archetype-chassis-spec.json';
 import srdMonsters from '@/data/srd52-monsters.json';
 import challengeRatings from '@/data/challengeRatings.json';
@@ -1326,11 +1327,9 @@ export function fromLegacyModel(legacy) {
   const stats = parseLegacyAttributes(legacy.attributes)
     ?? Object.fromEntries(STAT_ORDER.map((s) => [s, 10]));
   const saves = Object.fromEntries(STAT_ORDER.map((s) => [s, modOf(stats[s])]));
-  // any case: our sheets write "CON +6", print 2014 and a pasted block "Con +6" (the maker's release gate found a pasted
-  // block's wrong saves passing the balance check unread, 15 Dec 2026)
-  for (const m of (legacy.saving_throws ?? '').matchAll(/\b(STR|DEX|CON|INT|WIS|CHA)\s*([+-]\s*\d+)/gi)) {
-    saves[m[1].toUpperCase()] = Number(m[2].replace(/\s/g, ''));
-  }
+  // "CON +6", "Con +6" or "Constitution +6": the one reader of a 2014 saves line (save-line-2014.mjs; the release gate
+  // and its audit found the other two forms read by nothing, 15 Dec 2026)
+  Object.assign(saves, readSaveLine(legacy.saving_throws));
 
   // "Large aberration (titan), lawful evil" → size/type/subtype/alignment.
   const ta = /^\s*(\S+)\s+([^(,]+?)\s*(?:\(([^)]+)\))?\s*,\s*(.+)$/.exec(legacy.type_and_alignment ?? '') ?? [];

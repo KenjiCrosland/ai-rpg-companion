@@ -1,4 +1,5 @@
 import { toLegacyModel } from '@/tools/statblock-generator/format-2024/generate.mjs';
+import { readSaveLine } from '@/tools/statblock-generator/format-2024/save-line-2014.mjs';
 
 export function convertToImprovedInitiative(monster) {
     // 2024-format blocks: run the legacy-shape mapping through the normal
@@ -30,8 +31,6 @@ export function convertToImprovedInitiative(monster) {
     }
     const hpRegex = /(\d+)\s\((.*)\)/;
     const attributeRegex = /([A-Z]{3})\s(\d+)/g;
-    const savingThrowsRegex = /(\w+)\s\+(\d+)/g;
-    const skillsRegex = /(\w+)\s\+(\d+)/g;
     const sensesRegex = /(\w+ \d+ ft.)/g;
     const challengeRegex = /(\d+)\s\((.*)\)/;
 
@@ -81,12 +80,13 @@ export function convertToImprovedInitiative(monster) {
         output.Abilities[abilityName] = Number(match[2]);
     }
 
-    while ((match = savingThrowsRegex.exec(monster.saving_throws)) !== null) {
-        output.Saves.push({ "Name": match[1], "Modifier": Number(match[2]) });
+    // saves: "CON +6", "Con +6" or "Constitution +6", negatives too, named as Improved Initiative names them ("Con");
+    // skills: whole names ("Sleight of Hand", not "Hand") and negatives (the gate follow-ups order, item 3)
+    for (const [ab, mod] of Object.entries(readSaveLine(monster.saving_throws))) {
+        output.Saves.push({ "Name": ab[0] + ab.slice(1).toLowerCase(), "Modifier": mod });
     }
-
-    while ((match = skillsRegex.exec(monster.skills)) !== null) {
-        output.Skills.push({ "Name": match[1], "Modifier": Number(match[2]) });
+    for (const m of String(monster.skills ?? '').matchAll(/([A-Za-z][A-Za-z' ]*?)\s*([+\-\u2212]\s*\d+)/g)) {
+        output.Skills.push({ "Name": m[1].trim(), "Modifier": Number(m[2].replace(/\s/g, '').replace('\u2212', '-')) });
     }
 
     return output;

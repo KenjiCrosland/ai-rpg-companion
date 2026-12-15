@@ -5,7 +5,9 @@
  * (Before 15 Dec 2026 the 2014-to-2024 conversion read only "CON +8", so "Con +8" was never checked.)
  */
 import { balanceCheck } from '../balance-check.mjs';
-import { openEdit, finishEdit, findingFixes, applyFindingFix } from '../sheet-edit.mjs';
+import { openEdit, finishEdit, findingFixes, applyFindingFix, saveOf, setSaveProficient } from '../sheet-edit.mjs';
+import { readSaveLine } from '../save-line-2014.mjs';
+import { parseStatblockText } from '@/tools/statblock-converter/statblock-text-parser.mjs';
 
 let quiet;
 beforeAll(() => { quiet = [jest.spyOn(console, 'log').mockImplementation(() => {}), jest.spyOn(console, 'warn').mockImplementation(() => {})]; });
@@ -34,4 +36,40 @@ test('its button sets it in the line\'s own case', () => {
 });
 test('the same line in capitals reads the same', () => {
   expect(findings({ ...warden(), saving_throws: 'CON +8, WIS +4' }).filter((f) => f.rule === 'saves').map((f) => f.message.slice(0, 8))).toEqual(['CON save']);
+});
+
+describe('one reader of a 2014 saves line (the gate follow-ups order, item 1)', () => {
+  const spelled = () => ({ ...warden(), saving_throws: 'Constitution +6, Wisdom +4' });
+  test('spelled out: the checkboxes read CON and WIS ticked', () => {
+    const st = openEdit(spelled());
+    expect([saveOf(st, 'CON'), saveOf(st, 'WIS').pressed]).toEqual([{ value: 6, pressed: true, rules: true }, true]);
+  });
+  test('spelled out: the balance check flags "Constitution +8", and its fix writes the line\'s own words', () => {
+    const m = { ...warden(), saving_throws: 'Constitution +8, Wisdom +4' };
+    expect(findings(m).filter((f) => f.rule === 'saves').map((f) => f.message.slice(0, 8))).toEqual(['CON save']);
+    const st = openEdit(m);
+    applyFindingFix(st, findingFixes(st, findings(m)).flat().find((x) => x.id === 'save-prof-CON').fix);
+    expect(finishEdit(st).saving_throws).toBe('Constitution +6, Wisdom +4');
+  });
+  test('spelled out: DEX ticked keeps all three, spelled out', () => {
+    const st = openEdit(spelled());
+    setSaveProficient(st, 'DEX', true);
+    expect(finishEdit(st).saving_throws).toBe('Dexterity +4, Constitution +6, Wisdom +4');
+  });
+  test('"Strength +4" is read as STR, never as a stray word', () => {
+    expect(readSaveLine('Strength +4, Str +5, STR +6')).toEqual({ STR: 6 });
+    expect(readSaveLine('Wis −1')).toEqual({ WIS: -1 });
+  });
+});
+
+describe('a 2014 paste names the initiative it cannot keep (the gate follow-ups order, item 2)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const text = fs.readFileSync(path.join(__dirname, '../../../../../tests/fixtures/gate/mire-warden-2014-messy.txt'), 'utf8');
+  test('the Mire Warden: "Initiative +1 (11)" is among what was not placed; a 2024 paste keeps its initiative and names nothing', () => {
+    const r = parseStatblockText(text);
+    expect([r.edition, r.unplaced.map((u) => u.text)]).toEqual(['2014', ['Initiative +1 (11)']]);
+    const r24 = parseStatblockText('Bog Imp\nTiny Fiend, Neutral Evil\nAC 13    Initiative +3 (13)\nHP 10 (3d4 + 3)\nSpeed 20 ft.\nCR 1 (XP 200; PB +2)');
+    expect([r24.edition, r24.unplaced, r24.model.initiative_bonus]).toEqual(['2024', [], 3]);
+  });
 });

@@ -116,6 +116,8 @@ test.describe('Maker release gate', () => {
       const pb = pbAt(7);
       expect([m.cr, m.pb, await listedCr(page, NAME)]).toEqual([7, pb, '7']);
       expect(toHitIn(rowNamed(m, 'Actions', 'Bog Maw'))).toBe(mod(20) + pb);
+      // the damage follows STR too: 2d8 plus the new modifier, averaged (2d8 averages 9)
+      expect(/(\d+) \(2d8 \+ (\d+)\)/.exec(textOf(rowNamed(m, 'Actions', 'Bog Maw')))?.slice(1).map(Number)).toEqual([9 + mod(20), mod(20)]);
       expect(toHitIn(rowNamed(m, 'Actions', 'Spine Volley'))).toBe(mod(14) + pb);
       const bile = rowNamed(m, 'Actions', 'Bile Spray (Recharge 6)');
       expect([dcIn(bile), /14 \(4d6\)/.test(textOf(bile))]).toEqual([8 + pb + mod(15), true]);
@@ -148,7 +150,8 @@ test.describe('Maker release gate', () => {
         const out = await exported(page, key);
         expect(out).toContain(NAME);
         expect(out).toContain('Bog Maw');
-        expect(out).toContain('60 (8d10 + 16)'.replace(' (', key === 'improved-initiative' ? '' : ' (').slice(0, 2));
+        // the hit points with their dice, in each format's own words
+        expect(out).toMatch({ markdown: /60 \(8d10 \+ 16\)/, foundry: /Hit Points 60 \(8d10 \+ 16\)/, 'improved-initiative': /"HP":\{"Value":60,"Notes":"8d10 \+ 16"\}/ }[key]);
         // the CR, in each format's own words
         const cr = { markdown: /\bCR\b[^\n]*?\b7 \(XP 2,900/, foundry: /Challenge 7 \(2,900 XP\)/, 'improved-initiative': /"Challenge":"7"/ }[key];
         expect(out).toMatch(cr);
@@ -325,7 +328,7 @@ test.describe('Maker release gate', () => {
     });
   });
 
-  test('G4. paste 2014, messy: what was not read is named; three wrong numbers fixed by their buttons; the legendary actions edited', GATE, async ({ page }) => {
+  test('G4. paste 2014, messy: what was not read or not kept is named; three wrong numbers fixed by their buttons; the legendary actions edited', GATE, async ({ page }) => {
     test.setTimeout(120_000);
     const NAME = 'Mire Warden'; // invented: tests/fixtures/gate/mire-warden-2014-messy.txt (CR 5; PB written +2, XP 2,000, CON save +8)
     const pb = pbAt(5);
@@ -336,6 +339,7 @@ test.describe('Maker release gate', () => {
       await pasteBlock(page, fixture('mire-warden-2014-messy.txt'));
       await expect(page.getByTestId('paste-edition')).toContainText('2014');
       await expect(page.getByTestId('paste-unread')).toContainText('Mythic Actions');
+      await expect(page.getByTestId('paste-unplaced')).toContainText('Initiative +1 (11)'); // a 2014 sheet has no initiative: named, not dropped
       await page.getByTestId('paste-open').click();
       const m = await stored(page, NAME);
       expect([m.format, m.type_and_alignment, rowsIn(m, 'Legendary Actions').map((r) => r.name)])
@@ -395,10 +399,19 @@ test.describe('Maker release gate', () => {
       await page.getByTestId('template-every-apply-damage_type').click();
       await page.locator('[data-row-name="Melee Attack"] [data-testid^="row-blank-damage_type_2-"] select').selectOption('none');
       await expect(page.getByTestId('template-blanks')).toHaveCount(0);
+      // the signature slot, filled with an attack through its own form: the row goes in and the slot is gone
+      await page.getByTestId('signature-attack').click();
+      await expect(page.getByTestId('attack-form')).toBeVisible();
+      await page.getByTestId('attack-name').fill('Mire Crush');
+      await page.getByTestId('attack-ability').selectOption('STR');
+      await page.getByTestId('attack-dmg-type-0').selectOption('Bludgeoning');
+      await page.getByTestId('attack-save').click();
+      await expect(page.getByTestId('signature-slot')).toHaveCount(0);
       await page.getByTestId('edit-name').fill(NAME);
       await saveEdit(page);
       atFive = await stored(page, NAME);
       expect([atFive.cr, await listedCr(page, NAME)]).toEqual([5, '5']);
+      expect(toHitIn(rowNamed(atFive, 'Actions', 'Mire Crush'))).toBe(mod(atFive.stats.STR) + pbAt(5));
     });
 
     await test.step('2. CR 5 to 12 and back to 5, saved: the sheet is as it was', async () => {
@@ -415,8 +428,10 @@ test.describe('Maker release gate', () => {
       await saveEdit(page);
       const m = await stored(page, NAME);
       expect([m.cr, m.xp, m.pb, await listedCr(page, NAME)]).toEqual([8, 3900, pbAt(8), '8']);
-      const hit = (x) => toHitIn(rowNamed(x, 'Actions', 'Melee Attack'));
-      expect(hit(m) - hit(atFive)).toBe(pbAt(8) - pbAt(5));
+      for (const attack of ['Melee Attack', 'Mire Crush']) {
+        const hit = (x) => toHitIn(rowNamed(x, 'Actions', attack));
+        expect(hit(m) - hit(atFive)).toBe(pbAt(8) - pbAt(5));
+      }
     });
 
     await test.step('4. the next free name: a second and a third sheet from the card; the second deleted; a fourth takes its name', async () => {
@@ -554,6 +569,8 @@ test.describe('Maker release gate', () => {
       await removeRow(page, 'Actions', 'Sulfur Puff');
       await saveEdit(page);
       expect(rowsIn(await stored(page, NAME), 'Actions').map((r) => r.name)).toEqual(['Sting']);
+      await expectBalanceRead(page);
+      await phoneSound(page);
     });
   });
 
@@ -616,6 +633,7 @@ test.describe('Maker release gate', () => {
       expect([skill(a.skills, 'Athletics'), a.saves.STR]).toEqual([mod(10) + 2, mod(10) + 2]);
       expect(await stored(page, B)).toEqual(second);
       expect(sheetsOf(await library(page)).map((m) => m.name).sort()).toEqual([A, B].sort());
+      await expectBalanceRead(page); // on the second sheet, shown
     });
   });
 
@@ -687,6 +705,8 @@ test.describe('Maker release gate', () => {
       await expect.poll(async () => sheetsOf(await library(page)).length, { timeout: 15_000 }).toBe(2);
       const after = Object.fromEntries(Object.entries(await library(page)).filter(([, v]) => Array.isArray(v)));
       expect(after).toEqual(before);
+      await selectSheet(page, 'Gate Kept 2014');
+      await expectBalanceRead(page);
     });
   });
 });

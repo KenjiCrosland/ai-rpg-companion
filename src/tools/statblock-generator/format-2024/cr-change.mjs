@@ -22,6 +22,7 @@ import { pbFor } from '../chassis/chassis.mjs';
 import { ATTACK_BONUS_RX, SAVE_DC_RXS } from './lint.mjs';
 import { SKILL_ABILITY } from './generate.mjs';
 import { modOf } from './edit-help.mjs';
+import { ABILITY_WORDS } from './save-line-2014.mjs';
 
 export const crValueOf = (key) => (String(key).includes('/') ? Number(key.split('/')[0]) / Number(key.split('/')[1]) : Number(key));
 /** every CR in the XP table, lowest first (JavaScript lists "1".."30" before "1/8" in an object, so sort by value) */
@@ -70,7 +71,7 @@ export function moveRowText(text, delta) {
   return { text: out, attacks: spans.filter((s) => s.kind === 'attack').length, dcs: spans.filter((s) => s.kind === 'dc').length };
 }
 
-const ABBR = { STR: 'STR', DEX: 'DEX', CON: 'CON', INT: 'INT', WIS: 'WIS', CHA: 'CHA', STRENGTH: 'STR', DEXTERITY: 'DEX', CONSTITUTION: 'CON', INTELLIGENCE: 'INT', WISDOM: 'WIS', CHARISMA: 'CHA' };
+const ABBR = ABILITY_WORDS; // one table of the six ability names (save-line-2014.mjs)
 const SKILL_BY_LOWER = Object.fromEntries(Object.entries(SKILL_ABILITY).map(([k, v]) => [k.toLowerCase(), v]));
 const ITEM = /([A-Za-z][A-Za-z ]*?)(\s*)([+-])(\s*)(\d+)/g;
 /** the ability behind a list item's name: a skill (the closed table) or a saving throw (an ability's name) */
