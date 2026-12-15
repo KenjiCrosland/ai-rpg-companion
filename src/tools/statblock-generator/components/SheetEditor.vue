@@ -61,6 +61,15 @@
       </ParField>
     </div>
 
+    <!-- the speed, on its own line: walking first and always there, other modes picked and stepped (the board) -->
+    <div class="sheet-editor__motion" data-edit-line :inert="held">
+      <div v-for="f in FIELDS[ed].motion" :key="f.key" class="sheet-editor__chips">
+        <label class="sheet-editor__label" :for="`sheet-editor-pick-${f.key}`">{{ f.label }}</label>
+        <PickLine kind="speed" :model-value="draft.speed ?? ''" :edition="ed" :label="f.label" :input-id="`sheet-editor-pick-${f.key}`"
+          @update:model-value="(v) => (draft.speed = v)" />
+      </div>
+    </div>
+
     <!-- hit points that do not match their dice: the two one-click fixes -->
     <div v-if="hpFinding" class="sheet-editor__finding" data-testid="hp-finding" :inert="held">
       <p class="sheet-editor__finding-msg">{{ hpFinding.message }}</p>
@@ -76,13 +85,19 @@
     <div class="sheet-editor__scores" role="group" aria-labelledby="sheet-editor-scores-title" data-edit-line :inert="held">
       <h3 id="sheet-editor-scores-title" class="sheet-editor__group-title">Ability scores</h3>
       <div class="sheet-editor__score-grid">
-        <label v-for="k in scoreKeys(st)" :key="k" class="sheet-editor__score">
-          <span class="sheet-editor__score-name">{{ k }}</span>
+        <div v-for="k in scoreKeys(st)" :key="k" class="sheet-editor__score">
+          <span class="sheet-editor__score-name" aria-hidden="true">{{ k }}</span>
           <ParInput type="number" min="1" max="30" :model-value="scoreOf(st, k)" :data-testid="`edit-${k}`" :aria-label="k"
             class="sheet-editor__score-input" @keydown="blockSignKeys"
             @update:model-value="(v) => setScore(st, k, looseNumber(v))" @change="setScore(st, k, clampScore(scoreOf(st, k)))" />
-          <span class="sheet-editor__score-note">mod <b>{{ signed(scoreMod(st, k)) }}</b><template v-if="ed === '2024'"><br>save <b>{{ signed(liveSave(k)) }}</b></template></span>
-        </label>
+          <span class="sheet-editor__score-note">mod <b>{{ signed(scoreMod(st, k)) }}</b></span>
+          <!-- the saving throw: pressed is proficient, and the number is worked out (the board, 14 December); a number
+               off the rules (a pasted one) is kept and shown dashed, and the balance check says so -->
+          <button type="button" class="sheet-editor__save" :aria-pressed="saves[k]?.pressed ? 'true' : 'false'" :data-rules="saves[k]?.rules ? 'true' : 'false'"
+            :data-testid="`save-prof-${k}`" @click="toggleSave(k)">
+            <span v-if="saves[k]?.pressed" aria-hidden="true">✓ </span><span class="sheet-editor__sr">{{ k }} </span>save <b>{{ signed(saves[k]?.value ?? 0) }}</b>
+          </button>
+        </div>
       </div>
       <p v-if="ed === '2024'" class="sheet-editor__score-foot" data-testid="edit-initiative">Initiative <b>{{ signed(liveInitiative) }}</b> ({{ 10 + liveInitiative }})</p>
     </div>
@@ -98,6 +113,12 @@
             :suggestions="listSuggestions(ed, listKindOf(ed, f.key))" :slot-attrs="{ 'data-testid': `edit-${f.key}` }"
             @add="(item) => (draft[f.key] = addListItem(chipLine(draft[f.key]), item, { edition: ed, kind: listKindOf(ed, f.key) }))"
             @remove="(item) => (draft[f.key] = removeListItem(draft[f.key], item))" />
+        </div>
+        <div v-else-if="f.kind === 'skills' || f.kind === 'senses'" class="sheet-editor__chips sheet-editor__chips--wide">
+          <label class="sheet-editor__label" :for="`sheet-editor-pick-${f.key}`">{{ f.label }}</label>
+          <PickLine :kind="f.kind" :model-value="chipLine(draft[f.key]) ?? ''" :edition="ed" :label="f.label" :input-id="`sheet-editor-pick-${f.key}`"
+            :scores="scoresNow()" :pb="pbOf(st)" :skills="chipLine(draft.skills) ?? ''"
+            @update:model-value="(v) => (f.key === 'skills' ? setSkills(st, v) : (draft[f.key] = v))" />
         </div>
         <ParField v-else :label="f.label">
           <ParInput :model-value="draft[f.key]" :data-testid="`edit-${f.key}`" @update:model-value="(v) => (draft[f.key] = v)" />
@@ -250,7 +271,7 @@ import { inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES, h
 import { modOf } from '../format-2024/row-numbers.mjs';
 import { SIZES, TYPES, ALIGNMENTS } from '../reskin/facts.mjs';
 import { FIELDS, SECTIONS, shownAtOpen, LIST_FIELDS, listKindOf, listSuggestions, isChipLine, listItems, addListItem, removeListItem, openEdit, finishEdit, liveSheet, editSignature, rowsOf, setRows, textKey, newRow, rowFromReroll, rowsFromReroll,
-  scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix, findingFixes, applyFindingFix } from '../format-2024/sheet-edit.mjs';
+  scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix, findingFixes, applyFindingFix, saveOf, setSaveProficient, setSkills } from '../format-2024/sheet-edit.mjs';
 import { multiattackState, applyMultiattack, previewMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow, setMultiattackText } from '../format-2024/multiattack-edit.mjs';
 import { inlineForPage, rowsOfSheet, ensureRowIds } from '../format-2024/row-fields.mjs';
 import { isOut, toneOf, fieldLine, tagText, tagsAt, canDeclare, declaredLine } from './balance-words.mjs';
@@ -262,6 +283,7 @@ import AttackPanel from './AttackPanel.vue';
 import SavePanel from './SavePanel.vue';
 import { applySave } from '../format-2024/save-edit.mjs';
 import SpellPanel from './SpellPanel.vue';
+import PickLine from './PickLine.vue';
 import UseAttackPanel from './UseAttackPanel.vue';
 import { useAttackChoices, applyLegendary, LEGENDARY } from '../format-2024/legendary-edit.mjs';
 import { applySpellBlock, hasSpellBlock, SPELL_ROW } from '../format-2024/spell-edit.mjs';
@@ -325,7 +347,9 @@ const findingsFor = (sec, row) => {
 };
 // the 2024 save and initiative as Save would store them
 const live = computed(() => liveSheet(st.value));
-const liveSave = (k) => live.value.saves?.[k] ?? modOf(live.value.stats?.[k] ?? 10);
+// the save buttons under the scores: each save's number, whether it is pressed, whether it is a rules number
+const saves = computed(() => Object.fromEntries(scoreKeys(st.value).map((k) => [String(k).toUpperCase(), saveOf(st.value, String(k).toUpperCase(), live.value)])));
+const toggleSave = (k) => setSaveProficient(st.value, String(k).toUpperCase(), !saves.value[String(k).toUpperCase()]?.pressed);
 const liveInitiative = computed(() => live.value.initiative_bonus ?? modOf(live.value.stats?.DEX ?? 10));
 
 // ---------------------------------------------------------------- challenge rating
@@ -820,6 +844,22 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 }
 .sheet-editor :deep(.par-chip-input) { min-height: 36px; border: 1px solid var(--par-color-border-deep); background: var(--par-color-callout-bg-light); }
 .sheet-editor :deep(.par-chip-input:focus-within) { border-color: var(--par-color-action-primary); }
+/* a picked line (skills, senses, speed: the board of 14 December) takes the whole width its chips need */
+.sheet-editor__chips--wide { grid-column: 1 / -1; }
+.sheet-editor :deep(.par-pick-input) { border: 1px solid var(--par-color-border-deep); background: var(--par-color-callout-bg-light); }
+.sheet-editor :deep(.par-pick-input:focus-within) { border-color: var(--par-color-action-primary); }
+.sheet-editor__motion { display: flex; flex-direction: column; gap: 0.5rem; }
+/* the saving throw under each score: a pill, filled when proficient; a number off the rules is dashed */
+.sheet-editor__save {
+  width: 100%; min-height: 30px; padding: 0 0.6rem; border: 1px solid var(--par-color-border-deep); border-radius: 15px; background: var(--par-color-surface-card);
+  font-family: var(--par-font-sans); font-size: 13px; color: var(--par-color-text); white-space: nowrap; cursor: pointer;
+}
+.sheet-editor__save b { font-weight: 700; }
+.sheet-editor__save[aria-pressed='true'] { background: var(--par-color-action-primary); border-color: var(--par-color-action-primary); color: #fff; }
+.sheet-editor__save[data-rules='false'] { border-style: dashed; border-width: 2px; }
+.sheet-editor__save:focus-visible { outline: 2px solid var(--par-color-action-primary); outline-offset: 2px; }
+@container (max-width: 480px) { .sheet-editor__save { min-height: 44px; border-radius: 22px; font-size: 14px; } }
+.sheet-editor__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---- a section: a serif small-caps heading over a rule; a divider between rows, none above the first ---- */
 .sheet-editor__section { display: flex; flex-direction: column; gap: 0.6rem; }

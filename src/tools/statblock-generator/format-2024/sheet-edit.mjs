@@ -40,15 +40,20 @@ const present = (v) => v != null && String(v).trim() !== '' && String(v).trim() 
 const NAME = { key: 'name', label: 'Name', kind: 'text', testid: 'edit-name' };
 // the detail lines. An `optional` line is hidden while empty and added with its own small button (the styling pass,
 // the sheet editor report, section 11); the others always show.
+// skills and senses are picked lines (Kenji, 14 December, "as drawn": format-2024/pick-lines.mjs), always shown; a 2014
+// sheet's saving throws are the buttons under its scores, so its Saving throws line is no longer typed
+const PICKED = new Set(['skills', 'senses']);
 const DETAILS_2024 = [['skills', 'Skills', false], ['senses', 'Senses', false], ['languages', 'Languages', false],
   ['resistances', 'Resistances', true], ['immunities', 'Immunities', true], ['vulnerabilities', 'Vulnerabilities', true],
   ['gear', 'Gear', true]]
-  .map(([key, label, optional]) => ({ key, label, kind: 'text', optional }));
-const DETAILS_2014 = [['skills', 'Skills', true], ['senses', 'Senses', false], ['languages', 'Languages', false],
-  ['saving_throws', 'Saving throws', true], ['damage_vulnerabilities', 'Damage vulnerabilities', true],
+  .map(([key, label, optional]) => ({ key, label, kind: PICKED.has(key) ? key : 'text', optional }));
+const DETAILS_2014 = [['skills', 'Skills', false], ['senses', 'Senses', false], ['languages', 'Languages', false],
+  ['damage_vulnerabilities', 'Damage vulnerabilities', true],
   ['damage_resistances', 'Damage resistances', true], ['damage_immunities', 'Damage immunities', true],
   ['condition_immunities', 'Condition immunities', true]]
-  .map(([key, label, optional]) => ({ key, label, kind: 'text', optional }));
+  .map(([key, label, optional]) => ({ key, label, kind: PICKED.has(key) ? key : 'text', optional }));
+/** the speed line, on its own line under the vitals (the board: it needs the width its chips take) */
+const SPEED = { key: 'speed', label: 'Speed', kind: 'speed' };
 
 export const FIELDS = {
   '2024': {
@@ -57,9 +62,9 @@ export const FIELDS = {
     vitals: [
       { key: 'ac', label: 'AC', kind: 'number', floor: FLOOR.ac, stat: 'ac', testid: 'edit-ac', aria: 'Armor Class' },
       { key: 'hp', label: 'Hit points', kind: 'hp', floor: FLOOR.hp, stat: 'hp', testid: 'edit-hp', aria: 'Hit Points' },
-      { key: 'speed', label: 'Speed', kind: 'text' },
       { key: 'cr', label: 'CR', kind: 'cr', testid: 'edit-cr' },
     ],
+    motion: [SPEED],
     details: DETAILS_2024,
   },
   '2014': {
@@ -68,16 +73,16 @@ export const FIELDS = {
     vitals: [
       { key: 'armor_class', label: 'AC', kind: 'line', floor: FLOOR.ac, stat: 'ac', testid: 'edit-ac', aria: 'Armor Class' },
       { key: 'hit_points', label: 'Hit points', kind: 'line', floor: FLOOR.hp, stat: 'hp', testid: 'edit-hp-line', aria: 'Hit Points' },
-      { key: 'speed', label: 'Speed', kind: 'text' },
       { key: 'challenge_rating', label: 'CR', kind: 'cr', testid: 'edit-cr' },
     ],
+    motion: [SPEED],
     details: DETAILS_2014,
   },
 };
 /** a field shows when the editor opens unless it is an optional line the sheet has nothing in ("None" is 2014's empty) */
 export const shownAtOpen = (f, open) => !f.optional || present(open?.[f.key]);
 /** every field of an edition, in form order */
-export const fieldsOf = (edition) => [FIELDS[edition].name, ...FIELDS[edition].kind, ...FIELDS[edition].vitals, ...FIELDS[edition].details];
+export const fieldsOf = (edition) => [FIELDS[edition].name, ...FIELDS[edition].kind, ...FIELDS[edition].vitals, ...FIELDS[edition].motion, ...FIELDS[edition].details];
 
 /**
  * THE ROW SECTIONS each edition prints, in order. `id` names the section on the balance check and in test ids; `key` is
@@ -156,6 +161,16 @@ export function setScore(st, stat, value) {
   if (st.edition === '2024') st.draft.stats[stat] = value;
   else { const x = st.scores.find((s) => s.stat === stat); if (x) x.base = value; }
   followScore(st, stat, scoreMod(st, stat) - modWas, percWas);
+}
+/**
+ * THE SKILLS LINE, SET (the picked line: a skill added, removed, switched to expertise or typed over): Passive
+ * Perception follows Perception when it was 10 plus it (print's rule), as it does for a score or a CR change.
+ */
+export function setSkills(st, line) {
+  const wis = scoreMod(st, 'WIS');
+  const was = perceptionOf(st.draft.skills, wis);
+  st.draft.skills = line;
+  if (st.draft.senses != null) st.draft.senses = followPassive(st.draft.senses, was, perceptionOf(line, wis));
 }
 /**
  * THE LINES THAT FOLLOW A SCORE, moved in the edit copy so the fields show what Save stores (the known-bugs order, item
@@ -315,7 +330,17 @@ export function applyHpFix(st, { hp, formula }) {
 // right answers, its modifier and its modifier plus the proficiency bonus. Initiative's only rule is its score = 10 + its
 // bonus; the bonus need not be the DEX modifier, and no fix offers it.
 
-const STAT_LABEL = (k) => k; // 2014 writes "DEX +7": the same capitals as the stat keys
+/**
+ * A 2014 saving throws line as { DEX: 7, … } (any case: our data writes "DEX +7", a pasted print block "Dex +7"), and
+ * written back in the case the line used ("DEX" when it had none).
+ */
+const SAVE_ITEM = /\b(STR|DEX|CON|INT|WIS|CHA)\s*([+-]\s*\d+)/gi;
+const readSaves2014 = (line) => Object.fromEntries([...String(line ?? '').matchAll(SAVE_ITEM)].map((m) => [m[1].toUpperCase(), Number(m[2].replace(/\s/g, ''))]));
+function writeSaves2014(list, was) {
+  const first = SAVE_ITEM.exec(String(was ?? '')); SAVE_ITEM.lastIndex = 0;
+  const label = first && first[1] !== first[1].toUpperCase() ? (k) => k[0] + k.slice(1).toLowerCase() : (k) => k;
+  return STAT_KEYS.filter((k) => list[k] != null).map((k) => `${label(k)} ${signedNum(list[k])}`).join(', ');
+}
 const signedNum = (n) => (n >= 0 ? `+${n}` : `${n}`);
 /** the saving throws the linter flags (not the modifier, nor with the bonus once or twice), in the order it checks them */
 function flaggedSaves(st) {
@@ -323,7 +348,7 @@ function flaggedSaves(st) {
   const pb = pbOf(st);
   const saves = st.edition === '2024' ? (live.saves ?? {}) : (() => {
     const out = Object.fromEntries(STAT_KEYS.map((k) => [k, scoreMod(st, k)]));
-    for (const m of String(live.saving_throws ?? '').matchAll(/(STR|DEX|CON|INT|WIS|CHA)\s*([+-]\s*\d+)/g)) out[m[1]] = Number(m[2].replace(/\s/g, ''));
+    Object.assign(out, readSaves2014(live.saving_throws));
     return out;
   })();
   const out = [];
@@ -365,9 +390,9 @@ export function applyFindingFix(st, fix) {
   if (fix.kind === 'save') {
     if (st.edition === '2024') { st.fixes ??= {}; st.fixes.saves = { ...(st.fixes.saves ?? {}), [fix.ab]: fix.prof ? 'prof' : 'mod' }; return; }
     // 2014: a save equal to its modifier is not listed; a proficient one is
-    const list = Object.fromEntries([...String(st.draft.saving_throws ?? '').matchAll(/(STR|DEX|CON|INT|WIS|CHA)\s*([+-]\s*\d+)/g)].map((m) => [m[1], Number(m[2].replace(/\s/g, ''))]));
+    const list = readSaves2014(st.draft.saving_throws);
     if (fix.prof) list[fix.ab] = scoreMod(st, fix.ab) + pbOf(st); else delete list[fix.ab];
-    st.draft.saving_throws = STAT_KEYS.filter((k) => list[k] != null).map((k) => `${STAT_LABEL(k)} ${signedNum(list[k])}`).join(', ');
+    st.draft.saving_throws = writeSaves2014(list, st.draft.saving_throws);
     return;
   }
   if (fix.kind === 'initiative' && st.edition === '2024') { st.fixes ??= {}; st.fixes.initiative = true; return; }
@@ -378,6 +403,37 @@ export function applyFindingFix(st, fix) {
     const xp = `(${Number(fix.value).toLocaleString('en-US')} XP)`;
     st.draft.challenge_rating = /\([\d,]+\s*XP\)/.test(cr) ? cr.replace(/\([\d,]+\s*XP\)/, xp) : `${cr.trim()} ${xp}`;
   }
+}
+
+// ---------------------------------------------------------------- the save buttons (Kenji, 14 December, "as drawn")
+
+/**
+ * One saving throw as the button under its score shows it: the number the sheet would save, whether it is pressed
+ * (above the modifier: proficient, or a GM's own higher number), and whether it is a rules number (the modifier, or it
+ * plus the proficiency bonus once or twice). A number off the rules is kept, and marked.
+ */
+export function saveOf(st, ab, live = liveSheet(st)) {
+  const mod = scoreMod(st, ab);
+  let value = mod;
+  if (st.edition === '2024') value = live.saves?.[ab] ?? mod;
+  else value = readSaves2014(live.saving_throws)[ab] ?? mod;
+  const pb = pbOf(st);
+  return { value, pressed: value > mod, rules: [mod, mod + pb, mod + 2 * pb].includes(value) };
+}
+/**
+ * The button pressed or let go: proficient (the modifier plus the proficiency bonus) or not (the modifier). The save
+ * then follows its score and the CR. A 2024 sheet holds the GM's choice beside the edit (`st.fixes`, as the fix buttons
+ * do) and lets it go again when it gives what the sheet had anyway, so pressing twice is no change.
+ */
+export function setSaveProficient(st, ab, on) {
+  applyFindingFix(st, { kind: 'save', ab, prof: on });
+  if (st.edition !== '2024') return;
+  const withChoice = liveSheet(st).saves?.[ab];
+  const choice = st.fixes.saves[ab];
+  delete st.fixes.saves[ab];
+  if (liveSheet(st).saves?.[ab] !== withChoice) st.fixes.saves[ab] = choice;
+  if (!Object.keys(st.fixes.saves).length) delete st.fixes.saves;
+  if (!Object.keys(st.fixes).length) delete st.fixes;
 }
 
 /** a saved sheet with one fix applied, as the editor would save it (the balance check's details offer these in view mode) */

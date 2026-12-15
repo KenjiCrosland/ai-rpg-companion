@@ -37,18 +37,23 @@ const lines = (page) => page.evaluate(() => [...document.querySelectorAll('[data
 test.describe('Statblock Generator — the sheet editor', () => {
   for (const [ed, sheet] of [['2024', dragon], ['2014', iress]]) {
     for (const phone of [false, true]) {
-      test(`${ed}, ${phone ? 'phone' : '1440 wide'}: one column — every line and section heading on one left edge, none beside another; AC, hit points, speed and CR on one line`, async ({ page }) => {
+      test(`${ed}, ${phone ? 'phone' : '1440 wide'}: one column — every line and section heading on one left edge, none beside another; AC, hit points and CR on one line, the speed on its own line under them`, async ({ page }) => {
         await open(page, sheet, { phone });
         const all = await lines(page);
         expect(all.length).toBeGreaterThanOrEqual(10); // header, the AC line, scores, details, and each section with its heading
         expect([...new Set(all.map((x) => x.left))]).toHaveLength(1);
         const rows = all.filter((x) => x.line);
         for (let i = 1; i < rows.length; i += 1) expect(rows[i].top).toBeGreaterThanOrEqual(rows[i - 1].bottom - 1);
-        // armor class, hit points, speed and CR: one line at a laptop's width (board 1)
+        // armor class, hit points and CR: one line at a laptop's width (board 1); the speed has its own line under them
+        // (Kenji, 14 December, "as drawn": the board "pick saving throws, skills, senses and speeds")
         const vitals = await page.evaluate(() => [...document.querySelectorAll('[data-testid="sheet-editor"] .sheet-editor__vitals > .par-field')]
           .map((el) => Math.round(el.getBoundingClientRect().top)));
-        expect(vitals).toHaveLength(4);
+        expect(vitals).toHaveLength(3);
         if (!phone) expect([...new Set(vitals)]).toHaveLength(1);
+        const [vitalsBottom, speedTop] = await page.evaluate(() => [
+          document.querySelector('[data-testid="sheet-editor"] .sheet-editor__vitals').getBoundingClientRect().bottom,
+          document.querySelector('[data-testid="sheet-editor"] [data-testid="pick-speed"]').getBoundingClientRect().top]);
+        expect(speedTop).toBeGreaterThan(vitalsBottom);
         if (phone) {
           // on a phone even the pairs stack: every field in the form starts on the same left edge
           const fields = await page.evaluate(() => [...document.querySelectorAll('[data-testid="sheet-editor"] [data-edit-line] > .par-field')]
