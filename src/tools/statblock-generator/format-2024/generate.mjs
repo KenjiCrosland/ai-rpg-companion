@@ -20,6 +20,7 @@ import { IMMUNITY_ON_SUCCESS, EDITION_TERMS_2024_TO_2014 } from './lint.mjs'; //
 import { writeFieldRows, inlineForPage } from './row-fields.mjs'; // a row with fields is written, never converted by a model (action forms, stage 1)
 import { imposedCondition } from '../reskin/author.mjs'; // one definition: the condition a finished row imposes // 4a: armour proficiency is a closed fact from the rules
 import { seedLeakTokens, rollNameBans, TYPE_ESSENCES } from './concept-seeds.mjs';
+import { crLine2024 } from './cr-line.mjs';
 import spec from '@/data/archetype-chassis-spec.json';
 import srdMonsters from '@/data/srd52-monsters.json';
 import challengeRatings from '@/data/challengeRatings.json';
@@ -993,7 +994,7 @@ export function assembleMonster(llmJson, { cr, chassis, plan, archetypeName, arc
     archetype: archetypeName ?? 'balanced',
     archetype_source: archetypeSource,
     // Compatibility with the shared folder UI (sortMonstersByCR, CR display).
-    challenge_rating: `${crStr} (XP ${xp.toLocaleString('en-US')}; PB ${signed(pb)})`,
+    challenge_rating: crLine2024({ cr_str: crStr, xp, pb }),
   };
   // 2024 legendary sections open with a uses preamble; the count is
   // structural, so it's stamped here (deterministic), never LLM-written.
@@ -1387,7 +1388,7 @@ export function fromLegacyModel(legacy) {
   };
   // Same display string assembleMonster stamps — the sidebar and CR sorting
   // read challenge_rating on every saved monster regardless of edition.
-  model.challenge_rating = `${model.cr_str} (XP ${model.xp.toLocaleString('en-US')}; PB ${signed(model.pb)})`;
+  model.challenge_rating = crLine2024(model);
   if (ta[3]) model.subtype = titleCaseName(ta[3]);
   if (legacy.archetype) model.archetype = legacy.archetype;
   if (legacy.archetype_source) model.archetype_source = legacy.archetype_source;

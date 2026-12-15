@@ -20,6 +20,7 @@ import { LINES } from '@/tools/statblock-generator/reskin/route.mjs';
 import { hpFormulaFor } from '@/tools/statblock-generator/format-2024/dice.mjs';
 import { DAMAGE_TYPES, ensureRowIds, rowContext, spellcastingLead } from '@/tools/statblock-generator/format-2024/row-fields.mjs';
 import { modOf } from '@/tools/statblock-generator/format-2024/row-numbers.mjs';
+import { crLine2024 } from '@/tools/statblock-generator/format-2024/cr-line.mjs';
 import challengeRatings from '@/data/challengeRatings.json';
 import { LINE_COPY, FAMILY_NAMES } from './template-copy.mjs';
 
@@ -125,7 +126,7 @@ export function sheetFromTemplate(lineId, cr) {
     cr,
     cr_str: String(cr),
     xp,
-    challenge_rating: `${cr} (XP ${xp.toLocaleString('en-US')}; PB +${scaled.pb})`,
+    challenge_rating: crLine2024({ cr_str: String(cr), xp, pb: scaled.pb }),
     size,
     type: '',
     alignment: 'Unaligned',

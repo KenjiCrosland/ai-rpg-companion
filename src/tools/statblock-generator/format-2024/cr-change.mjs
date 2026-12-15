@@ -105,6 +105,41 @@ function moveList(line, delta, { kind, scores, pb, memo }) {
 }
 
 /**
+ * A skills line, or a 2014 saving throws line, after one ability's modifier moved by `delta`: every item that uses that
+ * ability (the closed skill table, or the ability's own name) moves by it, keeping whatever it carried beyond the
+ * modifier (proficiency once or twice, or the GM's own number) and the GM's spacing. Other items, and names the table
+ * does not have, are left as written (plans/HANDOFF-maker-known-bugs-order-2026-12-14.md, item 2).
+ */
+export function moveAbilityList(line, kind, stat, delta) {
+  if (line == null || !delta) return line;
+  return String(line).replace(ITEM, (m0, name, sp1, sign, sp2, n) => {
+    if (abilityOf(name, kind) !== stat) return m0;
+    const v = (sign === '-' ? -1 : 1) * Number(n) + delta;
+    return `${name}${sp1}${v < 0 ? '-' : '+'}${sp2}${Math.abs(v)}`;
+  });
+}
+
+/** the Perception bonus a skills line gives, or the Wisdom modifier when it has no Perception (print's passive rule) */
+export function perceptionOf(skills, wisMod) {
+  for (const m of String(skills ?? '').matchAll(ITEM)) {
+    if (m[1].trim().toLowerCase() === 'perception') return (m[3] === '-' ? -1 : 1) * Number(m[5]);
+  }
+  return wisMod;
+}
+
+const PASSIVE = /(passive perception\s+)(\d+)/i;
+/**
+ * A senses line with its Passive Perception moved from 10 + `from` to 10 + `to`, when it was 10 + `from` (print's rule,
+ * 329 of 329). A number that was something else was set by the GM and is left alone.
+ */
+export function followPassive(senses, from, to) {
+  if (senses == null || from === to) return senses;
+  const m = PASSIVE.exec(String(senses));
+  if (!m || Number(m[2]) !== 10 + from) return senses;
+  return String(senses).replace(PASSIVE, (x, label) => `${label}${10 + to}`);
+}
+
+/**
  * THE 2024 SHEET at a new CR. `sheet` is the card's edit copy (sections of { name, text }); `memo` lives for the edit.
  * @returns { sheet, summary: { cr, pbFrom, pbTo, attacks, dcs, skills } } — a new object; the input is not changed
  */
@@ -118,8 +153,11 @@ export function changeCr2024(sheet, crKey, memo = {}) {
   for (const es of Object.values(m.sections ?? {})) for (const e of es ?? []) {
     const r = moveRowText(e.text, delta); e.text = r.text; attacks += r.attacks; dcs += r.dcs;
   }
+  const wis = modOf(m.stats?.WIS ?? 10);
+  const percFrom = perceptionOf(m.skills, wis);
   const sk = moveList(m.skills, delta, { kind: 'skills', scores: m.stats ?? {}, pb: pbFrom, memo });
   if (m.skills != null) m.skills = sk.text;
+  if (m.senses != null) m.senses = followPassive(m.senses, percFrom, perceptionOf(m.skills, wis));
   // proficient saves (the card derives them from its proficient set and `pb` as well; this keeps the pure sheet true)
   if (m.saves && delta) {
     const sig = JSON.stringify(m.saves);
@@ -154,8 +192,11 @@ export function changeCr2014(sheet, crKey, memo = {}, scores = null) {
   }
   const sv = moveList(m.saving_throws, delta, { kind: 'saves', scores: sc, pb: pbFrom, memo });
   if (m.saving_throws != null) m.saving_throws = sv.text;
+  const wis = modOf(sc.WIS ?? 10);
+  const percFrom = perceptionOf(m.skills, wis);
   const sk = moveList(m.skills, delta, { kind: 'skills', scores: sc, pb: pbFrom, memo });
   if (m.skills != null) m.skills = sk.text;
+  if (m.senses != null) m.senses = followPassive(m.senses, percFrom, perceptionOf(m.skills, wis));
   m.challenge_rating = crOption2014(crKey); m.proficiency_bonus = `+${pbTo}`;
   if (back) for (const [f, v] of Object.entries(memo.orig.fields)) { if (v === undefined) delete m[f]; else m[f] = v; }
   return { sheet: m, summary: { cr: crKey, pbFrom, pbTo, attacks, dcs, skills: sk.moved, saves: sv.moved } };

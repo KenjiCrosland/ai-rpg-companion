@@ -213,6 +213,22 @@ test.describe('Stat block maker — paste a stat block', () => {
     expect(quotaOf(await library(page))).toEqual(before);
   });
 
+  test('a pasted 2014 caster, INT and WIS raised in the editor: its skills, saving throws and passive Perception follow (known-bugs order, item 2)', async ({ page }) => {
+    await paste(page, MAGE_2014);
+    await page.getByTestId('paste-open').click();
+    await page.getByTestId('edit-statblock').click();
+    await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    await page.getByTestId('edit-INT').fill('21'); // INT 17 to 21: the modifier +3 to +5
+    await page.getByTestId('edit-WIS').fill('16'); // WIS 12 to 16: the modifier +1 to +3
+    await page.getByTestId('bar-save-edit').click();
+    await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
+    await page.reload();
+    const [m] = sheets(await library(page));
+    const n = (line, name) => Number(new RegExp(`${name}\\s*([+-]\\d+)`, 'i').exec(line)?.[1]);
+    expect([n(m.skills, 'Arcana'), n(m.skills, 'History'), n(m.saving_throws, 'Int'), n(m.saving_throws, 'Wis'),
+      Number(/passive Perception (\d+)/i.exec(m.senses)?.[1])]).toEqual([8, 8, 8, 6, 13]);
+  });
+
   test('a homebrew block with its formatted copy keeps every named ability; as plain text it says which it lost', async ({ page }) => {
     await paste(page, HOMEBREW, HOMEBREW_HTML);
     await expect(page.getByTestId('paste-read')).toHaveText(/2 traits, 2 actions/);

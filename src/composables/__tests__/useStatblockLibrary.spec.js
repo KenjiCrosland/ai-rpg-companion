@@ -36,6 +36,22 @@ describe('load', () => {
   });
 });
 
+describe('the 2024 CR line on load (plans/HANDOFF-maker-known-bugs-order-2026-12-14.md, item 1)', () => {
+  const at8 = { name: 'Moved Brute', format: '2024', sections: {}, cr: 8, cr_str: '8', xp: 3900, pb: 3, challenge_rating: '5 (XP 1,800; PB +3)' };
+  const at6 = { name: 'Six', format: '2024', sections: {}, cr: 6, cr_str: '6', xp: 2300, pb: 3, challenge_rating: '6 (XP 2,300; PB +3)' };
+  test('a stored 2024 sheet whose line a CR change left behind lists and sorts by its own CR', () => {
+    seed({ Uncategorized: [at8, at6] });
+    const lib = useStatblockLibrary(); lib.load();
+    const [first, second] = lib.sortByCR('Uncategorized');
+    expect([first.name, getFirstNumber(second.challenge_rating)]).toEqual(['Six', '8']);
+  });
+  test('a 2014 sheet\'s line is its only CR and is left as stored', () => {
+    seed({ Uncategorized: [{ name: 'Old', format: '2014', challenge_rating: '3 (700 XP)' }] });
+    const lib = useStatblockLibrary(); lib.load();
+    expect(lib.filteredMonsters.value.Uncategorized[0].challenge_rating).toBe('3 (700 XP)');
+  });
+});
+
 describe('select, sort, new', () => {
   test('selecting sets the sheet and tells the page, with fillForm', () => {
     seed({ Uncategorized: [goblin, ogre] });

@@ -14373,7 +14373,7 @@
       "WIS": 2,
       "CHA": 3
     },
-    "skills": "Deception +5, Insight +4, Investigation +5, Perception +6, Sleight of hand +4, Stealth +6",
+    "skills": "Deception +5, Insight +4, Investigation +5, Perception +6, Sleight of Hand +4, Stealth +6",
     "senses": "Passive Perception 16",
     "languages": "Common plus one other language",
     "gear": "Hand Crossbow, Shortsword, Thieves' Tools",
@@ -16120,7 +16120,7 @@
     "ac_note": "15",
     "hp": 135,
     "hp_formula": "18d8 + 54",
-    "speed": "30 ft., Alternate ? ft., Climb 30 ft. (bear form only)",
+    "speed": "30 ft., 40 ft. (bear form only), Climb 30 ft. (bear form only)",
     "initiative_bonus": 3,
     "initiative_score": 13,
     "stats": {
@@ -16197,7 +16197,7 @@
     "ac_note": "15",
     "hp": 97,
     "hp_formula": "15d8 + 30",
-    "speed": "30 ft., Alternate ? ft.",
+    "speed": "30 ft., 40 ft. (boar form only)",
     "initiative_bonus": 2,
     "initiative_score": 12,
     "stats": {
@@ -16351,7 +16351,7 @@
     "ac_note": "12",
     "hp": 120,
     "hp_formula": "16d8 + 48",
-    "speed": "30 ft., Alternate ? ft.",
+    "speed": "30 ft., 40 ft. (tiger form only)",
     "initiative_bonus": 2,
     "initiative_score": 12,
     "stats": {
@@ -16432,7 +16432,7 @@
     "ac_note": "15",
     "hp": 71,
     "hp_formula": "11d8 + 22",
-    "speed": "30 ft., Alternate ? ft.",
+    "speed": "30 ft., 40 ft. (wolf form only)",
     "initiative_bonus": 4,
     "initiative_score": 14,
     "stats": {
@@ -23071,7 +23071,7 @@
     "ac_note": "11",
     "hp": 19,
     "hp_formula": "3d8 + 6",
-    "speed": "20 ft., Choose ? ft.",
+    "speed": "20 ft., Climb or Fly 20 ft. (GM's choice)",
     "initiative_bonus": 1,
     "initiative_score": 11,
     "stats": {

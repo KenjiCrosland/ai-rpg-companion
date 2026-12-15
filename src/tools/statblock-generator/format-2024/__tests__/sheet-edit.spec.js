@@ -64,13 +64,16 @@ describe('each field writes its own value and nothing else (test 2)', () => {
     const rest = (s) => { const c = clone(s); delete c.stats.INT; delete c.saves.INT; return c; };
     expect(rest(out)).toEqual(rest(sheet));
   });
-  test('2014: a score rewrites the ability line and nothing else', () => {
+  test('2014: a score rewrites the ability line and the save and skills that use it, and nothing else', () => {
     const sheet = pinned('iress');
     const st = openEdit(sheet);
     setScore(st, 'CHA', 1);
     const out = finishEdit(st);
     expect(out.attributes).toContain('CHA 1 (-5)');
-    expect(strip(out, 'attributes')).toEqual(strip(sheet, 'attributes'));
+    // CHA 18 (+4) to 1 (-5): the CHA save and Persuasion move by -9 (the known-bugs order, item 2); CON and Athletics stay
+    expect([out.saving_throws, out.skills]).toEqual(['CON +7, CHA -1', 'Athletics +7, Persuasion -1']);
+    const rest = (x) => { const c = clone(x); for (const k of ['attributes', 'saving_throws', 'skills']) delete c[k]; return c; };
+    expect(rest(out)).toEqual(rest(sheet));
   });
   test('a row edit stores the text typed, in the section it was typed in', () => {
     for (const k of ['dragon', 'iress']) {

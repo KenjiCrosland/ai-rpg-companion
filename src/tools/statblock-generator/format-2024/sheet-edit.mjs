@@ -16,7 +16,8 @@
  */
 import { modOf, pbForCr } from './row-numbers.mjs';
 import { clampScore, FLOOR, floorLeading, parseHpLine, formatHpLine, hpFixes, placeOf2014 } from './edit-help.mjs';
-import { changeCr2024, changeCr2014, CR_KEYS, pbAt, crKeyOf, crOption2014 } from './cr-change.mjs';
+import { changeCr2024, changeCr2014, CR_KEYS, pbAt, crKeyOf, crOption2014, moveAbilityList, perceptionOf, followPassive } from './cr-change.mjs';
+import { crLine2024 } from './cr-line.mjs';
 import { DAMAGE_TYPES, CONDITIONS } from '../reskin/facts.mjs';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -150,9 +151,23 @@ export const setRows = (st, section, rows) => { if (st.edition === '2024') st.dr
 export const scoreKeys = (st) => (st.edition === '2024' ? STAT_KEYS : st.scores.map((x) => x.stat));
 export const scoreOf = (st, stat) => (st.edition === '2024' ? st.draft.stats[stat] : st.scores.find((x) => x.stat === stat)?.base);
 export function setScore(st, stat, value) {
-  if (st.edition === '2024') { st.draft.stats[stat] = value; return; }
-  const x = st.scores.find((s) => s.stat === stat);
-  if (x) x.base = value;
+  const modWas = scoreMod(st, stat);
+  const percWas = perceptionOf(st.draft.skills, scoreMod(st, 'WIS'));
+  if (st.edition === '2024') st.draft.stats[stat] = value;
+  else { const x = st.scores.find((s) => s.stat === stat); if (x) x.base = value; }
+  followScore(st, stat, scoreMod(st, stat) - modWas, percWas);
+}
+/**
+ * THE LINES THAT FOLLOW A SCORE, moved in the edit copy so the fields show what Save stores (the known-bugs order, item
+ * 2): the skills that use it, a 2014 saving throw for it (2024 saves follow in `derive2024`), and Passive Perception
+ * when it was 10 plus Perception. Moved by the change in the modifier, so a score changed and back is no change.
+ */
+function followScore(st, stat, delta, percWas) {
+  if (!delta) return;
+  const d = st.draft;
+  if (d.skills != null) d.skills = moveAbilityList(d.skills, 'skills', stat, delta);
+  if (st.edition === '2014' && d.saving_throws != null) d.saving_throws = moveAbilityList(d.saving_throws, 'saves', stat, delta);
+  if (d.senses != null) d.senses = followPassive(d.senses, percWas, perceptionOf(d.skills, scoreMod(st, 'WIS')));
 }
 /** a score's modifier, as the sheet would save it */
 export const scoreMod = (st, stat) => modOf(clampScore(scoreOf(st, stat) ?? 10));
@@ -201,6 +216,11 @@ function derive2024(d, open, fixes = null) {
   }
   // the initiative score set with its fix button: 10 plus the bonus, whatever the bonus is (it need not be the DEX modifier)
   if (fixes?.initiative) d.initiative_score = 10 + (d.initiative_bonus ?? modOf(d.stats.DEX ?? 10));
+  // the written CR line follows the CR, XP and proficiency bonus it is made from (a CR change, the XP and PB fixes); an
+  // unchanged sheet keeps the line it opened with
+  if (changed(d.cr_str, open.cr_str) || changed(d.xp, open.xp) || changed(d.pb, open.pb)) {
+    d.challenge_rating = crLine2024({ ...d, cr_str: d.cr_str ?? crKeyOf(d.cr) });
+  }
 }
 
 function derive2014(d, st) {

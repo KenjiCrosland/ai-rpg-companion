@@ -6,6 +6,7 @@
  */
 import { toLegacyModel } from '@/tools/statblock-generator/format-2024/generate.mjs';
 import { ensureRowIds } from '@/tools/statblock-generator/format-2024/row-fields.mjs';
+import { crLine2024 } from '@/tools/statblock-generator/format-2024/cr-line.mjs';
 
 export const BLANK_NAME = 'Unnamed Monster';
 
@@ -16,7 +17,7 @@ export function blankSheet(edition = '2024') {
     ac: 10, hp: 4, hp_formula: '1d8', speed: '30 ft.', initiative_bonus: 0, initiative_score: 10,
     stats: { STR: 10, DEX: 10, CON: 10, INT: 10, WIS: 10, CHA: 10 },
     saves: { STR: 0, DEX: 0, CON: 0, INT: 0, WIS: 0, CHA: 0 },
-    senses: 'Passive Perception 10', languages: '', cr: 0, cr_str: '0', xp: 10, pb: 2, sections: {},
+    senses: 'Passive Perception 10', languages: '', cr: 0, cr_str: '0', xp: 10, pb: 2, challenge_rating: crLine2024({ cr_str: '0', xp: 10, pb: 2 }), sections: {},
   });
   if (edition !== '2014') return { ...sheet, origin: { kind: 'blank' } };
   const legacy = toLegacyModel(sheet);

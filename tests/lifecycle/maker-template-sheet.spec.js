@@ -29,6 +29,20 @@ async function openTemplate(page, line, cr = '5') {
 }
 
 test.describe('Stat block maker — a creature template in the editor', () => {
+  test('a template moved from CR 5 to CR 8 in the editor lists as CR 8, before and after a reload (known-bugs order, item 1)', async ({ page }) => {
+    await openTemplate(page, 'brute-grappler');
+    await page.getByTestId('edit-name').fill('Moved Brute');
+    await page.getByTestId('edit-cr').locator('select').selectOption('8');
+    await save(page);
+    const listed = async () => (await page.locator('.statblock-row__button', { hasText: 'Moved Brute' }).locator('.statblock-row__cr').innerText()).replace(/\D+/g, ' ').trim();
+    expect(await listed()).toBe('8');
+    await page.reload();
+    await expect(page.locator('.statblock-row__button', { hasText: 'Moved Brute' })).toBeVisible();
+    expect(await listed()).toBe('8');
+    const m = (await templateSheets(page)).find((x) => x.name === 'Moved Brute');
+    expect([m.cr_str, m.challenge_rating.split(' ')[0]]).toEqual(['8', '8']);
+  });
+
   test('the grappler: the blanks fill from the panel and the row, "No second type" leaves one damage, damage stays inside its band', async ({ page }) => {
     await openTemplate(page, 'brute-grappler');
     await expect(page.getByTestId('template-origin')).toHaveText(/From a creature template · Brute, grappler · CR 5/);

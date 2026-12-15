@@ -40,6 +40,14 @@ test.describe('Stat block maker — start from a blank sheet', () => {
     expect(quotaOf(await library(page))).toEqual(before);
   });
 
+  test('2024: the library row lists CR 0 at once, before any reload (known-bugs order, item 1)', async ({ page }) => {
+    await startBlank(page, '2024');
+    await page.getByRole('button', { name: 'Back to library' }).click();
+    const cr = page.locator('.statblock-row__button', { hasText: 'Unnamed Monster' }).locator('.statblock-row__cr');
+    await expect(cr).toHaveText(/\d/);
+    expect((await cr.innerText()).replace(/\D+/g, ' ').trim()).toBe('0');
+  });
+
   test('2014: stored in the 2014 shape', async ({ page }) => {
     await startBlank(page, '2014');
     const [m] = sheets(await library(page));

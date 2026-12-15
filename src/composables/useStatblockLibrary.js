@@ -14,6 +14,7 @@ import { RESERVED_HOST_FIELDS } from '@/util/quota-storage.mjs';
 import { writeLibrary, renameStatblockReferences, moveStatblockToNewFolder } from '@/util/statblock-storage.mjs';
 import { sweepOrphanReferences } from '@/util/sweep-orphan-references.mjs';
 import { logger } from '@/util/logger.mjs';
+import { crLine2024 } from '@/tools/statblock-generator/format-2024/cr-line.mjs';
 
 /** the first number in a CR line ("1/4", "10", "0.5"), as the sidebar shows it, or null */
 export function getFirstNumber(text) {
@@ -57,14 +58,14 @@ export function useStatblockLibrary({ onSelected = null } = {}) {
     try { allData = JSON.parse(localStorage.getItem('monsters')); } catch { allData = null; }
     if (!allData || typeof allData !== 'object' || Array.isArray(allData)) { monsters.value = { Uncategorized: [] }; return; }
     allData.Uncategorized = allData.Uncategorized || [];
-    // Backfill: 2024 blocks saved before assembly stamped challenge_rating lack the field the sidebar label and CR sort
-    // read. In memory only; the next save persists it.
+    // The 2024 CR line the sidebar label and CR sort read, written from the sheet's own numbers: fills a line saved
+    // before assembly stamped one, and heals one a CR change left behind before the editor kept it in step
+    // (plans/HANDOFF-maker-known-bugs-order-2026-12-14.md, item 1). A 2014 sheet's line is its only CR and is left
+    // alone. In memory only; the next save persists it.
     for (const folder of Object.values(allData)) {
       if (!Array.isArray(folder)) continue;
       for (const m of folder) {
-        if (m && !m.challenge_rating && m.cr_str) {
-          m.challenge_rating = `${m.cr_str} (XP ${(m.xp ?? 0).toLocaleString('en-US')}; PB ${m.pb >= 0 ? '+' : ''}${m.pb ?? 2})`;
-        }
+        if (m && m.cr_str != null && (m.format === '2024' || m.sections || !m.challenge_rating)) m.challenge_rating = crLine2024(m);
       }
     }
     monsters.value = allData;
