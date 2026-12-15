@@ -4,8 +4,12 @@
 three paths plus a reasonable number of crud operations for saves, actions, spellcasting etc. maybe not for a regular
 testing suite but at least for a release gate." **Not committed; commit on Kenji's word.**
 
-Three parts. Part 1 points at the bug order, which is built first. Part 2 is the gate. Part 3 is a gap for Kenji to
-rule on; **do not build Part 3.**
+Three parts. Part 1 points at the bug order (built, `0744001d`). Part 2 is the gate. Part 3 was a gap, closed 14
+December by the picks (`8a9d9102`).
+
+**Revised 14 December after the picks were built:** saving throws are buttons under the scores in both editions;
+skills, senses and speed are picked chips. The journeys below say so. Build the picks' four fixes first
+(`plans/HANDOFF-maker-picks-fixes-order-2026-12-14.md`); the gate tests free text on those lines.
 
 Today's counts, from `npx playwright test --list`: 253 tests in 65 files; 251 without the two real-endpoint smoke
 tests; 28 of them on the maker (`tests/lifecycle/maker-*.spec.js`, 5 files).
@@ -70,7 +74,9 @@ once in each edition, without every journey repeating all of them.
 1. Start blank, 2024. Name it; set size, type, AC, HP, speed, all six scores, CR 3. *The library row reads CR 3.*
 2. Create: a trait; two attacks through the attack form (one melee, one ranged, different abilities); a save action
    through the save form with a recharge; a Multiattack through its form naming both attacks; a bonus action; a
-   reaction; skills, senses and languages; a resistance and an immunity through the chips.
+   reaction; two skills picked from the list, one switched to expertise; a sense picked and stepped; a Fly speed
+   with hover; a tool proficiency typed as free text; a saving throw made proficient with its button; languages; a
+   resistance and an immunity through the chips.
 3. Save. Read: every row stored once, in its section; the attack's to-hit and the save's DC are the rules numbers.
 4. Reload. Read again: the same.
 5. Update: raise STR by 4 (the to-hit and damage follow); raise WIS by 4 (Perception and Passive Perception follow);
@@ -83,9 +89,9 @@ once in each edition, without every journey repeating all of them.
    the library handles an emptied folder today.
 
 **G2, blank 2014.** Steps 1 to 7 of G1 in the 2014 shape, shorter: one trait, one attack, one save action, a
-Multiattack, a legendary action. Plus **saving throws**: add the Saving throws line with two saves; change one;
-remove one; remove the line. After each, the stored line and the balance check's saves reading agree. Then set one
-save to a wrong number and use its fix button (both buttons, on two saves).
+Multiattack, a legendary action. Plus **saving throws** with the buttons: press two, let one go, press it again, let
+both go. After each, the stored Saving Throws line and the balance check's saves reading agree, and the line is
+empty when no save is proficient. Skills, senses and speed are picked as in G1, and stored in 2014's words.
 
 **G3, paste 2024.** Paste an SRD spellcaster (5e.tools 2024 layout, built by `fiveEtools2024`). Read the paste
 result (nothing unplaced, nothing unread). Open it. The Spellcasting row is there with its groups. Update: add a
@@ -139,19 +145,7 @@ removal, and the 2014 Saving throws line, one at a time; each must turn at least
 
 ---
 
-## 3. A 2024 sheet cannot be given a saving throw proficiency (Kenji to rule; do not build)
+## 3. Closed: a 2024 sheet can be given a saving throw proficiency
 
-Found while listing what "CRUD for saves" can mean. On a 2024 sheet the editor shows each save as a number under its
-score ("save +0") and offers no control for it. The only way to change a save is a fix button, and that appears only
-when the save is already wrong. Measured 14 Dec on a blank sheet: the 2024 editor has no control for a saving throw;
-the 2014 editor has "Saving throws" as a line to add.
-
-So a GM building a 2024 monster by hand cannot make it proficient in a save. In print (`srd52-monsters.json`, a save
-above its score's modifier): 120 of 329 monsters have at least one, and 76 of 113 at CR 5 and up.
-
-The editor already holds a GM's choice for a save (`st.fixes.saves[ability]`, "the modifier" or "the modifier plus
-the proficiency bonus", and the save then follows the score and the CR). A control per score that sets it is the
-small build. It is a control no board shows, so it goes on a board first.
-
-**Until Kenji rules, the gate tests 2024 saves through what exists** (G4's fix buttons, and G1 reading that each
-save follows its score and the CR), and G2 carries the saving-throw create, change and delete.
+Found while planning the gate: the 2024 editor had no control for a saving throw. Kenji ruled the board "as drawn"
+on 14 December and Opus built it (`8a9d9102`): a button under each score, in both editions. G1 and G2 test it.
