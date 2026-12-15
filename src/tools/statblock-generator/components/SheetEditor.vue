@@ -84,6 +84,7 @@
          on a narrow screen); each modifier, and the 2024 save, follow live -->
     <div class="sheet-editor__scores" role="group" aria-labelledby="sheet-editor-scores-title" data-edit-line :inert="held">
       <h3 id="sheet-editor-scores-title" class="sheet-editor__group-title">Ability scores</h3>
+      <p class="sheet-editor__score-hint" data-testid="save-hint">Tick a save to make the creature proficient in it.</p>
       <div class="sheet-editor__score-grid">
         <div v-for="k in scoreKeys(st)" :key="k" class="sheet-editor__score">
           <span class="sheet-editor__score-name" aria-hidden="true">{{ k }}</span>
@@ -91,12 +92,13 @@
             class="sheet-editor__score-input" @keydown="blockSignKeys"
             @update:model-value="(v) => setScore(st, k, looseNumber(v))" @change="setScore(st, k, clampScore(scoreOf(st, k)))" />
           <span class="sheet-editor__score-note">mod <b>{{ signed(scoreMod(st, k)) }}</b></span>
-          <!-- the saving throw: pressed is proficient, and the number is worked out (the board, 14 December); a number
-               off the rules (a pasted one) is kept and shown dashed, and the balance check says so -->
-          <button type="button" class="sheet-editor__save" :aria-pressed="saves[k]?.pressed ? 'true' : 'false'" :data-rules="saves[k]?.rules ? 'true' : 'false'"
-            :data-testid="`save-prof-${k}`" @click="toggleSave(k)">
-            <span v-if="saves[k]?.pressed" aria-hidden="true">✓ </span><span class="sheet-editor__sr">{{ `${k} ` }}</span>save <b>{{ signed(saves[k]?.value ?? 0) }}</b>
-          </button>
+          <!-- the saving throw: ticked is proficient, and the number is worked out (the board, 14 December; a checkbox
+               on Kenji's note that a pill gave no sign it could be clicked); a number off the rules (a pasted one) is
+               kept, ticked, and underlined dashed, and the balance check says so -->
+          <ParCheckbox :model-value="!!saves[k]?.pressed" class="sheet-editor__save" :data-rules="saves[k]?.rules ? 'true' : 'false'"
+            :data-testid="`save-prof-${k}`" @update:model-value="toggleSave(k)">
+            <span class="sheet-editor__sr">{{ `${k} ` }}</span>save <b>{{ signed(saves[k]?.value ?? 0) }}</b>
+          </ParCheckbox>
         </div>
       </div>
       <p v-if="ed === '2024'" class="sheet-editor__score-foot" data-testid="edit-initiative">Initiative <b>{{ signed(liveInitiative) }}</b> ({{ 10 + liveInitiative }})</p>
@@ -262,7 +264,7 @@
  * sheet and the Balance check panel read it); a CR change goes up as `cr-change` (the page's toast).
  */
 import { ref, computed, watch, nextTick, inject, onMounted, onBeforeUnmount } from 'vue';
-import { ParField, ParInput, ParSelect, ParTextarea, ParCardButton, ParAddNewButton, ParChipInput, ParTooltip, ParConfirm } from '@/parchment';
+import { ParField, ParInput, ParSelect, ParTextarea, ParCardButton, ParAddNewButton, ParChipInput, ParTooltip, ParConfirm, ParCheckbox } from '@/parchment';
 import { logger } from '@/util/logger.mjs';
 import { generateGptResponse, isDegradedMode } from '@/util/ai-client.mjs';
 import { rerollEntry, rerollSection } from '../format-2024/generate.mjs';
@@ -849,16 +851,13 @@ defineExpose({ save, hasUnsavedChanges, focusStat });
 .sheet-editor :deep(.par-pick-input) { border: 1px solid var(--par-color-border-deep); background: var(--par-color-callout-bg-light); }
 .sheet-editor :deep(.par-pick-input:focus-within) { border-color: var(--par-color-action-primary); }
 .sheet-editor__motion { display: flex; flex-direction: column; gap: 0.5rem; }
-/* the saving throw under each score: a pill, filled when proficient; a number off the rules is dashed */
-.sheet-editor__save {
-  width: 100%; min-height: 30px; padding: 0 0.6rem; border: 1px solid var(--par-color-border-deep); border-radius: 15px; background: var(--par-color-surface-card);
-  font-family: var(--par-font-sans); font-size: 13px; color: var(--par-color-text); white-space: nowrap; cursor: pointer;
-}
+/* the saving throw under each score: the design system's checkbox, its label the save; a number off the rules is
+   underlined dashed */
+.sheet-editor__save { min-height: 28px; font-size: 13.5px; white-space: nowrap; }
 .sheet-editor__save b { font-weight: 700; }
-.sheet-editor__save[aria-pressed='true'] { background: var(--par-color-action-primary); border-color: var(--par-color-action-primary); color: #fff; }
-.sheet-editor__save[data-rules='false'] { border-style: dashed; border-width: 2px; }
-.sheet-editor__save:focus-visible { outline: 2px solid var(--par-color-action-primary); outline-offset: 2px; }
-@container (max-width: 480px) { .sheet-editor__save { min-height: 44px; border-radius: 22px; font-size: 14px; } }
+.sheet-editor__save[data-rules='false'] b { text-decoration: underline dashed var(--par-color-verdict-off-text); text-underline-offset: 3px; }
+.sheet-editor__score-hint { margin: -0.6rem 0 0; font-family: var(--par-font-sans); font-size: 12px; color: var(--par-color-text-secondary); }
+@container (max-width: 480px) { .sheet-editor__save { min-height: 40px; font-size: 14px; } }
 .sheet-editor__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---- a section: a serif small-caps heading over a rule; a divider between rows, none above the first ---- */

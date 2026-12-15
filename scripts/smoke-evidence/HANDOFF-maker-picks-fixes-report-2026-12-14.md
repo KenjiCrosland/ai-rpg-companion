@@ -65,3 +65,40 @@ change read the held number too.
 - **e2e mocked:** `261 passed (4.9m)` (258 before, plus 3).
 - **replays:** `REPLAY: 39 of 39 reproduced EXACTLY, 1 skipped (not replayable)` (gm40-2026-11-25);
   `REPLAY: 38 of 38 reproduced EXACTLY, 2 skipped (not replayable)` (baseline-2026-11-25).
+
+## Later the same day: the restyle (the gate order, section 1.2) and the note under Skills
+
+Kenji, on the running page: "pills for expertise seem too prominent and there's no affordance for clicking the save
+button." Built as section 1.2 of the gate order says:
+
+- The save under each score is the design system's `ParCheckbox`, its label the save ("☐ save +0", "☑ save +7"), with
+  a hint line under "Ability scores" ("Tick a save to make the creature proficient in it.", placeholder wording). A
+  save off the rules stays ticked, its number underlined dashed.
+- Expertise and hover are small `ParCheckbox`es in the secondary text colour. Ticked boxes are the design system's
+  burgundy (as in the Multiattack form), not the lapis the section suggested.
+- On a phone each checkbox's tap area is at least 36 px tall.
+- Screen reader names, read with role and name: "DEX save +2", "expertise in Stealth".
+
+Then Kenji, of the note under the skills line ("Stealth +7 is not +6 or +9"): it named two numbers without saying why
+they matter. Removed. A skill's number off the rules is marked only by its dashed box, and the expertise checkbox
+puts it back on a rules number in one click.
+
+Tests: `maker-picks.spec.js` reads checked, not pressed, and the role is `checkbox`; one test now also ticks
+expertise by its name; the typed-over test checks the note is gone. Mutation proofs: the save checkbox wired to
+nothing, 3 red; the phone tap area taken out, 1 red.
+
+Run lines (the restyle, before the note was removed): jest `Tests: 26 skipped, 9222 passed, 9248 total`; build
+`✓ built in 6.39s`; e2e mocked `261 passed (5.1m)`. After removing the note: `maker-picks.spec.js` `7 passed`, build
+`✓ built in 7.79s`. Replays not run: nothing on the generation path changed.
+
+## Then: why, in a tooltip
+
+Kenji asked whether the off-rule number could be explained below the form or in a tooltip. A tooltip: the design
+system's `ParTooltip` on the dashed number, shown on hover and on focus (so a tap on a phone shows it), only when the
+number is off the rules: "The rules give +6: DEX +3 plus proficiency +3. With expertise, +9." (placeholder wording,
+the numbers are the sheet's own). The same sentence is the input's `aria-description` for a screen reader. Checked at
+1440 and at 400 wide: it opens under the number and stays on screen.
+
+Test: `maker-picks.spec.js`, the typed-over test: focused, the off-rule number has a tooltip and a description with
+the rules number; a rules number has none. Mutation proof: the sentence always empty, red. Picks spec `7 passed`;
+build `✓ built in 6.82s`.

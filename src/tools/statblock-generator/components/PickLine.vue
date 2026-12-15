@@ -11,10 +11,15 @@
         :data-name="it.name ?? ''" :data-level="it.name ? (level(it) ?? 'off') : 'text'">
         <template v-if="it.name">
           <span class="pick-line__name">{{ it.name }}</span>
-          <input class="pick-line__num" :class="{ 'pick-line__num--off': level(it) === null }" :value="signed(it.value)" inputmode="numeric"
-            :aria-label="`${it.name} bonus`" :data-testid="`pick-skills-value-${i}`" @change="(e) => setValue(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
-          <button type="button" class="pick-line__switch" :aria-pressed="level(it) === 2 ? 'true' : 'false'" :data-testid="`skill-expertise-${i}`"
-            @click="emitLine(toggleExpertise(modelValue, it.name, scores, pb))">expertise<span class="pick-line__sr"> in {{ it.name }}</span></button>
+          <!-- a number off the rules: its dashed box, and on hover or focus (a tap on a phone) why the rules give what they
+               give (Kenji, 14 December: a tooltip, not a note under the line) -->
+          <ParTooltip :text="ruleNote(it)" placement="bottom">
+            <input class="pick-line__num" :class="{ 'pick-line__num--off': level(it) === null }" :value="signed(it.value)" inputmode="numeric"
+              :aria-label="`${it.name} bonus`" :aria-description="ruleNote(it) || undefined" :data-testid="`pick-skills-value-${i}`"
+              @change="(e) => setValue(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
+          </ParTooltip>
+          <ParCheckbox :model-value="level(it) === 2" class="pick-line__check" :data-testid="`skill-expertise-${i}`"
+            @update:model-value="emitLine(toggleExpertise(modelValue, it.name, scores, pb))">expertise<span class="pick-line__sr">{{ ` in ${it.name}` }}</span></ParCheckbox>
         </template>
         <input v-else class="pick-line__text" :value="it.text" :aria-label="`${label}: kept as written`" :data-testid="`pick-skills-text-${i}`"
           @change="(e) => setText(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
@@ -51,8 +56,8 @@
               @change="(e) => setValue(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
             <button type="button" class="pick-line__step" :aria-label="`Faster ${modeName(it)}`" :data-testid="`pick-speed-more-${i}`" @click="setValue(i, stepSpeed(it.value, 1))">+</button>
           </span>
-          <button v-if="it.mode === 'fly'" type="button" class="pick-line__switch" :aria-pressed="it.hover ? 'true' : 'false'" :data-testid="`speed-hover-${i}`"
-            @click="emitLine(toggleHover(modelValue, i))">hover</button>
+          <ParCheckbox v-if="it.mode === 'fly'" :model-value="!!it.hover" class="pick-line__check" :data-testid="`speed-hover-${i}`"
+            @update:model-value="emitLine(toggleHover(modelValue, i))">hover</ParCheckbox>
           <span v-if="it.note" class="pick-line__note">{{ it.note }}</span>
         </template>
         <input v-else class="pick-line__text" :value="it.text" :aria-label="`${label}: kept as written`" :data-testid="`pick-speed-text-${i}`"
@@ -62,15 +67,12 @@
       </span>
     </template>
   </ParPickInput>
-  <!-- a skill whose number is neither of the rules' two is kept, and said so here -->
-  <p v-if="kind === 'skills' && offRule.length" class="pick-line__flags" data-testid="pick-skills-off">
-    <span v-for="f in offRule" :key="f.name" class="pick-line__flag" :data-name="f.name">{{ f.name }} {{ signed(f.value) }} is not {{ signed(f.rules[0]) }} or {{ signed(f.rules[1]) }}</span>
-  </p>
 </template>
 
 <script setup>
 import { ref, computed, nextTick } from 'vue';
 import ParPickInput from '@/parchment/ParPickInput.vue';
+import { ParCheckbox, ParTooltip } from '@/parchment';
 import {
   readSkills, writeSkills, skillLevel, skillRuleValues, skillOptions, addSkill, toggleExpertise, setSkillValue, removeSkillAt,
   readSenses, writeSenses, senseOptions, addSense, setSenseRange, removeSenseAt, stepRange, passiveOf,
@@ -102,9 +104,12 @@ const number = (v) => Number(String(v).replace(/[−–]/g, '-').replace(/[^\d-]
 const items = computed(() => (props.kind === 'skills' ? readSkills(props.modelValue)
   : props.kind === 'senses' ? readSenses(props.modelValue).items : readSpeed(props.modelValue)));
 const level = (it) => skillLevel(it, props.scores, props.pb);
-const offRule = computed(() => (props.kind === 'skills'
-  ? items.value.filter((it) => it.name && level(it) === null).map((it) => ({ name: it.name, value: it.value, rules: skillRuleValues(it.name, props.scores, props.pb) }))
-  : []));
+/** why the rules give what they give, for a skill whose number is neither: shown only then */
+function ruleNote(it) {
+  if (!it?.name || level(it) !== null) return '';
+  const [prof, exp] = skillRuleValues(it.name, props.scores, props.pb);
+  return `The rules give ${signed(prof)}: ${it.ability} ${signed(prof - props.pb)} plus proficiency ${signed(props.pb)}. With expertise, ${signed(exp)}.`;
+}
 const passive = computed(() => passiveOf(props.modelValue, props.skills, props.scores.WIS));
 
 const options = computed(() => {
@@ -172,12 +177,11 @@ function remove(i) {
 }
 .pick-line__num:hover, .pick-line__num:focus { border-color: var(--color-action-rest); background: var(--par-color-surface-card); outline: none; }
 .pick-line__num--off { border-color: var(--par-color-border-strong); border-style: dashed; }
-.pick-line__switch {
-  height: 22px; padding: 0 9px; border: 1px solid var(--par-color-border-strong); border-radius: 11px; background: transparent;
-  font-family: var(--par-font-sans); font-size: 11.5px; font-weight: 600; color: var(--par-color-text-secondary); cursor: pointer;
-}
-.pick-line__switch[aria-pressed='true'] { background: var(--par-color-action-primary); border-color: var(--par-color-action-primary); color: #fff; }
-.pick-line__switch:focus-visible, .pick-line__x:focus-visible, .pick-line__step:focus-visible { outline: 2px solid var(--par-color-action-primary); outline-offset: 1px; }
+/* expertise and hover: a small checkbox with its word, quieter than the chip's name (Kenji, 14 December: the pills
+   were too prominent) */
+.pick-line__check { gap: 4px; font-size: 12px; color: var(--par-color-text-secondary); }
+.pick-line__check :deep(.par-checkbox__field) { width: 13px; height: 13px; }
+.pick-line__x:focus-visible, .pick-line__step:focus-visible { outline: 2px solid var(--par-color-action-primary); outline-offset: 1px; }
 .pick-line__x {
   display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--par-radius-sm);
   background: transparent; color: var(--par-color-text-secondary); font-size: 16px; cursor: pointer;
@@ -198,14 +202,13 @@ function remove(i) {
   min-width: 12em; height: 26px; padding: 0 6px; border: 1px dashed var(--par-color-border-strong); border-radius: var(--par-radius-sm);
   background: transparent; font-family: var(--par-font-serif); font-size: 14.5px; color: var(--par-color-text);
 }
-.pick-line__flags { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.pick-line__flag { font-family: var(--par-font-sans); font-size: 12px; color: var(--par-color-verdict-off-text); background: var(--par-color-verdict-off-bg); border-radius: var(--par-radius-sm); padding: 2px 7px; }
 .pick-line__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* thumb-sized on a phone: every button at least 36 px tall inside a 44 px chip (the board) */
 @media (max-width: 600px) {
   .pick-line__chip { min-height: 44px; max-width: 100%; flex-wrap: wrap; row-gap: 4px; font-size: 15.5px; padding-left: 12px; white-space: normal; }
   .pick-line__x { width: 36px; height: 36px; font-size: 18px; }
-  .pick-line__switch { height: 36px; padding: 0 12px; border-radius: 18px; font-size: 13px; }
+  .pick-line__check { min-height: 36px; font-size: 13px; }
+  .pick-line__check :deep(.par-checkbox__field) { width: 16px; height: 16px; }
   .pick-line__step { width: 40px; height: 36px; font-size: 20px; }
   .pick-line__step-num { width: 4.2em; height: 36px; font-size: 15px; }
   .pick-line__num { height: 36px; }

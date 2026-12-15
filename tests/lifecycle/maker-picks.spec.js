@@ -57,22 +57,28 @@ test.describe('Stat block maker — pick skills, saves, senses and speeds', () =
     await page.getByTestId('save-prof-DEX').click();
     await page.getByTestId('save-prof-WIS').click();
     await page.getByTestId('save-prof-WIS').click();
-    await expect(page.getByTestId('save-prof-DEX')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('save-prof-WIS')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByTestId('save-prof-DEX').getByRole('checkbox')).toBeChecked();
+    await expect(page.getByTestId('save-prof-WIS').getByRole('checkbox')).not.toBeChecked();
     await saveAndReload(page);
     const m = await onlySheet(page);
     expect([m.speed, m.skills, m.senses, m.saves.DEX, m.saves.WIS]).toEqual(
       ['30 ft., Fly 70 ft. (hover)', 'Perception +2, Stealth +4', 'darkvision 150 ft.; Passive Perception 12', 2, 0]);
   });
 
-  test('2024: a typed-over skill is kept and marked; removing chips takes them off the line', async ({ page }) => {
+  test('2024: a typed-over skill is kept and marked by its dashed box, with no note under the line; removing chips takes them off the line', async ({ page }) => {
     await startBlank(page, '2024');
     await pick(page, 'skills', 'ath');
     await pick(page, 'skills', 'ste');
     await page.getByTestId('pick-skills-value-0').fill('+9');
     await page.getByTestId('pick-skills-value-0').press('Enter');
     await expect(page.getByTestId('pick-skills-chip-0')).toHaveAttribute('data-level', 'off');
-    await expect(page.getByTestId('pick-skills-off')).toBeVisible();
+    await expect(page.getByTestId('pick-skills-off')).toHaveCount(0); // the dashed box is the only mark (Kenji, 14 December)
+    // why, on focus (a tap on a phone): a tooltip on the off-rule number, none on a rules number
+    await page.getByTestId('pick-skills-value-0').focus();
+    await expect(page.getByTestId('pick-skills-chip-0').getByRole('tooltip')).toBeVisible();
+    await expect(page.getByTestId('pick-skills-value-0')).toHaveAttribute('aria-description', /\+2/);
+    await page.getByTestId('pick-skills-value-1').focus();
+    await expect(page.getByTestId('pick-skills-chip-1').getByRole('tooltip')).toHaveCount(0);
     await page.getByTestId('pick-skills-remove-1').click();
     await pick(page, 'speed', 'sw');
     await page.getByTestId('pick-speed-remove-1').click();
@@ -123,14 +129,17 @@ test.describe('Stat block maker — pick skills, saves, senses and speeds', () =
     }
   });
 
-  test('a save button is named with its ability, then "save" (fix order, item 3)', async ({ page }) => {
+  test('a save checkbox is named with its ability, then "save"; expertise with its skill', async ({ page }) => {
     await startBlank(page, '2024');
     await page.getByTestId('save-prof-DEX').click();
-    await expect(page.getByRole('button', { name: 'DEX save +2', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', { name: 'STR save +0', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('checkbox', { name: 'DEX save +2', exact: true })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'STR save +0', exact: true })).not.toBeChecked();
+    await pick(page, 'skills', 'ste');
+    await page.getByRole('checkbox', { name: 'expertise in Stealth', exact: true }).check();
+    await expect(page.getByTestId('pick-skills-chip-0')).toHaveAttribute('data-level', '2');
   });
 
-  test('at 400 wide: nothing scrolls sideways, no chip runs past its box, every button on a chip or a save is at least 36 px tall', async ({ page }) => {
+  test('at 400 wide: nothing scrolls sideways, no chip runs past its box, every button or checkbox on a chip or a save is at least 36 px tall', async ({ page }) => {
     await startBlank(page, '2024', 400);
     await pick(page, 'speed', 'fly');
     await pick(page, 'skills', 'ste');
