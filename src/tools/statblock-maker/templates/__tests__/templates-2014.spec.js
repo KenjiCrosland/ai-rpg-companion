@@ -5,7 +5,8 @@
  * the 2024 check. A new card or row that the grammar pass cannot finish, with no hand-written 2014 sentence, fails it.
  * Behaviour on finished sheets only; no test reads a sentence we wrote.
  */
-import { sheetFromTemplate, fillBlank, blanksOf, editionOfTemplate, healTemplateNames } from '../template-sheet.mjs';
+import { sheetFromTemplate, fillBlank, blanksOf, editionOfTemplate, healTemplateNames, CONDITION_CHOICES } from '../template-sheet.mjs';
+import { CONDITIONS } from '@/tools/statblock-generator/reskin/facts.mjs';
 import { premade2014, PREMADE_2014 } from '../template-2014.mjs';
 import { pickDonor, scaleDonor } from '@/tools/statblock-generator/reskin/scale.mjs';
 import { LINES } from '@/tools/statblock-generator/reskin/route.mjs';
@@ -100,29 +101,36 @@ describe('a limited row prints its limit, in both editions, and only there (foun
   });
 });
 
-describe('Prone has no duration (the final pass, 15 December)', () => {
-  // print never times Prone (0 of 55 SRD 5.2.1 rows that knock a target prone); the template's other three choices keep theirs
+describe('the condition blank: every condition it offers, in every sentence that holds it', () => {
+  // print never times Prone (0 of 55 SRD 5.2.1 rows that knock a target prone); every other choice keeps the duration
   const texts = (s) => (s.sections ? Object.values(s.sections).flat().map((r) => r.text) : rows14(s).map((r) => r.description));
   const TIMED = /until the (?:end|start) of [^.]*?turn/i;
-  test('every card at every CR, both editions: Prone carries no duration; Frightened keeps it; the 2014 sheet still reads clean', () => {
+  const sentenceWith = (t, word) => t.split(/(?<=\.)\s+/).find((x) => x.toLowerCase().includes(word)) ?? '';
+  // the 2014 check reads each choice's sheet; at five CRs, as each CR writes the same sentences with other numbers
+  const LINT_CRS = new Set([1, 5, 10, 20, 30]);
+  test('the blank offers every condition but Exhaustion (levels) and Grappled (an escape DC)', () => {
+    expect([...CONDITION_CHOICES].sort()).toEqual(CONDITIONS.filter((c) => c !== 'Exhaustion' && c !== 'Grappled').sort());
+  });
+  test('every card at every CR, both editions: Prone carries no duration; every other choice keeps it; the 2014 sheet reads clean', () => {
     let rowsWithBlank = 0;
     for (const l of LINES) for (const cr of CRS) for (const ed of ['2024', '2014']) {
       const s = sheetFromTemplate(l.id, cr, { edition: ed });
       const at = texts(s).map((t, i) => (t.includes('[condition]') && TIMED.test(t) ? i : -1)).filter((i) => i >= 0);
       if (!at.length) continue;
       rowsWithBlank += at.length;
-      const prone = texts(fillBlank(s, { kind: 'condition', value: 'Prone' }));
-      const frightened = texts(fillBlank(s, { kind: 'condition', value: 'Frightened' }));
-      // row by row: the sentence that names Prone has no duration; the same row filled with Frightened keeps it
-      const sentenceWith = (t, re) => t.split(/(?<=\.)\s+/).find((x) => re.test(x)) ?? '';
-      for (const i of at) {
-        expect([l.id, cr, ed, i, TIMED.test(sentenceWith(prone[i], /prone/i))]).toEqual([l.id, cr, ed, i, false]);
-        expect([l.id, cr, ed, i, TIMED.test(sentenceWith(frightened[i], /frightened/i))]).toEqual([l.id, cr, ed, i, true]);
-      }
-      const proneSheet = fillBlank(s, { kind: 'condition', value: 'Prone' });
-      if (ed === '2014') {
-        const own = lintStatblock(fromLegacyModel(proneSheet), { edition: '2014' }).findings.filter((f) => /in-2014$/.test(f.rule));
-        expect([l.id, cr, own.map((f) => f.message)]).toEqual([l.id, cr, []]);
+      for (const c of CONDITION_CHOICES) {
+        const filled = fillBlank(s, { kind: 'condition', value: c });
+        const out = texts(filled);
+        // row by row: the sentence naming the condition has a duration unless it is Prone
+        for (const i of at) {
+          const sentence = sentenceWith(out[i], c.toLowerCase());
+          expect([l.id, cr, ed, i, c, !!sentence, TIMED.test(sentence)]).toEqual([l.id, cr, ed, i, c, true, c !== 'Prone']);
+          expect([l.id, cr, ed, i, c, out[i].includes('[condition]')]).toEqual([l.id, cr, ed, i, c, false]);
+        }
+        if (ed === '2014' && LINT_CRS.has(cr)) {
+          const own = lintStatblock(fromLegacyModel(filled), { edition: '2014' }).findings.filter((f) => /in-2014$/.test(f.rule));
+          expect([l.id, cr, c, own.map((f) => f.message)]).toEqual([l.id, cr, c, []]);
+        }
       }
     }
     expect(rowsWithBlank).toBeGreaterThan(0);

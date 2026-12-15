@@ -6,7 +6,8 @@
  *   node scripts/build-srd-spells.mjs --check    -> exits 1 if the file would change
  *
  * Reads only the saved API answers in scripts/srd-source/ (see that folder's README); never the network. Each spell:
- * its name, its level in each edition it is in, and whether it deals damage:
+ * its name, its level and its school of magic in each edition it is in (Cure Wounds is Evocation in 2014, Abjuration in
+ * 2024), and whether it deals damage:
  *   - priced in src/data/spell-damage.json → yes; on that table's no-damage list → no (the table wins: it lists Web
  *     and Spiritual Weapon there on purpose);
  *   - else yes when either edition's API damage block says so, or a correction below does;
@@ -40,13 +41,14 @@ const CORRECTIONS = [
 
 const deals = (d) => (Array.isArray(d) ? d : d ? [d] : []).some((x) => x && (x.damage_type || x.damage_at_slot_level || x.damage_at_character_level));
 const files = Object.fromEntries(['2014', '2024'].map((e) => [e, JSON.parse(fs.readFileSync(path.join(SRC, `srd-api-spells-${e}.json`), 'utf8'))]));
-const byKey = new Map(); // lower-case name → { name, levels, blocks: Set(editions with a damage block), desc: { edition: text } }
+const byKey = new Map(); // lower-case name → { name, levels, schools, blocks: Set(editions with a damage block), desc: { edition: text } }
 for (const e of ['2014', '2024']) {
   for (const s of files[e].spells) {
     const k = s.name.toLowerCase();
-    const x = byKey.get(k) ?? { name: s.name, levels: {}, blocks: new Set(), desc: {} };
+    const x = byKey.get(k) ?? { name: s.name, levels: {}, schools: {}, blocks: new Set(), desc: {} };
     if (e === '2024') x.name = s.name; // the 2024 spelling where both have it ("Commune with Nature")
     x.levels[e] = s.level;
+    x.schools[e] = s.school;
     if (deals(s.damage)) x.blocks.add(e);
     if (s.desc) x.desc[e] = s.desc.join(' ');
     byKey.set(k, x);
@@ -65,13 +67,14 @@ const none = new Set(PRICES._meta.not_damage.map((n) => n.toLowerCase()));
 const spells = [...byKey.entries()].map(([k, x]) => ({
   name: x.name,
   levels: x.levels,
+  schools: x.schools,
   damage: priced.has(k) ? true : none.has(k) ? false : x.blocks.size > 0 || corrected.has(k),
 })).sort((a, b) => a.name.localeCompare(b.name));
 
 const count = (e) => spells.filter((s) => s.levels[e] != null).length;
 const out = {
   _meta: {
-    purpose: 'Every SRD spell, for the spell block form and for the balance check to tell a spell that deals no damage from one it cannot price (the spell block order, 8 December 2026). Names and levels from the SRD only.',
+    purpose: 'Every SRD spell, for the spell block form and for the balance check to tell a spell that deals no damage from one it cannot price (the spell block order, 8 December 2026). Names, levels and schools from the SRD only.',
     source: 'SRD 5.1 and SRD 5.2.1 by Wizards of the Coast LLC (CC BY 4.0), read through the 5e SRD API (dnd5eapi.co, /api/2014/spells and /api/2024/spells) on 8 December 2026; the answers are kept in scripts/srd-source/ and this file is built from them by scripts/build-srd-spells.mjs.',
     damage: 'true when the price table (spell-damage.json) prices it, or the API gives a damage block in either edition, or a hand correction quoting the SRD text does; false when the price table lists it as no damage, or nothing says it deals damage.',
     counts: { 2014: count('2014'), 2024: count('2024'), total: spells.length },

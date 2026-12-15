@@ -19,14 +19,27 @@ const num = (v) => Number(v) || 0;
 
 /** where a save can be added: the sections "+ Add attack" has (legendary saves wait for the legendary form) */
 export const SAVE_SECTIONS = ATTACK_SECTIONS;
-/** how often, as print writes it in the name ('' is no limit). Print writes a hyphen: "(Recharge 5-6)". */
-export const SAVE_GATES = ['', 'Recharge 4-6', 'Recharge 5-6', 'Recharge 6', '1/Day', '2/Day', '3/Day'];
 /**
- * The shapes of an area the form offers (print 2024: Cone 42, Line 24, Sphere 7, Emanation 6; Cube 0, Cylinder 1).
- * 2014 writes an Emanation as "each creature within 60 feet of the cloaker", the same as "each creature within", so its
- * form offers that one only.
+ * How often, as print writes it in the name ('' is no limit). Print writes a hyphen: "(Recharge 5-6)". A maker offers
+ * every limit print uses (Kenji, 15 December): to 5/Day, and the recharge on a rest, which 2014 print writes "Recharges"
+ * (×10) and 2024 "Recharge" (the Cloaker). The check prices a daily limit as its number of uses (at most 3), and the
+ * rest's recharge as one, as a 1/Day (`gateFromName`, `reskin/damage-read.mjs`).
  */
-export const SAVE_SHAPES = { '2024': ['Cone', 'Line', 'Emanation', 'Sphere', 'within'], '2014': ['Cone', 'Line', 'Sphere', 'within'] };
+const SAVE_GATES_SHARED = ['', 'Recharge 4-6', 'Recharge 5-6', 'Recharge 6', '1/Day', '2/Day', '3/Day', '4/Day', '5/Day'];
+export const SAVE_GATES = {
+  '2024': [...SAVE_GATES_SHARED, 'Recharge after a Short or Long Rest'],
+  '2014': [...SAVE_GATES_SHARED, 'Recharges after a Short or Long Rest'],
+};
+/**
+ * The shapes of an area the form offers (print 2024: Cone 42, Line 24, Sphere 7, Emanation 6; Cube 0, Cylinder 1): every
+ * one the rules have (Kenji, 15 December). A Cylinder has a radius and a height and is centered as a Sphere is. 2014
+ * writes an Emanation as "each creature within 60 feet of the cloaker", the same as "each creature within", so its form
+ * offers that one only.
+ */
+export const SAVE_SHAPES = {
+  '2024': ['Cone', 'Cube', 'Cylinder', 'Emanation', 'Line', 'Sphere', 'within'],
+  '2014': ['Cone', 'Cube', 'Cylinder', 'Line', 'Sphere', 'within'],
+};
 
 const LEGACY = { Actions: 'actions', 'Bonus Actions': 'bonus_actions', Reactions: 'reactions', 'Legendary Actions': 'legendary_actions' };
 const rowsIn = (sheet, section) => (sheet.sections ? (sheet.sections[section] ?? []) : (sheet[LEGACY[section]] ?? []));
@@ -64,7 +77,7 @@ export function saveNumbers(sheet, fields) {
 export function newSaveState(sheet) {
   const ability = defaultDcAbility(sheet);
   const st = {
-    name: '', gate: '', who: 'area', shape: 'Cone', size: 15, width: 5, range: 60, save: 'DEX', dcOn: ability, dcValue: 0,
+    name: '', gate: '', who: 'area', shape: 'Cone', size: 15, width: 5, height: 40, range: 60, save: 'DEX', dcOn: ability, dcValue: 0,
     damage: [{ n: 2, die: 6, type: '' }], half: true, condition: '', ends: '', escape: 0, also: '',
   };
   st.dcValue = saveNumbers(sheet, fieldsOfSaveState(st, sheet)).dc;
@@ -96,6 +109,7 @@ export function fieldsOfSaveState(st, sheet) {
   else if (st.shape === 'within') who = { type: 'within', range: num(st.size), tail: '' };
   else if (st.shape === 'Line') who = { type: 'area', shape: 'Line', size: num(st.size), width: num(st.width), tail: '' };
   else if (st.shape === 'Sphere') who = { type: 'area', shape: 'Sphere', size: num(st.size), radius: true, tail: sphereTail(inline, num(st.range)) };
+  else if (st.shape === 'Cylinder') who = { type: 'area', shape: 'Cylinder', size: num(st.size), radius: true, height: num(st.height), tail: sphereTail(inline, num(st.range)) };
   else if (st.shape === 'Emanation') who = { type: 'area', shape: 'Emanation', size: num(st.size), tail: emanationTail(inline) };
   else who = { type: 'area', shape: st.shape, size: num(st.size), tail: '' };
   const damage = st.damage.map((d) => ({ n: num(d.n), die: num(d.die), flat: 0, type: d.type || null }));
@@ -122,16 +136,17 @@ export function saveStateOf({ name, fields: f }, sheet) {
   const inline = inlineForPage(sheet);
   const g = /^(.*?)(?: \(([^)]*)\))?$/.exec(String(name ?? '').trim());
   const gate = g[2] ?? '';
-  if (!SAVE_GATES.includes(gate)) return null;
-  const st = { name: g[1], gate, who: 'area', shape: 'Cone', size: 15, width: 5, range: 60, save: f.save, dcOn: f.dc?.ability ?? 'value', dcValue: 0, damage: [], half: !!f.half, condition: '', ends: '', escape: 0, also: '' };
+  if (!SAVE_GATES[edition].includes(gate)) return null;
+  const st = { name: g[1], gate, who: 'area', shape: 'Cone', size: 15, width: 5, height: 40, range: 60, save: f.save, dcOn: f.dc?.ability ?? 'value', dcValue: 0, damage: [], half: !!f.half, condition: '', ends: '', escape: 0, also: '' };
   const w = f.who ?? {};
   const atRange = / within (\d+) feet$/.exec(w.tail ?? '');
   if (w.type === 'one' && w.sees && !w.tail) Object.assign(st, { who: 'one', range: w.range });
   else if (w.type === 'within' && !w.tail) Object.assign(st, { shape: 'within', size: w.range });
   else if (w.type === 'area' && w.shape === 'Line' && !w.tail) Object.assign(st, { shape: 'Line', size: w.size, width: w.width });
-  else if (w.type === 'area' && w.shape === 'Cone' && !w.tail && !w.radius) Object.assign(st, { shape: 'Cone', size: w.size });
+  else if (w.type === 'area' && (w.shape === 'Cone' || w.shape === 'Cube') && !w.tail && !w.radius) Object.assign(st, { shape: w.shape, size: w.size });
   else if (w.type === 'area' && w.shape === 'Emanation' && w.tail === emanationTail(inline)) Object.assign(st, { shape: 'Emanation', size: w.size });
-  else if (w.type === 'area' && w.shape === 'Sphere' && w.radius && atRange && w.tail === sphereTail(inline, atRange[1])) Object.assign(st, { shape: 'Sphere', size: w.size, range: Number(atRange[1]) });
+  else if (w.type === 'area' && w.shape === 'Sphere' && w.radius && !w.height && atRange && w.tail === sphereTail(inline, atRange[1])) Object.assign(st, { shape: 'Sphere', size: w.size, range: Number(atRange[1]) });
+  else if (w.type === 'area' && w.shape === 'Cylinder' && w.radius && w.height && atRange && w.tail === sphereTail(inline, atRange[1])) Object.assign(st, { shape: 'Cylinder', size: w.size, height: w.height, range: Number(atRange[1]) });
   else return null;
   if ((f.damage ?? []).some((d) => !d.n || d.flat)) return null;
   st.damage = (f.damage ?? []).map((d) => ({ n: d.n, die: d.die, type: d.type ?? '' }));
@@ -168,6 +183,8 @@ export function saveProblem(sheet, st, { section = null } = {}) {
   if (st.who !== 'one' && !(num(st.size) > 0)) return 'Give the area a size in feet.';
   if (st.who !== 'one' && st.shape === 'Line' && !(num(st.width) > 0)) return 'Give the line a width in feet.';
   if (st.who !== 'one' && st.shape === 'Sphere' && !(num(st.range) > 0)) return 'Give how far away the sphere can be centered.';
+  if (st.who !== 'one' && st.shape === 'Cylinder' && !(num(st.height) > 0)) return 'Give the cylinder a height in feet.';
+  if (st.who !== 'one' && st.shape === 'Cylinder' && !(num(st.range) > 0)) return 'Give how far away the cylinder can be centered.';
   if (st.dcOn === 'value' && !(num(st.dcValue) > 0)) return 'Type the DC.';
   if (st.damage.some((d) => !(num(d.n) > 0))) return 'Each damage line needs at least one die.';
   if (st.damage.some((d) => !d.type)) return 'Choose a damage type for each damage line.';

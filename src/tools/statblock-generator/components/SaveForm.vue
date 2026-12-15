@@ -18,7 +18,7 @@
       <div v-else class="sv-form__field">
         <label class="sv-form__label" for="sv-often">How often</label>
         <select id="sv-often" class="sv-form__select" :value="st.gate" data-testid="save-often" @change="st.gate = $event.target.value">
-          <option v-for="g in SAVE_GATES" :key="g" :value="g">{{ g || 'At will' }}</option>
+          <option v-for="g in SAVE_GATES[edition]" :key="g" :value="g">{{ g || 'At will' }}</option>
         </select>
       </div>
     </div>
@@ -45,7 +45,11 @@
         <label class="sv-form__label" for="sv-width">Width (ft.)</label>
         <ParInput id="sv-width" type="number" min="5" step="5" :model-value="st.width" data-testid="save-width" @update:model-value="(v) => (st.width = v)" />
       </div>
-      <div v-if="st.who === 'one' || st.shape === 'Sphere'" class="sv-form__field sv-form__field--num">
+      <div v-if="st.who === 'area' && st.shape === 'Cylinder'" class="sv-form__field sv-form__field--num">
+        <label class="sv-form__label" for="sv-height">Height (ft.)</label>
+        <ParInput id="sv-height" type="number" min="5" step="5" :model-value="st.height" data-testid="save-height" @update:model-value="(v) => (st.height = v)" />
+      </div>
+      <div v-if="st.who === 'one' || st.shape === 'Sphere' || st.shape === 'Cylinder'" class="sv-form__field sv-form__field--num">
         <label class="sv-form__label" for="sv-range">{{ st.who === 'one' ? 'Range (ft.)' : 'Centered within (ft.)' }}</label>
         <ParInput id="sv-range" type="number" min="5" step="5" :model-value="st.range" data-testid="save-range" @update:model-value="(v) => (st.range = v)" />
       </div>
@@ -157,7 +161,7 @@ const inline = inlineForPage(props.sheet);
 const shapes = SAVE_SHAPES[edition];
 
 const st = reactive(JSON.parse(JSON.stringify(props.initial)));
-const sizeLabel = computed(() => ({ Sphere: 'Radius (ft.)', Line: 'Length (ft.)', within: 'Within (ft.)' }[st.shape] ?? 'Size (ft.)'));
+const sizeLabel = computed(() => ({ Sphere: 'Radius (ft.)', Cylinder: 'Radius (ft.)', Line: 'Length (ft.)', within: 'Within (ft.)' }[st.shape] ?? 'Size (ft.)'));
 const endOptions = computed(() => endsFor(st.condition, edition));
 const END_LABELS = {
   'end-of-its-next-turn': 'the end of its next turn',

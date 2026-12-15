@@ -45,6 +45,11 @@ is not an AI tool, and there are no handoffs to the generator before its first r
 - A card's "original CR" is the **named monster's published CR** (`printCrOf`, from our SRD data), never the template's own:
   a template is a design written after its origin, at a CR of its own. An origin that blends several monsters names no
   adjustment and says nothing about scale (Kenji, 13 December).
+- **A maker offers every choice the rules have** (Kenji, 15 December): the template condition blank offers every condition
+  but Exhaustion (levels) and Grappled (an escape DC its sentences have no place for), Prone without a duration; the save
+  form every limit print uses (to 5/Day, the recharge on a rest) and every area shape; the spell form filters the SRD
+  list by level and school (the sheet's edition's). Never narrow a list to keep a sheet "balanced": the balance check
+  says what a choice costs.
 - **Fix buttons beside an arithmetic finding** (`findingFixes` / `applyFindingFix` in `format-2024/sheet-edit.mjs`): a saving
   throw offers its modifier and its modifier plus PB; initiative only sets its score to 10 + its bonus (in 2024 the
   bonus need not be the DEX modifier, and no fix offers it); PB and XP from the CR. Never applied on their own, no "fix

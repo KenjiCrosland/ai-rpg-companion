@@ -16,8 +16,8 @@
         <div class="sp-form__add">
           <label class="sp-form__label" for="sp-add">Add a spell</label>
           <input id="sp-add" ref="addBox" class="sp-form__input" type="text" autocomplete="off" role="combobox" aria-autocomplete="list"
-            :aria-expanded="open && list.length > 0" aria-controls="sp-list" :aria-activedescendant="open && active >= 0 ? `sp-opt-${active}` : undefined"
-            :value="typed" data-testid="spell-add" placeholder="Type a few letters, then pick one"
+            :aria-expanded="showList" aria-controls="sp-list" :aria-activedescendant="showList && active >= 0 ? `sp-opt-${active}` : undefined"
+            :value="typed" data-testid="spell-add" :placeholder="filtered ? 'Type to narrow the list' : 'Type a few letters, then pick one'"
             @input="onType($event.target.value)" @keydown="onKey" @focus="open = true" @blur="open = false; active = -1" />
         </div>
         <fieldset class="sp-form__how">
@@ -29,7 +29,26 @@
           </div>
         </fieldset>
       </div>
-      <div v-if="open && list.length" id="sp-list" class="sp-form__list" role="listbox" aria-label="Spells">
+      <!-- a level or a school lists every spell that fits, to browse; typing narrows it -->
+      <div class="sp-form__filters">
+        <div class="sp-form__field">
+          <label class="sp-form__label" for="sp-level">Level</label>
+          <select id="sp-level" v-model="level" class="sp-form__select" data-testid="spell-filter-level">
+            <option value="">Any</option>
+            <option v-for="n in LEVELS" :key="n" :value="String(n)">{{ n ? `Level ${n}` : 'Cantrip' }}</option>
+          </select>
+        </div>
+        <div class="sp-form__field">
+          <label class="sp-form__label" for="sp-school">School</label>
+          <select id="sp-school" v-model="school" class="sp-form__select" data-testid="spell-filter-school">
+            <option value="">Any</option>
+            <option v-for="x in schools" :key="x" :value="x">{{ x }}</option>
+          </select>
+        </div>
+        <p v-if="filtered" class="sp-form__note sp-form__count" data-testid="spell-filter-count" aria-live="polite">{{ srdCount }} spell{{ srdCount === 1 ? '' : 's' }}</p>
+        <button v-if="filtered" type="button" class="sp-form__clear" data-testid="spell-filter-clear" @click="level = ''; school = ''">Clear</button>
+      </div>
+      <div v-if="showList" id="sp-list" ref="listBox" class="sp-form__list" :class="{ 'sp-form__list--browse': filtered }" role="listbox" aria-label="Spells">
         <div v-for="(o, k) in list" :id="`sp-opt-${k}`" :key="o.key" class="sp-form__opt" role="option"
           :aria-selected="active === k" :aria-disabled="o.here || undefined"
           :class="{ 'sp-form__opt--active': active === k, 'sp-form__opt--here': o.here, 'sp-form__opt--typed': o.typed }"
@@ -37,7 +56,8 @@
           <span>{{ o.label }}</span><small>{{ o.note }}</small>
         </div>
       </div>
-      <p class="sp-form__note">Pick how often first, then add the spell. "2/Day" means each spell in that group can be cast twice a day. A spell that isn't in the SRD can be typed in; the balance check won't count it.</p>
+      <p v-if="filtered && !srdCount" class="sp-form__note sp-form__empty" data-testid="spell-filter-none">No SRD spell fits.</p>
+      <p class="sp-form__note">Pick how often first, then add the spell. "2/Day" means each spell in that group can be cast twice a day. Pick a level or a school to browse. A spell that isn't in the SRD can be typed in; the balance check won't count it.</p>
     </div>
 
     <!-- the spells, under how often: a group shows while it has a spell -->
@@ -66,8 +86,9 @@
  * adds a spell to the group "how often" names; a group shows while it has a spell. Each spell's note is the check's own
  * read (`spellNote`); the list offers the edition's SRD spells.
  */
-import { reactive, ref, computed } from 'vue';
-import { SPELL_USES, HOW_OFTEN, usesLabel, howLabel, spellNumbers, spellNote, spellMatches, spellName, fieldsOfSpellState, spellProblem } from '../format-2024/spell-edit.mjs';
+import { reactive, ref, computed, watch, nextTick } from 'vue';
+import { SPELL_USES, HOW_OFTEN, usesLabel, howLabel, spellNumbers, spellNote, spellMatches, spellName, fieldsOfSpellState, spellProblem, spellSchools, levelSchoolLabel } from '../format-2024/spell-edit.mjs';
+import { editionOfSheet } from '../format-2024/attack-edit.mjs';
 import { ABILITY_NAMES, SPELL_ABILITIES } from '../format-2024/row-fields.mjs';
 
 const props = defineProps({
@@ -91,15 +112,30 @@ const addBox = ref(null);
 const typed = ref('');
 const open = ref(false);
 const active = ref(-1);
+const listBox = ref(null);
+// the filters: a level (cantrips are 0) and a school, of the sheet's edition
+const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const level = ref('');
+const school = ref('');
+const schools = computed(() => spellSchools(editionOfSheet(props.sheet)));
+const filtered = computed(() => level.value !== '' || !!school.value);
+const matches = computed(() => spellMatches(props.sheet, typed.value, allSpells.value, { level: level.value === '' ? null : Number(level.value), school: school.value }));
+const srdCount = computed(() => matches.value.length);
 const list = computed(() => {
   const t = typed.value.trim();
-  if (!t) return [];
-  const found = spellMatches(props.sheet, t, allSpells.value).map((m) => ({ key: m.name, label: m.name, name: m.name, note: `level ${m.level} · ${m.note}${m.here ? ' · already added' : ''}`, here: m.here }));
+  if (!t && !filtered.value) return [];
+  const found = matches.value.map((m) => ({ key: m.name, label: m.name, name: m.name, note: `${levelSchoolLabel(m)} · ${m.note}${m.here ? ' · already added' : ''}`, here: m.here }));
+  if (!t) return found;
   const exact = found.some((m) => m.name.toLowerCase() === t.toLowerCase());
   const taken = allSpells.value.some((n) => n.toLowerCase() === t.toLowerCase());
   if (!exact && !taken) found.push({ key: '__typed__', label: `Use "${t}" as I typed it`, name: t, note: "not an SRD spell; the balance check won't count it", typed: true });
   return found;
 });
+// typed: a dropdown while the box has focus; filtered: the list stays open to browse
+const showList = computed(() => list.value.length > 0 && (filtered.value || open.value));
+watch([level, school], () => { active.value = -1; if (listBox.value) listBox.value.scrollTop = 0; });
+// the option the arrow keys reach is scrolled into view in a long list
+watch(active, (k) => { if (k >= 0) nextTick(() => listBox.value?.querySelector(`#sp-opt-${k}`)?.scrollIntoView({ block: 'nearest' })); });
 function onType(v) { typed.value = v; open.value = true; active.value = -1; }
 /** a spell goes in the group "how often" names; that group appears with its first spell */
 function add(name) {
@@ -177,6 +213,17 @@ defineExpose({ value, problem, state: st });
 .sp-form__opt--active { background: var(--par-color-callout-bg); }
 .sp-form__opt--here { cursor: default; opacity: 0.6; }
 .sp-form__opt--typed { border-top: 1px solid var(--par-color-border-strong); color: var(--par-color-action-primary); }
+
+.sp-form__list--browse { max-height: 28rem; overflow-y: auto; }
+.sp-form__filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.8rem 1.4rem; }
+.sp-form__filters .sp-form__select { min-width: 12rem; }
+.sp-form__count { padding-bottom: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sp-form__clear {
+  height: 36px; padding: 0 1.2rem; border: 1px solid var(--par-color-border-deep); border-radius: var(--par-radius-md); background: transparent;
+  font-family: var(--par-font-sans); font-size: 13px; font-weight: 500; color: var(--par-color-action-primary); cursor: pointer;
+}
+.sp-form__clear:hover { background: var(--par-color-callout-bg); }
+.sp-form__clear:focus-visible { outline: 2px solid var(--par-color-action-primary); outline-offset: 2px; }
 
 /* the spells, under how often */
 .sp-form__grp { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 0.6rem 1.4rem; align-items: start; padding: 1rem 0; border-top: 1px solid var(--par-color-border-strong); }

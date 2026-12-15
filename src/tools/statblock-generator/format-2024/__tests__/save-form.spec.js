@@ -8,7 +8,7 @@ import SRD24 from '@/data/srd52-monsters.json';
 import { readRow, writeRow, rowContext, ensureRowIds, inlineOf, inlineForPage, writeFieldRows, endsFor, CONDITION_ENDS, ACTION_SECTIONS } from '../row-fields.mjs';
 import { PRINT_2014_RAW, legacyToBlock } from '../../reskin/print-2014.mjs';
 import { fromLegacyModel } from '../generate.mjs';
-import { newSaveState, fieldsOfSaveState, nameOfSaveState, saveStateOf, saveProblem, previewSave, applySave, defaultDcAbility } from '../save-edit.mjs';
+import { newSaveState, fieldsOfSaveState, nameOfSaveState, saveStateOf, saveProblem, previewSave, applySave, defaultDcAbility, SAVE_GATES, SAVE_SHAPES } from '../save-edit.mjs';
 import { balanceCheck } from '../balance-check.mjs';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -190,4 +190,47 @@ describe('6. damage per round: a save the monster can use every round', () => {
     expect(dprOf(add('Spit', save({ who: { type: 'one', range: 30, sees: true, tail: '' }, damage: [{ n: 1, die: 4, flat: 0, type: 'Acid' }], half: false })))).toBe(113);
   });
   // (until 7 December a save read from text was not counted; the unlimited-saves order counts it: unlimited-saves.spec.js)
+});
+
+describe('7. every limit and every shape the form offers (a maker offers them all; Kenji, 15 December)', () => {
+  const rowsOf = (s) => (s.sections ? s.sections.Actions : s.actions);
+  for (const [ed, make] of [['2024', pitfiend], ['2014', iress]]) {
+    test(`${ed}: each limit and each shape, written by Done and read back from the sentence, is the same form state`, () => {
+      const cases = [
+        ...SAVE_GATES[ed].map((gate) => ({ gate, shape: 'Cone' })),
+        ...SAVE_SHAPES[ed].map((shape) => ({ gate: '', shape })),
+      ];
+      for (const { gate, shape } of cases) {
+        const sheet = make();
+        const st = { ...newSaveState(sheet), name: 'Test Blast', gate, shape, size: 20, height: 40, range: 90, damage: [{ n: 4, die: 8, type: 'Fire' }] };
+        expect([gate, shape, saveProblem(sheet, st)]).toEqual([gate, shape, '']);
+        const done = applySave(sheet, 'Actions', { name: nameOfSaveState(st), fields: fieldsOfSaveState(st, sheet) });
+        writeFieldRows(sheet, ed, inlineForPage(sheet));
+        // read back from the written sentence alone, as a reopened sheet would
+        const text = done.text ?? done.description;
+        const back = readRow({ name: done.name, [sheet.sections ? 'text' : 'description']: text }, 'Actions', ctxOf(sheet));
+        const again = saveStateOf({ name: done.name, fields: back.fields }, sheet);
+        expect([gate, shape, !!again]).toEqual([gate, shape, true]);
+        const keep = (x) => ({ gate: x.gate, shape: x.shape, size: Number(x.size), ...(shape === 'Cylinder' ? { height: Number(x.height) } : {}), ...(['Sphere', 'Cylinder'].includes(shape) ? { range: Number(x.range) } : {}) });
+        expect([gate, shape, keep(again)]).toEqual([gate, shape, keep(st)]);
+        if (shape === 'Cylinder') expect(text).toMatch(/20-foot-radius, 40-foot-high [Cc]ylinder centered on a point .+ within 90 feet/);
+        if (shape === 'Cube') expect(text).toMatch(/20-foot [Cc]ube/);
+        expect(rowsOf(sheet).at(-1)).toBe(done);
+      }
+    });
+  }
+  test('a cylinder needs a height and how far away it is centered', () => {
+    const sheet = pitfiend();
+    const ok = { ...newSaveState(sheet), name: 'Storm', shape: 'Cylinder', size: 10, height: 40, range: 500, damage: [{ n: 4, die: 8, type: 'Lightning' }] };
+    expect(saveProblem(sheet, ok)).toBe('');
+    expect(saveProblem(sheet, { ...ok, height: 0 })).not.toBe('');
+    expect(saveProblem(sheet, { ...ok, range: 0 })).not.toBe('');
+  });
+  test('the check prices a daily limit as its uses (at most 3), and the recharge on a rest as one use', () => {
+    const add = (name) => { const s = pitfiend(); applySave(s, 'Actions', { name, fields: save({ dc: { value: 20 }, who: { type: 'area', shape: 'Cone', size: 60, tail: '' }, damage: [{ n: 30, die: 6, flat: 0, type: 'Fire' }] }) }); writeFieldRows(s, '2024', inlineForPage(s)); return dprOf(s); };
+    expect(add('Test Gout (4/Day)')).toBe(add('Test Gout (3/Day)'));
+    expect(add('Test Gout (5/Day)')).toBe(add('Test Gout (3/Day)'));
+    expect(add('Test Gout (Recharge after a Short or Long Rest)')).toBe(add('Test Gout (1/Day)'));
+    expect(add('Test Gout (3/Day)')).toBeGreaterThan(add('Test Gout (1/Day)'));
+  });
 });

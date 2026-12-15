@@ -63,17 +63,24 @@ export function spellNote(sheet, name) {
 
 /**
  * THE LIST UNDER "ADD A SPELL": the edition's SRD spells whose name starts with what was typed, then those that
- * contain it, each with its note; a spell already in the block is marked. At most `limit`.
+ * contain it, each with its note; a spell already in the block is marked. A level (0 for cantrips) or a school narrows
+ * it; with either set and nothing typed, it is every spell that fits, to browse. At most `limit` when only typed.
  */
-export function spellMatches(sheet, typed, inBlock = [], limit = 8) {
+export function spellMatches(sheet, typed, inBlock = [], { level = null, school = '', limit = 8 } = {}) {
   const q = String(typed ?? '').trim().toLowerCase();
-  if (!q) return [];
-  const all = srdSpellsOf(editionOfSheet(sheet));
+  const filtered = level != null || !!school;
+  if (!q && !filtered) return [];
+  const all = srdSpellsOf(editionOfSheet(sheet)).filter((s) => (level == null || s.level === level) && (!school || s.school === school));
   const starts = all.filter((s) => s.name.toLowerCase().startsWith(q));
-  const contains = all.filter((s) => !s.name.toLowerCase().startsWith(q) && s.name.toLowerCase().includes(q));
+  const contains = q ? all.filter((s) => !s.name.toLowerCase().startsWith(q) && s.name.toLowerCase().includes(q)) : [];
   const here = new Set(inBlock.map((n) => n.toLowerCase()));
-  return [...starts, ...contains].slice(0, limit).map((s) => ({ ...s, note: spellNote(sheet, s.name).text, here: here.has(s.name.toLowerCase()) }));
+  const out = [...starts, ...contains];
+  return (filtered ? out : out.slice(0, limit)).map((s) => ({ ...s, note: spellNote(sheet, s.name).text, here: here.has(s.name.toLowerCase()) }));
 }
+/** the schools of magic an edition's SRD spells have, in order */
+export const spellSchools = (edition) => [...new Set(srdSpellsOf(edition).map((s) => s.school))].sort();
+/** a spell's level and school as a list line shows them: "Cantrip · Evocation", "Level 3 · Evocation" */
+export const levelSchoolLabel = (s) => `${s.level ? `Level ${s.level}` : 'Cantrip'} · ${s.school}`;
 /** a typed name as the block stores it: the SRD's own spelling when it is an SRD spell, else as typed */
 export const spellName = (sheet, typed) => spellNote(sheet, typed).name ?? String(typed).trim();
 

@@ -209,4 +209,32 @@ test.describe('Statblock Generator — the spell block form', () => {
     });
     expect(out).toEqual({ scrolls: false, page: false, oneLine: true, outside: [], unnamed: [], unnamedButtons: 0 });
   });
+
+  // THE FILTERS (Kenji, 15 December): a level and a school list every SRD spell that fits, to browse; typing narrows
+  // it; the school is the sheet's edition's (Cure Wounds is Abjuration in 2024, Evocation in 2014)
+  for (const [ed, sheet, cureSchool] of [['2024', dragon, 'Abjuration'], ['2014', iress, 'Evocation']]) {
+    test(`F1. ${ed}: level 3 and Evocation list Fireball with nothing typed; typing narrows; a click adds it; Clear closes the list`, async ({ page }) => {
+      await open(page, [sheet], sheet.name);
+      await page.getByTestId('add-spell-Actions').click();
+      await page.getByTestId('spell-filter-level').selectOption('3');
+      await page.getByTestId('spell-filter-school').selectOption('Evocation');
+      const list = page.locator('#sp-list');
+      await expect(list).toBeVisible();
+      await expect(list.getByRole('option', { name: /Fireball/ })).toBeVisible();
+      await expect(list.getByRole('option', { name: /Lightning Bolt/ })).toBeVisible();
+      await expect(list.getByRole('option', { name: /Counterspell/ })).toHaveCount(0); // an abjuration
+      const all = await list.getByRole('option').count();
+      await expect(page.getByTestId('spell-filter-count')).toHaveText(`${all} spells`);
+      await page.getByTestId('spell-add').fill('fire');
+      await expect(list.getByRole('option')).toHaveCount(2); // Fireball, and "Use 'fire' as I typed it"
+      await list.getByRole('option', { name: /^Fireball/ }).click();
+      await expect(page.getByTestId('spell-chip-0-0')).toContainText('Fireball');
+      await page.getByTestId('spell-filter-clear').click();
+      await expect(list).toHaveCount(0);
+      // the school is the edition's
+      await page.getByTestId('spell-filter-level').selectOption('1');
+      await page.getByTestId('spell-filter-school').selectOption(cureSchool);
+      await expect(list.getByRole('option', { name: /^Cure Wounds/ })).toBeVisible();
+    });
+  }
 });

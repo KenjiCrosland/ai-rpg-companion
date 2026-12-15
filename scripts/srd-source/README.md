@@ -22,7 +22,9 @@ differences are en-dashes and italics markers, not words.
 - `srd-api-spells-2014.json`, `srd-api-spells-2024.json` — the 5e SRD API's answers
   (`https://www.dnd5eapi.co/api/2014/spells`, `/api/2024/spells`, then each spell's own page), fetched 8 December 2026
   with a generic client name. SRD 5.1 and SRD 5.2.1 by Wizards of the Coast LLC, CC BY 4.0. Kept per spell: name,
-  level, the API's `damage` block (2014 wraps it in a list, 2024 does not), `dc`, `attack_type`, `area_of_effect`, and,
+  level, its school of magic (`school`, added 15 December 2026 from `/api/<edition>/spells?school=<school>`, eight lists
+  per edition whose counts sum to the files' 319 and 339; 24 spells change school between editions, Cure Wounds among
+  them), the API's `damage` block (2014 wraps it in a list, 2024 does not), `dc`, `attack_type`, `area_of_effect`, and,
   for the spells no edition gives a damage block, the description (`desc`), so the hand corrections below can be
   checked against the SRD's own text.
 - `scripts/build-srd-spells.mjs` reads these two files (never the network) and writes `src/data/srd-spells.json`.

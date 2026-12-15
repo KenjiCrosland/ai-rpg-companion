@@ -277,7 +277,7 @@ export function isPlainWho(who, inlines) {
   const t = who?.tail ?? '';
   if (!t) return true;
   const at = / within (\d+) feet$/.exec(t);
-  return inlines.some((n) => (who.shape === 'Emanation' && t === emanationTail(n)) || (who.shape === 'Sphere' && !!at && t === sphereTail(n, at[1])));
+  return inlines.some((n) => (who.shape === 'Emanation' && t === emanationTail(n)) || ((who.shape === 'Sphere' || who.shape === 'Cylinder') && !!at && t === sphereTail(n, at[1])));
 }
 
 function readWho(s, ctx) {
@@ -462,12 +462,12 @@ function readCond2014(s, ctx) {
 const SUCCESS_2014 = ' On a successful save, ';
 function readSave2014(text, row, ctx) {
   const inl = esc(ctx.inline);
-  // a sphere may say where it is centered, as \`who2014\` writes a 2024 Sphere's words after the shape
-  const WHO = `Each creature in an? (?<size>\\d+)-foot(?<radius>-radius)? (?<shape>cone|cube|sphere|cylinder)(?<tail> centered on a point ${inl} can see within \\d+ feet)?|Each creature in an? (?<line>\\d+)-foot line that is (?<width>\\d+) feet wide|Each creature within (?<within>\\d+) feet of ${inl}|One creature ${inl} can see within (?<sees>\\d+) feet of it|One creature within (?<one>\\d+) feet of ${inl}`;
+  // a sphere or a cylinder may say where it is centered, as \`who2014\` writes a 2024 Sphere's words after the shape
+  const WHO = `Each creature in an? (?<size>\\d+)-foot(?<radius>-radius)?(?:, (?<height>\\d+)-foot-high)? (?<shape>cone|cube|sphere|cylinder)(?<tail> centered on a point ${inl} can see within \\d+ feet)?|Each creature in an? (?<line>\\d+)-foot line that is (?<width>\\d+) feet wide|Each creature within (?<within>\\d+) feet of ${inl}|One creature ${inl} can see within (?<sees>\\d+) feet of it|One creature within (?<one>\\d+) feet of ${inl}`;
   const m = new RegExp(`^(?:${WHO}) must (?<verb>make|succeed on) a DC (?<dc>\\d+) (?<save>Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw(?<body>[^]*)$`).exec(text);
   if (!m) return { unread: 'save (2014): print writes the area in a free-written lead, which no field holds' };
   const g = m.groups;
-  const who = g.size ? { type: 'area', shape: cap(g.shape), size: Number(g.size), tail: g.tail ?? '', ...(g.radius ? { radius: true } : {}) }
+  const who = g.size ? { type: 'area', shape: cap(g.shape), size: Number(g.size), tail: g.tail ?? '', ...(g.radius ? { radius: true } : {}), ...(g.height ? { height: Number(g.height) } : {}) }
     : g.line ? { type: 'area', shape: 'Line', size: Number(g.line), width: Number(g.width), tail: '' }
       : g.within ? { type: 'within', range: Number(g.within), tail: '' }
         : g.sees ? { type: 'one', range: Number(g.sees), sees: true, tail: '' } : { type: 'one', range: Number(g.one), sees: false, tail: '' };

@@ -42,8 +42,17 @@ export const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
 
 // ---------------------------------------------------------------- a row's gate (from templates.mjs)
-export const gateFromName = (e) => (/\((Recharge [\d–-]+|\d+\/Day)\)\s*$/.exec(String(e?.name ?? '')) ?? [])[1] ?? null;
+// print's limits in a name: "Recharge 5-6", "2/Day", and "Recharge(s) after a Short or Long Rest" (2024 Cloaker; 2014 ×10),
+// which the check prices as one use, as a 1/Day (the maker's save form offers it, 15 December)
+export const gateFromName = (e) => (/\((Recharge [\d–-]+|Recharges? after a Short or Long Rest|\d+\/Day)\)\s*$/.exec(String(e?.name ?? '')) ?? [])[1] ?? null;
 export const gateOf = (e) => e?.gate ?? gateFromName(e);
+/**
+ * How many times a limited action is used in a fight, uncapped (callers cap it at their rounds): a daily limit its number,
+ * Recharge 4-6 twice, every other limit once (Recharge 5-6, Recharge 6, the recharge on a rest). One table for the
+ * check's two readers (`damageRead`, `spell-damage.mjs`'s rounds); the generator's budget keeps its own
+ * (`NOVA_USES_PER_FIGHT`, card-budgets.mjs).
+ */
+export const novaUses = (gate) => { const d = /^(\d+)\/Day$/.exec(gate ?? ''); return d ? Number(d[1]) : gate === 'Recharge 4-6' ? 2 : 1; };
 
 // ---------------------------------------------------------------- a row the GM said counts as N damage
 /**
@@ -285,13 +294,13 @@ export function sustainedOf(m, edition = null) {
     namedRows = named;
   }
   // an AT-WILL ray table fires three rays a round at random: three times the table's mean damage (print's Beholder; the orb at 13, rerun 2026-10-03)
-  const rayRow = allRows(m).find(({ sec, e }) => !declaredOf(e, sec) && /fires three rays/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? ''));
+  const rayRow = allRows(m).find(({ sec, e }) => !declaredOf(e, sec) && /fires three rays/.test(e.text ?? '') && !gateFromName(e));
   const rayEntries = rayRow ? String(rayRow.e.text).split(/\s\d — /).slice(1) : [];
   const rays = rayEntries.length ? 3 * rayEntries.reduce((a, t) => a + (t.match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((b, p) => b + avgOf(p), 0), 0) / rayEntries.length : 0;
   // A PASSIVE DAMAGE AURA IS SUSTAINED DAMAGE (critic A8, 2026-10-18): Widow Alderkin's
   // "Trailing Cold" dealt 13 (3d8) to anyone starting its turn adjacent, no save, at CR 3,
   // and this read it as zero because it is not an attack row. It fires once a round.
-  const auraRows = allRows(m).filter(({ sec, e }) => !declaredOf(e, sec) && !/Attack Roll/.test(e.text ?? '') && !/\((?:Recharge [\d–-]+|\d\/Day)\)/.test(e.name ?? '') && /\b(?:starts|ends) its turn within|enters (?:the|a) [^.]{0,40}for the first time|moves within \d+ feet/i.test(e.text ?? ''));
+  const auraRows = allRows(m).filter(({ sec, e }) => !declaredOf(e, sec) && !/Attack Roll/.test(e.text ?? '') && !gateFromName(e) && /\b(?:starts|ends) its turn within|enters (?:the|a) [^.]{0,40}for the first time|moves within \d+ feet/i.test(e.text ?? ''));
   const aura = auraRows
     .map(({ e }) => (String(e.text).match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0)).reduce((a, b) => a + b, 0);
   // AN AT-WILL AREA ROW INSIDE THE MULTIATTACK IS NOT FREE (critic's release ruling, 2026-11-09).
@@ -314,7 +323,7 @@ export function sustainedOf(m, edition = null) {
     let worst = 0;
     for (const name of cited) {
       const row = allRows(m).find(({ e }) => String(e.name ?? '').replace(/ \(.*\)$/, '') === name);
-      if (!row || declaredOf(row.e, row.sec) || /\((?:Recharge [\d–-]+|\d\/Day)\)/.test(row.e.name ?? '')) continue; // a gated row is a nova, priced below; a declared row is priced as the GM said
+      if (!row || declaredOf(row.e, row.sec) || gateFromName(row.e)) continue; // a gated row is a nova, priced below; a declared row is priced as the GM said
       const t = String(row.e.text ?? '');
       if (!/\b(?:Cone|Line|Emanation|Sphere|Cube|Cylinder)\b|each creature (?:within|in)/i.test(t)) continue;
       const dmg = (t.match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0);
@@ -395,7 +404,7 @@ export function sustainedOf(m, edition = null) {
     return best;
   })();
   const nova = [...novasOf(m), ...(spellNova ? [spellNova] : [])].sort((a, b) => b.avg - a.avg)[0] ?? null;
-  const uses = nova ? ({ 'Recharge 4-6': 2, 'Recharge 5-6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 }[nova.gate] ?? 1) : 0;
+  const uses = nova ? Math.min(3, novaUses(nova.gate)) : 0;
   const withLegendary = sustained + (legendary?.avg ?? 0);
   const dmg = (withLegendary * 3 + uses * Math.max(0, (nova ? nova.avg * (nova.area ? 2 : 1) : 0) - withLegendary)) / 3;
   // the rows behind each part (3 December, additions only): the page tags a row with its part in the damage figure

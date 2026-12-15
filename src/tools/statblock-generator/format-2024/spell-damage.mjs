@@ -16,11 +16,10 @@
  */
 import SPELLS from '@/data/spell-damage.json';
 import SRD_SPELLS from '@/data/srd-spells.json';
-import { allRows, sustainedOf, novasOf, attackRowsOf, declaredOf, withAverages } from '../reskin/damage-read.mjs';
+import { allRows, sustainedOf, novasOf, novaUses, attackRowsOf, declaredOf, withAverages } from '../reskin/damage-read.mjs';
 import { readRow, rowContext, ensureRowIds, bareName, ACTION_SECTIONS } from './row-fields.mjs';
 
 export const FIGHT_ROUNDS = 3;
-const NOVA_USES = { 'Recharge 4-6': 2, 'Recharge 5-6': 1, 'Recharge 6': 1, '1/Day': 1, '2/Day': 2, '3/Day': 3 };
 const TABLE = new Map(Object.entries(SPELLS.spells).map(([name, v]) => [name.toLowerCase(), { name, ...v }]));
 const NOT_DAMAGE = new Set(SPELLS._meta.not_damage.map((n) => n.toLowerCase()));
 /**
@@ -81,8 +80,8 @@ export function spellFacts(name, edition, casterLevel = 1) {
   const d = spellDamage(x.name, edition, casterLevel);
   return d ? { ...base, damage: 'priced', avg: d.avg, area: !!d.area } : { ...base, damage: 'unpriced' };
 }
-/** the SRD spells of an edition, for the form's list: [{ name, level }] by name */
-export const srdSpellsOf = (edition) => SRD_SPELLS.spells.filter((x) => x.levels[edition] != null).map((x) => ({ name: x.name, level: x.levels[edition] }));
+/** the SRD spells of an edition, for the form's list: [{ name, level, school }] by name (the school is that edition's) */
+export const srdSpellsOf = (edition) => SRD_SPELLS.spells.filter((x) => x.levels[edition] != null).map((x) => ({ name: x.name, level: x.levels[edition], school: x.schools[edition] }));
 
 const ordinal = /(\d+)(?:st|nd|rd|th)[- ]level spellcaster/i;
 /** a cantrip's dice at a caster level: one more at 5, 11 and 17 */
@@ -207,7 +206,7 @@ export function bestThreeRounds(m0, edition = '2024', { readRows = true } = {}) 
   // s.sustained already holds legendary damage; a bonus-action save is added here
   for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: attacksLabel, value: s.sustained + legendary - (s.legendary?.avg ?? 0), kind: 'attacks', rows: attackRows });
   for (const n of novasOf(m)) {
-    const k = Math.min(FIGHT_ROUNDS, NOVA_USES[n.gate] ?? 1);
+    const k = Math.min(FIGHT_ROUNDS, novaUses(n.gate));
     const value = n.avg * (n.area ? 2 : 1);
     for (let i = 0; i < k; i += 1) pool.push({ label: n.name, value: value + legendary, area: !!n.area, kind: 'ability', rows: [{ loc: at(n), part: 'ability', amount: value }, ...leg] });
   }

@@ -18,7 +18,7 @@
 import { pickDonor, scaleDonor } from '@/tools/statblock-generator/reskin/scale.mjs';
 import { LINES } from '@/tools/statblock-generator/reskin/route.mjs';
 import { hpFormulaFor } from '@/tools/statblock-generator/format-2024/dice.mjs';
-import { DAMAGE_TYPES, ensureRowIds, rowContext, spellcastingLead } from '@/tools/statblock-generator/format-2024/row-fields.mjs';
+import { DAMAGE_TYPES, FORM_CONDITIONS, ensureRowIds, rowContext, spellcastingLead } from '@/tools/statblock-generator/format-2024/row-fields.mjs';
 import { modOf } from '@/tools/statblock-generator/format-2024/row-numbers.mjs';
 import { crLine2024 } from '@/tools/statblock-generator/format-2024/cr-line.mjs';
 import { toLegacyModel } from '@/tools/statblock-generator/format-2024/generate.mjs';
@@ -51,10 +51,13 @@ const KIND = Object.fromEntries(BLANK_KINDS.map((b) => [b.kind, b]));
 export const labelOf = (kind) => KIND[kind]?.label ?? null;
 
 /**
- * The four conditions a template's condition blank offers: the generator's `CONDITION_MENUS.condition_minor`, authored
- * here so the maker never loads the generator. A unit test holds the two lists equal.
+ * The conditions a template's condition blank offers: every one the save form offers (`FORM_CONDITIONS`), less
+ * Grappled. A maker offers them all, not the generator's four minor ones (Kenji, 15 December). Every sentence that holds
+ * the blank gives the condition a duration ("until the end of its next turn"), which Grappled does not take: it ends by
+ * escaping, at a DC these sentences have no place for (the save and attack forms write it). Exhaustion comes in levels
+ * and the save form leaves it out too. Prone takes no duration and drops it (`fillBlank`).
  */
-export const CONDITION_CHOICES = ['Prone', 'Poisoned', 'Deafened', 'Frightened'];
+export const CONDITION_CHOICES = FORM_CONDITIONS['2024'].filter((c) => c !== 'Grappled');
 export { DAMAGE_TYPES };
 /** the second damage picker's first choice: the row swaps to its one-type version */
 export const NO_SECOND_TYPE = 'none';
@@ -329,7 +332,7 @@ export function fillBlank(sheet, { kind, value, rowId = null }) {
   const written = is2014 && (kind === 'damage_type' || kind === 'damage_type_2' || kind === 'condition') ? v.toLowerCase() : v;
   // PRONE HAS NO DURATION (the final pass, 15 December): print never times it (0 of 55 SRD 5.2.1 rows that knock a
   // target prone carry one). Filled with Prone, the duration that directly follows the blank goes with it, and 2014
-  // writes "knocked prone". Our own template sentences and a closed list of four choices; nothing a GM typed is read.
+  // writes "knocked prone". Our own template sentences and a closed list of choices; nothing a GM typed is read.
   const prone = kind === 'condition' && v === 'Prone';
   const lbl = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const proneText = (t) => {

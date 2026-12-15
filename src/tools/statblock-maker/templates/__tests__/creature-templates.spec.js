@@ -9,7 +9,7 @@ import { readRow, rowContext, ensureRowIds } from '@/tools/statblock-generator/f
 import { writeRow } from '@/tools/statblock-generator/format-2024/row-fields.mjs';
 import {
   sheetFromTemplate, blanksOf, fillBlank, oneTypeTextOf, offersNoSecondType, labelOf, BLANK_KINDS,
-  CONDITION_CHOICES, DAMAGE_TYPES, NO_SECOND_TYPE, isPlaceholderName, isPlaceholderSheetName,
+  DAMAGE_TYPES, NO_SECOND_TYPE, isPlaceholderName, isPlaceholderSheetName,
 } from '../template-sheet.mjs';
 import { whatFits } from '../what-fits.mjs';
 import { catalogAt, matchesSearch, matchesChip, printCrOf } from '../template-catalog.mjs';
@@ -262,7 +262,9 @@ describe('a creature template as a saved sheet', () => {
   test('a value a blank does not accept is refused', () => {
     const m = sheetFromTemplate('brute-grappler', 5);
     expect(() => fillBlank(m, { kind: 'damage_type', value: 'Sparkly' })).toThrow();
-    expect(() => fillBlank(m, { kind: 'condition', value: 'Stunned' })).toThrow();
+    expect(() => fillBlank(m, { kind: 'condition', value: 'Grappled' })).toThrow();
+    expect(() => fillBlank(m, { kind: 'condition', value: 'Exhaustion' })).toThrow();
+    expect(() => fillBlank(m, { kind: 'condition', value: 'Stunned' })).not.toThrow();
     expect(() => fillBlank(m, { kind: 'projectile', value: '' })).toThrow();
     expect(() => fillBlank(m, { kind: 'spell_at_will', value: 'Light' })).toThrow();
   });
@@ -275,11 +277,6 @@ describe('the authored copy matches the data', () => {
   });
   test('every line has its copy', () => {
     expect(Object.keys(LINE_COPY).sort()).toEqual(LINES.map((l) => l.id).sort());
-  });
-  test('the condition blank offers the generator\'s own four', () => {
-    // the module never imports the generator; this test does, to hold the two lists equal
-    const { CONDITION_MENUS } = jest.requireActual('@/tools/statblock-generator/reskin/generate.mjs');
-    expect(CONDITION_CHOICES).toEqual(CONDITION_MENUS.condition_minor);
   });
   test('the damage blank offers the page\'s thirteen', () => {
     expect(DAMAGE_TYPES).toHaveLength(13);
