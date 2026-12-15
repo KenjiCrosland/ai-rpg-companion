@@ -28,7 +28,12 @@
         <TemplateCatalog v-if="start === 'template'" @open="openTemplate" />
         <PasteStart v-if="start === 'paste'" @open="openPaste" />
         <BlankStart v-if="start === 'blank'" @open="openBlank" />
+        <SrdPicker v-if="start === 'srd'" @open="openSrd" />
       </div>
+    </template>
+    <!-- the page shows SRD monsters word for word (the published-monster order): the credit the backpack carries, both documents -->
+    <template #footer>
+      <p class="maker-credit" data-testid="maker-srd-credit">Game content uses SRD 5.1 and SRD 5.2.1, licensed under CC-BY-4.0.</p>
     </template>
     <template #above-bar="{ sheet }">
       <PasteOrigin v-if="sheet.origin?.kind === 'paste'" :origin="sheet.origin" />
@@ -47,6 +52,8 @@ import { ref, computed, nextTick, provide, markRaw } from 'vue';
 import StatblockWorkspace from '@/tools/statblock-generator/components/StatblockWorkspace.vue';
 import { useStatblockLibrary } from '@/composables/useStatblockLibrary.js';
 import TemplateCatalog from './components/TemplateCatalog.vue';
+import SrdPicker from './components/SrdPicker.vue';
+import { sheetFromSrd, srdOriginLine } from './templates/srd-pick.mjs';
 import PasteStart from './components/PasteStart.vue';
 import PasteOrigin from './components/PasteOrigin.vue';
 import BlankStart from './components/BlankStart.vue';
@@ -66,6 +73,7 @@ const STARTS = [
   { id: 'blank', title: 'Blank sheet', line: 'Fill in a stat block from scratch.', ready: true },
   { id: 'paste', title: 'Paste a stat block', line: 'Bring one from anywhere and check it.', ready: true },
   { id: 'template', title: 'Pick a creature template', line: 'Choose a role and style at any CR, then make it yours.', ready: true },
+  { id: 'srd', title: 'Pick a published monster', line: 'Find one from the SRD and rework a copy.', ready: true },
 ];
 const start = ref('template');
 
@@ -89,6 +97,8 @@ provide('sheetEditorExtras', {
 // the lines above the sheet bar on a template's sheet: where it came from, and (outside the editor) what is left to fill
 const notes = computed(() => {
   const m = library.monster.value;
+  // a published monster's copy: where it came from (the published-monster order)
+  if (m?.origin?.kind === 'srd') return [{ id: 'srd-origin', text: srdOriginLine(m.origin) }];
   if (!isTemplateSheet(m)) return [];
   const { line, template, scaled_cr: scaled } = m.origin;
   const family = FAMILY_NAMES[LINES.find((l) => l.id === line)?.family] ?? '';
@@ -139,6 +149,14 @@ async function openTemplate({ line, cr, edition = '2024' }) {
   workspace.value?.startEdit();
 }
 
+// A PUBLISHED MONSTER, a copy in the rules picked, opened in the editor: the GM came to change it
+// (plans/HANDOFF-maker-published-monster-order-2026-12-15.md). Its printed name, the next free number when taken.
+async function openSrd({ name, edition }) {
+  saveAndSelect(freeName(sheetFromSrd(name, edition)));
+  await nextTick();
+  workspace.value?.startEdit();
+}
+
 // A BLANK SHEET, in the rules picked, opened in the editor (plans/HANDOFF-maker-blank-sheet-order-2026-12-14.md)
 async function openBlank({ edition }) {
   saveAndSelect(freeName(blankSheet(edition)));
@@ -172,6 +190,7 @@ async function openBlank({ edition }) {
 .maker-start--on { background: var(--par-color-callout-bg); border: 2px solid var(--color-action-hover); padding: 1.7rem 1.9rem; }
 .maker-start__title { font-size: 2rem; font-weight: 600; color: var(--color-action-hover); }
 .maker-start__line { color: var(--par-color-text-secondary); }
+.maker-credit { margin: 2.4rem 0 0; text-align: center; font-size: 1.3rem; color: var(--par-color-text-secondary); }
 .maker-start__state { margin-top: auto; font-size: 1.4rem; font-weight: 600; color: var(--color-action-hover); }
 .maker-start:disabled .maker-start__state { font-weight: 400; font-style: italic; color: var(--par-color-text-muted); }
 @media (max-width: 600px) { .page-heading__title { font-size: 2.8rem; } }

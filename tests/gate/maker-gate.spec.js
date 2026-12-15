@@ -574,6 +574,43 @@ test.describe('Maker release gate', () => {
     await expectBalanceRead(page);
   });
 
+  // A PUBLISHED MONSTER REWORKED (the published-monster order, 15 December): the fourth start in each edition, a copy
+  // renamed and one row changed, saved, reloaded, and every export run on it. The 2014 copy is the SRD 5.1 printing,
+  // whose scores line carries no modifiers: the Foundry and Markdown exports threw or printed "undefined" on it before.
+  test('G12. published monsters: an Owlbear in 2024 and a Knight in 2014 found, opened, renamed, a row changed, saved, reloaded and exported three ways', GATE, async ({ page, context }) => {
+    test.setTimeout(120_000);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openMaker(page);
+    await guard.markQuota(page);
+    for (const [ed, find, name, newName, row, change] of [
+      ['2024', 'owlbaer', 'owlbear', 'Gate Moss Owlbear', 'Rend', (t) => t.replace('Slashing', 'Poison')],
+      ['2014', 'knight', 'knight', 'Gate Grey Knight', 'Greatsword', (t) => t.replace('slashing', 'necrotic')],
+    ]) {
+      await test.step(`${ed}: ${name}`, async () => {
+        await page.getByRole('button', { name: /New statblock/ }).first().click().catch(() => {});
+        await page.getByTestId('maker-start-srd').click();
+        const on = (await page.getByTestId('srd-rules').getAttribute('aria-checked')) === 'true';
+        if ((ed === '2024') !== on) await page.getByTestId('srd-rules').click();
+        await page.getByTestId('srd-search').fill(find);
+        await page.getByTestId(`srd-open-${name}`).click();
+        await expect(page.getByTestId('sheet-editor')).toBeVisible();
+        await page.getByTestId('edit-name').fill(newName);
+        await editRowText(page, 'Actions', row, change);
+        await saveEdit(page);
+        await page.reload();
+        await selectSheet(page, newName);
+        const m = await stored(page, newName);
+        expect([m.origin.kind, m.origin.edition, !!m.sections]).toEqual(['srd', ed, ed === '2024']);
+        expect(textOf(rowNamed(m, 'Actions', row))).toMatch(ed === '2024' ? /Poison damage/ : /necrotic damage/);
+        const md = await exported(page, 'markdown');
+        expect([md.includes(newName), /undefined/.test(md)]).toEqual([true, false]);
+        expect(await exported(page, 'foundry')).toContain(newName);
+        expect(JSON.parse(await exported(page, 'improved-initiative')).Name).toBe(newName);
+        await expectBalanceRead(page);
+      });
+    }
+  });
+
   test('G7. at 400 wide: a blank sheet built at CR 1/2, saved, reloaded through the phone bar, and a row deleted; nothing scrolls sideways and every control has a name', GATE, async ({ page, context }) => {
     test.setTimeout(120_000);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);

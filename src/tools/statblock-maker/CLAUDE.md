@@ -16,6 +16,11 @@ is not an AI tool, and there are no handoffs to the generator before its first r
 - `components/BlankStart.vue` and `templates/blank-sheet.mjs`: the blank sheet start (the rules, "Start blank"; an empty CR 0
   creature in either edition's shape, `origin: { kind: 'blank' }`, named by the same free-name rule as a template's sheet).
 - `components/PasteStart.vue`, `PasteOrigin.vue`: the paste start (the parser in `../statblock-converter/statblock-text-parser.mjs`, names from a paste's formatting in `paste-names.mjs`; no AI). Measure the parser with `scripts/measure-maker-paste.mjs`; its layouts are `../statblock-converter/paste-layouts.mjs` (D&D Beyond, open5e, Homebrewery, printed 2014, Roll20, 5e.tools and the SRD PDFs). The parser's three layout lists (`PAGE_FOOT`, `AFTER_THE_BLOCK`, `PRINT_LABELS`) were approved by Kenji on 14 December ("Mythic Actions" added the same day); do not add to them without his word. The paste screen names text that became part of no ability (`unplaced`), so it never says more was read than was.
+- `components/SrdPicker.vue` and `templates/srd-pick.mjs`: the published-monster start (the rules, a CR, a search, one type
+  chip at a time; a copy of an SRD monster opened in the editor, `origin: { kind: 'srd', edition, name }`). The search
+  forgives a typo on a monster's name only (edit distance 1, or 2 for a word of seven letters or more); every other word
+  must match the type, size or CR. A 2014 copy is `exact2014Printing` without its `generation` record. The page carries
+  the SRD credit (`maker-srd-credit`) in the workspace's footer.
 - `templates/`: plain modules, no Vue, **no model call, nothing from `reskin/generate.mjs`**.
   - `template-sheet.mjs`: `sheetFromTemplate(lineId, cr, { edition })` (a saved sheet from `pickDonor`/`scaleDonor`, in
     2024 or 2014 rules; `origin.edition` is '2014' on a 2014 one), the `origin` record, the six blank kinds stored as

@@ -1,4 +1,5 @@
 import { toLegacyModel } from '@/tools/statblock-generator/format-2024/generate.mjs';
+import { scoresWithMods } from './convertToMarkdown.mjs';
 
 export function convertToFoundryVTT(monster) {
     // 2024-format blocks map through the engine's legacy-shape converter:
@@ -25,9 +26,7 @@ export function convertToFoundryVTT(monster) {
     const attributes = monster.attributes
       .split(',')
       .map(attribute => attribute.trim().split(' ')[0]);
-    const attributeValues = monster.attributes
-      .split(',')
-      .map(attribute => attribute.match(/(\d+ \(\+\d+\)|\d+ \(\-\d+\))/)[0]); // use regex to get values with both positive and negative modifiers
+    const attributeValues = scoresWithMods(monster.attributes); // with or without the modifiers written (an SRD 5.1 line has none)
     lines.push(attributes.join(' '));
     lines.push(attributeValues.join(' '));
   

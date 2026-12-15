@@ -1,3 +1,19 @@
+/**
+ * A 2014 SCORES LINE as "15 (+2)" for each of the six, whether the line carries its modifiers ("STR 15 (+2), …", as the
+ * page writes it) or not ("STR 15, DEX 16, …", as the SRD 5.1 file and a served 2014 printing write it). The exports read
+ * it through here: without the modifiers the Foundry export threw and the Markdown one printed "15 undefined" (found by
+ * the published-monster order, 15 December).
+ */
+export function scoresWithMods(attributes) {
+  return String(attributes ?? '').split(',').map((a) => a.trim()).filter(Boolean).map((a) => {
+    const m = /(\d+)\s*(\([+\-−]\d+\))?/.exec(a);
+    if (!m) return a;
+    if (m[2]) return `${m[1]} ${m[2].replace('−', '-')}`;
+    const mod = Math.floor((Number(m[1]) - 10) / 2);
+    return `${m[1]} (${mod >= 0 ? '+' : ''}${mod})`;
+  });
+}
+
 export function convertLoreToMarkdown(loreObj) {
   let markdown = '';
 
@@ -287,11 +303,9 @@ export function statblockToPlainText(obj) {
   plainText += `Speed: ${obj.speed}\n\n`;
 
   // Attributes
-  const attrs = obj.attributes.split(', ');
   plainText += 'STR     DEX     CON     INT     WIS     CHA\n';
-  attrs.forEach((attr) => {
-    const parts = attr.split(' ');
-    plainText += `${parts[1]} ${parts[2]}  `;
+  scoresWithMods(obj.attributes).forEach((v) => {
+    plainText += `${v}  `;
   });
   plainText += '\n\n';
 
@@ -369,12 +383,12 @@ export function statblockToMarkdown(obj, columns) {
   }
   markdown += '___\n';
 
-  let attrs = obj.attributes.split(', ');
+  const attrs = scoresWithMods(obj.attributes);
   markdown +=
     '|  STR  |  DEX  |  CON  |  INT  |  WIS  |  CHA  |\n|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|\n';
-  attrs.forEach((attr, index) => {
+  attrs.forEach((v, index) => {
     // Include the entire attribute string between the pipes
-    markdown += `|${attr.split(' ')[1]} ${attr.split(' ')[2]}`;
+    markdown += `|${v}`;
     if (index === attrs.length - 1) {
       // If it is the last attribute
       markdown += '|'; // Add a single pipe at the end
