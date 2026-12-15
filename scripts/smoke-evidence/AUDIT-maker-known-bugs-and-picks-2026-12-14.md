@@ -105,3 +105,30 @@ shown. The box should be as wide as its text, wrapping inside the line. On a pho
 the Skills line holds "ste" as a dashed text chip (it stays visible, and retyping it "Stealth +2" turns it into the
 chip). That is what my order asked for and what the older chip boxes do. Kenji's to change if it bothers him at the
 table; I would leave it.
+
+## 6. The restyle and the tooltip (`6c686449`): sound, with one small thing
+
+Kenji's notes on the live page (the pills too prominent; no sign the save could be clicked; the note under Skills
+that named two numbers without saying why), built by Opus. Probe: `scratchpad/audit3/ui3.cjs`.
+
+**Rerun by me on the committed code**, because Opus ran the full suites before the last two changes: jest
+`Tests: 26 skipped, 9222 passed, 9248 total`; e2e mocked `261 passed (4.5m)`.
+
+| Checked in the browser | Result |
+|---|---|
+| A save off the rules, above its modifier (DEX +12) | Ticked, marked; Space unticks it to the modifier (+4), Space again makes it proficient (+7) |
+| A save off the rules, below its modifier (CON +1 at CON 14) | Unticked, marked; a click makes it proficient (+5) |
+| Found by role and name | "DEX save +7", "expertise in Stealth", "hover": one each (read from the accessibility tree this time) |
+| The tooltip on Stealth +11 | Shown on hover; none on the two skills that are on the rules |
+| Expertise ticked from an off-rule +11 | +10; unticked, +7 |
+| Saved | `saves` DEX 7, CON 5; "Stealth +7"; "Fly 60 ft. (hover)" |
+
+**One small thing: on a 2024 sheet with no `saves` at all, the box ticks and the save does not change.** I noted
+this sheet shape in section 4 as a dead button. As a checkbox it is worse: the box shows a tick the sheet does not
+have ("☑ WIS save +0"). No start and no generator makes such a sheet, but the library can import any file. The fix
+is that ticking a save on such a sheet gives it its saves. Added to the gate order, section 1.1.
+
+**A note, no action asked.** The tooltip's sentence is in the accessibility tree even when it is not shown (the
+design system's tooltip hides by opacity), and the number also carries it as its description, so a screen reader
+reading through the chip can meet the sentence twice. That is how `ParTooltip` behaves everywhere it is used; if it
+is ever worth changing, it is a change to the tooltip, not to this chip.

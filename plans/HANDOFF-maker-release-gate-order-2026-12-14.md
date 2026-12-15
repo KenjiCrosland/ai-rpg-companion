@@ -23,7 +23,7 @@ Kenji, 14 Dec: "lets fix all the bugs we know about first." They are in
 follow a score or a CR). Build that order first. The gate then checks both: G1 and G5 read the listed CR after a CR
 change, and G1's step 5 reads the skills and Passive Perception after the score and CR changes.
 
-### 1.1 One small fix from the last audit, before the journeys
+### 1.1 Two small fixes from the audits, before the journeys
 
 `scripts/smoke-evidence/AUDIT-maker-known-bugs-and-picks-2026-12-14.md`, section 5. A kept text longer than its box
 is cut off: print's Swarm of Insects opens with "Climb or Fly 20 ft. (GM's choice)" and only the start shows, at
@@ -35,7 +35,14 @@ row inside the chip box when it must); on a phone it is 36 px tall, like the chi
 does not scroll inside itself (`scrollWidth` is not more than `clientWidth`), and nothing scrolls sideways. Mutation
 proof: the sizing taken out, red.
 
-### 1.2 Kenji, on seeing the picks built: both switches become checkboxes
+**And** (the same audit, section 6): on a 2024 sheet with no `saves` object, ticking a save's checkbox shows a tick
+and the save does not change. No start or generator makes such a sheet, but an imported file can be one. **Build**
+(`sheet-edit.mjs`): ticking a save on such a sheet gives the sheet its saves (each the modifier, the ticked one
+proficient), and it then follows the score and the CR like any other. A sheet opened and saved untouched still comes
+back as it was, with no `saves` added. Test: unit, on print's Assassin with `saves` removed: WIS ticked is the
+modifier plus PB and `saveOf` says ticked; opened and saved untouched, the sheet is unchanged. Mutation proof.
+
+### 1.2 BUILT (`6c686449`): Kenji, on seeing the picks built: both switches become checkboxes
 
 Kenji, 14 December, looking at the implementation (he had not seen the board): "pills for expertise seem too
 prominent and there's no affordance for clicking the save button." Fable's recommendation, which this section is;
