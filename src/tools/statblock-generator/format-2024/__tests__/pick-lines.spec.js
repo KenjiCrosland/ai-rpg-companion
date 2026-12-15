@@ -137,3 +137,31 @@ describe('Passive Perception follows Perception however the skills change', () =
     expect(liveSheet(st).senses).toBe(m.senses);
   });
 });
+
+describe('the picks fix order (plans/HANDOFF-maker-picks-fixes-order-2026-12-14.md)', () => {
+  test('item 1: text no list has is added as written; a part in a chip\'s shape becomes that chip; nothing is added twice', () => {
+    expect(P.addText('Arcana +5', 'skills', "Thieves' Tools +5", '2024')).toBe("Arcana +5, Thieves' Tools +5");
+    expect(P.readSkills(P.addText('', 'skills', 'History +3', '2024')).map((i) => i.name)).toEqual(['History']);
+    expect(P.addText('Arcana +5', 'skills', 'arcana +7', '2024')).toBe('Arcana +5');
+    expect(P.addText('Passive Perception 10', 'senses', "Devil's Sight 120 ft.", '2024')).toBe("Devil's Sight 120 ft.; Passive Perception 10");
+    expect(P.addText('darkvision 60 ft.; Passive Perception 10', 'senses', 'Darkvision 120 ft.', '2024')).toBe('darkvision 60 ft.; Passive Perception 10');
+    // print's Werewolf speed, built from a blank sheet's
+    expect(P.addText('30 ft.', 'speed', '40 ft. (wolf form only)', '2024')).toBe('30 ft., 40 ft. (wolf form only)');
+    expect(P.addText('30 ft., Fly 60 ft.', 'speed', 'fly 90 ft.', '2024')).toBe('30 ft., Fly 60 ft.');
+  });
+
+  for (const ed of ['2024', '2014']) {
+    test(`item 4, ${ed}: an empty score box moves nothing; a number moves everything by the whole change`, () => {
+      const m = ed === '2024' ? srd('Assassin') : toLegacyModel(srd('Assassin'));
+      const st = openEdit(m);
+      const look = () => ({ skills: liveSheet(st).skills, senses: liveSheet(st).senses, saves: liveSheet(st).saving_throws ?? JSON.stringify(liveSheet(st).saves), DEX: saveOf(st, 'DEX'), WIS: saveOf(st, 'WIS') });
+      const before = look();
+      setScore(st, 'DEX', ''); setScore(st, 'WIS', '');
+      expect(look()).toEqual(before);
+      setScore(st, 'DEX', 22); setScore(st, 'WIS', 15); // DEX 18 to 22 (+2), WIS 11 to 15 (+2)
+      const out = finishEdit(st);
+      const n = (line, name) => Number(new RegExp(`${name}\\s*([+-]\\d+)`, 'i').exec(line)?.[1]);
+      expect([n(out.skills, 'Acrobatics'), n(out.skills, 'Perception'), P.passiveOf(out.senses), saveOf(st, 'DEX').value]).toEqual([9, 8, 18, 9]);
+    });
+  }
+});

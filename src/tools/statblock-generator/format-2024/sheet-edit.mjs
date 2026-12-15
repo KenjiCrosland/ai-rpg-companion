@@ -155,12 +155,22 @@ export const setRows = (st, section, rows) => { if (st.edition === '2024') st.dr
 /** the six ability scores, by key, in the sheet's own order */
 export const scoreKeys = (st) => (st.edition === '2024' ? STAT_KEYS : st.scores.map((x) => x.stat));
 export const scoreOf = (st, stat) => (st.edition === '2024' ? st.draft.stats[stat] : st.scores.find((x) => x.stat === stat)?.base);
+/** a score box holding a number (while the GM types, it can hold "" or a part of one) */
+const isScore = (v) => v !== '' && v != null && Number.isFinite(Number(v));
+/**
+ * A SCORE TYPED. While its box holds no number, nothing that follows it moves: the last number is held (`st.held`) and
+ * the modifier, the saves, the skills and Passive Perception read that (the picks fix order, item 4). When the box holds
+ * a number again, everything moves by the whole change. What an emptied box becomes when the GM leaves it is the
+ * page's own rule, unchanged.
+ */
 export function setScore(st, stat, value) {
   const modWas = scoreMod(st, stat);
   const percWas = perceptionOf(st.draft.skills, scoreMod(st, 'WIS'));
+  const before = scoreOf(st, stat);
+  if (isScore(value)) { if (st.held) delete st.held[stat]; } else if (isScore(before)) { st.held ??= {}; st.held[stat] = Number(before); }
   if (st.edition === '2024') st.draft.stats[stat] = value;
   else { const x = st.scores.find((s) => s.stat === stat); if (x) x.base = value; }
-  followScore(st, stat, scoreMod(st, stat) - modWas, percWas);
+  if (isScore(value)) followScore(st, stat, scoreMod(st, stat) - modWas, percWas);
 }
 /**
  * THE SKILLS LINE, SET (the picked line: a skill added, removed, switched to expertise or typed over): Passive
@@ -185,7 +195,9 @@ function followScore(st, stat, delta, percWas) {
   if (d.senses != null) d.senses = followPassive(d.senses, percWas, perceptionOf(d.skills, scoreMod(st, 'WIS')));
 }
 /** a score's modifier, as the sheet would save it */
-export const scoreMod = (st, stat) => modOf(clampScore(scoreOf(st, stat) ?? 10));
+/** a score as the sheet reads it: the box's number, or the number held while the box is empty */
+export const scoreNow = (st, stat) => { const v = scoreOf(st, stat); return isScore(v) ? v : (st.held?.[stat] ?? v); };
+export const scoreMod = (st, stat) => modOf(clampScore(scoreNow(st, stat) ?? 10));
 
 /** the proficiency bonus now: the 2024 `pb`; the 2014 "+3" line, else the CR's */
 export const pbOf = (st) => (st.edition === '2024'
@@ -247,7 +259,13 @@ function derive2014(d, st) {
 /** the edit copy as the sheet it would save, before empty rows are dropped: what the balance check reads while editing */
 export function liveSheet(st) {
   const d = clone(st.draft);
-  if (st.edition === '2024') derive2024(d, st.open, st.fixes); else derive2014(d, st);
+  if (st.edition === '2024') {
+    for (const [k, v] of Object.entries(st.held ?? {})) if (!isScore(d.stats[k])) d.stats[k] = v;
+    derive2024(d, st.open, st.fixes);
+  } else {
+    const scores = st.scores.map((x) => (st.held?.[x.stat] != null && !isScore(x.base) ? { ...x, base: st.held[x.stat] } : x));
+    derive2014(d, { ...st, scores });
+  }
   return d;
 }
 
@@ -304,7 +322,7 @@ export function changeCr(st, value) {
     st.draft = sheet;
     return summary;
   }
-  const scores = Object.fromEntries(st.scores.map((x) => [x.stat, clampScore(x.base)]));
+  const scores = Object.fromEntries(st.scores.map((x) => [x.stat, clampScore(scoreNow(st, x.stat))]));
   const { sheet, summary } = changeCr2014(st.draft, key, st.memo, scores);
   st.draft = sheet;
   return summary;

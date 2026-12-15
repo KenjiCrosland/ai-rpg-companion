@@ -93,6 +93,43 @@ test.describe('Stat block maker — pick skills, saves, senses and speeds', () =
     expect([m.saving_throws, m.skills, m.senses, m.speed]).toEqual(['DEX +2, CON +2', 'Arcana +2', 'blindsight 60 ft., passive Perception 10', '30 ft., climb 30 ft.']);
   });
 
+  test('text no list has is added as written, with Enter or by leaving the box; print\'s Werewolf speed can be built (fix order, item 1)', async ({ page }) => {
+    await startBlank(page, '2024');
+    // Enter adds it at once, while the box still has focus (no leaving involved)
+    for (const [kind, text] of [['skills', "Thieves' Tools +5"], ['senses', "Devil's Sight 120 ft."], ['speed', '40 ft. (wolf form only)']]) {
+      await pick(page, kind, text);
+      await expect(page.getByTestId(`pick-${kind}-add`)).toBeFocused();
+      await expect(page.getByTestId(`pick-${kind}-add`)).toHaveValue('');
+    }
+    await page.getByTestId('pick-skills-add').click();
+    await page.keyboard.type('Arcana +4');
+    await page.keyboard.press('Tab'); // the box left with text in it
+    await expect(page.getByTestId('pick-skills-add')).toHaveValue('');
+    await saveAndReload(page);
+    const m = await onlySheet(page);
+    expect([m.skills, m.senses, m.speed]).toEqual(["Thieves' Tools +5, Arcana +4", "Devil's Sight 120 ft.; Passive Perception 10", '30 ft., 40 ft. (wolf form only)']);
+  });
+
+  test('a number box shows what the sheet holds after "abc" or an emptied box (fix order, item 2)', async ({ page }) => {
+    await startBlank(page, '2024');
+    await pick(page, 'senses', 'da');
+    await pick(page, 'skills', 'ste');
+    for (const [id, junk] of [['pick-senses-value-0', 'abc'], ['pick-senses-value-0', ''], ['pick-skills-value-0', ''], ['pick-speed-value-0', 'abc']]) {
+      const box = page.getByTestId(id);
+      const was = await box.inputValue();
+      await box.fill(junk);
+      await box.press('Enter');
+      await expect(box).toHaveValue(was);
+    }
+  });
+
+  test('a save button is named with its ability, then "save" (fix order, item 3)', async ({ page }) => {
+    await startBlank(page, '2024');
+    await page.getByTestId('save-prof-DEX').click();
+    await expect(page.getByRole('button', { name: 'DEX save +2', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'STR save +0', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('at 400 wide: nothing scrolls sideways, no chip runs past its box, every button on a chip or a save is at least 36 px tall', async ({ page }) => {
     await startBlank(page, '2024', 400);
     await pick(page, 'speed', 'fly');

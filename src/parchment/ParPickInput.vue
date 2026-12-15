@@ -39,8 +39,8 @@
 <script setup>
 /**
  * ParPickInput — chips the caller draws, and an "Add…" box with a pick list. It knows nothing about what the options
- * mean: the caller filters them from `query` (v-model:query) and acts on `pick` (an option chosen) or `enter` (Enter with
- * nothing to pick). Options: [{ value, text, detail? }]; the first is highlighted.
+ * mean: the caller filters them from `query` (v-model:query) and acts on `pick` (an option chosen), `enter` (Enter with
+ * nothing to pick) or `leave` (the box left with text in it). Options: [{ value, text, detail? }]; the first is highlighted.
  */
 import { ref, computed, watch } from 'vue';
 
@@ -53,7 +53,7 @@ const props = defineProps({
   inputId: { type: String, default: undefined },
   slotAttrs: { type: Object, default: () => ({}) },
 });
-const emit = defineEmits(['update:query', 'pick', 'enter']);
+const emit = defineEmits(['update:query', 'pick', 'enter', 'leave']);
 
 const box = ref(null);
 const hi = ref(0);
@@ -75,7 +75,8 @@ function onKeydown(ev) {
     if (open.value) pick(hi.value); else if (props.query.trim()) emit('enter', props.query);
   } else if (ev.key === 'Escape' && props.query) { ev.stopPropagation(); emit('update:query', ''); }
 }
-function onBlur() { focused.value = false; }
+// leaving the box with text in it hands the text on (`leave`), as ParChipInput adds what is left in its slot
+function onBlur() { focused.value = false; if (props.query.trim()) emit('leave', props.query); }
 const focus = () => box.value?.focus();
 defineExpose({ focus });
 </script>

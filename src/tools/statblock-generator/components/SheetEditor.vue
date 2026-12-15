@@ -95,7 +95,7 @@
                off the rules (a pasted one) is kept and shown dashed, and the balance check says so -->
           <button type="button" class="sheet-editor__save" :aria-pressed="saves[k]?.pressed ? 'true' : 'false'" :data-rules="saves[k]?.rules ? 'true' : 'false'"
             :data-testid="`save-prof-${k}`" @click="toggleSave(k)">
-            <span v-if="saves[k]?.pressed" aria-hidden="true">✓ </span><span class="sheet-editor__sr">{{ k }} </span>save <b>{{ signed(saves[k]?.value ?? 0) }}</b>
+            <span v-if="saves[k]?.pressed" aria-hidden="true">✓ </span><span class="sheet-editor__sr">{{ `${k} ` }}</span>save <b>{{ signed(saves[k]?.value ?? 0) }}</b>
           </button>
         </div>
       </div>
@@ -271,7 +271,7 @@ import { inferAbilities, relinkText, fixDamageAverages, clampScore, ABILITIES, h
 import { modOf } from '../format-2024/row-numbers.mjs';
 import { SIZES, TYPES, ALIGNMENTS } from '../reskin/facts.mjs';
 import { FIELDS, SECTIONS, shownAtOpen, LIST_FIELDS, listKindOf, listSuggestions, isChipLine, listItems, addListItem, removeListItem, openEdit, finishEdit, liveSheet, editSignature, rowsOf, setRows, textKey, newRow, rowFromReroll, rowsFromReroll,
-  scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix, findingFixes, applyFindingFix, saveOf, setSaveProficient, setSkills } from '../format-2024/sheet-edit.mjs';
+  scoreKeys, scoreOf, setScore, scoreMod, pbOf, placeOf, hasSpellcasting, crOptions, crValue, changeCr, hpFix, applyHpFix, findingFixes, applyFindingFix, saveOf, setSaveProficient, setSkills, scoreNow } from '../format-2024/sheet-edit.mjs';
 import { multiattackState, applyMultiattack, previewMultiattack, removeMultiattack, refreshSentences, pointersTo, dropPointer, isMultiattackRow, setMultiattackText } from '../format-2024/multiattack-edit.mjs';
 import { inlineForPage, rowsOfSheet, ensureRowIds } from '../format-2024/row-fields.mjs';
 import { isOut, toneOf, fieldLine, tagText, tagsAt, canDeclare, declaredLine } from './balance-words.mjs';
@@ -361,7 +361,7 @@ function onCrChange(value) {
 
 // ---------------------------------------------------------------- an attack row's ability (Part E3; edit-help.mjs)
 const allRows = () => SECTIONS[ed].flatMap((sec) => rowsOf(st.value, sec));
-const scoresNow = () => Object.fromEntries(scoreKeys(st.value).map((k) => [k, Number(scoreOf(st.value, k))]));
+const scoresNow = () => Object.fromEntries(scoreKeys(st.value).map((k) => [k, Number(scoreNow(st.value, k))])); // the held score while a box is empty
 function linkAttackRows() {
   const rows = allRows().filter((e) => !e.fields).map((e) => ({ id: e, text: e[tk], recorded: e.ability }));
   const links = inferAbilities({ rows, scores: scoresNow(), pb: pbOf(st.value), hasSpellcasting: hasSpellcasting(st.value) });

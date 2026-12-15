@@ -247,3 +247,32 @@ export function toggleHover(line, index) {
 export const removeSpeedAt = (line, index) => writeSpeed(readSpeed(line).filter((_, j) => j !== index || j === 0));
 /** a speed one step (10 ft.) up or down */
 export const stepSpeed = (value, dir) => Math.max(0, (Number(value) || 0) + dir * SPEED_STEP);
+
+// ---------------------------------------------------------------- text no list has (the picks fix order, item 1)
+
+/**
+ * WHAT THE GM TYPED, ADDED AS WRITTEN, when it is nothing the list offers: "Thieves' Tools +5", "Devil's Sight
+ * 120 ft.", "40 ft. (wolf form only)". The line is read again with it, so a part typed in a chip's shape becomes that
+ * chip ("Arcana +5" the Arcana chip, "40 ft. (wolf form only)" a second walking speed with its note) and anything else
+ * is kept as text. Nothing is guessed about what it means. Skills and speed take it at the end, senses before Passive
+ * Perception; a part already on the line (the same skill, sense or mode, or the same text) is not added twice.
+ */
+export function addText(line, kind, typed, edition) {
+  const text = String(typed ?? '').trim();
+  if (!text) return line;
+  const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  if (kind === 'senses') {
+    const r = readSenses(line);
+    const fresh = readSenses(text).items.filter((n) => !r.items.some((o) => (n.sense ? o.sense === n.sense : same(o.src ?? o.text, n.text))));
+    if (!fresh.length) return line;
+    return writeSenses({ ...r, items: [...r.items, ...fresh.map((n) => ({ ...n, src: n.src.trim() }))] }, edition);
+  }
+  if (kind === 'skills') {
+    const items = readSkills(line);
+    const fresh = readSkills(text).filter((n) => !items.some((o) => (n.name ? o.name === n.name : same(o.src ?? o.text, n.text))));
+    return fresh.length ? writeSkills([...items, ...fresh]) : line;
+  }
+  const items = readSpeed(line);
+  const fresh = readSpeed(text).filter((n) => !items.some((o) => (n.mode && n.mode !== 'walk' ? o.mode === n.mode : same(o.src ?? o.text, n.src))));
+  return fresh.length ? writeSpeed([...items, ...fresh]) : line;
+}

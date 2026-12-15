@@ -4,7 +4,7 @@
        a sense's range and a speed step with − and +; any number can be typed over. A part no chip can hold stays as
        text, editable. The line is written back in the sheet's own words (format-2024/pick-lines.mjs). -->
   <ParPickInput v-model:query="query" :options="options" :label="label" :add-label="`Add to ${label}`" :input-id="inputId"
-    :slot-attrs="{ 'data-testid': `pick-${kind}-add` }" class="pick-line" :data-testid="`pick-${kind}`" @pick="onPick">
+    :slot-attrs="{ 'data-testid': `pick-${kind}-add` }" class="pick-line" :data-testid="`pick-${kind}`" @pick="onPick" @enter="onText" @leave="onText">
     <!-- skills -->
     <template v-if="kind === 'skills'">
       <span v-for="(it, i) in items" :key="`${it.name ?? it.text}-${i}`" class="pick-line__chip" :data-testid="`pick-skills-chip-${i}`"
@@ -12,12 +12,12 @@
         <template v-if="it.name">
           <span class="pick-line__name">{{ it.name }}</span>
           <input class="pick-line__num" :class="{ 'pick-line__num--off': level(it) === null }" :value="signed(it.value)" inputmode="numeric"
-            :aria-label="`${it.name} bonus`" :data-testid="`pick-skills-value-${i}`" @change="(e) => setValue(i, e.target.value)" @keydown.enter.prevent="(e) => e.target.blur()" />
+            :aria-label="`${it.name} bonus`" :data-testid="`pick-skills-value-${i}`" @change="(e) => setValue(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
           <button type="button" class="pick-line__switch" :aria-pressed="level(it) === 2 ? 'true' : 'false'" :data-testid="`skill-expertise-${i}`"
             @click="emitLine(toggleExpertise(modelValue, it.name, scores, pb))">expertise<span class="pick-line__sr"> in {{ it.name }}</span></button>
         </template>
         <input v-else class="pick-line__text" :value="it.text" :aria-label="`${label}: kept as written`" :data-testid="`pick-skills-text-${i}`"
-          @change="(e) => setText(i, e.target.value)" @keydown.enter.prevent="(e) => e.target.blur()" />
+          @change="(e) => setText(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
         <button type="button" class="pick-line__x" :aria-label="`Remove ${it.name ?? it.text}`" :data-testid="`pick-skills-remove-${i}`" @click="remove(i)">×</button>
       </span>
     </template>
@@ -29,13 +29,13 @@
           <span class="pick-line__stepper">
             <button type="button" class="pick-line__step" :aria-label="`Shorter ${it.sense}`" :data-testid="`pick-senses-less-${i}`" @click="setValue(i, stepRange(it.range, -1))">−</button>
             <input class="pick-line__step-num" :value="`${it.range} ft.`" inputmode="numeric" :aria-label="`${cap(it.sense)} range in feet`" :data-testid="`pick-senses-value-${i}`"
-              @change="(e) => setValue(i, e.target.value)" @keydown.enter.prevent="(e) => e.target.blur()" />
+              @change="(e) => setValue(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
             <button type="button" class="pick-line__step" :aria-label="`Longer ${it.sense}`" :data-testid="`pick-senses-more-${i}`" @click="setValue(i, stepRange(it.range, 1))">+</button>
           </span>
           <span v-if="it.note" class="pick-line__note">{{ it.note }}</span>
         </template>
         <input v-else class="pick-line__text" :value="it.text" :aria-label="`${label}: kept as written`" :data-testid="`pick-senses-text-${i}`"
-          @change="(e) => setText(i, e.target.value)" @keydown.enter.prevent="(e) => e.target.blur()" />
+          @change="(e) => setText(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
         <button type="button" class="pick-line__x" :aria-label="`Remove ${it.sense ?? it.text}`" :data-testid="`pick-senses-remove-${i}`" @click="remove(i)">×</button>
       </span>
       <span class="pick-line__chip pick-line__chip--fixed" data-testid="senses-passive">Passive Perception <b>{{ passive }}</b></span>
@@ -48,7 +48,7 @@
           <span class="pick-line__stepper">
             <button type="button" class="pick-line__step" :aria-label="`Slower ${modeName(it)}`" :data-testid="`pick-speed-less-${i}`" @click="setValue(i, stepSpeed(it.value, -1))">−</button>
             <input class="pick-line__step-num" :value="`${it.value} ft.`" inputmode="numeric" :aria-label="`${modeName(it)} speed in feet`" :data-testid="`pick-speed-value-${i}`"
-              @change="(e) => setValue(i, e.target.value)" @keydown.enter.prevent="(e) => e.target.blur()" />
+              @change="(e) => setValue(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
             <button type="button" class="pick-line__step" :aria-label="`Faster ${modeName(it)}`" :data-testid="`pick-speed-more-${i}`" @click="setValue(i, stepSpeed(it.value, 1))">+</button>
           </span>
           <button v-if="it.mode === 'fly'" type="button" class="pick-line__switch" :aria-pressed="it.hover ? 'true' : 'false'" :data-testid="`speed-hover-${i}`"
@@ -56,7 +56,7 @@
           <span v-if="it.note" class="pick-line__note">{{ it.note }}</span>
         </template>
         <input v-else class="pick-line__text" :value="it.text" :aria-label="`${label}: kept as written`" :data-testid="`pick-speed-text-${i}`"
-          @change="(e) => setText(i, e.target.value)" @keydown.enter.prevent="(e) => e.target.blur()" />
+          @change="(e) => setText(i, e.target.value, e.target)" @keydown.enter.prevent="(e) => e.target.blur()" />
         <button v-if="i > 0 || it.mode !== 'walk'" type="button" class="pick-line__x" :aria-label="`Remove ${it.mode ? modeName(it) : it.text}`"
           :data-testid="`pick-speed-remove-${i}`" @click="remove(i)">×</button>
       </span>
@@ -69,12 +69,12 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, nextTick } from 'vue';
 import ParPickInput from '@/parchment/ParPickInput.vue';
 import {
   readSkills, writeSkills, skillLevel, skillRuleValues, skillOptions, addSkill, toggleExpertise, setSkillValue, removeSkillAt,
   readSenses, writeSenses, senseOptions, addSense, setSenseRange, removeSenseAt, stepRange, passiveOf,
-  readSpeed, writeSpeed, speedOptions, addMode, setSpeedValue, toggleHover, removeSpeedAt, stepSpeed,
+  readSpeed, writeSpeed, speedOptions, addMode, setSpeedValue, toggleHover, removeSpeedAt, stepSpeed, addText,
 } from '../format-2024/pick-lines.mjs';
 
 const props = defineProps({
@@ -119,15 +119,27 @@ function onPick(o) {
   else emitLine(addMode(line, o.value, o.n, props.edition));
   query.value = '';
 }
-function setValue(i, v) {
+/** what a chip's box shows: the number the line holds */
+const shown = (it) => (!it ? '' : it.name ? signed(it.value) : it.sense ? `${it.range} ft.` : it.mode ? `${it.value} ft.` : it.text);
+/** after a change, each box shows what the line holds, even when the change was refused ("abc", an emptied box) */
+const showStored = (el, i) => nextTick(() => { if (el?.isConnected) el.value = shown(items.value[i]); });
+function setValue(i, v, el) {
   const n = number(v);
-  if (!Number.isFinite(n) || String(v).replace(/\D/g, '') === '') { emitLine(`${props.modelValue}`); return; }
-  if (props.kind === 'skills') emitLine(setSkillValue(props.modelValue, items.value[i].name, n));
-  else if (props.kind === 'senses') emitLine(setSenseRange(props.modelValue, i, n, props.edition));
-  else emitLine(setSpeedValue(props.modelValue, i, n));
+  if (Number.isFinite(n) && /\d/.test(String(v))) {
+    if (props.kind === 'skills') emitLine(setSkillValue(props.modelValue, items.value[i].name, n));
+    else if (props.kind === 'senses') emitLine(setSenseRange(props.modelValue, i, n, props.edition));
+    else emitLine(setSpeedValue(props.modelValue, i, n));
+  }
+  showStored(el, i);
+}
+/** text that is nothing the list offers, added as written (Enter, or the box left with it): the picks fix order, item 1 */
+function onText(typed) {
+  emitLine(addText(props.modelValue, props.kind, typed, props.edition));
+  query.value = '';
 }
 /** a kept part, typed over: the whole line is read again, so a part typed into a chip's shape becomes that chip */
-function setText(i, text) {
+function setText(i, text, el) {
+  showStored(el, i);
   if (props.kind === 'senses') {
     const r = readSenses(props.modelValue);
     r.items[i] = { text: text.trim(), src: text.trim() };
