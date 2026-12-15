@@ -110,3 +110,26 @@ The generator does not read it. No page shows it.
   the derivation honours it; and the details panel applies fixes in view mode (my order said otherwise).
 - **4.4 Unplaced text on official monsters** (the Flesh Golem's "Aversion to Fire", the Kraken's "Tentacle Attack or
   Fling") is now named on the paste screen. Reading those names would widen the name pattern's small-word list; left.
+
+## 5. Audit of the initiative work (commit `36a7a6c5`), the same day
+
+**Sound. Nothing left in that order.** Checked myself on the committed code, each suite run on its own (two run
+together is what hung Opus's unit run):
+
+| Check | Result |
+|---|---|
+| Both generator replays (the change touches the generator's linter and its print data) | 39 of 39 and 38 of 38, exactly |
+| Every unit test in the repo | 9,180 passed |
+| The whole end-to-end suite | 251 passed |
+| The data commit | 58 lines, every one an `initiative_` line; nothing else in the file moved |
+| Our data against every Initiative line of the SRD 5.2.1 PDF | 329 of 329 the same (the Will-o'-Wisp matched by hand: the PDF spells it with a curly apostrophe) |
+| A real Invisible Stalker and Gray Ooze, pasted from the PDF | no initiative finding (each raised one before) |
+
+Notes, no action:
+- **Four tests elsewhere held the Aboleth's old +3 (13)**; they now hold print's +7 (17). Right: a test that pins a
+  number from our data should move when the data is corrected from print, and the snapshot changed on that one line.
+- **The phone-width name test was a race Opus found and fixed** (it measured while the box was still refitting for its
+  font). The fix waits for the font and measures in one frame, and Opus re-proved it red with the wrap removed.
+- **The finding's sentence still says "passive score 10 + bonus"** when a score is wrong. True for the fix it offers;
+  it does not mention Advantage. Wording, Kenji's if he wants it.
+- Still open, outside the maker (section 4): the generator's own initiative is always the plain DEX modifier.
