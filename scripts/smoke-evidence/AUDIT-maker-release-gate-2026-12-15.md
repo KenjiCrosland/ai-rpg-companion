@@ -72,3 +72,36 @@ Old code, the same file the gate found the missing name in.
 
 A pasted Spellcasting row is plain text and cannot be opened in the spell form (Opus's finding 3). A feature to
 weigh, not a bug.
+
+## 5. The follow-ups (`70ab4f86`): sound, and two more bugs in the Improved Initiative export
+
+Report: `HANDOFF-maker-gate-followups-report-2026-12-15.md`. Gate rerun by me: `10 passed (24.9s)`.
+
+**What holds**
+
+| Checked | Result |
+|---|---|
+| Every 2014 saves line the SRD converts to (120), read and written back | 0 changed |
+| "CON +6; WIS +4", "con+6,wis+4", "Constitution +6 and Wisdom +4", each with DEX then ticked | All saves kept, in the line's own words |
+| The Improved Initiative export over all 329 SRD sheets in both editions (658): the name and every skill | 0 wrong |
+| The Foundry and Markdown exports over the same sheets: crashes, and the CR | 0 and 0 |
+
+**Two bugs, both old, both in `convertToImprovedInitiative.mjs`** (the same file the gate found the missing name
+in, and my last audit two more):
+
+1. **A fractional CR exports as a whole number.** CR 1/4 exports as "4", CR 1/2 as "2", CR 1/8 as "8". On print:
+   156 of the 658 exports are wrong (every monster below CR 1, in both editions). A goblin-sized monster arrives in
+   Improved Initiative as CR 4.
+2. **The export throws when hit points have no dice.** A pasted block with "Hit Points 45" stores "45"; the export
+   reads the dice with no check and stops with an error. Foundry and Markdown export the same sheet without
+   trouble.
+
+Four bugs in one small file in one day says it was never run against real sheets. The fix order asks for that run
+as a test: every SRD sheet, both editions, name, CR, hit points, skills and saves.
+
+**Small**
+
+- The paste result says of a 2014 block's initiative: "Not placed in any ability: … Add it in the editor." A 2014
+  sheet has nowhere to add it. It should say it was left out, and why.
+- A note on a saves line ("Con +6 (+8 while raging)") is dropped when any save is ticked, because the line is
+  written again from its saves. Print has no such line (0 of 120). No action asked.
