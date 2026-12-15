@@ -13,7 +13,7 @@
  * without the AI client; the component passes generateGptResponse.
  */
 import { hintsBlock, HINT_VERDICTS_FIELD, readPhrases } from '../reskin/lexicon.mjs';
-import { templatesFor, renderTemplate, rankByVerb, valueCheck, templateMenuLines, parseFit } from '../reskin/templates.mjs';
+import { templatesFor, renderTemplate, rankByVerb, valueCheck, templateMenuLines, parseFit, sizesOf } from '../reskin/templates.mjs';
 import { LINES } from '../reskin/route.mjs';
 import { canWear, canShield } from '../reskin/classes.mjs';
 import { IMMUNITY_ON_SUCCESS, EDITION_TERMS_2024_TO_2014 } from './lint.mjs'; // one definition: Krennik's own 24-hour immunity clause, read by the lint already
@@ -1241,7 +1241,8 @@ export function toLegacyModel(m) {
     name: m.name,
     ...(m.inline ? { inline: m.inline } : {}), // the rows' short form, for the legendary header
     ...(m.row_seq ? { row_seq: m.row_seq } : {}), // the next row id (action forms, stage 0): ids are never given twice
-    type_and_alignment: `${m.size} ${typeLower}${m.subtype ? ` (${m.subtype.toLowerCase()})` : ''}, ${m.alignment.toLowerCase()}`,
+    // SRD 5.1 prints one size: a 2024 "Medium or Small" takes its first (the final pass, 15 December; the 2014 line read back as type "Or Small Humanoid")
+    type_and_alignment: `${sizesOf(m.size)[0] ?? m.size} ${typeLower}${m.subtype ? ` (${m.subtype.toLowerCase()})` : ''}, ${m.alignment.toLowerCase()}`,
     armor_class: (() => {
       // 2014 prints the armor source (critic 2026-09-14: "19 (splint,
       // shield)"). Humanoid-shaped wearers solve a real kit; everything

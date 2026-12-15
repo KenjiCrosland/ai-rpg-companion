@@ -59,8 +59,12 @@ export { DAMAGE_TYPES };
 /** the second damage picker's first choice: the row swaps to its one-type version */
 export const NO_SECOND_TYPE = 'none';
 
-/** the engine's row keys that stay with the engine: never written onto a saved row */
-const SAVED_ROW_KEYS = ['name', 'text', 'gate'];
+/**
+ * the engine's row keys that stay with the engine: never written onto a saved row. A row's limit is in its NAME only
+ * ("Area Nova (Recharge 5-6)"), never in a hidden `gate` field, which overrode the name: a GM who deleted the limit kept
+ * a recharge as far as the check went (the final pass, 15 December; dropping the field changes the reading on 0 of 720)
+ */
+const SAVED_ROW_KEYS = ['name', 'text'];
 const SPELL_ABILITY_ORDER = ['INT', 'WIS', 'CHA'];
 const ABILITY_BY_WORD = { intelligence: 'INT', wisdom: 'WIS', charisma: 'CHA' };
 const CREATURE = 'the creature';
@@ -321,7 +325,18 @@ export function fillBlank(sheet, { kind, value, rowId = null }) {
   if (allowed ? !allowed.includes(v) : !v || /[[\]\n]/.test(v)) throw new Error(`"${value}" does not fill a ${label} blank`);
   const out = clone(sheet);
   // 2014 prose writes a damage type and a condition in lower case ("fire damage", "is frightened")
-  const written = !sheet?.sections && (kind === 'damage_type' || kind === 'damage_type_2' || kind === 'condition') ? v.toLowerCase() : v;
+  const is2014 = !sheet?.sections;
+  const written = is2014 && (kind === 'damage_type' || kind === 'damage_type_2' || kind === 'condition') ? v.toLowerCase() : v;
+  // PRONE HAS NO DURATION (the final pass, 15 December): print never times it (0 of 55 SRD 5.2.1 rows that knock a
+  // target prone carry one). Filled with Prone, the duration that directly follows the blank goes with it, and 2014
+  // writes "knocked prone". Our own template sentences and a closed list of four choices; nothing a GM typed is read.
+  const prone = kind === 'condition' && v === 'Prone';
+  const lbl = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const proneText = (t) => {
+    let x = t.replace(new RegExp(`(${lbl}(?: condition)?) until the (?:end|start) of [^.]*?turn`, 'g'), '$1');
+    if (is2014) x = x.replace(new RegExp(`\\bis (also )?${lbl}`, 'g'), 'is $1knocked prone');
+    return x;
+  };
   for (const { row } of rowsWithSection(out)) {
     if (rowId && row.id !== rowId) continue;
     if (!textOfRow(row).includes(label)) continue;
@@ -329,7 +344,7 @@ export function fillBlank(sheet, { kind, value, rowId = null }) {
       const twin = oneTypeTextOf(sheet, row.id);
       if (twin != null) setTextOfRow(row, twin);
     } else {
-      setTextOfRow(row, textOfRow(row).split(label).join(written));
+      setTextOfRow(row, (prone ? proneText(textOfRow(row)) : textOfRow(row)).split(label).join(written));
     }
   }
   return out;
@@ -353,14 +368,20 @@ export function fillBlankInPlace(sheet, opts) {
 export const blankKindsIn = (row) => BLANK_KINDS.filter((b) => textOfRow(row).includes(b.label)).map((b) => b.kind);
 
 /**
- * A TEMPLATE SHEET SAVED BEFORE ITS LIMITS WERE PRINTED (15 December): a row carrying a recorded limit (`gate`) with
- * none in its name gets it, as a fresh sheet now has it ("Area Nova" → "Area Nova (Recharge 5-6)"). The limit was always
- * counted by the check; only the printed name lacked it. Mutates; returns whether anything changed.
+ * A TEMPLATE SHEET SAVED BEFORE 15 DECEMBER: a row carrying a recorded limit (`gate`) with none in its name gets it
+ * ("Area Nova" → "Area Nova (Recharge 5-6)"), and the field goes from every row, so the name is the only place the limit
+ * lives and the next load has nothing to apply (a GM who then removes it from the name keeps their edit). The same rule
+ * runs in the library's load step (`useStatblockLibrary.js`). Mutates; returns whether anything changed.
  */
 export function healTemplateNames(sheet) {
   if (!isTemplateSheet(sheet)) return false;
   let changed = false;
-  for (const { row } of rowsWithSection(sheet)) { const n = nameWithGate(row); if (n !== row.name) { row.name = n; changed = true; } }
+  for (const { row } of rowsWithSection(sheet)) {
+    if (row.gate == null) continue;
+    row.name = nameWithGate(row);
+    delete row.gate;
+    changed = true;
+  }
   return changed;
 }
 

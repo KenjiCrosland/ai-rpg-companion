@@ -14,6 +14,7 @@ import { lintStatblock } from '@/tools/statblock-generator/format-2024/lint.mjs'
 import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
 import { changeCr2014 } from '@/tools/statblock-generator/format-2024/cr-change.mjs';
 import { whatFits } from '../what-fits.mjs';
+import { novasOf } from '@/tools/statblock-generator/reskin/damage-read.mjs';
 
 const CRS = Array.from({ length: 30 }, (_, i) => i + 1);
 const bare = (n) => String(n ?? '').replace(/ \(.*$/, '');
@@ -57,30 +58,74 @@ describe('every card at every CR, in 2014 rules', () => {
   });
 });
 
-describe('a limited row prints its limit, in both editions (found by this order, 15 December)', () => {
+describe('a limited row prints its limit, in both editions, and only there (found 15 December; the final pass)', () => {
   // 345 of 720 template sheets printed "Area Nova" for a row the check counted as Recharge 5-6: the GM saw an area attack
-  // usable every turn. The limit is in the name now, as print and the generator write it.
-  test('every row with a recorded limit carries it in its name, every card at every CR, 2024 and 2014', () => {
+  // usable every turn. The limit is in the name, as print and the generator write it, and nowhere else.
+  const dpr = (s, ed) => balanceCheck(s, { edition: ed }).stats.find((x) => x.key === 'dpr').value;
+  test('every row the template limits carries the limit in its name, every card at every CR, 2024 and 2014; no row keeps a hidden field', () => {
     const missing = [];
     let limited = 0;
     for (const l of LINES) for (const cr of CRS) {
-      const s24 = sheetFromTemplate(l.id, cr);
-      for (const r of Object.values(s24.sections).flat()) if (r.gate) { limited += 1; if (!String(r.name).includes(`(${r.gate})`) && !/\(/.test(r.name)) missing.push(`${l.id}@${cr} ${r.name}`); }
-      const s14 = sheetFromTemplate(l.id, cr, { edition: '2014' });
-      const names14 = rows14(s14).map((r) => r.name);
-      for (const r of Object.values(s24.sections).flat()) if (r.gate && /Recharge|\/Day/.test(r.gate) && !names14.some((n) => n.startsWith(bare(r.name)) && n.includes(`(${r.gate})`))) missing.push(`2014 ${l.id}@${cr} ${r.name}`);
+      const scaledRows = Object.values(scaleDonor(pickDonor(cr, l.style ?? null, l.family), cr, {}).sections).flat().filter((r) => !r.wildcard_slot);
+      const s24 = sheetFromTemplate(l.id, cr); const s14 = sheetFromTemplate(l.id, cr, { edition: '2014' });
+      const rows24 = Object.values(s24.sections).flat();
+      expect([l.id, cr, rows24.filter((r) => 'gate' in r).length, rows14(s14).filter((r) => 'gate' in r).length]).toEqual([l.id, cr, 0, 0]);
+      for (const r of scaledRows) {
+        if (!r.gate || !/Recharge|\/Day/.test(r.gate)) continue;
+        limited += 1;
+        if (!rows24.some((x) => bare(x.name) === bare(r.name) && x.name.includes(`(${r.gate})`))) missing.push(`2024 ${l.id}@${cr} ${r.name}`);
+        if (!rows14(s14).some((x) => bare(x.name).replace(/^Wounded/, 'Bloodied') === bare(r.name).replace(/^Wounded/, 'Bloodied') && x.name.includes(`(${r.gate})`))) missing.push(`2014 ${l.id}@${cr} ${r.name}`);
+      }
     }
     expect(limited).toBeGreaterThan(0);
     expect(missing).toEqual([]);
   });
-  test('a saved template sheet from before gets its limits on load, and nothing else changes', () => {
+  test('a sheet saved before 15 December (a hidden field, no limit in the name) loads with the limit in the name and no field', () => {
     const fresh = sheetFromTemplate('brute', 20);
     const old = JSON.parse(JSON.stringify(fresh));
-    for (const r of Object.values(old.sections).flat()) if (r.gate) r.name = r.name.replace(/ \([^)]*\)$/, '');
-    expect(Object.values(old.sections).flat().some((r) => r.name === 'Area Nova')).toBe(true);
+    const area = old.sections.Actions.find((r) => r.name.startsWith('Area Nova'));
+    area.gate = 'Recharge 5-6'; area.name = 'Area Nova';
     expect(healTemplateNames(old)).toBe(true);
     expect(old).toEqual(fresh);
-    expect(healTemplateNames(old)).toBe(false);
+  });
+  test('a GM who then removes the limit from the name keeps the edit: a second load leaves it, and the check reads an every-turn action', () => {
+    const sheet = sheetFromTemplate('brute', 20);
+    const before = dpr(sheet, '2024');
+    sheet.sections.Actions.find((r) => r.name.startsWith('Area Nova')).name = 'Area Nova';
+    expect(healTemplateNames(sheet)).toBe(false);
+    expect(sheet.sections.Actions.some((r) => r.name === 'Area Nova')).toBe(true);
+    // the check no longer reads it as a limited action (its figure moves from the limited reading)
+    expect(novasOf(sheet).map((n) => n.name)).not.toContain('Area Nova');
+    expect(dpr(sheet, '2024')).not.toBe(before);
+  });
+});
+
+describe('Prone has no duration (the final pass, 15 December)', () => {
+  // print never times Prone (0 of 55 SRD 5.2.1 rows that knock a target prone); the template's other three choices keep theirs
+  const texts = (s) => (s.sections ? Object.values(s.sections).flat().map((r) => r.text) : rows14(s).map((r) => r.description));
+  const TIMED = /until the (?:end|start) of [^.]*?turn/i;
+  test('every card at every CR, both editions: Prone carries no duration; Frightened keeps it; the 2014 sheet still reads clean', () => {
+    let rowsWithBlank = 0;
+    for (const l of LINES) for (const cr of CRS) for (const ed of ['2024', '2014']) {
+      const s = sheetFromTemplate(l.id, cr, { edition: ed });
+      const at = texts(s).map((t, i) => (t.includes('[condition]') && TIMED.test(t) ? i : -1)).filter((i) => i >= 0);
+      if (!at.length) continue;
+      rowsWithBlank += at.length;
+      const prone = texts(fillBlank(s, { kind: 'condition', value: 'Prone' }));
+      const frightened = texts(fillBlank(s, { kind: 'condition', value: 'Frightened' }));
+      // row by row: the sentence that names Prone has no duration; the same row filled with Frightened keeps it
+      const sentenceWith = (t, re) => t.split(/(?<=\.)\s+/).find((x) => re.test(x)) ?? '';
+      for (const i of at) {
+        expect([l.id, cr, ed, i, TIMED.test(sentenceWith(prone[i], /prone/i))]).toEqual([l.id, cr, ed, i, false]);
+        expect([l.id, cr, ed, i, TIMED.test(sentenceWith(frightened[i], /frightened/i))]).toEqual([l.id, cr, ed, i, true]);
+      }
+      const proneSheet = fillBlank(s, { kind: 'condition', value: 'Prone' });
+      if (ed === '2014') {
+        const own = lintStatblock(fromLegacyModel(proneSheet), { edition: '2014' }).findings.filter((f) => /in-2014$/.test(f.rule));
+        expect([l.id, cr, own.map((f) => f.message)]).toEqual([l.id, cr, []]);
+      }
+    }
+    expect(rowsWithBlank).toBeGreaterThan(0);
   });
 });
 
