@@ -3,12 +3,12 @@
        "Open in editor" builds, scaled to the CR chosen here. Nothing on it calls a model. -->
   <section class="tcat parchment" aria-label="Pick a creature template" data-testid="template-catalog">
     <div class="tcat__controls">
+      <!-- the rules, at the top right of the panel: at 2014 the cards show the 2014 sheet's numbers -->
+      <ParSwitch v-model="is2024" class="tcat__rules" data-testid="template-rules" off-label="2014 rules" on-label="2024 rules" aria-label="Use 2024 rules" />
       <div class="tcat__row">
         <ParField label="Challenge rating" class="tcat__cr">
           <ParSelect v-model="crChoice" :options="CR_OPTIONS" data-testid="template-cr" />
         </ParField>
-        <!-- the rules, as the blank start offers them: at 2014 the cards show the 2014 sheet's numbers -->
-        <ParSwitch v-model="is2024" class="tcat__rules" data-testid="template-rules" off-label="2014 rules" on-label="2024 rules" aria-label="Use 2024 rules" />
         <ParField label="Search" class="tcat__search">
           <ParInput v-model="query" placeholder="Grapples, flies, ranged" data-testid="template-search" />
         </ParField>
@@ -94,9 +94,9 @@ const groups = computed(() => FAMILIES
   box-shadow: var(--par-color-card-shadow);
 }
 .tcat__row { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: flex-end; }
-.tcat__cr { flex: 0 0 12rem; }
+.tcat__cr { flex: 0 0 auto; min-width: 12rem; } /* its label on one line */
 .tcat__search { flex: 1 1 24rem; }
-.tcat__rules { flex: 0 0 auto; padding-bottom: 0.6rem; }
+.tcat__rules { align-self: flex-end; } /* the top right of the panel (Kenji, 15 December) */
 .tcat__chips { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; }
 .tcat__chip {
   min-height: 4rem; padding: 0 1.4rem; border-radius: 999px; cursor: pointer;
