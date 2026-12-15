@@ -35,7 +35,7 @@ describe('2024 format conventions', () => {
   });
 
   test('AC and Initiative share a line, initiative shows bonus + passive score', () => {
-    expect(aboleth).toMatch(/\*\*AC\*\* 17 .* \*\*Initiative\*\* \+3 \(13\)/);
+    expect(aboleth).toMatch(/\*\*AC\*\* 17 .* \*\*Initiative\*\* \+7 \(17\)/);
   });
 
   test('CR line format, including XP thousands separator', () => {

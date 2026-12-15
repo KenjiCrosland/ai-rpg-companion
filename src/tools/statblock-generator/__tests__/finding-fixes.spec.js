@@ -86,3 +86,26 @@ describe('the fix buttons beside a finding', () => {
     expect(JSON.stringify(finishEdit(st))).not.toBe(before);
   });
 });
+
+// ADVANTAGE ON INITIATIVE (plans/HANDOFF-maker-initiative-order-2026-12-14.md, part 1): the SRD adds 5 to the score
+// (5.2.1, p. 184); print's Gray Ooze -2 (13) and Invisible Stalker +7 (22) use it.
+describe('initiative with Advantage', () => {
+  for (const name of ['Gray Ooze', 'Invisible Stalker']) {
+    test(`${name}, with print's numbers, raises no initiative finding`, () => {
+      const m = clone(SRD.find((x) => x.name === name));
+      expect(m.initiative_score).toBe(15 + m.initiative_bonus); // our data holds print's numbers
+      expect(findings(m, '2024').filter((f) => f.rule === 'initiative')).toEqual([]);
+    });
+  }
+  test('a score that is neither 10 nor 15 above its bonus is still flagged, with its one fix', () => {
+    const m = clone(SRD.find((x) => x.name === 'Gray Ooze'));
+    m.initiative_score = m.initiative_bonus + 12;
+    const all = findings(m, '2024');
+    const i = all.findIndex((f) => f.rule === 'initiative');
+    expect(i).toBeGreaterThanOrEqual(0);
+    const fixes = findingFixes(openEdit(clone(m)), all)[i];
+    expect(fixes).toHaveLength(1);
+    expect(sheetWithFix(m, fixes[0].fix).initiative_score).toBe(10 + m.initiative_bonus);
+  });
+});
+

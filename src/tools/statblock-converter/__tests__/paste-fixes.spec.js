@@ -278,8 +278,10 @@ describe('the messy-block order', () => {
     const r = parseStatblockText([...MESSY_TOP, 'Actions', 'Slam. Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage.'].join('\n'));
     expect([r.model.initiative_bonus, r.model.initiative_score]).toEqual([7, 17]);
   });
-  test('1: every 2024 layout that prints initiative is read as our data has it (source B prints the 27 our data has wrong)', () => {
-    const TARGET = { 'D&D Beyond 2024': 329, 'source A': 329, 'Homebrewery 2024': 329, '5e.tools 2024': 329, 'PDF 2024': 329, 'source B': 197 };
+  // our data's initiative is print's since the initiative order (14 December): source A, which our data was first built
+  // from, dropped the doubled PB on 30 monsters; source B's own copy differs from print on 5 (the Bone Devil +14 for +7, …)
+  test('1: every 2024 layout that prints initiative is read as printed', () => {
+    const TARGET = { 'D&D Beyond 2024': 329, 'Homebrewery 2024': 329, '5e.tools 2024': 329, 'PDF 2024': 329, 'source A': 299, 'source B': 224 };
     for (const [kind, want] of Object.entries(TARGET)) {
       const got = CORPUS.filter((c) => c.kind === kind && c.source?.initiative_bonus != null)
         .filter((c) => { const m = parseStatblockText(c.text).model; return Number(m.initiative_bonus) === Number(c.source.initiative_bonus) && Number(m.initiative_score) === Number(c.source.initiative_score); }).length;

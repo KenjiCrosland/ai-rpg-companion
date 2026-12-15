@@ -524,11 +524,14 @@ export function lintStatblock(monster, { chassis, plan, edition = '2024', seedTo
   }
 
   // Initiative absence is fine (the renderer derives it from DEX); when
-  // present, the passive score must be 10 + bonus.
+  // present, the passive score must be 10 + bonus, or 15 + bonus for a
+  // creature with Advantage on Initiative rolls (SRD 5.2.1, p. 184; print:
+  // Gray Ooze -2 (13), Invisible Stalker +7 (22)). Nothing here asks the bonus
+  // to match Dexterity: print adds PB, or twice PB, to a third of its monsters.
   if (monster.initiative_bonus != null || monster.initiative_score != null) {
     if (
       monster.initiative_bonus == null ||
-      monster.initiative_score !== 10 + monster.initiative_bonus
+      (monster.initiative_score !== 10 + monster.initiative_bonus && monster.initiative_score !== 15 + monster.initiative_bonus)
     ) {
       const expected = monster.initiative_bonus != null ? 10 + monster.initiative_bonus : undefined;
       push('initiative', 'correctable', 'Initiative must pair a bonus with passive score 10 + bonus', expected);

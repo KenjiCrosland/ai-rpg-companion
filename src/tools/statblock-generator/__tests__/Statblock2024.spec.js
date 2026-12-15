@@ -30,7 +30,7 @@ describe('Statblock2024', () => {
     test('AC and Initiative share a line with bonus + passive score', () => {
       const line = wrapper.find('.sb24-line--split').text();
       expect(line).toContain('AC 17');
-      expect(line).toContain('Initiative +3 (13)');
+      expect(line).toContain('Initiative +7 (17)'); // print's (SRD 5.2.1); our data had +3 (13) until 14 December
     });
 
     test('HP with formula and CR line', () => {
@@ -146,10 +146,10 @@ describe('Statblock2024', () => {
       const saved = wrapper.emitted('update-monster')[0][0];
       expect(saved.saves.STR).toBe(7);       // new mod, still unproficient
       expect(saved.saves.DEX).toBe(2 + 4);   // new mod + PB, proficiency kept
-      // follows DEX and keeps the proficiency print gave it: Aboleth's +3 is DEX −1 and PB +4 (the sheet editor,
-      // 6 December; the in-place card dropped the proficiency to +2)
-      expect(saved.initiative_bonus).toBe(2 + 4);
-      expect(saved.initiative_score).toBe(16);
+      // follows DEX and keeps what print added to it: the Aboleth's +7 is DEX −1 and twice its PB +4 (print's number, SRD
+      // 5.2.1; our data had +3 until 14 December). DEX 15 makes it +2 + 8.
+      expect(saved.initiative_bonus).toBe(2 + 8);
+      expect(saved.initiative_score).toBe(20);
     });
 
     // THE CHECK SITS BESIDE THE FIELD (3 December): the line beside armor class follows the live check as the value

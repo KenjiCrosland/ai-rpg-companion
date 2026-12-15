@@ -63,11 +63,13 @@ test.describe('Stat block maker — a creature template in the editor', () => {
   test('at phone width the name box keeps the full width, and the placeholder tag sits under it', async ({ page }) => {
     await page.setViewportSize({ width: 400, height: 860 });
     await openTemplate(page, 'brute-grappler');
-    const name = await page.getByTestId('edit-name').boundingBox();
-    const size = await page.getByTestId('edit-size').boundingBox();
-    const tag = await page.getByTestId('placeholder-name').boundingBox();
-    expect(Math.abs(name.width - size.width)).toBeLessThan(2);
-    expect(tag.y).toBeGreaterThanOrEqual(name.y + name.height);
+    // the name box refits when its font arrives: measure once the bold face is in, and all three boxes in one frame
+    await page.waitForFunction(() => document.fonts.status === 'loaded' && document.fonts.check('700 28px "Source Serif 4"'), null, { timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => {
+      const box = (id) => document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect();
+      const name = box('edit-name'); const size = box('edit-size'); const tag = box('placeholder-name');
+      return Math.abs(name.width - size.width) < 2 && tag.top >= name.bottom;
+    })).toBe(true);
     await expect(page.getByTestId('placeholder-name')).toBeVisible();
   });
 
