@@ -72,7 +72,7 @@
   },
   {
     "name": "Acolyte",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "10 ",
     "hit_points": "9 (2d8)",
     "speed": "30 ft. ",
@@ -935,48 +935,6 @@
     ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/127/1000/1000/636252755648556800.jpeg"
-  },
-  {
-    "name": "Allosaurus",
-    "type_and_alignment": "Large beast, unaligned",
-    "armor_class": "13 Natural Armor",
-    "hit_points": "51 (6d10 + 18)",
-    "speed": "60 ft. ",
-    "str": 19,
-    "dex": 13,
-    "con": 17,
-    "int": 2,
-    "wis": 12,
-    "cha": 5,
-    "attributes": "STR 19, DEX 13, CON 17, INT 2, WIS 12, CHA 5",
-    "saving_throws": "",
-    "skills": "Perception +5",
-    "damage_vulnerabilities": "",
-    "damage_resistances": "",
-    "damage_immunities": "",
-    "condition_immunities": "",
-    "senses": "Passive Perception 15",
-    "languages": "--",
-    "challenge_rating": "2",
-    "proficiency_bonus": "+2",
-    "abilities": [
-      {
-        "name": "Pounce",
-        "description": "If the allosaurus moves at least 30 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 13 Strength saving throw or be knocked prone. If the target is prone, the allosaurus can make one bite attack against it as a bonus action."
-      }
-    ],
-    "actions": [
-      {
-        "name": "Bite",
-        "description": "*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 15 (2d10 + 4) piercing damage."
-      },
-      {
-        "name": "Claw.",
-        "description": "*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 8 (1d8 + 4) slashing damage."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/attachments/2/648/beast.jpg"
   },
   {
     "name": "Ancient Black Dragon",
@@ -1866,7 +1824,7 @@
     "damage_resistances": "",
     "damage_immunities": "Poison, Psychic",
     "condition_immunities": "Blinded, Charmed, Deafened, Exhaustion, Frightened, Paralyzed, Petrified, Poisoned",
-    "senses": "Blindsight 60 ft.,  Passive Perception 6",
+    "senses": "Blindsight 60 ft. (blind beyond this radius),  Passive Perception 6",
     "languages": "--",
     "challenge_rating": "1",
     "proficiency_bonus": "+2",
@@ -1931,39 +1889,6 @@
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/161/315/315/636252759871983921.jpeg"
   },
   {
-    "name": "Ankylosaurus",
-    "type_and_alignment": "Huge beast, unaligned",
-    "armor_class": "15 Natural",
-    "hit_points": "68 (8d12 + 16)",
-    "speed": "30 ft. ",
-    "str": 19,
-    "dex": 11,
-    "con": 15,
-    "int": 2,
-    "wis": 12,
-    "cha": 5,
-    "attributes": "STR 19, DEX 11, CON 15, INT 2, WIS 12, CHA 5",
-    "saving_throws": "",
-    "skills": "",
-    "damage_vulnerabilities": "",
-    "damage_resistances": "",
-    "damage_immunities": "",
-    "condition_immunities": "",
-    "senses": "Passive Perception 11",
-    "languages": "--",
-    "challenge_rating": "3",
-    "proficiency_bonus": "+2",
-    "abilities": [],
-    "actions": [
-      {
-        "name": "Tail",
-        "description": "*Melee Weapon Attack:* +7 to hit, reach 10 ft., one target. *Hit:* 18 (4d6 + 4) bludgeoning damage. If the target is a creature, it must succeed on a DC 14 Strength saving throw or be knocked prone."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/attachments/2/648/beast.jpg"
-  },
-  {
     "name": "Ape",
     "type_and_alignment": "Medium beast, unaligned",
     "armor_class": "12 ",
@@ -2006,7 +1931,7 @@
   },
   {
     "name": "Archmage",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "12 (15 With Mage Armor)",
     "hit_points": "99 (18d8 + 18)",
     "speed": "30 ft. ",
@@ -2020,7 +1945,7 @@
     "saving_throws": "INT +9, WIS +6",
     "skills": "Arcana +13, History +13",
     "damage_vulnerabilities": "",
-    "damage_resistances": "",
+    "damage_resistances": "Damage from Spells; Nonmagical Bludgeoning, Piercing, and Slashing (from Stoneskin)",
     "damage_immunities": "",
     "condition_immunities": "",
     "senses": "Passive Perception 12",
@@ -2040,7 +1965,7 @@
     "actions": [
       {
         "name": "Dagger",
-        "description": "*Melee or *Ranged Weapon Attack:** +6 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage."
+        "description": "*Melee or Ranged Weapon Attack:* +6 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage."
       }
     ],
     "legendary_actions": [],
@@ -2048,7 +1973,7 @@
   },
   {
     "name": "Assassin",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any non-good alignment",
     "armor_class": "15 (Studded Leather)",
     "hit_points": "78 (12d8 + 24)",
     "speed": "30 ft. ",
@@ -2333,7 +2258,7 @@
   },
   {
     "name": "Balor",
-    "type_and_alignment": "Huge fiend, chaotic evil",
+    "type_and_alignment": "Huge fiend (demon), chaotic evil",
     "armor_class": "19 (Natural Armor)",
     "hit_points": "262 (21d12 + 126)",
     "speed": "40 ft., fly 80 ft. ",
@@ -2395,7 +2320,7 @@
   },
   {
     "name": "Bandit",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any non-lawful alignment",
     "armor_class": "12 (Leather Armor)",
     "hit_points": "11 (2d8 + 2)",
     "speed": "30 ft. ",
@@ -2432,7 +2357,7 @@
   },
   {
     "name": "Bandit Captain",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any non-lawful alignment",
     "armor_class": "15 (Studded Leather)",
     "hit_points": "65 (10d8 + 20)",
     "speed": "30 ft. ",
@@ -2465,65 +2390,21 @@
       },
       {
         "name": "Dagger",
-        "description": "*Melee or *Ranged Weapon Attack:** +5 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 5 (1d4 + 3) piercing damage."
+        "description": "*Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 5 (1d4 + 3) piercing damage."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Parry",
+        "description": "The captain adds 2 to its AC against one melee attack that would hit it. To do so, the captain must see the attacker and be wielding a melee weapon."
       }
     ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/181/1000/1000/636252761965117015.jpeg"
   },
   {
-    "name": "Banshee",
-    "type_and_alignment": "Medium undead, chaotic evil",
-    "armor_class": "12 ",
-    "hit_points": "58 (13d8)",
-    "speed": "40 ft., (hover)\r\n                    , walking 0 ft. ",
-    "str": 1,
-    "dex": 14,
-    "con": 10,
-    "int": 12,
-    "wis": 11,
-    "cha": 17,
-    "attributes": "STR 1, DEX 14, CON 10, INT 12, WIS 11, CHA 17",
-    "saving_throws": "WIS +2, CHA +5",
-    "skills": "",
-    "damage_vulnerabilities": "",
-    "damage_resistances": "Acid, Fire, Lightning, Thunder; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks",
-    "damage_immunities": "Cold, Necrotic, Poison",
-    "condition_immunities": "Charmed, Exhaustion, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained",
-    "senses": "Darkvision 60 ft.,  Passive Perception 10",
-    "languages": "Common, Elvish",
-    "challenge_rating": "4",
-    "proficiency_bonus": "+2",
-    "abilities": [
-      {
-        "name": "Detect Life",
-        "description": "The banshee can magically sense the presence of creatures up to 5 miles away that aren’t undead or constructs. She knows the general direction they’re in but not their exact locations."
-      },
-      {
-        "name": "Incorporeal Movement",
-        "description": "The banshee can move through other creatures and objects as if they were difficult terrain. She takes 5 (1d10) force damage if she ends her turn inside an object."
-      }
-    ],
-    "actions": [
-      {
-        "name": "Corrupting Touch",
-        "description": "*Melee Spell Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 12 (3d6 + 2) necrotic damage."
-      },
-      {
-        "name": "Horrifying Visage",
-        "description": "Each non-undead creature within 60 feet of the banshee that can see her must succeed on a DC 13 Wisdom saving throw or be frightened for 1 minute. A frightened target can repeat the saving throw at the end of each of its turns, with disadvantage if the banshee is within line of sight, ending the effect on itself on a success. If a target’s saving throw is successful or the effect ends for it, the target is immune to the banshee’s Horrifying Visage for the next 24 hours."
-      },
-      {
-        "name": "Wail (1/Day)",
-        "description": "The banshee releases a mournful wail, provided that she isn’t in sunlight. This wail has no effect on constructs and undead. All other creatures within 30 feet of her that can hear her must make a DC 13 Constitution saving throw. On a failure, a creature drops to 0 hit points. On a success, a creature takes 10 (3d6) psychic damage."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/8/446/315/315/636306384206418474.jpeg"
-  },
-  {
     "name": "Barbed Devil",
-    "type_and_alignment": "Medium fiend, lawful evil",
+    "type_and_alignment": "Medium fiend (devil), lawful evil",
     "armor_class": "15 (Natural Armor)",
     "hit_points": "110 (13d8 + 52)",
     "speed": "30 ft. ",
@@ -2661,7 +2542,7 @@
   },
   {
     "name": "Bearded Devil",
-    "type_and_alignment": "Medium fiend, lawful evil",
+    "type_and_alignment": "Medium fiend (devil), lawful evil",
     "armor_class": "13 (Natural Armor)",
     "hit_points": "52 (8d8 + 16)",
     "speed": "30 ft. ",
@@ -2764,7 +2645,7 @@
   },
   {
     "name": "Berserker",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any chaotic alignment",
     "armor_class": "13 (Hide Armor)",
     "hit_points": "67 (9d8 + 27)",
     "speed": "30 ft. ",
@@ -2907,7 +2788,7 @@
     "damage_resistances": "",
     "damage_immunities": "Acid, Cold, Lightning, Slashing",
     "condition_immunities": "Blinded, Charmed, Deafened, Exhaustion, Frightened, Prone",
-    "senses": "Blindsight 60 ft.,  Passive Perception 8",
+    "senses": "Blindsight 60 ft. (blind beyond this radius),  Passive Perception 8",
     "languages": "--",
     "challenge_rating": "4",
     "proficiency_bonus": "+2",
@@ -2929,6 +2810,12 @@
       {
         "name": "Pseudopod",
         "description": "*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 6 (1d6 + 3) bludgeoning damage plus 18 (4d8) acid damage. In addition, nonmagical armor worn by the target is partly dissolved and takes a permanent and cumulative −1 penalty to the AC it offers. The armor is destroyed if the penalty reduces its AC to 10."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Split",
+        "description": "When a pudding that is Medium or larger is subjected to lightning or slashing damage, it splits into two new puddings if it has at least 10 hit points. Each new pudding has hit points equal to half the original pudding's, rounded down. New puddings are one size smaller than the original pudding."
       }
     ],
     "legendary_actions": [],
@@ -3099,7 +2986,7 @@
   },
   {
     "name": "Bone Devil",
-    "type_and_alignment": "Large fiend, lawful evil",
+    "type_and_alignment": "Large fiend (devil), lawful evil",
     "armor_class": "19 (Natural Armor)",
     "hit_points": "142 (15d10 + 60)",
     "speed": "40 ft., fly 40 ft. ",
@@ -3290,7 +3177,7 @@
   },
   {
     "name": "Bugbear",
-    "type_and_alignment": "Medium humanoid, chaotic evil",
+    "type_and_alignment": "Medium humanoid (goblinoid), chaotic evil",
     "armor_class": "16 (Hide Armor, Shield)",
     "hit_points": "27 (5d8 + 5)",
     "speed": "30 ft. ",
@@ -3499,7 +3386,7 @@
   },
   {
     "name": "Chain Devil",
-    "type_and_alignment": "Medium fiend, lawful evil",
+    "type_and_alignment": "Medium fiend (devil), lawful evil",
     "armor_class": "16 (Natural Armor)",
     "hit_points": "85 (10d8 + 40)",
     "speed": "30 ft. ",
@@ -3544,6 +3431,12 @@
         "description": "Up to four chains the devil can see within 60 feet of it magically sprout razor-­edged barbs and animate under the devil's control, provided that the chains aren't being worn or carried.\n\nEach animated chain is an object with AC 20, 20 hit points, resistance to piercing damage, and immunity to psychic and thunder damage. When the devil uses multiattack on its turn, it can use each animated chain to make one additional chain attack. An animated chain can grapple one creature of its own but can't make attacks while grappling. An animated chain reverts to its inanimate state if reduced to 0 hit points or if the devil is incapacitated or dies."
       }
     ],
+    "reactions": [
+      {
+        "name": "Unnerving Mask",
+        "description": "When a creature the devil can see starts its turn within 30 feet of the devil, the devil can create the illusion that it looks like one of the creature's departed loved ones or bitter enemies. If the creature can see the devil, it must succeed on a DC 14 Wisdom saving throw or be frightened until the end of its turn."
+      }
+    ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/235/1000/1000/636252766618069332.jpeg"
   },
@@ -3567,7 +3460,7 @@
     "damage_immunities": "",
     "condition_immunities": "",
     "senses": "Darkvision 60 ft.,  Passive Perception 18",
-    "languages": "Understands Draconic but can't speak  it",
+    "languages": "Understands Draconic but can't speak",
     "challenge_rating": "6",
     "proficiency_bonus": "+3",
     "abilities": [],
@@ -3772,7 +3665,7 @@
   },
   {
     "name": "Cloud Giant",
-    "type_and_alignment": "Huge giant, neutral",
+    "type_and_alignment": "Huge giant, neutral good (50%) or neutral evil (50%)",
     "armor_class": "14 (Natural Armor)",
     "hit_points": "200 (16d12 + 96)",
     "speed": "40 ft. ",
@@ -3855,7 +3748,7 @@
   },
   {
     "name": "Commoner",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "10 ",
     "hit_points": "4 (1d8)",
     "speed": "30 ft. ",
@@ -4100,7 +3993,7 @@
   },
   {
     "name": "Cult Fanatic",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any non-good alignment",
     "armor_class": "13 (Leather Armor)",
     "hit_points": "33 (6d8 + 6)",
     "speed": "30 ft. ",
@@ -4138,7 +4031,7 @@
       },
       {
         "name": "Dagger",
-        "description": "*Melee or *Ranged Weapon Attack:** +4 to hit, reach 5 ft. or range 20/60 ft., one creature. *Hit:* 4 (1d4 + 2) piercing damage."
+        "description": "*Melee or Ranged Weapon Attack:* +4 to hit, reach 5 ft. or range 20/60 ft., one creature. *Hit:* 4 (1d4 + 2) piercing damage."
       }
     ],
     "legendary_actions": [],
@@ -4146,7 +4039,7 @@
   },
   {
     "name": "Cultist",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any non-good alignment",
     "armor_class": "12 (Leather Armor)",
     "hit_points": "9 (2d8)",
     "speed": "30 ft. ",
@@ -4181,52 +4074,6 @@
     ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/14/481/1000/1000/636364323106021375.png"
-  },
-  {
-    "name": "Cyclops",
-    "type_and_alignment": "Huge giant, chaotic neutral",
-    "armor_class": "14 Natural Armor",
-    "hit_points": "138 (12d12 + 60)",
-    "speed": "30 ft. ",
-    "str": 22,
-    "dex": 11,
-    "con": 20,
-    "int": 8,
-    "wis": 6,
-    "cha": 10,
-    "attributes": "STR 22, DEX 11, CON 20, INT 8, WIS 6, CHA 10",
-    "saving_throws": "",
-    "skills": "",
-    "damage_vulnerabilities": "",
-    "damage_resistances": "",
-    "damage_immunities": "",
-    "condition_immunities": "",
-    "senses": "Passive Perception 8",
-    "languages": "Giant",
-    "challenge_rating": "6",
-    "proficiency_bonus": "+3",
-    "abilities": [
-      {
-        "name": "Poor Depth Perception",
-        "description": "The cyclops has disadvantage on any attack roll against a target more than 30 feet away."
-      }
-    ],
-    "actions": [
-      {
-        "name": "Multiattack",
-        "description": "The cyclops makes two greatclub attacks."
-      },
-      {
-        "name": "Greatclub",
-        "description": "*Melee Weapon Attack:* +9 to hit, reach 10 ft., one target. *Hit:* 19 (3d8 + 6) bludgeoning damage."
-      },
-      {
-        "name": "Rock",
-        "description": "*Ranged Weapon Attack:* +9 to hit, range 30/120 ft., one target. *Hit:* 28 (4d10 + 6) bludgeoning damage."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/16/470/1000/1000/636376290137285130.jpeg"
   },
   {
     "name": "Darkmantle",
@@ -4551,7 +4398,7 @@
   },
   {
     "name": "Doppelganger",
-    "type_and_alignment": "Medium monstrosity, neutral",
+    "type_and_alignment": "Medium monstrosity (shapechanger), neutral",
     "armor_class": "14 ",
     "hit_points": "52 (8d8 + 16)",
     "speed": "30 ft. ",
@@ -4692,7 +4539,7 @@
   },
   {
     "name": "Dretch",
-    "type_and_alignment": "Small fiend, chaotic evil",
+    "type_and_alignment": "Small fiend (demon), chaotic evil",
     "armor_class": "11 (Natural Armor)",
     "hit_points": "18 (4d6 + 4)",
     "speed": "20 ft. ",
@@ -4710,7 +4557,7 @@
     "damage_immunities": "Poison",
     "condition_immunities": "Poisoned",
     "senses": "Darkvision 60 ft.,  Passive Perception 9",
-    "languages": "Abyssal, Telepathy 60 ft.",
+    "languages": "Abyssal, Telepathy 60 ft. (works only with creatures that understand Abyssal)",
     "challenge_rating": "1/4",
     "proficiency_bonus": "+2",
     "abilities": [],
@@ -4853,7 +4700,7 @@
   },
   {
     "name": "Druid",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "11 (16 With Barkskin)",
     "hit_points": "27 (5d8 + 5)",
     "speed": "30 ft. ",
@@ -4945,7 +4792,7 @@
   },
   {
     "name": "Duergar",
-    "type_and_alignment": "Medium humanoid, lawful evil",
+    "type_and_alignment": "Medium humanoid (dwarf), lawful evil",
     "armor_class": "16 (Scale Mail, Shield)",
     "hit_points": "26 (4d8 + 8)",
     "speed": "25 ft. ",
@@ -4987,7 +4834,7 @@
       },
       {
         "name": "Javelin",
-        "description": "*Melee or *Ranged Weapon Attack:** +4 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage, or 9 (2d6 + 2) piercing damage while enlarged."
+        "description": "*Melee or Ranged Weapon Attack:* +4 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage, or 9 (2d6 + 2) piercing damage while enlarged."
       },
       {
         "name": "Invisibility (Recharges after a Short or Long Rest)",
@@ -5263,7 +5110,7 @@
   },
   {
     "name": "Erinyes",
-    "type_and_alignment": "Medium fiend, lawful evil",
+    "type_and_alignment": "Medium fiend (devil), lawful evil",
     "armor_class": "18 (Plate)",
     "hit_points": "153 (18d8 + 72)",
     "speed": "30 ft., fly 60 ft. ",
@@ -5306,6 +5153,12 @@
       {
         "name": "Longbow",
         "description": "*Ranged Weapon Attack:* +7 to hit, range 150/600 ft., one target. *Hit:* 7 (1d8 + 3) piercing damage plus 13 (3d8) poison damage, and the target must succeed on a DC 14 Constitution saving throw or be poisoned. The poison lasts until it is removed by the lesser restoration spell or similar magic."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Parry",
+        "description": "The erinyes adds 4 to its AC against one melee attack that would hit it. To do so, the erinyes must see the attacker and be wielding a melee weapon."
       }
     ],
     "legendary_actions": [],
@@ -5511,60 +5364,6 @@
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/357/1000/1000/636252778143767005.jpeg"
   },
   {
-    "name": "Flameskull",
-    "type_and_alignment": "Tiny undead, neutral evil",
-    "armor_class": "13 ",
-    "hit_points": "40 (9d4 + 18)",
-    "speed": "0 ft., fly 40 ft. (hover) ",
-    "str": 1,
-    "dex": 17,
-    "con": 14,
-    "int": 16,
-    "wis": 10,
-    "cha": 11,
-    "attributes": "STR 1, DEX 17, CON 14, INT 16, WIS 10, CHA 11",
-    "saving_throws": "",
-    "skills": "Arcana +5, Perception +2",
-    "damage_vulnerabilities": "",
-    "damage_resistances": "Lightning, Necrotic, Piercing",
-    "damage_immunities": "Cold, Fire, Poison",
-    "condition_immunities": "Charmed, Frightened, Paralyzed, Poisoned, Prone",
-    "senses": "Darkvision 60 ft.,  Passive Perception 12",
-    "languages": "Common",
-    "challenge_rating": "4",
-    "proficiency_bonus": "+2",
-    "abilities": [
-      {
-        "name": "Illumination",
-        "description": "The flameskull sheds either dim light in a 15-foot radius, or bright light in a 15-foot radius and dim light for an additional 15 feet. It can switch between the options as an action."
-      },
-      {
-        "name": "Magic Resistance",
-        "description": "The flameskull has advantage on saving throws against spells and other magical effects."
-      },
-      {
-        "name": "Rejuvenation",
-        "description": "If the flameskull is destroyed, it regains all its hit points in 1 hour unless holy water is sprinkled on its remains or a *dispel magic* or *remove curse* spell is cast on them."
-      },
-      {
-        "name": "Spellcasting",
-        "description": "The flameskull is a 5th-level spellcaster. Its spellcasting ability is Intelligence (spell save DC 13, +5 to hit with spell attacks). It requires no somatic or material components to cast its spells. The flameskull has the following wizard spells prepared:\n\n<ul>\n<li>Cantrip (at will): mage hand</li>\n<li>1st level (3 slots): magic missile, shield</li>\n<li>2nd level (2 slots): blur, flaming sphere</li>\n<li>3rd level (1 slot): fireball</li>\n</ul>"
-      }
-    ],
-    "actions": [
-      {
-        "name": "Multiattack",
-        "description": "The flameskull uses Fire Ray twice."
-      },
-      {
-        "name": "Fire Ray",
-        "description": "*Ranged Spell Attack:* +5 to hit, range 30 ft., one target. *Hit:* 10 (3d6) fire damage."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/14/487/315/315/636364325235118776.png"
-  },
-  {
     "name": "Flesh Golem",
     "type_and_alignment": "Medium construct, neutral",
     "armor_class": "9 ",
@@ -5683,7 +5482,7 @@
     "damage_resistances": "",
     "damage_immunities": "Poison, Psychic",
     "condition_immunities": "Blinded, Charmed, Deafened, Frightened, Paralyzed, Petrified, Poisoned",
-    "senses": "Blindsight 60 ft.,  Passive Perception 7",
+    "senses": "Blindsight 60 ft. (blind beyond this radius),  Passive Perception 7",
     "languages": "--",
     "challenge_rating": "1/4",
     "proficiency_bonus": "+2",
@@ -5849,7 +5648,7 @@
     "damage_resistances": "",
     "damage_immunities": "",
     "condition_immunities": "Blinded, Charmed, Deafened, Exhaustion, Frightened, Prone",
-    "senses": "Blindsight 60 ft.,  Passive Perception 8",
+    "senses": "Blindsight 60 ft. (blind beyond this radius),  Passive Perception 8",
     "languages": "--",
     "challenge_rating": "2",
     "proficiency_bonus": "+2",
@@ -5924,7 +5723,7 @@
   },
   {
     "name": "Ghost",
-    "type_and_alignment": "Medium undead, any",
+    "type_and_alignment": "Medium undead, any alignment",
     "armor_class": "11 ",
     "hit_points": "45 (10d8)",
     "speed": "0 ft., fly 40 ft. (hover) ",
@@ -6404,7 +6203,7 @@
     "damage_immunities": "",
     "condition_immunities": "",
     "senses": "Passive Perception 14",
-    "languages": "Elvish, Giant Elk  and Sylvan but can't speak them",
+    "languages": "Giant Elk, understands Common, Elvish, and Sylvan but can't speak them",
     "challenge_rating": "2",
     "proficiency_bonus": "+2",
     "abilities": [
@@ -6693,7 +6492,7 @@
     "damage_immunities": "",
     "condition_immunities": "",
     "senses": "Darkvision 120 ft.,  Passive Perception 15",
-    "languages": "Elvish, Giant Owl  and Sylvan but can't speak them",
+    "languages": "Giant Owl, understands Common, Elvish, and Sylvan but can't speak them",
     "challenge_rating": "1/4",
     "proficiency_bonus": "+2",
     "abilities": [
@@ -7013,7 +6812,7 @@
   },
   {
     "name": "Giant Vulture",
-    "type_and_alignment": "Large beast, neutral",
+    "type_and_alignment": "Large beast, neutral evil",
     "armor_class": "10 ",
     "hit_points": "22 (3d10 + 6)",
     "speed": "10 ft., fly 60 ft. ",
@@ -7031,7 +6830,7 @@
     "damage_immunities": "",
     "condition_immunities": "",
     "senses": "Passive Perception 13",
-    "languages": "Understands Common but can't speak  it",
+    "languages": "Understands Common but can't speak",
     "challenge_rating": "1",
     "proficiency_bonus": "+2",
     "abilities": [
@@ -7217,7 +7016,7 @@
         "description": "The gibbering mouther makes one bite attack and, if it can, uses its Blinding Spittle."
       },
       {
-        "name": "Bite",
+        "name": "Bites",
         "description": ". *Melee Weapon Attack:* +2 to hit, reach 5 ft., one creature. *Hit:* 17 (5d6) piercing damage. If the target is Medium or smaller, it must succeed on a DC 10 Strength saving throw or be knocked prone. If the target is killed by this damage, it is absorbed into the mouther."
       },
       {
@@ -7230,7 +7029,7 @@
   },
   {
     "name": "Glabrezu",
-    "type_and_alignment": "Large fiend, chaotic evil",
+    "type_and_alignment": "Large fiend (demon), chaotic evil",
     "armor_class": "17 (Natural Armor)",
     "hit_points": "157 (15d10 + 75)",
     "speed": "40 ft. ",
@@ -7280,7 +7079,7 @@
   },
   {
     "name": "Gladiator",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "16 (Studded Leather, Shield)",
     "hit_points": "112 (15d8 + 45)",
     "speed": "30 ft. ",
@@ -7318,11 +7117,17 @@
       },
       {
         "name": "Spear",
-        "description": "*Melee or *Ranged Weapon Attack:** +7 to hit, reach 5 ft. and range 20/60 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack."
+        "description": "*Melee or Ranged Weapon Attack:* +7 to hit, reach 5 ft. and range 20/60 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack."
       },
       {
         "name": "Shield Bash",
         "description": "*Melee Weapon Attack:* +7 to hit, reach 5 ft., one creature. *Hit:* 9 (2d4 + 4) bludgeoning damage. If the target is a Medium or smaller creature, it must succeed on a DC 15 Strength saving throw or be knocked prone."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Parry",
+        "description": "The gladiator adds 3 to its AC against one melee attack that would hit it. To do so, the gladiator must see the attacker and be wielding a melee weapon."
       }
     ],
     "legendary_actions": [],
@@ -7330,7 +7135,7 @@
   },
   {
     "name": "Gnoll",
-    "type_and_alignment": "Medium humanoid, chaotic evil",
+    "type_and_alignment": "Medium humanoid (gnoll), chaotic evil",
     "armor_class": "15 (Hide Armor, Shield)",
     "hit_points": "22 (5d8)",
     "speed": "30 ft. ",
@@ -7364,7 +7169,7 @@
       },
       {
         "name": "Spear",
-        "description": "*Melee or *Ranged Weapon Attack:** +4 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage, or 6 (1d8 + 2) piercing damage if used with two hands to make a melee attack."
+        "description": "*Melee or Ranged Weapon Attack:* +4 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage, or 6 (1d8 + 2) piercing damage if used with two hands to make a melee attack."
       },
       {
         "name": "Longbow",
@@ -7418,7 +7223,7 @@
   },
   {
     "name": "Goblin",
-    "type_and_alignment": "Small humanoid, neutral evil",
+    "type_and_alignment": "Small humanoid (goblinoid), neutral evil",
     "armor_class": "15 (Leather Armor, Shield)",
     "hit_points": "7 (2d6)",
     "speed": "30 ft. ",
@@ -7481,8 +7286,30 @@
     "languages": "Draconic",
     "challenge_rating": "3",
     "proficiency_bonus": "+2",
-    "abilities": [],
-    "actions": [],
+    "abilities": [
+      {
+        "name": "Amphibious",
+        "description": "The dragon can breathe air and water."
+      }
+    ],
+    "actions": [
+      {
+        "name": "Bite",
+        "description": "*Melee Weapon Attack:* +6 to hit, reach 5 ft., one target. *Hit:* 9 (1d10 + 4) piercing damage."
+      },
+      {
+        "name": "Breath Weapons (Recharge 5–6)",
+        "description": "The dragon uses one of the following breath weapons."
+      },
+      {
+        "name": "Fire Breath",
+        "description": "The dragon exhales fire in a 15-foot cone. Each creature in that area must make a DC 13 Dexterity saving throw, taking 22 (4d10) fire damage on a failed save, or half as much damage on a successful one."
+      },
+      {
+        "name": "Weakening Breath",
+        "description": "The dragon exhales gas in a 15-foot cone. Each creature in that area must succeed on a DC 13 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success."
+      }
+    ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/7/516/315/315/636285466148376212.jpeg"
   },
@@ -7551,7 +7378,7 @@
     "damage_resistances": "Acid, Cold, Fire",
     "damage_immunities": "",
     "condition_immunities": "Blinded, Charmed, Deafened, Exhaustion, Frightened, Prone",
-    "senses": "Blindsight 60 ft.,  Passive Perception 8",
+    "senses": "Blindsight 60 ft. (blind beyond this radius),  Passive Perception 8",
     "languages": "--",
     "challenge_rating": "1/2",
     "proficiency_bonus": "+2",
@@ -7768,7 +7595,7 @@
   },
   {
     "name": "Grimlock",
-    "type_and_alignment": "Medium humanoid, neutral evil",
+    "type_and_alignment": "Medium humanoid (grimlock), neutral evil",
     "armor_class": "11 ",
     "hit_points": "11 (2d8 + 2)",
     "speed": "30 ft. ",
@@ -7785,7 +7612,7 @@
     "damage_resistances": "",
     "damage_immunities": "",
     "condition_immunities": "Blinded",
-    "senses": "Blindsight 30 ft.,  Passive Perception 13",
+    "senses": "Blindsight 30 ft. or 10 ft. while deafened (blind beyond this radius),  Passive Perception 13",
     "languages": "Undercommon",
     "challenge_rating": "1/4",
     "proficiency_bonus": "+2",
@@ -7814,7 +7641,7 @@
   },
   {
     "name": "Guard",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "16 (Chain Shirt, Shield)",
     "hit_points": "11 (2d8 + 2)",
     "speed": "30 ft. ",
@@ -7839,7 +7666,7 @@
     "actions": [
       {
         "name": "Spear",
-        "description": "*Melee or *Ranged Weapon Attack:** +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack."
+        "description": "*Melee or Ranged Weapon Attack:* +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack."
       }
     ],
     "legendary_actions": [],
@@ -7956,7 +7783,7 @@
   },
   {
     "name": "Half-Red Dragon Veteran",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (human), any alignment",
     "armor_class": "18 (Plate)",
     "hit_points": "65 (10d8 + 20)",
     "speed": "30 ft. ",
@@ -8134,7 +7961,7 @@
   },
   {
     "name": "Hezrou",
-    "type_and_alignment": "Large fiend, chaotic evil",
+    "type_and_alignment": "Large fiend (demon), chaotic evil",
     "armor_class": "16 (Natural Armor)",
     "hit_points": "136 (13d10 + 65)",
     "speed": "30 ft. ",
@@ -8271,7 +8098,7 @@
   },
   {
     "name": "Hobgoblin",
-    "type_and_alignment": "Medium humanoid, lawful evil",
+    "type_and_alignment": "Medium humanoid (goblinoid), lawful evil",
     "armor_class": "18 (Chain Mail, Shield)",
     "hit_points": "11 (2d8 + 2)",
     "speed": "30 ft. ",
@@ -8351,9 +8178,9 @@
   },
   {
     "name": "Horned Devil",
-    "type_and_alignment": "Large fiend, lawful evil",
+    "type_and_alignment": "Large fiend (devil), lawful evil",
     "armor_class": "18 (Natural Armor)",
-    "hit_points": "148 (17d10 + 55)",
+    "hit_points": "178 (17d10 + 85)",
     "speed": "20 ft., fly 60 ft. ",
     "str": 22,
     "dex": 17,
@@ -8365,7 +8192,7 @@
     "saving_throws": "STR +10, DEX +7, WIS +7, CHA +7",
     "skills": "",
     "damage_vulnerabilities": "",
-    "damage_resistances": "Cold; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks that aren't Silvered",
+    "damage_resistances": "Cold; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks not made with Silvered Weapons",
     "damage_immunities": "Fire, Poison",
     "condition_immunities": "Poisoned",
     "senses": "Darkvision 120 ft.,  Passive Perception 13",
@@ -8539,7 +8366,7 @@
   },
   {
     "name": "Ice Devil",
-    "type_and_alignment": "Large fiend, lawful evil",
+    "type_and_alignment": "Large fiend (devil), lawful evil",
     "armor_class": "18 (Natural Armor)",
     "hit_points": "180 (19d10 + 76)",
     "speed": "40 ft. ",
@@ -8647,7 +8474,7 @@
   },
   {
     "name": "Imp",
-    "type_and_alignment": "Tiny fiend, lawful evil",
+    "type_and_alignment": "Tiny fiend (devil, shapechanger), lawful evil",
     "armor_class": "13 ",
     "hit_points": "10 (3d4 + 3)",
     "speed": "20 ft., fly 40 ft. ",
@@ -8665,7 +8492,7 @@
     "damage_immunities": "Fire, Poison",
     "condition_immunities": "Poisoned",
     "senses": "Darkvision 120 ft.,  Passive Perception 11",
-    "languages": "Common, Infernal",
+    "languages": "Infernal, Common",
     "challenge_rating": "1",
     "proficiency_bonus": "+2",
     "abilities": [
@@ -8893,7 +8720,7 @@
   },
   {
     "name": "Knight",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "18 (Plate)",
     "hit_points": "52 (8d8 + 16)",
     "speed": "30 ft. ",
@@ -8938,12 +8765,18 @@
         "description": "For 1 minute, the knight can utter a special command or warning whenever a nonhostile creature that it can see within 30 feet of it makes an attack roll or a saving throw. The creature can add a d4 to its roll provided it can hear and understand the knight. A creature can benefit from only one Leadership die at a time. This effect ends if the knight is incapacitated."
       }
     ],
+    "reactions": [
+      {
+        "name": "Parry",
+        "description": "The knight adds 2 to its AC against one melee attack that would hit it. To do so, the knight must see the attacker and be wielding a melee weapon."
+      }
+    ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/attachments/2/656/humanoid.jpg"
   },
   {
     "name": "Kobold",
-    "type_and_alignment": "Small humanoid, lawful evil",
+    "type_and_alignment": "Small humanoid (kobold), lawful evil",
     "armor_class": "12 ",
     "hit_points": "5 (2d6 - 2)",
     "speed": "30 ft. ",
@@ -8989,7 +8822,7 @@
   },
   {
     "name": "Kraken",
-    "type_and_alignment": "Gargantuan monstrosity, chaotic evil",
+    "type_and_alignment": "Gargantuan monstrosity (titan), chaotic evil",
     "armor_class": "18 (Natural Armor)",
     "hit_points": "472 (27d20 + 189)",
     "speed": "20 ft., swim 60 ft. ",
@@ -9007,7 +8840,7 @@
     "damage_immunities": "Lightning; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks",
     "condition_immunities": "Frightened, Paralyzed",
     "senses": "Truesight 120 ft.,  Passive Perception 14",
-    "languages": "Abyssal, Celestial, Infernal, Primordial, Telepathy 120 ft. but can't speak",
+    "languages": "Understands Abyssal, Celestial, Infernal, and Primordial but can't speak, Telepathy 120 ft.",
     "challenge_rating": "23",
     "proficiency_bonus": "+7",
     "abilities": [
@@ -9101,6 +8934,10 @@
         "description": "*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 14 (2d10 + 3) slashing damage. Dagger. *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 5 (1d4 + 3) piercing damage."
       },
       {
+        "name": "Dagger",
+        "description": "*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 5 (1d4 + 3) piercing damage."
+      },
+      {
         "name": "Intoxicating Touch",
         "description": "Melee Spell Attack: +5 to hit, reach 5 ft., one creature. *Hit:* The target is magically cursed for 1 hour. Until the curse ends, the target has disadvantage on Wisdom saving throws and all ability checks."
       }
@@ -9110,7 +8947,7 @@
   },
   {
     "name": "Lemure",
-    "type_and_alignment": "Medium fiend, lawful evil",
+    "type_and_alignment": "Medium fiend (devil), lawful evil",
     "armor_class": "7 ",
     "hit_points": "13 (3d8)",
     "speed": "15 ft. ",
@@ -9128,7 +8965,7 @@
     "damage_immunities": "Fire, Poison",
     "condition_immunities": "Charmed, Frightened, Poisoned",
     "senses": "Darkvision 120 ft.,  Passive Perception 10",
-    "languages": "Understands Infernal but can't speak it",
+    "languages": "Understands Infernal but can't speak",
     "challenge_rating": "0",
     "proficiency_bonus": "+2",
     "abilities": [
@@ -9212,7 +9049,7 @@
       },
       {
         "name": "Disrupt Life (Costs 3 Actions)",
-        "description": "Each living creature within 20 feet of the lich must make a DC 18 Constitution saving throw against this magic, taking 21 (6d6) necrotic damage on a failed save, or half as much damage on a successful one."
+        "description": "Each non-undead creature within 20 feet of the lich must make a DC 18 Constitution saving throw against this magic, taking 21 (6d6) necrotic damage on a failed save, or half as much damage on a successful one."
       }
     ],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/165/1000/1000/636252760084366499.jpeg"
@@ -9247,7 +9084,7 @@
       },
       {
         "name": "Pack Tactics",
-        "description": ": The <span>lion</span> has advantage on an attack roll against a creature if at least one of the <span>lion</span>’s allies is within 5 feet of the creature and the ally isn’t i<span>ncapacitated</span>."
+        "description": "The lion has advantage on an attack roll against a creature if at least one of the lion's allies is within 5 feet of the creature and the ally isn't incapacitated."
       },
       {
         "name": "Pounce",
@@ -9306,7 +9143,7 @@
   },
   {
     "name": "Lizardfolk",
-    "type_and_alignment": "Medium humanoid, neutral",
+    "type_and_alignment": "Medium humanoid (lizardfolk), neutral",
     "armor_class": "15 (Natural Armor, Shield)",
     "hit_points": "22 (4d8 + 4)",
     "speed": "30 ft., swim 30 ft. ",
@@ -9318,7 +9155,7 @@
     "cha": 7,
     "attributes": "STR 15, DEX 10, CON 13, INT 7, WIS 12, CHA 7",
     "saving_throws": "",
-    "skills": "Perception +3, Stealth +2, Survival +5",
+    "skills": "Perception +3, Stealth +4, Survival +5",
     "damage_vulnerabilities": "",
     "damage_resistances": "",
     "damage_immunities": "",
@@ -9348,7 +9185,7 @@
       },
       {
         "name": "Javelin",
-        "description": "*Melee or *Ranged Weapon Attack:** +4 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage."
+        "description": "*Melee or Ranged Weapon Attack:* +4 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 5 (1d6 + 2) piercing damage."
       },
       {
         "name": "Spiked Shield",
@@ -9360,7 +9197,7 @@
   },
   {
     "name": "Mage",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "12 (15 With Mage Armor)",
     "hit_points": "40 (9d8)",
     "speed": "30 ft. ",
@@ -9390,7 +9227,7 @@
     "actions": [
       {
         "name": "Dagger",
-        "description": "*Melee or *Ranged Weapon Attack:** +5 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage."
+        "description": "*Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage."
       }
     ],
     "legendary_actions": [],
@@ -9582,7 +9419,7 @@
   },
   {
     "name": "Marilith",
-    "type_and_alignment": "Large fiend, chaotic evil",
+    "type_and_alignment": "Large fiend (demon), chaotic evil",
     "armor_class": "18 (Natural Armor)",
     "hit_points": "189 (18d10 + 90)",
     "speed": "40 ft. ",
@@ -9633,6 +9470,12 @@
       {
         "name": "Teleport",
         "description": "The marilith magically teleports, along with any equipment it is wearing or carrying, up to 120 feet to an unoccupied space it can see."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Parry",
+        "description": "The marilith adds 5 to its AC against one melee attack that would hit it. To do so, the marilith must see the attacker and be wielding a melee weapon."
       }
     ],
     "legendary_actions": [],
@@ -9728,7 +9571,7 @@
   },
   {
     "name": "Merfolk",
-    "type_and_alignment": "Medium humanoid, neutral",
+    "type_and_alignment": "Medium humanoid (merfolk), neutral",
     "armor_class": "11 ",
     "hit_points": "11 (2d8 + 2)",
     "speed": "10 ft., swim 40 ft. ",
@@ -9758,7 +9601,7 @@
     "actions": [
       {
         "name": "Spear",
-        "description": "*Melee or *Ranged Weapon Attack:** +2 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 3 (1d6) piercing damage, or 4 (1d8) piercing damage if used with two hands to make a melee attack."
+        "description": "*Melee or Ranged Weapon Attack:* +2 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 3 (1d6) piercing damage, or 4 (1d8) piercing damage if used with two hands to make a melee attack."
       }
     ],
     "legendary_actions": [],
@@ -9808,7 +9651,7 @@
       },
       {
         "name": "Harpoon",
-        "description": "*Melee or *Ranged Weapon Attack:** +6 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage. If the target is a Huge or smaller creature, it must succeed on a Strength contest against the merrow or be pulled up to 20 feet toward the merrow."
+        "description": "*Melee or Ranged Weapon Attack:* +6 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage. If the target is a Huge or smaller creature, it must succeed on a Strength contest against the merrow or be pulled up to 20 feet toward the merrow."
       }
     ],
     "legendary_actions": [],
@@ -9816,7 +9659,7 @@
   },
   {
     "name": "Mimic",
-    "type_and_alignment": "Medium monstrosity, neutral",
+    "type_and_alignment": "Medium monstrosity (shapechanger), neutral",
     "armor_class": "12 (Natural Armor)",
     "hit_points": "58 (9d8 + 18)",
     "speed": "15 ft. ",
@@ -9938,7 +9781,7 @@
     "damage_immunities": "Poison",
     "condition_immunities": "Exhaustion, Poisoned",
     "senses": "Darkvision 60 ft.,  Passive Perception 9",
-    "languages": "Understands Abyssal but can't speak  it",
+    "languages": "Understands Abyssal but can't speak",
     "challenge_rating": "2",
     "proficiency_bonus": "+2",
     "abilities": [
@@ -10120,7 +9963,7 @@
   },
   {
     "name": "Nalfeshnee",
-    "type_and_alignment": "Large fiend, chaotic evil",
+    "type_and_alignment": "Large fiend (demon), chaotic evil",
     "armor_class": "18 (Natural Armor)",
     "hit_points": "184 (16d10 + 96)",
     "speed": "20 ft., fly 30 ft. ",
@@ -10188,7 +10031,7 @@
     "saving_throws": "",
     "skills": "Deception +7, Insight +6, Perception +6, Stealth +6",
     "damage_vulnerabilities": "",
-    "damage_resistances": "Cold, Fire; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks that aren't Silvered",
+    "damage_resistances": "Cold, Fire; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks not made with Silvered Weapons",
     "damage_immunities": "",
     "condition_immunities": "Charmed",
     "senses": "Darkvision 120 ft.,  Passive Perception 16",
@@ -10246,7 +10089,7 @@
     "damage_immunities": "Fire",
     "condition_immunities": "",
     "senses": "Passive Perception 11",
-    "languages": "Common  and Infernal but can't speak",
+    "languages": "Understands Abyssal, Common, and Infernal but can't speak",
     "challenge_rating": "3",
     "proficiency_bonus": "+2",
     "abilities": [
@@ -10274,7 +10117,7 @@
   },
   {
     "name": "Noble",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "15 (Breastplate)",
     "hit_points": "9 (2d8)",
     "speed": "30 ft. ",
@@ -10302,58 +10145,14 @@
         "description": "*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 5 (1d8 + 1) piercing damage."
       }
     ],
+    "reactions": [
+      {
+        "name": "Parry",
+        "description": "The noble adds 2 to its AC against one melee attack that would hit it. To do so, the noble must see the attacker and be wielding a melee weapon."
+      }
+    ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/277/1000/1000/636252769861281900.jpeg"
-  },
-  {
-    "name": "Nothic",
-    "type_and_alignment": "Medium aberration, neutral evil",
-    "armor_class": "15 Natural",
-    "hit_points": "45 (6d8 + 18)",
-    "speed": "30 ft. ",
-    "str": 14,
-    "dex": 16,
-    "con": 16,
-    "int": 13,
-    "wis": 10,
-    "cha": 8,
-    "attributes": "STR 14, DEX 16, CON 16, INT 13, WIS 10, CHA 8",
-    "saving_throws": "",
-    "skills": "Arcana +3, Insight +4, Perception +2, Stealth +5",
-    "damage_vulnerabilities": "",
-    "damage_resistances": "",
-    "damage_immunities": "",
-    "condition_immunities": "",
-    "senses": "Truesight 120 ft.,  Passive Perception 12",
-    "languages": "Undercommon",
-    "challenge_rating": "2",
-    "proficiency_bonus": "+2",
-    "abilities": [
-      {
-        "name": "Keen Sight",
-        "description": "The nothic has advantage on Wisdom (Perception) checks that rely on sight."
-      }
-    ],
-    "actions": [
-      {
-        "name": "Multiattack",
-        "description": "The nothic makes two claw attacks."
-      },
-      {
-        "name": "Claw",
-        "description": "*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 6 (1d6 + 3) slashing damage."
-      },
-      {
-        "name": "Rotting Gaze",
-        "description": "The nothic targets one creature it can see within 30 feet of it. The target must succeed on a DC 12 Constitution saving throw against this magic or take 10 (3d6) necrotic damage."
-      },
-      {
-        "name": "Weird Insight",
-        "description": "The nothic targets one creature it can see within 30 feet of it. The target must contest its Charisma (Deception) check against the nothic’s Wisdom (Insight) check. If the nothic wins, it magically learns one fact or secret about the target. The target automatically wins if it is immune to being charmed."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/14/475/1000/1000/636364321398842272.png"
   },
   {
     "name": "Ochre Jelly",
@@ -10374,7 +10173,7 @@
     "damage_resistances": "Acid",
     "damage_immunities": "Lightning, Slashing",
     "condition_immunities": "Blinded, Charmed, Deafened, Exhaustion, Frightened, Prone",
-    "senses": "Blindsight 60 ft.,  Passive Perception 8",
+    "senses": "Blindsight 60 ft. (blind beyond this radius),  Passive Perception 8",
     "languages": "--",
     "challenge_rating": "2",
     "proficiency_bonus": "+2",
@@ -10392,6 +10191,12 @@
       {
         "name": "Pseudopod",
         "description": "*Melee Weapon Attack:* +4 to hit, reach 5 ft., one target. *Hit:* 9 (2d6 + 2) bludgeoning damage plus 3 (1d6) acid damage."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Split",
+        "description": "When a jelly that is Medium or larger is subjected to lightning or slashing damage, it splits into two new jellies if it has at least 10 hit points. Each new jelly has hit points equal to half the original jelly's, rounded down. New jellies are one size smaller than the original jelly."
       }
     ],
     "legendary_actions": [],
@@ -10478,7 +10283,7 @@
       },
       {
         "name": "Javelin",
-        "description": "*Melee or *Ranged Weapon Attack:** +6 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage."
+        "description": "*Melee or Ranged Weapon Attack:* +6 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage."
       }
     ],
     "legendary_actions": [],
@@ -10504,7 +10309,7 @@
     "damage_immunities": "Poison",
     "condition_immunities": "Poisoned",
     "senses": "Darkvision 60 ft.,  Passive Perception 8",
-    "languages": "Understands Common and Giant but can't speak  them",
+    "languages": "Understands Common and Giant but can't speak",
     "challenge_rating": "2",
     "proficiency_bonus": "+2",
     "abilities": [
@@ -10582,7 +10387,7 @@
   },
   {
     "name": "Orc",
-    "type_and_alignment": "Medium humanoid, chaotic evil",
+    "type_and_alignment": "Medium humanoid (orc), chaotic evil",
     "armor_class": "13 (Hide Armor)",
     "hit_points": "15 (2d8 + 6)",
     "speed": "30 ft. ",
@@ -10616,7 +10421,7 @@
       },
       {
         "name": "Javelin",
-        "description": "*Melee or *Ranged Weapon Attack:** +5 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 6 (1d6 + 3) piercing damage."
+        "description": "*Melee or Ranged Weapon Attack:* +5 to hit, reach 5 ft. or range 30/120 ft., one target. *Hit:* 6 (1d6 + 3) piercing damage."
       }
     ],
     "legendary_actions": [],
@@ -10826,7 +10631,7 @@
     "damage_immunities": "",
     "condition_immunities": "",
     "senses": "Passive Perception 16",
-    "languages": "Celestial, Common, Elvish  and Sylvan but can't speak",
+    "languages": "Understands Celestial, Common, Elvish, and Sylvan but can't speak",
     "challenge_rating": "2",
     "proficiency_bonus": "+2",
     "abilities": [],
@@ -10887,7 +10692,7 @@
   },
   {
     "name": "Pit Fiend",
-    "type_and_alignment": "Large fiend, lawful evil",
+    "type_and_alignment": "Large fiend (devil), lawful evil",
     "armor_class": "19 (Natural Armor)",
     "hit_points": "300 (24d10 + 168)",
     "speed": "30 ft., fly 60 ft. ",
@@ -10911,7 +10716,19 @@
     "abilities": [
       {
         "name": "Fear Aura",
-        "description": "incapacitatedfrightened***Magic Resistance.******Magic Weapons.******Innate Spellcasting.***detect magicfireballhold monsterwall of fire"
+        "description": "Any creature hostile to the pit fiend that starts its turn within 20 feet of the pit fiend must make a DC 21 Wisdom saving throw, unless the pit fiend is incapacitated. On a failed save, the creature is frightened until the start of its next turn. If a creature's saving throw is successful, the creature is immune to the pit fiend's Fear Aura for the next 24 hours."
+      },
+      {
+        "name": "Magic Resistance",
+        "description": "The pit fiend has advantage on saving throws against spells and other magical effects."
+      },
+      {
+        "name": "Magic Weapons",
+        "description": "The pit fiend's weapon attacks are magical."
+      },
+      {
+        "name": "Innate Spellcasting",
+        "description": "The pit fiend's spellcasting ability is Charisma (spell save DC 21). The pit fiend can innately cast the following spells, requiring no material components:\n\nAt will: detect magic, fireball\n\n3/day each: hold monster, wall of fire"
       }
     ],
     "actions": [
@@ -11149,7 +10966,7 @@
   },
   {
     "name": "Priest",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "13 (Chain Shirt)",
     "hit_points": "27 (5d8 + 5)",
     "speed": "25 ft. ",
@@ -11209,10 +11026,14 @@
     "damage_immunities": "",
     "condition_immunities": "",
     "senses": "Blindsight 10 ft., Darkvision 60 ft.,  Passive Perception 13",
-    "languages": "Understands Common and Draconic but can't speak them",
+    "languages": "Understands Common and Draconic but can't speak",
     "challenge_rating": "1/4",
     "proficiency_bonus": "+2",
     "abilities": [
+      {
+        "name": "Keen Senses",
+        "description": "The pseudodragon has advantage on Wisdom (Perception) checks that rely on sight, hearing, or smell."
+      },
       {
         "name": "Magic Resistance",
         "description": "The pseudodragon has advantage on saving throws against spells and other magical effects."
@@ -11234,44 +11055,6 @@
     ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/283/1000/1000/636252770521719244.jpeg"
-  },
-  {
-    "name": "Pteranodon",
-    "type_and_alignment": "Medium beast, unaligned",
-    "armor_class": "13 Natural Armor",
-    "hit_points": "13 (3d8)",
-    "speed": "10 ft., fly 60 ft. ",
-    "str": 12,
-    "dex": 15,
-    "con": 10,
-    "int": 2,
-    "wis": 9,
-    "cha": 5,
-    "attributes": "STR 12, DEX 15, CON 10, INT 2, WIS 9, CHA 5",
-    "saving_throws": "",
-    "skills": "",
-    "damage_vulnerabilities": "",
-    "damage_resistances": "",
-    "damage_immunities": "",
-    "condition_immunities": "",
-    "senses": "Passive Perception 11",
-    "languages": "--",
-    "challenge_rating": "1/4",
-    "proficiency_bonus": "+2",
-    "abilities": [
-      {
-        "name": "Flyby",
-        "description": "The pteranodon doesn’t provoke an opportunity attack when it flies out of an enemy’s reach.\n\n</div>"
-      }
-    ],
-    "actions": [
-      {
-        "name": "Bite",
-        "description": "*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 6 (2d4 + 1) piercing damage."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/attachments/2/648/beast.jpg"
   },
   {
     "name": "Purple Worm",
@@ -11321,7 +11104,7 @@
   },
   {
     "name": "Quasit",
-    "type_and_alignment": "Tiny fiend, chaotic evil",
+    "type_and_alignment": "Tiny fiend (demon, shapechanger), chaotic evil",
     "armor_class": "13 ",
     "hit_points": "7 (3d4)",
     "speed": "40 ft. ",
@@ -11848,7 +11631,7 @@
     "damage_resistances": "",
     "damage_immunities": "Poison, Psychic",
     "condition_immunities": "Blinded, Charmed, Deafened, Frightened, Paralyzed, Petrified, Poisoned",
-    "senses": "Blindsight 60 ft.,  Passive Perception 6",
+    "senses": "Blindsight 60 ft. (blind beyond this radius),  Passive Perception 6",
     "languages": "--",
     "challenge_rating": "2",
     "proficiency_bonus": "+2",
@@ -11969,7 +11752,7 @@
   },
   {
     "name": "Sahuagin",
-    "type_and_alignment": "Medium humanoid, lawful evil",
+    "type_and_alignment": "Medium humanoid (sahuagin), lawful evil",
     "armor_class": "12 (Natural Armor)",
     "hit_points": "22 (4d8 + 4)",
     "speed": "30 ft., swim 40 ft. ",
@@ -12019,7 +11802,7 @@
       },
       {
         "name": "Spear",
-        "description": "*Melee or *Ranged Weapon Attack:** +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack."
+        "description": "*Melee or Ranged Weapon Attack:* +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack."
       }
     ],
     "legendary_actions": [],
@@ -12065,7 +11848,7 @@
       },
       {
         "name": "Spear",
-        "description": "*Melee or *Ranged Weapon Attack:** +7 to hit, reach 5 ft. or range 20 ft./60 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage."
+        "description": "*Melee or Ranged Weapon Attack:* +7 to hit, reach 5 ft. or range 20 ft./60 ft., one target. *Hit:* 11 (2d6 + 4) piercing damage, or 13 (2d8 + 4) piercing damage if used with two hands to make a melee attack, plus 3 (1d6) fire damage."
       },
       {
         "name": "Tail",
@@ -12156,7 +11939,7 @@
   },
   {
     "name": "Scout",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "13 (Leather Armor)",
     "hit_points": "16 (3d8 + 3)",
     "speed": "30 ft. ",
@@ -12297,7 +12080,7 @@
     "cha": 8,
     "attributes": "STR 6, DEX 14, CON 13, INT 6, WIS 10, CHA 8",
     "saving_throws": "",
-    "skills": "Stealth +4",
+    "skills": "Stealth +4 (+6 in dim light or darkness)",
     "damage_vulnerabilities": "Radiant",
     "damage_resistances": "Acid, Cold, Fire, Lightning, Thunder; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks",
     "damage_immunities": "Necrotic, Poison",
@@ -12348,7 +12131,7 @@
     "damage_resistances": "Cold, Fire",
     "damage_immunities": "Lightning",
     "condition_immunities": "Blinded, Deafened, Exhaustion",
-    "senses": "Blindsight 60 ft.,  Passive Perception 10",
+    "senses": "Blindsight 60 ft. (blind beyond this radius),  Passive Perception 10",
     "languages": "--",
     "challenge_rating": "5",
     "proficiency_bonus": "+3",
@@ -12422,6 +12205,12 @@
         "description": "*Melee Weapon Attack:* +7 to hit, reach 5 ft., one target. *Hit:* 11 (2d6 + 4) bludgeoning damage."
       }
     ],
+    "reactions": [
+      {
+        "name": "Shield",
+        "description": "When a creature makes an attack against the wearer of the guardian's amulet, the guardian grants a +2 bonus to the wearer's AC if the guardian is within 5 feet of the wearer."
+      }
+    ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/145/315/315/636252758362792494.jpeg"
   },
@@ -12444,7 +12233,7 @@
     "damage_resistances": "",
     "damage_immunities": "",
     "condition_immunities": "Blinded, Deafened, Frightened",
-    "senses": "Blindsight 30 ft.,  Passive Perception 6",
+    "senses": "Blindsight 30 ft. (blind beyond this radius),  Passive Perception 6",
     "languages": "--",
     "challenge_rating": "0",
     "proficiency_bonus": "+2",
@@ -12455,6 +12244,12 @@
       }
     ],
     "actions": [],
+    "reactions": [
+      {
+        "name": "Shriek",
+        "description": "When bright light or a creature is within 30 feet of the shrieker, it emits a shriek audible within 300 feet of it. The shrieker continues to shriek until the disturbance moves out of range and for 1d4 of the shrieker's turns afterward."
+      }
+    ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/16/571/1000/1000/636376357634308010.jpeg"
   },
@@ -12618,47 +12413,6 @@
       }
     ],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/121/315/315/636252748079664097.jpeg"
-  },
-  {
-    "name": "Spectator",
-    "type_and_alignment": "Medium aberration, lawful neutral",
-    "armor_class": "14 Natural",
-    "hit_points": "39 (6d8 + 12)",
-    "speed": "0 ft., fly 30 ft. (hover) ",
-    "str": 8,
-    "dex": 14,
-    "con": 14,
-    "int": 13,
-    "wis": 14,
-    "cha": 11,
-    "attributes": "STR 8, DEX 14, CON 14, INT 13, WIS 14, CHA 11",
-    "saving_throws": "",
-    "skills": "Perception +6",
-    "damage_vulnerabilities": "",
-    "damage_resistances": "",
-    "damage_immunities": "",
-    "condition_immunities": "Prone",
-    "senses": "Darkvision 120 ft.,  Passive Perception 16",
-    "languages": "Deep Speech, Telepathy 120 ft., Undercommon",
-    "challenge_rating": "3",
-    "proficiency_bonus": "+2",
-    "abilities": [],
-    "actions": [
-      {
-        "name": "Bite",
-        "description": "*Melee Weapon Attack:* +1 to hit, reach 5 ft., one target. *Hit:* 2 (1d6 − 1) piercing damage."
-      },
-      {
-        "name": "Eye Rays",
-        "description": "The spectator shoots up to two of the following magical eye rays at one or two creatures it can see within 90 feet of it. It can use each ray only once on a turn.\n\n<ul>\r<li>\n*Confusion Ray.* The target must succeed on a DC 13 Wisdom saving throw, or it can’t take reactions until the end of its next turn. On its turn, the target can’t move, and it uses its action to make a melee or ranged attack against a randomly determined creature within range. If the target can’t attack, it does nothing on its turn.</li>\r<li>\n*Paralyzing Ray.* The target must succeed on a DC 13 Constitution saving throw or be paralyzed for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.</li>\r<li>\n*Fear Ray.* The target must succeed on a DC 13 Wisdom saving throw or be frightened for 1 minute. The target can repeat the saving throw at the end of each of its turns, with disadvantage if the spectator is visible to the target, ending the effect on itself on a success.</li>\r<li>\n*Wounding Ray.* The target must make a DC 13 Constitution saving throw, taking 16 (3d10) necrotic damage on a failed save, or half as much damage on a successful one.</li>\r</ul>"
-      },
-      {
-        "name": "Create Food and Water",
-        "description": "The spectator magically creates enough food and water to sustain itself for 24 hours."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/14/485/315/315/636364324602733616.png"
   },
   {
     "name": "Specter",
@@ -12837,7 +12591,7 @@
   },
   {
     "name": "Spy",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "12 ",
     "hit_points": "27 (6d8)",
     "speed": "30 ft. ",
@@ -12999,8 +12753,18 @@
         "description": "The giant makes two greatclub attacks. Greatclub. *Melee Weapon Attack:* +9 to hit, reach 15 ft., one target. *Hit:* 19 (3d8 + 6) bludgeoning damage."
       },
       {
+        "name": "Greatclub",
+        "description": "*Melee Weapon Attack:* +9 to hit, reach 15 ft., one target. *Hit:* 19 (3d8 + 6) bludgeoning damage."
+      },
+      {
         "name": "Rock",
         "description": "*Ranged Weapon Attack:* +9 to hit, range 60/240 ft., one target. *Hit:* 28 (4d10 + 6) bludgeoning damage. If the target is a creature, it must succeed on a DC 17 Strength saving throw or be knocked prone."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Rock Catching",
+        "description": "If a rock or similar object is hurled at the giant, the giant can, with a successful DC 10 Dexterity saving throw, catch the missile and take no bludgeoning damage from it."
       }
     ],
     "legendary_actions": [],
@@ -13116,7 +12880,7 @@
   },
   {
     "name": "Succubus/Incubus",
-    "type_and_alignment": "Medium fiend, neutral evil",
+    "type_and_alignment": "Medium fiend (shapechanger), neutral evil",
     "armor_class": "15 (Natural Armor)",
     "hit_points": "66 (12d8 + 12)",
     "speed": "30 ft., fly 60 ft. ",
@@ -13170,7 +12934,7 @@
   },
   {
     "name": "Swarm of Bats",
-    "type_and_alignment": "Medium beast, unaligned",
+    "type_and_alignment": "Medium swarm of Tiny beasts, unaligned",
     "armor_class": "12 ",
     "hit_points": "22 (5d8)",
     "speed": "0 ft., fly 30 ft. ",
@@ -13207,7 +12971,7 @@
     ],
     "actions": [
       {
-        "name": "Bite.",
+        "name": "Bites",
         "description": "*Melee Weapon Attack:* +4 to hit, reach 0 ft., one creature in the swarm's space. *Hit:* 5 (2d4) piercing damage, or 2 (1d4) piercing damage if the swarm has half of its hit points or fewer."
       }
     ],
@@ -13216,7 +12980,7 @@
   },
   {
     "name": "Swarm of Insects",
-    "type_and_alignment": "Medium beast, unaligned",
+    "type_and_alignment": "Medium swarm of Tiny beasts, unaligned",
     "armor_class": "12 (Natural Armor)",
     "hit_points": "22 (5d8)",
     "speed": "20 ft., climb 20 ft. ",
@@ -13245,7 +13009,7 @@
     ],
     "actions": [
       {
-        "name": "Bite.",
+        "name": "Bites",
         "description": "*Melee Weapon Attack:* +3 to hit, reach 0 ft., one target in the swarm's space. *Hit:* 10 (4d4) piercing damage, or 5 (2d4) piercing damage if the swarm has half of its hit points or fewer."
       }
     ],
@@ -13254,7 +13018,7 @@
   },
   {
     "name": "Swarm of Poisonous Snakes",
-    "type_and_alignment": "Medium beast, unaligned",
+    "type_and_alignment": "Medium swarm of Tiny beasts, unaligned",
     "armor_class": "14 ",
     "hit_points": "36 (8d8)",
     "speed": "30 ft., swim 30 ft. ",
@@ -13283,7 +13047,7 @@
     ],
     "actions": [
       {
-        "name": "Bite",
+        "name": "Bites",
         "description": ". *Melee Weapon Attack:* +6 to hit, reach 0 ft., one creature in the swarm's space. *Hit:* 7 (2d6) piercing damage, or 3 (1d6) piercing damage if the swarm has half of its hit points or fewer. The target must make a DC 10 Constitution saving throw, taking 14 (4d6) poison damage on a failed save, or half as much damage on a successful one."
       }
     ],
@@ -13292,7 +13056,7 @@
   },
   {
     "name": "Swarm of Quippers",
-    "type_and_alignment": "Medium beast, unaligned",
+    "type_and_alignment": "Medium swarm of Tiny beasts, unaligned",
     "armor_class": "13 ",
     "hit_points": "28 (8d8 - 8)",
     "speed": "0 ft., swim 40 ft. ",
@@ -13329,7 +13093,7 @@
     ],
     "actions": [
       {
-        "name": "Bite",
+        "name": "Bites",
         "description": ". *Melee Weapon Attack:* +5 to hit, reach 0 ft., one creature in the swarm's space. *Hit:* 14 (4d6) piercing damage, or 7 (2d6) piercing damage if the swarm has half of its hit points or fewer."
       }
     ],
@@ -13338,7 +13102,7 @@
   },
   {
     "name": "Swarm of Rats",
-    "type_and_alignment": "Medium beast, unaligned",
+    "type_and_alignment": "Medium swarm of Tiny beasts, unaligned",
     "armor_class": "10 ",
     "hit_points": "24 (7d8 - 7)",
     "speed": "30 ft. ",
@@ -13371,7 +13135,7 @@
     ],
     "actions": [
       {
-        "name": "Bite",
+        "name": "Bites",
         "description": ". *Melee Weapon Attack:* +2 to hit, reach 0 ft., one target in the swarm's space. *Hit:* 7 (2d6) piercing damage, or 3 (1d6) piercing damage if the swarm has half of its hit points or fewer."
       }
     ],
@@ -13380,7 +13144,7 @@
   },
   {
     "name": "Swarm of Ravens",
-    "type_and_alignment": "Medium beast, unaligned",
+    "type_and_alignment": "Medium swarm of Tiny beasts, unaligned",
     "armor_class": "12 ",
     "hit_points": "24 (7d8 - 7)",
     "speed": "10 ft., fly 50 ft. ",
@@ -13418,7 +13182,7 @@
   },
   {
     "name": "Tarrasque",
-    "type_and_alignment": "Gargantuan monstrosity, unaligned",
+    "type_and_alignment": "Gargantuan monstrosity (titan), unaligned",
     "armor_class": "25 (Natural Armor)",
     "hit_points": "676 (33d20 + 330)",
     "speed": "40 ft. ",
@@ -13505,7 +13269,7 @@
   },
   {
     "name": "Thug",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any non-good alignment",
     "armor_class": "11 (Leather Armor)",
     "hit_points": "32 (5d8 + 10)",
     "speed": "30 ft. ",
@@ -13651,7 +13415,7 @@
   },
   {
     "name": "Tribal Warrior",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "12 (Hide Armor)",
     "hit_points": "11 (2d8 + 2)",
     "speed": "30 ft. ",
@@ -13681,7 +13445,7 @@
     "actions": [
       {
         "name": "Spear",
-        "description": "*Melee or *Ranged Weapon Attack:** +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack."
+        "description": "*Melee or Ranged Weapon Attack:* +3 to hit, reach 5 ft. or range 20/60 ft., one target. *Hit:* 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack."
       }
     ],
     "legendary_actions": [],
@@ -13778,44 +13542,6 @@
     ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/95/315/315/636252739682234623.jpeg"
-  },
-  {
-    "name": "Twig Blight",
-    "type_and_alignment": "Small plant, neutral evil",
-    "armor_class": "13 Natural Armor",
-    "hit_points": "4 (1d6 + 1)",
-    "speed": "20 ft. ",
-    "str": 6,
-    "dex": 13,
-    "con": 12,
-    "int": 4,
-    "wis": 8,
-    "cha": 3,
-    "attributes": "STR 6, DEX 13, CON 12, INT 4, WIS 8, CHA 3",
-    "saving_throws": "",
-    "skills": "Stealth +3",
-    "damage_vulnerabilities": "Fire",
-    "damage_resistances": "",
-    "damage_immunities": "",
-    "condition_immunities": "Blinded, Deafened",
-    "senses": "Blindsight 60 ft. (blind beyond this radius),  Passive Perception 9",
-    "languages": "Common understands but canât speak",
-    "challenge_rating": "1/8",
-    "proficiency_bonus": "+2",
-    "abilities": [
-      {
-        "name": "False Appearance",
-        "description": "While the blight remains motionless, it is indistinguishable from a dead shrub."
-      }
-    ],
-    "actions": [
-      {
-        "name": "Claws",
-        "description": "*Melee Weapon Attack:* +3 to hit, reach 5 ft., one target. *Hit:* 3 (1d4 + 1) piercing damage."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/16/464/1000/1000/636376286997771487.png"
   },
   {
     "name": "Tyrannosaurus Rex",
@@ -13939,7 +13665,7 @@
   },
   {
     "name": "Vampire",
-    "type_and_alignment": "Medium undead, lawful evil",
+    "type_and_alignment": "Medium undead (shapechanger), lawful evil",
     "armor_class": "16 (Natural Armor)",
     "hit_points": "144 (17d8 + 68)",
     "speed": "30 ft. ",
@@ -14005,7 +13731,7 @@
       },
       {
         "name": "Children of the Night (1/Day)",
-        "description": "The vampire magically calls 2d4 swarms of bats or rats (swarm of bats, swarm of rats), provided that the sun isn't up. While outdoors, the vampire can call 3d6 wolves (wolf) instead. The called creatures arrive in 1d4 rounds, acting as allies of the vampire and obeying its spoken commands. The beasts remain for 1 hour, until the vampire dies, or until the vampire dismisses them as a bonus action."
+        "description": "The vampire magically calls 2d4 swarms of bats or rats, provided that the sun isn't up. While outdoors, the vampire can call 3d6 wolves instead. The called creatures arrive in 1d4 rounds, acting as allies of the vampire and obeying its spoken commands. The beasts remain for 1 hour, until the vampire dies, or until the vampire dismisses them as a bonus action."
       }
     ],
     "legendary_actions": [
@@ -14080,7 +13806,7 @@
   },
   {
     "name": "Veteran",
-    "type_and_alignment": "Medium humanoid, any",
+    "type_and_alignment": "Medium humanoid (any race), any alignment",
     "armor_class": "17 (Splint)",
     "hit_points": "58 (9d8 + 18)",
     "speed": "30 ft. ",
@@ -14142,7 +13868,7 @@
     "damage_resistances": "",
     "damage_immunities": "",
     "condition_immunities": "Blinded, Deafened, Frightened",
-    "senses": "Blindsight 30 ft.,  Passive Perception 6",
+    "senses": "Blindsight 30 ft. (blind beyond this radius),  Passive Perception 6",
     "languages": "--",
     "challenge_rating": "1/4",
     "proficiency_bonus": "+2",
@@ -14167,7 +13893,7 @@
   },
   {
     "name": "Vrock",
-    "type_and_alignment": "Large fiend, chaotic evil",
+    "type_and_alignment": "Large fiend (demon), chaotic evil",
     "armor_class": "15 (Natural Armor)",
     "hit_points": "104 (11d10 + 44)",
     "speed": "40 ft., fly 60 ft. ",
@@ -14422,8 +14148,8 @@
   },
   {
     "name": "Werebear",
-    "type_and_alignment": "Medium humanoid, neutral good",
-    "armor_class": "10 In Humanoid Form, 11 In Bear And Hybrid Form",
+    "type_and_alignment": "Medium humanoid (human, shapechanger), neutral good",
+    "armor_class": "10 In Humanoid Form, 11 (Natural Armor) In Bear And Hybrid Form",
     "hit_points": "135 (18d8 + 54)",
     "speed": "30 ft., 40 ft., climb 30 ft. in bear or hybrid form ",
     "str": 19,
@@ -14437,7 +14163,7 @@
     "skills": "Perception +7",
     "damage_vulnerabilities": "",
     "damage_resistances": "",
-    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks that aren't Silvered",
+    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks not made with Silvered Weapons",
     "condition_immunities": "",
     "senses": "Passive Perception 17",
     "languages": "Common (can't speak in bear form)",
@@ -14476,8 +14202,8 @@
   },
   {
     "name": "Wereboar",
-    "type_and_alignment": "Medium humanoid, neutral evil",
-    "armor_class": "10 In Humanoid Form, 11 In Boar Or Hybrid Form",
+    "type_and_alignment": "Medium humanoid (human, shapechanger), neutral evil",
+    "armor_class": "10 In Humanoid Form, 11 (Natural Armor) In Boar Or Hybrid Form",
     "hit_points": "78 (12d8 + 24)",
     "speed": "30 ft., 40 ft. in boar form ",
     "str": 17,
@@ -14491,7 +14217,7 @@
     "skills": "Perception +2",
     "damage_vulnerabilities": "",
     "damage_resistances": "",
-    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks that aren't Silvered",
+    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks not made with Silvered Weapons",
     "condition_immunities": "",
     "senses": "Passive Perception 12",
     "languages": "Common (can't speak in boar form)",
@@ -14530,7 +14256,7 @@
   },
   {
     "name": "Wererat",
-    "type_and_alignment": "Medium humanoid, lawful evil",
+    "type_and_alignment": "Medium humanoid (human, shapechanger), lawful evil",
     "armor_class": "12 ",
     "hit_points": "33 (6d8 + 6)",
     "speed": "30 ft. ",
@@ -14545,9 +14271,9 @@
     "skills": "Perception +2, Stealth +4",
     "damage_vulnerabilities": "",
     "damage_resistances": "",
-    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks that aren't Silvered",
+    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks not made with Silvered Weapons",
     "condition_immunities": "",
-    "senses": "Darkvision 60 ft.,  Passive Perception 12",
+    "senses": "Darkvision 60 ft. (rat form only),  Passive Perception 12",
     "languages": "Common (can't speak in rat form)",
     "challenge_rating": "2",
     "proficiency_bonus": "+2",
@@ -14584,7 +14310,7 @@
   },
   {
     "name": "Weretiger",
-    "type_and_alignment": "Medium humanoid, neutral",
+    "type_and_alignment": "Medium humanoid (human, shapechanger), neutral",
     "armor_class": "12 ",
     "hit_points": "120 (16d8 + 48)",
     "speed": "30 ft., 40 ft. in tiger form ",
@@ -14599,7 +14325,7 @@
     "skills": "Perception +5, Stealth +4",
     "damage_vulnerabilities": "",
     "damage_resistances": "",
-    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks that aren't Silvered",
+    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks not made with Silvered Weapons",
     "condition_immunities": "",
     "senses": "Darkvision 60 ft.,  Passive Perception 15",
     "languages": "Common (can't speak in tiger form)",
@@ -14646,8 +14372,8 @@
   },
   {
     "name": "Werewolf",
-    "type_and_alignment": "Medium humanoid, chaotic evil",
-    "armor_class": "11 In Humanoid Form, 12 In Wolf Or Hybrid Form",
+    "type_and_alignment": "Medium humanoid (human, shapechanger), chaotic evil",
+    "armor_class": "11 In Humanoid Form, 12 (Natural Armor) In Wolf Or Hybrid Form",
     "hit_points": "58 (9d8 + 18)",
     "speed": "30 ft., 40 ft. in wolf form ",
     "str": 15,
@@ -14661,7 +14387,7 @@
     "skills": "Perception +4, Stealth +3",
     "damage_vulnerabilities": "",
     "damage_resistances": "",
-    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks that aren't Silvered",
+    "damage_immunities": "Bludgeoning, Piercing, and Slashing from Nonmagical Attacks not made with Silvered Weapons",
     "condition_immunities": "",
     "senses": "Passive Perception 14",
     "languages": "Common (can't speak in wolf form)",
@@ -14692,7 +14418,7 @@
       },
       {
         "name": "Spear (Humanoid Form Only)",
-        "description": "*Melee or *Ranged Weapon Attack:** +4 to hit, reach 5 ft. or range 20/60 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage, or 6 (1d8 + 2) piercing damage if used with two hands to make a melee attack."
+        "description": "*Melee or Ranged Weapon Attack:* +4 to hit, reach 5 ft. or range 20/60 ft., one creature. *Hit:* 5 (1d6 + 2) piercing damage, or 6 (1d8 + 2) piercing damage if used with two hands to make a melee attack."
       }
     ],
     "legendary_actions": [],
@@ -15113,60 +14839,6 @@
     ],
     "legendary_actions": [],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/46/1000/1000/636252723241554579.jpeg"
-  },
-  {
-    "name": "Yeti",
-    "type_and_alignment": "Large monstrosity, chaotic evil",
-    "armor_class": "12 Natural Armor",
-    "hit_points": "51 (6d10 + 18)",
-    "speed": "40 ft., climb 40 ft. ",
-    "str": 18,
-    "dex": 13,
-    "con": 16,
-    "int": 8,
-    "wis": 12,
-    "cha": 7,
-    "attributes": "STR 18, DEX 13, CON 16, INT 8, WIS 12, CHA 7",
-    "saving_throws": "",
-    "skills": "Perception +3, Stealth +3",
-    "damage_vulnerabilities": "",
-    "damage_resistances": "",
-    "damage_immunities": "Cold",
-    "condition_immunities": "",
-    "senses": "Darkvision 60 ft.,  Passive Perception 13",
-    "languages": "Yeti",
-    "challenge_rating": "3",
-    "proficiency_bonus": "+2",
-    "abilities": [
-      {
-        "name": "Fear of Fire",
-        "description": "If the yeti takes fire damage, it has disadvantage on attack rolls and ability checks until the end of its next turn."
-      },
-      {
-        "name": "Keen Smell",
-        "description": "The yeti has advantage on Wisdom (Perception) checks that rely on smell."
-      },
-      {
-        "name": "Snow Camouflage",
-        "description": "The yeti has advantage on Dexterity (Stealth) checks made to hide in snowy terrain.\n\n</div>"
-      }
-    ],
-    "actions": [
-      {
-        "name": "Multiattack",
-        "description": "The yeti can use its Chilling Gaze and makes two claw attacks."
-      },
-      {
-        "name": "Claw",
-        "description": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. *Hit:* 7 (1d6 + 4) slashing damage plus 3 (1d6) cold damage."
-      },
-      {
-        "name": "Chilling Gaze",
-        "description": "The yeti targets one creature it can see within 30 feet of it. If the target can see the yeti, the target must succeed on a DC 13 Constitution saving throw against this magic or take 10 (3d6) cold damage and then be paralyzed for 1 minute, unless it is immune to cold damage. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If the target’s saving throw is successful, or if the effect ends on it, the target is immune to the Chilling Gaze of all yetis (but not abominable yetis) for 1 hour."
-      }
-    ],
-    "legendary_actions": [],
-    "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/8/662/1000/1000/636313413410825930.jpeg"
   },
   {
     "name": "Young Black Dragon",
@@ -15703,7 +15375,7 @@
     "damage_immunities": "Poison",
     "condition_immunities": "Poisoned",
     "senses": "Darkvision 60 ft.,  Passive Perception 8",
-    "languages": "Understands the languages of its creator but can't speak",
+    "languages": "Understands the languages it knew in life but can't speak",
     "challenge_rating": "1/4",
     "proficiency_bonus": "+2",
     "abilities": [

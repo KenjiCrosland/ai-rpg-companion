@@ -78,4 +78,7 @@ defineExpose({ value, problem, state: st, fullName });
 .ua-form__note { margin: 0; font-family: var(--par-font-sans); font-size: 12px; line-height: 1.45; color: var(--par-color-text-secondary); }
 .ua-form__check { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 15px; cursor: pointer; }
 .ua-form__check input { accent-color: var(--par-color-title); }
+/* the design system's select caret (ParSelect: a 10px lapis chevron 1rem from the right edge), in place of the
+   browser's arrow, which sat on the border (Kenji, 15 December). Declared after the rule above so its `background` does not undo it. */
+.ua-form__select { appearance: none; -webkit-appearance: none; padding-right: 3.2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 4L5 7L8 4' stroke='%232A4D70' stroke-width='1' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 10px 10px; cursor: pointer; }
 </style>

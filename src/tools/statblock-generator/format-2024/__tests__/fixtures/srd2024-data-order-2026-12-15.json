@@ -1,0 +1,18 @@
+{
+ "note": "The 2024 data order (plans/HANDOFF-srd2024-data-order-2026-12-15.md): src/data/srd52-monsters.json corrected from the official SRD 5.2.1 PDF. A test that pins SRD 5.2.1 damage per round from before 15 December reads it through srd-data-orders.mjs, which applies exactly these changes.",
+ "added": [
+  "Octopus"
+ ],
+ "dpr": {
+  "Awakened Tree": 14,
+  "Axe Beak": 6,
+  "Bat": 1,
+  "Octopus": 1
+ },
+ "dpr_why": {
+  "Awakened Tree": "Slam 13 (2d8 + 4) -> 14 (3d6 + 4), as printed",
+  "Axe Beak": "Beak 5 (1d6 + 2) -> 6 (1d8 + 2), as printed",
+  "Bat": "its Bite read \"+4 to hit\", which print does not write; the reader now reads it (1 damage)",
+  "Octopus": "new: missing from the file"
+ }
+}

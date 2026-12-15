@@ -287,7 +287,7 @@ describe('zone 3, "beyond the books" (the owner, 2 December)', () => {
   });
   test.each(['2024', '2014'])('%s: no SRD monster at CR 1 or higher is in zone 3 (so the page\'s sentence is true), and the full SRD count is stored', (ed) => {
     expect(EXPECTED[ed].srd.unbalanced).toEqual([]);
-    expect(EXPECTED[ed].srd.count).toBe({ 2024: 329, 2014: 327 }[ed]);
+    expect(EXPECTED[ed].srd.count).toBe({ 2024: 330, 2014: 317 }[ed]); // the data orders of 15 December: 2024 gains the Octopus; 2014 loses ten non-SRD monsters
     expect(EXPECTED[ed].beyond.measured_extremes.hp.low).toBeGreaterThan(0);
   });
 });
@@ -387,10 +387,18 @@ describe('the generated sample (the recorded forties)', () => {
 // 11 December, later (stage 6 Part E: a Multiattack that swaps in another attack is priced): 2024 allInside 217 → 216 and
 // richInside 135 → 134. CR 2's typical damage goes back from 16 to 15 (the Wererat reads 14), so the Merrow and the
 // Saber-Toothed Tiger (22) step just outside the band and the Sea Hag (11) steps inside
-const CALIBRATION = { 2024: { all: 329, allInside: 216, rich: 224, richInside: 134 }, 2014: { all: 327, allInside: 190, rich: 202, richInside: 108 } };
+// 15 December (the 2014 data order): the SRD 5.1 file corrected from the PDF and its ten non-SRD monsters taken out.
+// 2014 all 327 → 317 and allInside 190 → 178; rich 202 → 183 and richInside 108 → 94, because CR 6 fell to nine
+// non-beasts (the Cyclops was one of the ten) and takes the business card now, and the corrected sheets (the Gold
+// Dragon Wyrmling had no actions, the Horned Devil 148 hit points, twelve monsters no reactions) read their print figures
+// 15 December (the 2024 data order): the Octopus added, at CR 0 and inside: 2024 all 329 → 330, allInside 216 → 217
+const CALIBRATION = { 2024: { all: 330, allInside: 217, rich: 224, richInside: 134 }, 2014: { all: 317, allInside: 178, rich: 183, richInside: 94 } };
 // Re-measured 4 December on the forties re-recorded with the generator on the business cards: 2014 card 7 → 8 of 14 and
 // 2014 srd 17 → 18 of 20. The six 2014 sheets still outside at card CRs are not built to the budget: three casters whose
 // spell lists read above, two print bodies (Hydra, Stone Giant) on print's own numbers, and an ooze at AC 10.
 // 11 December (stage 6 Part B): 2024 card 19 → 20 of 23 (the Pit Fiend's typed Multiattack reads 113, inside its band);
 // 2014 srd 18 → 17 of 20 (the 2014 band's high edge moved 1.45 → 1.40 of typical with the rebuilt widths)
-const GENERATED_SAMPLE = { '2014 card': [8, 14], '2014 srd': [17, 20], '2024 card': [20, 23], '2024 srd': [19, 23] };
+// 15 December (the 2014 data order): 2014 CR 6 takes the business card (nine SRD 5.1 non-beasts there now), so four
+// recorded 2014 sheets at CR 6 are judged on the card, all four inside: 2014 card 8 → 12 of 14 → 18, 2014 srd 17 of 20 →
+// 14 of 16; the 2014 sheets inside overall go 25 → 26 of 34
+const GENERATED_SAMPLE = { '2014 card': [12, 18], '2014 srd': [14, 16], '2024 card': [20, 23], '2024 srd': [19, 23] };

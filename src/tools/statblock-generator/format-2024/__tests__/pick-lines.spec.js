@@ -20,7 +20,7 @@ afterAll(() => quiet.forEach((s) => s.mockRestore()));
 const ASSASSIN = { STR: 11, DEX: 18, CON: 14, INT: 16, WIS: 11, CHA: 10 }; // PB +3
 
 describe('every real line reads and writes back unchanged', () => {
-  test('the SRD in 2024 and 2014, and the recorded sheets: skills, senses and speed (1,764 lines)', () => {
+  test('the SRD in 2024 and 2014, and the recorded sheets: skills, senses and speed (1,770 lines)', () => {
     const sheets = [...SRD, ...SRD.map((m) => toLegacyModel(clone(m))), ...PINNED];
     const differ = [];
     let n = 0;
@@ -32,7 +32,7 @@ describe('every real line reads and writes back unchanged', () => {
         if (back(s[k]) !== s[k]) differ.push(`${s.name} ${k}`);
       }
     }
-    expect([n, differ]).toEqual([1764, []]);
+    expect([n, differ]).toEqual([1770, []]); // 1,764 → 1,770 with the 2024 data order (15 December)
   });
 });
 

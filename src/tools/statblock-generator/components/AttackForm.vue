@@ -182,4 +182,7 @@ defineExpose({ value, problem, state: st });
 .atk-form__follows { flex-basis: 100%; }
 .atk-form__link { flex-basis: 100%; padding: 0; border: 0; background: none; text-align: left; font-family: var(--par-font-sans); font-size: 12px; color: var(--par-color-action-primary); text-decoration: underline; cursor: pointer; }
 .atk-form .atk-form__add { display: inline-flex; align-items: center; width: auto; height: 30px; padding: 0 1.2rem; font-size: 13px; margin-top: 0.4rem; }
+/* the design system's select caret (ParSelect: a 10px lapis chevron 1rem from the right edge), in place of the
+   browser's arrow, which sat on the border (Kenji, 15 December). Declared after the rule above so its `background` does not undo it. */
+.atk-form__select { appearance: none; -webkit-appearance: none; padding-right: 3.2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 4L5 7L8 4' stroke='%232A4D70' stroke-width='1' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 10px 10px; cursor: pointer; }
 </style>

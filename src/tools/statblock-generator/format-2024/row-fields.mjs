@@ -77,6 +77,9 @@ const LEGACY_LISTS = ['abilities', 'actions', 'bonus_actions', 'reactions', 'leg
 export const rowsOfSheet = (sheet) => (sheet?.sections
   ? Object.values(sheet.sections).flat()
   : LEGACY_LISTS.flatMap((k) => sheet?.[k] ?? [])).filter(Boolean);
+const LEGACY_LIST_OF = { Traits: 'abilities', Actions: 'actions', 'Bonus Actions': 'bonus_actions', Reactions: 'reactions', 'Legendary Actions': 'legendary_actions' };
+/** the rows of one section, in either page shape */
+export const rowsOfSection = (sheet, section) => ((sheet?.sections ? sheet.sections[section] : sheet?.[LEGACY_LIST_OF[section]]) ?? []).filter(Boolean);
 
 /**
  * Gives every row without an id a short one ("r7"), unique on its sheet. An id never changes, and is never given
@@ -521,6 +524,21 @@ function rowByWord(w, ctx) {
 const nameOfId = (id, ctx) => bareName(ctx.byId.get(id)?.name ?? '');
 const isAttackRow = (r) => r?.fields?.kind === 'attack' || /Attack(?: Roll)?:/.test(String(r?.text ?? r?.description ?? ''));
 const plural2014 = (w) => (/(s|sh|ch|x)$/.test(w) ? `${w}es` : `${w}s`);
+/**
+ * A MULTIATTACK THAT USES SPELLCASTING NAMES THE SPELL (Kenji, 15 December: "usually the multiattack replacement is
+ * limited to a specific spell"). Print: 19 of 20 SRD 2024 swaps write "a use of Spellcasting to cast *Acid Arrow* (level
+ * 3 version)"; the Oni writes none. The spell is kept as written, note and all; a name typed without italics gets them on
+ * the spell's name, the note after it left as typed.
+ */
+const isSpellcastingRow = (r) => /^Spellcasting$/i.test(bareName(r?.name));
+const castText = (t) => { const v = String(t ?? '').trim(); if (!v || v.includes('*')) return v; const m = /^(.+?)(\s*\(.*)?$/.exec(v); return `*${m[1].trim()}*${m[2] ?? ''}`; };
+/** "Spellcasting to cast *Acid Arrow* (level 3 version)" → the row named and the spell, when the row is Spellcasting */
+const splitCast = (words, ctx) => {
+  const m = /^(.+?) to cast (.+)$/.exec(words);
+  if (!m) return { row: rowByWord(words, ctx), cast: null };
+  const row = rowByWord(m[1], ctx);
+  return isSpellcastingRow(row) ? { row, cast: m[2].trim() } : { row: null, cast: null };
+};
 
 function readMultiattack(text, row, ctx) {
   const subj = esc(cap(ctx.inline));
@@ -528,9 +546,9 @@ function readMultiattack(text, row, ctx) {
   if (ctx.edition === '2014') {
     // the tail the 2014 writer writes after the routine (the same sentence 2024 uses)
     let rm = /\s+It can replace one attack with (?:a use of ([^.]+)|an? ([^.]+?) attack)\.$/.exec(t);
-    if (rm) { const r = rowByWord(rm[1] ?? rm[2], ctx); if (!r) return { unread: 'multiattack (2014): "replace one attack with" a row not on the sheet' }; fields.replace = r.id; t = t.slice(0, rm.index); }
+    if (rm) { const { row: r, cast } = rm[1] ? splitCast(rm[1], ctx) : { row: rowByWord(rm[2], ctx), cast: null }; if (!r) return { unread: 'multiattack (2014): "replace one attack with" a row not on the sheet' }; fields.replace = r.id; if (cast) fields.replaceCast = cast; t = t.slice(0, rm.index); }
     let m = new RegExp(`^${subj} can use its ([^.]+)\\. It then makes `).exec(t);
-    if (m) { const r = rowByWord(m[1], ctx); if (!r) return { unread: 'multiattack (2014): the row it uses is not on the sheet' }; fields.also = r.id; t = `${cap(ctx.inline)} makes ${t.slice(m[0].length)}`; }
+    if (m) { const { row: r, cast } = splitCast(m[1], ctx); if (!r) return { unread: 'multiattack (2014): the row it uses is not on the sheet' }; fields.also = r.id; if (cast) fields.alsoCast = cast; t = `${cap(ctx.inline)} makes ${t.slice(m[0].length)}`; }
     // A CHOICE OF ATTACKS (the owner, 6 December: "a distinct form: a choice of any attack in any combination"). Our 2014
     // sheets write it "makes three attacks, using Rapier, Kick, or Pistol." — the 2024 sentence with "in any combination"
     // taken out by the 2014 shaping — and stage 1's writer wrote "…with its a or b in any combination". All read as one
@@ -561,12 +579,12 @@ function readMultiattack(text, row, ctx) {
   }
   // 2024: the tail sentences first
   let m = /\s+It can replace one attack with a use of ([^.]+)\.$/.exec(t);
-  if (m) { const r = rowByWord(m[1], ctx); if (!r) return { unread: 'multiattack: "replace one attack with" a row not on the sheet (or a spell named in it)' }; fields.replace = r.id; t = t.slice(0, m.index); }
+  if (m) { const { row: r, cast } = splitCast(m[1], ctx); if (!r) return { unread: 'multiattack: "replace one attack with" a row not on the sheet' }; fields.replace = r.id; if (cast) fields.replaceCast = cast; t = t.slice(0, m.index); }
   m = !fields.replace && /\s+It can replace one attack with an? ([^.]+?) attack\.$/.exec(t);
   if (m) { const r = rowByWord(m[1], ctx); if (!r) return { unread: 'multiattack: "replace one attack with" a row not on the sheet' }; fields.replace = r.id; t = t.slice(0, m.index); }
-  m = new RegExp(`^${subj} makes (.+?)(?: and uses ([^.]+?))?\\.$`).exec(t);
+  m = new RegExp(`^${subj} makes (.+?)(?:, and it can use ([^.]+? to cast .+?)| and uses ([^.]+?))?\\.$`).exec(t);
   if (!m) return { unread: 'multiattack: not "<the monster> makes …"' };
-  if (m[2]) { const r = rowByWord(m[2], ctx); if (!r) return { unread: 'multiattack: "and uses" a row not on the sheet' }; fields.also = r.id; }
+  if (m[2] || m[3]) { const { row: r, cast } = splitCast(m[2] ?? m[3], ctx); if (!r) return { unread: 'multiattack: "and uses" a row not on the sheet' }; fields.also = r.id; if (cast) fields.alsoCast = cast; }
   const body = m[1];
   const choice = /^(\w+) attacks, using (.+) in any combination$/.exec(body);
   if (choice) {
@@ -586,28 +604,32 @@ function readMultiattack(text, row, ctx) {
 }
 
 /** "It can replace one attack with …": an attack row by its name ("a Bite attack"), anything else as a use of it */
-function replaceText(id, ctx, lower = false) {
+function replaceText(id, ctx, lower = false, cast = null) {
   const r = ctx.byId.get(id); const n = bareName(r?.name); const w = lower ? n.toLowerCase() : n;
+  if (cast && isSpellcastingRow(r)) return ` It can replace one attack with a use of ${n} to cast ${castText(cast)}.`;
   return isAttackRow(r) ? ` It can replace one attack with ${article(w)} ${w} attack.` : ` It can replace one attack with a use of ${n}.`;
 }
+const castOf = (id, cast, ctx) => (cast && isSpellcastingRow(ctx.byId.get(id)) ? castText(cast) : null);
 function writeMultiattack(f, ctx) {
   const subj = cap(ctx.inline);
   const names = (l) => l.rows.map((id) => nameOfId(id, ctx));
   if (ctx.edition === '2014') {
-    const lead = f.also ? `${subj} can use its ${nameOfId(f.also, ctx)}. It then makes` : `${subj} makes`;
-    if (f.lines.length === 1 && f.lines[0].rows.length === 1) return `${lead} ${word(f.lines[0].count)} ${names(f.lines[0])[0].toLowerCase()} attacks.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
+    const alsoCast = f.also ? castOf(f.also, f.alsoCast, ctx) : null;
+    const lead = f.also ? `${subj} can use its ${nameOfId(f.also, ctx)}${alsoCast ? ` to cast ${alsoCast}` : ''}. It then makes` : `${subj} makes`;
+    if (f.lines.length === 1 && f.lines[0].rows.length === 1) return `${lead} ${word(f.lines[0].count)} ${names(f.lines[0])[0].toLowerCase()} attacks.${f.replace ? replaceText(f.replace, ctx, true, f.replaceCast) : ''}`;
     // a choice: 2014 print has no sentence for it, so it is written the way our 2014 sheets say it (6 December), names in
     // lower case as 2014 print writes them
-    if (f.lines.length === 1) return `${lead} ${word(f.lines[0].count)} attacks, using ${listOr(names(f.lines[0]).map((w) => w.toLowerCase()))}.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
+    if (f.lines.length === 1) return `${lead} ${word(f.lines[0].count)} attacks, using ${listOr(names(f.lines[0]).map((w) => w.toLowerCase()))}.${f.replace ? replaceText(f.replace, ctx, true, f.replaceCast) : ''}`;
     const total = f.lines.reduce((a, l) => a + l.count, 0);
     const parts2 = f.lines.map((l) => { const w = listOr(names(l).map((x) => x.toLowerCase())); return `${word(l.count)} with its ${l.count > 1 && l.rows.length === 1 ? plural2014(w) : w}`; });
-    return `${lead} ${word(total)} attacks: ${listAnd(parts2)}.${f.replace ? replaceText(f.replace, ctx, true) : ''}`;
+    return `${lead} ${word(total)} attacks: ${listAnd(parts2)}.${f.replace ? replaceText(f.replace, ctx, true, f.replaceCast) : ''}`;
   }
   let body;
   if (f.lines.length === 1 && f.lines[0].rows.length > 1) body = `${word(f.lines[0].count)} attacks, using ${listOr(names(f.lines[0]))} in any combination`;
   else body = listAnd(f.lines.map((l) => `${word(l.count)} ${names(l)[0]} attack${l.count > 1 ? 's' : ''}`));
-  let s = `${subj} makes ${body}${f.also ? ` and uses ${nameOfId(f.also, ctx)}` : ''}.`;
-  if (f.replace) s += replaceText(f.replace, ctx);
+  const alsoCast = f.also ? castOf(f.also, f.alsoCast, ctx) : null;
+  let s = `${subj} makes ${body}${f.also ? (alsoCast ? `, and it can use ${nameOfId(f.also, ctx)} to cast ${alsoCast}` : ` and uses ${nameOfId(f.also, ctx)}`) : ''}.`;
+  if (f.replace) s += replaceText(f.replace, ctx, false, f.replaceCast);
   return s;
 }
 

@@ -15,6 +15,7 @@ import { balanceCheck } from '../balance-check.mjs';
 import { bestThreeRounds } from '../spell-damage.mjs';
 import { readSheet, ensureRowIds } from '../row-fields.mjs';
 import { multiattackState, applyMultiattack } from '../multiattack-edit.mjs';
+import { dprAfterDataOrder2014, evAfterDataOrder2014, dprAfterDataOrder2024 } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -39,7 +40,7 @@ describe('1. exactly the sheets Part A named move, to its figures', () => {
     for (const m of SRD) now.srd2024[m.name] = dprOf(clone(m), '2024');
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
     expect(now).toEqual({
-      srd2014: { ...BEFORE.srd2014, ...MOVES.srd2014 }, srd2024: { ...BEFORE.srd2024, ...MOVES.srd2024, ...PART_E.srd2024 }, recorded: { ...BEFORE.recorded, ...MOVES.recorded },
+      srd2014: dprAfterDataOrder2014({ ...BEFORE.srd2014, ...MOVES.srd2014 }), srd2024: dprAfterDataOrder2024({ ...BEFORE.srd2024, ...MOVES.srd2024, ...PART_E.srd2024 }), recorded: { ...BEFORE.recorded, ...MOVES.recorded },
     });
     expect([MOVES.srd2014, MOVES.srd2024, MOVES.recorded].map((o) => Object.keys(o).length)).toEqual([77, 34, 3]);
     for (const k of ['srd2014', 'srd2024', 'recorded']) for (const n of Object.keys(MOVES[k])) expect([k, n, MOVES[k][n]]).not.toEqual([k, n, BEFORE[k][n]]);
@@ -84,7 +85,7 @@ describe('3. what is priced as before', () => {
 
 describe('4. the typical figures and band widths', () => {
   test('the expected-values file is what the corpora build', () => {
-    const before = JSON.parse(execFileSync('git', ['show', '55e6c030:src/data/expected-values.json'], { cwd: ROOT }).toString());
+    const before = evAfterDataOrder2014(JSON.parse(execFileSync('git', ['show', '55e6c030:src/data/expected-values.json'], { cwd: ROOT }).toString()));
     const dpr = (f, ed) => Object.fromEntries(Object.entries(f[ed].by_cr).filter(([, v]) => v.source === 'srd').map(([k, v]) => [k, v.typical.dpr]));
     // damage per round's typical moves at three 2024 CRs and nowhere in 2014
     const changed = (ed) => Object.entries(dpr(EXPECTED, ed)).filter(([k, v]) => v !== dpr(before, ed)[k]).map(([k, v]) => [k, dpr(before, ed)[k], v]);
@@ -92,7 +93,7 @@ describe('4. the typical figures and band widths', () => {
     expect(changed('2024')).toEqual([['5', 33, 34], ['6', 40, 45]]);
     expect(changed('2014')).toEqual([]);
     expect(EXPECTED['2024'].widths.dpr).toMatchObject({ low: 0.69, high: 1.42 });
-    expect(EXPECTED['2014'].widths.dpr).toMatchObject({ low: 0.56, high: 1.4 });
+    expect(EXPECTED['2014'].widths.dpr).toMatchObject({ low: 0.6, high: 1.4 }); // low 0.56 → 0.6 with the 2014 data order (15 December)
     // no other stat's typical or width moved
     const rest = (f, ed) => JSON.stringify([Object.fromEntries(Object.entries(f[ed].widths).filter(([k]) => k !== 'dpr')),
       Object.fromEntries(Object.entries(f[ed].by_cr).map(([k, v]) => [k, Object.fromEntries(Object.entries(v.typical ?? {}).filter(([s]) => s !== 'dpr'))]))]);

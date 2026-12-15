@@ -7,7 +7,7 @@
   {
     "name": "Acolyte",
     "cr": "1/4",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Adult Black Dragon",
@@ -63,11 +63,6 @@
     "name": "Air Elemental",
     "cr": "5",
     "type": "Large elemental"
-  },
-  {
-    "name": "Allosaurus",
-    "cr": "2",
-    "type": "Large beast"
   },
   {
     "name": "Ancient Black Dragon",
@@ -135,11 +130,6 @@
     "type": "Large monstrosity"
   },
   {
-    "name": "Ankylosaurus",
-    "cr": "3",
-    "type": "Huge beast"
-  },
-  {
     "name": "Ape",
     "cr": "1/2",
     "type": "Medium beast"
@@ -147,12 +137,12 @@
   {
     "name": "Archmage",
     "cr": "12",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Assassin",
     "cr": "8",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Awakened Shrub",
@@ -187,27 +177,22 @@
   {
     "name": "Balor",
     "cr": "19",
-    "type": "Huge fiend"
+    "type": "Huge fiend (demon)"
   },
   {
     "name": "Bandit",
     "cr": "1/8",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Bandit Captain",
     "cr": "2",
-    "type": "Medium humanoid"
-  },
-  {
-    "name": "Banshee",
-    "cr": "4",
-    "type": "Medium undead"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Barbed Devil",
     "cr": "5",
-    "type": "Medium fiend"
+    "type": "Medium fiend (devil)"
   },
   {
     "name": "Basilisk",
@@ -222,7 +207,7 @@
   {
     "name": "Bearded Devil",
     "cr": "3",
-    "type": "Medium fiend"
+    "type": "Medium fiend (devil)"
   },
   {
     "name": "Behir",
@@ -232,7 +217,7 @@
   {
     "name": "Berserker",
     "cr": "2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Black Bear",
@@ -272,7 +257,7 @@
   {
     "name": "Bone Devil",
     "cr": "9",
-    "type": "Large fiend"
+    "type": "Large fiend (devil)"
   },
   {
     "name": "Brass Dragon Wyrmling",
@@ -292,7 +277,7 @@
   {
     "name": "Bugbear",
     "cr": "1",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (goblinoid)"
   },
   {
     "name": "Bulette",
@@ -317,7 +302,7 @@
   {
     "name": "Chain Devil",
     "cr": "8",
-    "type": "Medium fiend"
+    "type": "Medium fiend (devil)"
   },
   {
     "name": "Chimera",
@@ -352,7 +337,7 @@
   {
     "name": "Commoner",
     "cr": "0",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Constrictor Snake",
@@ -382,17 +367,12 @@
   {
     "name": "Cult Fanatic",
     "cr": "2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Cultist",
     "cr": "1/8",
-    "type": "Medium humanoid"
-  },
-  {
-    "name": "Cyclops",
-    "cr": "6",
-    "type": "Huge giant"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Darkmantle",
@@ -432,7 +412,7 @@
   {
     "name": "Doppelganger",
     "cr": "3",
-    "type": "Medium monstrosity"
+    "type": "Medium monstrosity (shapechanger)"
   },
   {
     "name": "Draft Horse",
@@ -447,7 +427,7 @@
   {
     "name": "Dretch",
     "cr": "1/4",
-    "type": "Small fiend"
+    "type": "Small fiend (demon)"
   },
   {
     "name": "Drider",
@@ -462,7 +442,7 @@
   {
     "name": "Druid",
     "cr": "2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Dryad",
@@ -472,7 +452,7 @@
   {
     "name": "Duergar",
     "cr": "1",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (dwarf)"
   },
   {
     "name": "Dust Mephit",
@@ -507,7 +487,7 @@
   {
     "name": "Erinyes",
     "cr": "12",
-    "type": "Medium fiend"
+    "type": "Medium fiend (devil)"
   },
   {
     "name": "Ettercap",
@@ -528,11 +508,6 @@
     "name": "Fire Giant",
     "cr": "9",
     "type": "Huge giant"
-  },
-  {
-    "name": "Flameskull",
-    "cr": "4",
-    "type": "Tiny undead"
   },
   {
     "name": "Flesh Golem",
@@ -732,17 +707,17 @@
   {
     "name": "Glabrezu",
     "cr": "9",
-    "type": "Large fiend"
+    "type": "Large fiend (demon)"
   },
   {
     "name": "Gladiator",
     "cr": "5",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Gnoll",
     "cr": "1/2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (gnoll)"
   },
   {
     "name": "Goat",
@@ -752,7 +727,7 @@
   {
     "name": "Goblin",
     "cr": "1/4",
-    "type": "Small humanoid"
+    "type": "Small humanoid (goblinoid)"
   },
   {
     "name": "Gold Dragon Wyrmling",
@@ -792,12 +767,12 @@
   {
     "name": "Grimlock",
     "cr": "1/4",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (grimlock)"
   },
   {
     "name": "Guard",
     "cr": "1/8",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Guardian Naga",
@@ -812,7 +787,7 @@
   {
     "name": "Half-Red Dragon Veteran",
     "cr": "5",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (human)"
   },
   {
     "name": "Harpy",
@@ -832,7 +807,7 @@
   {
     "name": "Hezrou",
     "cr": "8",
-    "type": "Large fiend"
+    "type": "Large fiend (demon)"
   },
   {
     "name": "Hill Giant",
@@ -847,7 +822,7 @@
   {
     "name": "Hobgoblin",
     "cr": "1/2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (goblinoid)"
   },
   {
     "name": "Homunculus",
@@ -857,7 +832,7 @@
   {
     "name": "Horned Devil",
     "cr": "11",
-    "type": "Large fiend"
+    "type": "Large fiend (devil)"
   },
   {
     "name": "Hunter Shark",
@@ -877,7 +852,7 @@
   {
     "name": "Ice Devil",
     "cr": "14",
-    "type": "Large fiend"
+    "type": "Large fiend (devil)"
   },
   {
     "name": "Ice Mephit",
@@ -887,7 +862,7 @@
   {
     "name": "Imp",
     "cr": "1",
-    "type": "Tiny fiend"
+    "type": "Tiny fiend (devil"
   },
   {
     "name": "Invisible Stalker",
@@ -912,17 +887,17 @@
   {
     "name": "Knight",
     "cr": "3",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Kobold",
     "cr": "1/8",
-    "type": "Small humanoid"
+    "type": "Small humanoid (kobold)"
   },
   {
     "name": "Kraken",
     "cr": "23",
-    "type": "Gargantuan monstrosity"
+    "type": "Gargantuan monstrosity (titan)"
   },
   {
     "name": "Lamia",
@@ -932,7 +907,7 @@
   {
     "name": "Lemure",
     "cr": "0",
-    "type": "Medium fiend"
+    "type": "Medium fiend (devil)"
   },
   {
     "name": "Lich",
@@ -952,12 +927,12 @@
   {
     "name": "Lizardfolk",
     "cr": "1/2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (lizardfolk)"
   },
   {
     "name": "Mage",
     "cr": "6",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Magma Mephit",
@@ -982,7 +957,7 @@
   {
     "name": "Marilith",
     "cr": "16",
-    "type": "Large fiend"
+    "type": "Large fiend (demon)"
   },
   {
     "name": "Mastiff",
@@ -997,7 +972,7 @@
   {
     "name": "Merfolk",
     "cr": "1/8",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (merfolk)"
   },
   {
     "name": "Merrow",
@@ -1007,7 +982,7 @@
   {
     "name": "Mimic",
     "cr": "2",
-    "type": "Medium monstrosity"
+    "type": "Medium monstrosity (shapechanger)"
   },
   {
     "name": "Minotaur",
@@ -1037,7 +1012,7 @@
   {
     "name": "Nalfeshnee",
     "cr": "13",
-    "type": "Large fiend"
+    "type": "Large fiend (demon)"
   },
   {
     "name": "Night Hag",
@@ -1052,12 +1027,7 @@
   {
     "name": "Noble",
     "cr": "1/8",
-    "type": "Medium humanoid"
-  },
-  {
-    "name": "Nothic",
-    "cr": "2",
-    "type": "Medium aberration"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Ochre Jelly",
@@ -1087,7 +1057,7 @@
   {
     "name": "Orc",
     "cr": "1/2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (orc)"
   },
   {
     "name": "Otyugh",
@@ -1122,7 +1092,7 @@
   {
     "name": "Pit Fiend",
     "cr": "20",
-    "type": "Large fiend"
+    "type": "Large fiend (devil)"
   },
   {
     "name": "Planetar",
@@ -1152,17 +1122,12 @@
   {
     "name": "Priest",
     "cr": "2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Pseudodragon",
     "cr": "1/4",
     "type": "Tiny dragon"
-  },
-  {
-    "name": "Pteranodon",
-    "cr": "1/4",
-    "type": "Medium beast"
   },
   {
     "name": "Purple Worm",
@@ -1172,7 +1137,7 @@
   {
     "name": "Quasit",
     "cr": "1",
-    "type": "Tiny fiend"
+    "type": "Tiny fiend (demon"
   },
   {
     "name": "Quipper",
@@ -1247,7 +1212,7 @@
   {
     "name": "Sahuagin",
     "cr": "1/2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (sahuagin)"
   },
   {
     "name": "Salamander",
@@ -1267,7 +1232,7 @@
   {
     "name": "Scout",
     "cr": "1/2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Sea Hag",
@@ -1315,11 +1280,6 @@
     "type": "Large celestial"
   },
   {
-    "name": "Spectator",
-    "cr": "3",
-    "type": "Medium aberration"
-  },
-  {
     "name": "Specter",
     "cr": "1",
     "type": "Medium undead"
@@ -1342,7 +1302,7 @@
   {
     "name": "Spy",
     "cr": "1",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Steam Mephit",
@@ -1372,47 +1332,47 @@
   {
     "name": "Succubus/Incubus",
     "cr": "4",
-    "type": "Medium fiend"
+    "type": "Medium fiend (shapechanger)"
   },
   {
     "name": "Swarm of Bats",
     "cr": "1/4",
-    "type": "Medium beast"
+    "type": "Medium swarm of Tiny beasts"
   },
   {
     "name": "Swarm of Insects",
     "cr": "1/2",
-    "type": "Medium beast"
+    "type": "Medium swarm of Tiny beasts"
   },
   {
     "name": "Swarm of Poisonous Snakes",
     "cr": "2",
-    "type": "Medium beast"
+    "type": "Medium swarm of Tiny beasts"
   },
   {
     "name": "Swarm of Quippers",
     "cr": "1",
-    "type": "Medium beast"
+    "type": "Medium swarm of Tiny beasts"
   },
   {
     "name": "Swarm of Rats",
     "cr": "1/4",
-    "type": "Medium beast"
+    "type": "Medium swarm of Tiny beasts"
   },
   {
     "name": "Swarm of Ravens",
     "cr": "1/4",
-    "type": "Medium beast"
+    "type": "Medium swarm of Tiny beasts"
   },
   {
     "name": "Tarrasque",
     "cr": "30",
-    "type": "Gargantuan monstrosity"
+    "type": "Gargantuan monstrosity (titan)"
   },
   {
     "name": "Thug",
     "cr": "1/2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Tiger",
@@ -1427,7 +1387,7 @@
   {
     "name": "Tribal Warrior",
     "cr": "1/8",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Triceratops",
@@ -1438,11 +1398,6 @@
     "name": "Troll",
     "cr": "5",
     "type": "Large giant"
-  },
-  {
-    "name": "Twig Blight",
-    "cr": "1/8",
-    "type": "Small plant"
   },
   {
     "name": "Tyrannosaurus Rex",
@@ -1457,7 +1412,7 @@
   {
     "name": "Vampire",
     "cr": "13",
-    "type": "Medium undead"
+    "type": "Medium undead (shapechanger)"
   },
   {
     "name": "Vampire Spawn",
@@ -1467,7 +1422,7 @@
   {
     "name": "Veteran",
     "cr": "3",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (any race)"
   },
   {
     "name": "Violet Fungus",
@@ -1477,7 +1432,7 @@
   {
     "name": "Vrock",
     "cr": "6",
-    "type": "Large fiend"
+    "type": "Large fiend (demon)"
   },
   {
     "name": "Vulture",
@@ -1507,27 +1462,27 @@
   {
     "name": "Werebear",
     "cr": "5",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (human"
   },
   {
     "name": "Wereboar",
     "cr": "4",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (human"
   },
   {
     "name": "Wererat",
     "cr": "2",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (human"
   },
   {
     "name": "Weretiger",
     "cr": "4",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (human"
   },
   {
     "name": "Werewolf",
     "cr": "3",
-    "type": "Medium humanoid"
+    "type": "Medium humanoid (human"
   },
   {
     "name": "White Dragon Wyrmling",
@@ -1573,11 +1528,6 @@
     "name": "Xorn",
     "cr": "5",
     "type": "Medium elemental"
-  },
-  {
-    "name": "Yeti",
-    "cr": "3",
-    "type": "Large monstrosity"
   },
   {
     "name": "Young Black Dragon",

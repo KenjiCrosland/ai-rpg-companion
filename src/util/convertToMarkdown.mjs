@@ -325,6 +325,14 @@ export function statblockToPlainText(obj) {
     plainText += `${action.name}. ${action.description}\n\n`;
   });
 
+  // Reactions (the SRD 5.1 file keeps them as a list of their own; a sheet the app writes folds them into abilities)
+  if (obj.reactions && obj.reactions.length > 0) {
+    plainText += 'REACTIONS\n---------\n';
+    obj.reactions.forEach((action) => {
+      plainText += `${action.name}. ${action.description}\n\n`;
+    });
+  }
+
   // Legendary Actions
   if (obj.legendary_actions && obj.legendary_actions.length > 0) {
     plainText += 'LEGENDARY ACTIONS\n-----------------\n';
@@ -387,6 +395,12 @@ export function statblockToMarkdown(obj, columns) {
   obj.actions.forEach((action) => {
     markdown += `***${action.name}.*** ${action.description}\n:\n`;
   });
+  if (obj.reactions?.length) {
+    markdown += '### Reactions\n';
+    obj.reactions.forEach((action) => {
+      markdown += `***${action.name}.*** ${action.description}\n:\n`;
+    });
+  }
   if (obj.legendary_actions) {
     markdown += '### Legendary Actions\n';
     obj.legendary_actions.forEach((action) => {

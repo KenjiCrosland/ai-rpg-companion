@@ -46,7 +46,7 @@
         },
         {
           "name": "Eldritch Restoration",
-          "text": "If destroyed, the aboleth gains a new body in 5d10 days, reviving with all its Hit Points in the Far Realm or another location chosen by the DM."
+          "text": "If destroyed, the aboleth gains a new body in 5d10 days, reviving with all its Hit Points in the Far Realm or another location chosen by the GM."
         },
         {
           "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
@@ -170,7 +170,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17, +9 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Fear*, *Acid Arrow*\n- **1/Day Each:** *Speak with Dead*, *Vitriolic Sphere*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17, +9 to hit with spell attacks):\n\n- **At Will:** *Acid Arrow* (level 3 version), *Detect Magic*, *Fear*\n- **1/Day Each:** *Speak with Dead*, *Vitriolic Sphere*"
         }
       ],
       "Legendary Actions": [
@@ -184,7 +184,7 @@
         },
         {
           "name": "Pounce",
-          "text": "The dragon can move up to half its Speed, and it makes one Rend attack."
+          "text": "The dragon moves up to half its Speed, and it makes one Rend attack."
         }
       ]
     },
@@ -362,7 +362,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):\n\n- **At Will:** *Detect Magic*, *Minor Illusion*, *Scorching Ray*, *Shapechange*, *Speak with Animals*\n- **1/Day Each:** *Detect Thoughts*, *Control Weather*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):\n\n- **At Will:** *Detect Magic*, *Minor Illusion*, *Scorching Ray*, *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell), *Speak with Animals*\n- **1/Day Each:** *Detect Thoughts*, *Control Weather*"
         }
       ],
       "Legendary Actions": [
@@ -464,7 +464,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17, +10 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Guiding Bolt*, *Shapechange*, *Speak with Animals*, *Thaumaturgy*\n- **1/Day Each:** *Detect Thoughts*, *Water Breathing*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17, +10 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Guiding Bolt* (level 2 version), *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell), *Speak with Animals*, *Thaumaturgy*\n- **1/Day Each:** *Detect Thoughts*, *Water Breathing*"
         }
       ],
       "Legendary Actions": [
@@ -562,7 +562,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Magic*, *Mind Spike*, *Minor Illusion*, *Shapechange*\n- **1/Day Each:** *Greater Restoration*, *Major Image*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Magic*, *Mind Spike* (level 4 version), *Minor Illusion*, *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell)\n- **1/Day Each:** *Greater Restoration*, *Major Image*"
         }
       ],
       "Legendary Actions": [
@@ -660,11 +660,11 @@
         },
         {
           "name": "Weakening Breath",
-          "text": "*Strength Saving Throw*: DC 21, each creature that isn't currently affected by this breath in a 60-foot Cone. *Failure:*  The target has Disadvantage on Strength-based D20 Test and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
+          "text": "*Strength Saving Throw*: DC 21, each creature that isn't currently affected by this breath in a 60-foot Cone. *Failure:*  The target has Disadvantage on Strength-based D20 Tests and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Guiding Bolt*, *Shapechange*\n- **1/Day Each:** *Flame Strike*, *Zone of Truth*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Guiding Bolt* (level 2 version), *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell)\n- **1/Day Each:** *Flame Strike*, *Zone of Truth*"
         }
       ],
       "Legendary Actions": [
@@ -762,7 +762,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Magic*, *Mind Spike*\n- **1/Day Each:** *Geas*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Magic*, *Mind Spike* (level 3 version)\n- **1/Day:** *Geas*"
         }
       ],
       "Legendary Actions": [
@@ -856,7 +856,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 20, +12 to hit with spell attacks):\n\n- **At Will:** *Command*, *Detect Magic*, *Scorching Ray*\n- **1/Day Each:** *Fireball*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 20, +12 to hit with spell attacks):\n\n- **At Will:** *Command* (level 2 version), *Detect Magic*, *Scorching Ray*\n- **1/Day:** *Fireball*"
         }
       ],
       "Legendary Actions": [
@@ -954,7 +954,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 19, +11 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Hold Monster*, *Ice Knife*, *Shapechange*\n- **1/Day Each:** *Ice Storm*, *Zone of Truth*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 19, +11 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Hold Monster*, *Ice Knife*, *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell)\n- **1/Day Each:** *Ice Storm* (level 5 version), *Zone of Truth*"
         }
       ],
       "Legendary Actions": [
@@ -1219,7 +1219,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Fear*, *Acid Arrow*\n- **1/Day Each:** *Create Undead*, *Speak with Dead*, *Vitriolic Sphere*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21, +13 to hit with spell attacks):\n\n- **At Will:** *Acid Arrow* (level 4 version), *Detect Magic*, *Fear*\n- **1/Day Each:** *Create Undead*, *Speak with Dead*, *Vitriolic Sphere* (level 5 version)"
         }
       ],
       "Legendary Actions": [
@@ -1313,7 +1313,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 22):\n\n- **At Will:** *Detect Magic*, *Invisibility*, *Mage Hand*, *Shatter*\n- **1/Day Each:** *Scrying*, *Sending*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 22):\n\n- **At Will:** *Detect Magic*, *Invisibility*, *Mage Hand*, *Shatter* (level 3 version)\n- **1/Day Each:** *Scrying*, *Sending*"
         }
       ],
       "Legendary Actions": [
@@ -1411,7 +1411,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 20):\n\n- **At Will:** *Detect Magic*, *Minor Illusion*, *Scorching Ray*, *Shapechange*, *Speak with Animals*\n- **1/Day Each:** *Control Weather*, *Detect Thoughts*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 20):\n\n- **At Will:** *Detect Magic*, *Minor Illusion*, *Scorching Ray* (level 3 version), *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell), *Speak with Animals*\n- **1/Day Each:** *Control Weather*, *Detect Thoughts*"
         }
       ],
       "Legendary Actions": [
@@ -1513,7 +1513,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 22, +14 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Guiding Bolt*, *Shapechange*, *Speak with Animals*, *Thaumaturgy*\n- **1/Day Each:** *Detect Thoughts*, *Control Water*, *Scrying*, *Water Breathing*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 22, +14 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Guiding Bolt* (level 2 version), *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell), *Speak with Animals*, *Thaumaturgy*\n- **1/Day Each:** *Detect Thoughts*, *Control Water*, *Scrying*, *Water Breathing*"
         }
       ],
       "Legendary Actions": [
@@ -1611,7 +1611,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21):\n\n- **At Will:** *Detect Magic*, *Mind Spike*, *Minor Illusion*, *Shapechange*\n- **1/Day Each:** *Greater Restoration*, *Major Image*, *Project Image*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21):\n\n- **At Will:** *Detect Magic*, *Mind Spike* (level 5 version), *Minor Illusion*, *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell)\n- **1/Day Each:** *Greater Restoration*, *Major Image*, *Project Image*"
         }
       ],
       "Legendary Actions": [
@@ -1709,11 +1709,11 @@
         },
         {
           "name": "Weakening Breath",
-          "text": "*Strength Saving Throw*: DC 24, each creature that isn't currently affected by this breath in a 90-foot Cone. *Failure:*  The target has Disadvantage on Strength-based D20 Test and subtracts 5 (1d10) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
+          "text": "*Strength Saving Throw*: DC 24, each creature that isn't currently affected by this breath in a 90-foot Cone. *Failure:*  The target has Disadvantage on Strength-based D20 Tests and subtracts 5 (1d10) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 24, +16 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Guiding Bolt*, *Shapechange*\n- **1/Day Each:** *Flame Strike*, *Word of Recall*, *Zone of Truth*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 24, +16 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Guiding Bolt* (level 4 version), *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell)\n- **1/Day Each:** *Flame Strike* (level 6 version), *Word of Recall*, *Zone of Truth*"
         }
       ],
       "Legendary Actions": [
@@ -1811,7 +1811,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21):\n\n- **At Will:** *Detect Magic*, *Mind Spike*\n- **1/Day Each:** *Geas*, *Modify Memory*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 21):\n\n- **At Will:** *Detect Magic*, *Mind Spike* (level 5 version)\n- **1/Day Each:** *Geas*, *Modify Memory*"
         }
       ],
       "Legendary Actions": [
@@ -1905,7 +1905,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 23, +15 to hit with spell attacks):\n\n- **At Will:** *Command*, *Detect Magic*, *Scorching Ray*\n- **1/Day Each:** *Fireball*, *Scrying*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 23, +15 to hit with spell attacks):\n\n- **At Will:** *Command* (level 2 version), *Detect Magic*, *Scorching Ray* (level 3 version)\n- **1/Day Each:** *Fireball* (level 6 version), *Scrying*"
         }
       ],
       "Legendary Actions": [
@@ -2003,7 +2003,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 23, +15 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Hold Monster*, *Ice Knife*, *Shapechange*\n- **1/Day Each:** *Control Weather*, *Ice Storm*, *Teleport*, *Zone of Truth*"
+          "text": "The dragon casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 23, +15 to hit with spell attacks):\n\n- **At Will:** *Detect Magic*, *Hold Monster*, *Ice Knife* (level 2 version), *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell)\n- **1/Day Each:** *Control Weather*, *Ice Storm* (level 7 version), *Teleport*, *Zone of Truth*"
         }
       ],
       "Legendary Actions": [
@@ -2373,8 +2373,9 @@
     "name": "Archmage",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Humanoid",
+    "subtype": "Wizard",
     "alignment": "Neutral",
     "ac": 17,
     "ac_note": "17",
@@ -2426,7 +2427,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The archmage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Magic*, *Detect Thoughts*, *Disguise Self*, *Invisibility*, *Light*, *Mage Armor*, *Mage Hand*, *Prestidigitation*\n- **2/Day Each:** *Fly*, *Lightning Bolt*\n- **1/Day Each:** *Cone of Cold*, *Mind Blank*, *Scrying*, *Teleport*"
+          "text": "The archmage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Magic*, *Detect Thoughts*, *Disguise Self*, *Invisibility*, *Light*, *Mage Armor* (included in AC), *Mage Hand*, *Prestidigitation*\n- **2/Day Each:** *Fly*, *Lightning Bolt* (level 7 version)\n- **1/Day Each:** *Cone of Cold* (level 9 version), *Mind Blank* (cast before combat), *Scrying*, *Teleport*"
         }
       ],
       "Bonus Actions": [
@@ -2459,7 +2460,7 @@
     "name": "Assassin",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 16,
@@ -2538,9 +2539,7 @@
   {
     "name": "Awakened Shrub",
     "source_file": "12_MonstersA-Z.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Small",
     "type": "Plant",
     "alignment": "Neutral",
@@ -2573,7 +2572,7 @@
     "languages": "Common plus one other language",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Actions": [
@@ -2638,14 +2637,14 @@
       "Actions": [
         {
           "name": "Slam",
-          "text": "*Melee Attack Roll:* +6, reach 10 ft. 13 (2d8 + 4) Bludgeoning damage."
+          "text": "*Melee Attack Roll:* +6, reach 10 ft. 14 (3d6 + 4) Bludgeoning damage."
         }
       ]
     },
     "derived": {
       "max_attack_bonus": 6,
       "max_dc": null,
-      "max_single_hit": 13,
+      "max_single_hit": 14,
       "n_traits": 0,
       "n_actions": 1,
       "has_multiattack": false,
@@ -2694,14 +2693,14 @@
       "Actions": [
         {
           "name": "Beak",
-          "text": "*Melee Attack Roll:* +4, reach 5 ft. 5 (1d6 + 2) Slashing damage."
+          "text": "*Melee Attack Roll:* +4, reach 5 ft. 6 (1d8 + 2) Slashing damage."
         }
       ]
     },
     "derived": {
       "max_attack_bonus": 4,
       "max_dc": null,
-      "max_single_hit": 5,
+      "max_single_hit": 6,
       "n_traits": 0,
       "n_actions": 1,
       "has_multiattack": false,
@@ -2876,7 +2875,7 @@
     "name": "Bandit Captain",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 15,
@@ -2949,7 +2948,7 @@
     "name": "Bandit",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 12,
@@ -3139,7 +3138,7 @@
       "Bonus Actions": [
         {
           "name": "Petrifying Gaze (Recharge 4-6)",
-          "text": "*Constitution Saving Throw*: DC 12, each creature in a 30-foot Cone. If the basilisk sees its reflection within the Cone, the basilisk must make this save. *First Failure* The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. *Second Failure* The target has the Petrified condition instead of the Restrained condition."
+          "text": "*Constitution Saving Throw*: DC 12, each creature in a 30-foot Cone. If the basilisk sees its reflection in the Cone, the basilisk must make this save. *First Failure:* The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. *Second Failure:* The target has the Petrified condition instead of the Restrained condition."
         }
       ]
     },
@@ -3311,7 +3310,7 @@
     "name": "Berserker",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 13,
@@ -3554,7 +3553,7 @@
     },
     "skills": "Perception +5, Stealth +5",
     "senses": "darkvision 60 ft.; Passive Perception 15",
-    "languages": "Understands Elvish and Sylvan but can't speak them",
+    "languages": "Blink Dog; understands Elvish and Sylvan but can't speak them",
     "cr": 0.25,
     "cr_str": "1/4",
     "xp": 50,
@@ -4419,7 +4418,7 @@
     "ac_note": "14",
     "hp": 123,
     "hp_formula": "13d10 + 52",
-    "speed": "20 ft.",
+    "speed": "30 ft.",
     "initiative_bonus": 3,
     "initiative_score": 13,
     "stats": {
@@ -4714,10 +4713,8 @@
   {
     "name": "Commoner",
     "source_file": "12_MonstersA-Z.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 10,
@@ -4748,13 +4745,13 @@
     "gear": "Club",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
         {
           "name": "Training",
-          "text": "The commoner has proficiency in one skill of the DM's choice and has Advantage whenever it makes an ability check using that skill."
+          "text": "The commoner has proficiency in one skill of the GM's choice and has Advantage whenever it makes an ability check using that skill."
         }
       ],
       "Actions": [
@@ -4901,7 +4898,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The couatl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability (spell save DC 15):\n\n- **At Will:** *Detect Evil and Good*, *Detect Magic*, *Detect Thoughts*, *Shapechange*\n- **1/Day Each:** *Create Food and Water*, *Dream*, *Greater Restoration*, *Scrying*, *Sleep*"
+          "text": "The couatl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability (spell save DC 15):\n\n- **At Will:** *Detect Evil and Good*, *Detect Magic*, *Detect Thoughts*, *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell)\n- **1/Day Each:** *Create Food and Water*, *Dream*, *Greater Restoration*, *Scrying*, *Sleep*"
         }
       ],
       "Bonus Actions": [
@@ -4928,7 +4925,7 @@
     "name": "Cultist Fanatic",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 13,
@@ -4970,7 +4967,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks):\n\n- **At Will:** *Light*, *Thaumaturgy*\n- **1/Day Each:** *Hold Person*\n- **2/Day Each:** *Command*"
+          "text": "The cultist casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks):\n\n- **At Will:** *Light*, *Thaumaturgy*\n- **2/Day:** *Command*\n- **1/Day:** *Hold Person*"
         }
       ],
       "Bonus Actions": [
@@ -4997,7 +4994,7 @@
     "name": "Cultist",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 12,
@@ -5237,7 +5234,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The deva casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Evil and Good*, *Shapechange*\n- **1/Day Each:** *Commune*, *Raise Dead*"
+          "text": "The deva casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Evil and Good*, *Shapechange* (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell)\n- **1/Day Each:** *Commune*, *Raise Dead*"
         }
       ],
       "Bonus Actions": [
@@ -5267,7 +5264,7 @@
     "size": "Large",
     "type": "Elemental",
     "subtype": "Genie",
-    "alignment": "Chaotic Good",
+    "alignment": "Neutral",
     "ac": 17,
     "ac_note": "17",
     "hp": 218,
@@ -5332,7 +5329,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The djinni casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Evil and Good*, *Detect Magic*\n- **2/Day Each:** *Create Food and Water*, *Tongues*, *Wind Walk*\n- **1/Day Each:** *Creation*, *Gaseous Form*, *Invisibility*, *Major Image*, *Plane Shift*"
+          "text": "The djinni casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 17):\n\n- **At Will:** *Detect Evil and Good*, *Detect Magic*\n- **2/Day Each:** *Create Food and Water* (can create wine instead of water), *Tongues*, *Wind Walk*\n- **1/Day Each:** *Creation*, *Gaseous Form*, *Invisibility*, *Major Image*, *Plane Shift*"
         }
       ]
     },
@@ -5656,8 +5653,9 @@
     "name": "Druid",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
+    "subtype": "Druid",
     "alignment": "Neutral",
     "ac": 13,
     "ac_note": "13",
@@ -5786,7 +5784,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The dryad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14):\n\n- **At Will:** *Animal Friendship*, *Charm Monster*, *Druidcraft*\n- **1/Day Each:** *Entangle*, *Pass without Trace*"
+          "text": "The dryad casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 14):\n\n- **At Will:** *Animal Friendship*, *Charm Monster* (lasts 24 hours; ends early if the dryad casts the spell again), *Druidcraft*\n- **1/Day Each:** *Entangle*, *Pass without Trace*"
         }
       ],
       "Bonus Actions": [
@@ -6028,7 +6026,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The efreeti casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):\n\n- **At Will:** *Detect Magic*, *Elementalism*\n- **1/Day Each:** *Gaseous Form*, *Invisibility*, *Major Image*, *Plane Shift*, *Tongues*, *Wall of Fire*"
+          "text": "The efreeti casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 16):\n\n- **At Will:** *Detect Magic*, *Elementalism*\n- **1/Day Each:** *Gaseous Form*, *Invisibility*, *Major Image*, *Plane Shift*, *Tongues*, *Wall of Fire* (level 7 version)"
         }
       ]
     },
@@ -7110,7 +7108,7 @@
     "name": "Gladiator",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 16,
@@ -7523,7 +7521,7 @@
         },
         {
           "name": "Weakening Breath",
-          "text": "*Strength Saving Throw*: DC 13, each creature that isn't currently affected by this breath in a 15-foot Cone. *Failure:*  The target has Disadvantage on Strength-based D20 Test and subtracts 2 (1d4) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
+          "text": "*Strength Saving Throw*: DC 13, each creature that isn't currently affected by this breath in a 15-foot Cone. *Failure:*  The target has Disadvantage on Strength-based D20 Tests and subtracts 2 (1d4) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
         }
       ]
     },
@@ -7795,6 +7793,10 @@
           "text": "The hag can breathe air and water."
         },
         {
+          "name": "Coven Magic",
+          "text": "While within 30 feet of at least two hag allies, the hag can cast one of the following spells, requiring no Material components, using the spell's normal casting time, and using Intelligence as the spellcasting ability (spell save DC 11): *Augury*, *Find Familiar*, *Identify*, *Locate Object*, *Scrying*, or *Unseen Servant*. The hag must finish a Long Rest before using this trait to cast that spell again."
+        },
+        {
           "name": "Mimicry",
           "text": "The hag can mimic animal sounds and humanoid voices. A creature that hears the sounds can tell they are imitations only with a successful DC 14 Wisdom (Insight) check."
         }
@@ -7810,7 +7812,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The hag casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks):\n\n- **At Will:** *Dancing Lights*, *Disguise Self*, *Invisibility*, *Minor Illusion*, *Ray of Sickness*"
+          "text": "The hag casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks):\n\n- **At Will:** *Dancing Lights*, *Disguise Self* (24-hour duration), *Invisibility* (self only, and the hag leaves no tracks while Invisible), *Minor Illusion*, *Ray of Sickness* (level 3 version)"
         }
       ]
     },
@@ -7818,7 +7820,7 @@
       "max_attack_bonus": 6,
       "max_dc": 12,
       "max_single_hit": 8,
-      "n_traits": 2,
+      "n_traits": 3,
       "n_actions": 3,
       "has_multiattack": true,
       "has_bonus_actions": false,
@@ -8014,7 +8016,7 @@
     "name": "Guard Captain",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 18,
@@ -8137,7 +8139,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The naga casts one of the following spells, requiring no Somatic or Material components and using Wisdom as the spellcasting ability (spell save DC 16):\n\n- **At Will:** *Thaumaturgy*\n- **1/Day Each:** *Clairvoyance*, *Cure Wounds*, *Flame Strike*, *Geas*, *True Seeing*"
+          "text": "The naga casts one of the following spells, requiring no Somatic or Material components and using Wisdom as the spellcasting ability (spell save DC 16):\n\n- **At Will:** *Thaumaturgy*\n- **1/Day Each:** *Clairvoyance*, *Cure Wounds* (level 6 version), *Flame Strike* (level 6 version), *Geas*, *True Seeing*"
         }
       ]
     },
@@ -8158,7 +8160,7 @@
     "name": "Guard",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 16,
@@ -8255,7 +8257,7 @@
       "Traits": [
         {
           "name": "Draconic Origin",
-          "text": "The half-dragon is related to a type of dragon associated with one of the following damage types (DM's choice): Acid, Cold, Fire, Lightning, or Poison. This choice affects other aspects of the stat block."
+          "text": "The half-dragon is related to a type of dragon associated with one of the following damage types (GM's choice): Acid, Cold, Fire, Lightning, or Poison. This choice affects other aspects of the stat block."
         }
       ],
       "Actions": [
@@ -8788,10 +8790,8 @@
   {
     "name": "Homunculus",
     "source_file": "12_MonstersA-Z.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Construct",
     "alignment": "Neutral",
     "ac": 13,
@@ -8822,7 +8822,7 @@
     "languages": "Understands Common plus one other language but can't speak",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -8882,6 +8882,7 @@
       "WIS": 7,
       "CHA": 8
     },
+    "resistances": "Cold",
     "immunities": "Fire, Poison; Poisoned",
     "senses": "darkvision 150 ft. (unimpeded by magical darkness); Passive Perception 13",
     "languages": "Infernal; telepathy 120 ft.",
@@ -9168,7 +9169,7 @@
     "name": "Imp",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Fiend",
     "subtype": "Devil",
     "alignment": "Lawful Evil",
@@ -9218,7 +9219,7 @@
         },
         {
           "name": "Shape-Shift",
-          "text": "The imp shape-shifts to resemble a rat (Speed 20 ft.), a raven (20 ft., Fly 60 ft.), or a spider (20 ft., Climb 20 ft.), or it returns to its true form. Its statistics are the same in each form, except for its Speed. Any equipment it is wearing or carrying isn't transformed."
+          "text": "The imp shape-shifts to resemble a rat (Speed 20 ft.), a raven (20 ft., Fly 60 ft.), or a spider (20 ft., Climb 20 ft.), or it returns to its true form. Its game statistics are the same in each form, except for its Speed. Any equipment it is wearing or carrying isn't transformed."
         },
         {
           "name": "Invisibility",
@@ -9281,7 +9282,7 @@
       "Traits": [
         {
           "name": "Succubus Form",
-          "text": "When the incubus finishes a Long Rest, it can shape-shift into a Succubus, using that stat block instead of this one. Any equipment it's wearing or carrying isn't transformed."
+          "text": "When the incubus finishes a Long Rest, it can shape-shift into a Succubus, using that stat block instead of this one. Any equipment it is wearing or carrying isn't transformed."
         }
       ],
       "Actions": [
@@ -9484,7 +9485,7 @@
     "name": "Knight",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 18,
@@ -9776,7 +9777,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The lamia casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 13):\n\n- **At Will:** *Disguise Self*, *Minor Illusion*\n- **1/Day Each:** *Geas*, *Major Image*, *Scrying*"
+          "text": "The lamia casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 13):\n\n- **At Will:** *Disguise Self* (can appear as a Large or Medium biped), *Minor Illusion*\n- **1/Day Each:** *Geas*, *Major Image*, *Scrying*"
         }
       ],
       "Bonus Actions": [
@@ -9802,9 +9803,7 @@
   {
     "name": "Lemure",
     "source_file": "12_MonstersA-Z.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Medium",
     "type": "Fiend",
     "subtype": "Devil",
@@ -9838,7 +9837,7 @@
     "languages": "Understands Infernal but can't speak",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -9936,7 +9935,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The lich casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 20):\n\n- **At Will:** *Detect Magic*, *Detect Thoughts*, *Dispel Magic*, *Fireball*, *Invisibility*, *Lightning Bolt*, *Mage Hand*, *Prestidigitation*\n- **2/Day Each:** *Animate Dead*, *Dimension Door*, *Plane Shift*\n- **1/Day Each:** *Chain Lightning*, *Finger of Death*, *Power Word Kill*, *Scrying*"
+          "text": "The lich casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 20):\n\n- **At Will:** *Detect Magic*, *Detect Thoughts*, *Dispel Magic*, *Fireball* (level 5 version), *Invisibility*, *Lightning Bolt* (level 5 version), *Mage Hand*, *Prestidigitation*\n- **2/Day Each:** *Animate Dead*, *Dimension Door*, *Plane Shift*\n- **1/Day Each:** *Chain Lightning*, *Finger of Death*, *Power Word Kill*, *Scrying*"
         }
       ],
       "Reactions": [
@@ -9977,8 +9976,9 @@
     "name": "Mage",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Humanoid",
+    "subtype": "Wizard",
     "alignment": "Neutral",
     "ac": 15,
     "ac_note": "15",
@@ -10005,7 +10005,7 @@
     },
     "skills": "Arcana +6, History +6, Perception +4",
     "senses": "Passive Perception 14",
-    "languages": "Common and any three languages",
+    "languages": "Common plus three other languages",
     "gear": "Wand",
     "cr": 6.0,
     "cr_str": "6",
@@ -10023,7 +10023,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The mage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 14):\n\n- **At Will:** *Detect Magic*, *Light*, *Mage Armor*, *Mage Hand*, *Prestidigitation*\n- **2/Day Each:** *Fireball*, *Invisibility*\n- **1/Day Each:** *Cone of Cold*, *Fly*"
+          "text": "The mage casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 14):\n\n- **At Will:** *Detect Magic*, *Light*, *Mage Armor* (included in AC), *Mage Hand*, *Prestidigitation*\n- **2/Day Each:** *Fireball* (level 4 version), *Invisibility*\n- **1/Day Each:** *Cone of Cold*, *Fly*"
         }
       ],
       "Bonus Actions": [
@@ -10771,8 +10771,9 @@
     "flags": [
       "PB not listed; computed from CR"
     ],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Undead",
+    "subtype": "Cleric",
     "alignment": "Lawful Evil",
     "ac": 17,
     "ac_note": "17",
@@ -10840,7 +10841,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The mummy casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 17, +9 to hit with spell attacks):\n\n- **At Will:** *Dispel Magic*, *Thaumaturgy*\n- **1/Day Each:** *Animate Dead*, *Harm*, *Insect Plague*"
+          "text": "The mummy casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 17, +9 to hit with spell attacks):\n\n- **At Will:** *Dispel Magic*, *Thaumaturgy*\n- **1/Day Each:** *Animate Dead*, *Harm*, *Insect Plague* (level 7 version)"
         }
       ],
       "Legendary Actions": [
@@ -10881,7 +10882,7 @@
     "name": "Mummy",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Undead",
     "alignment": "Lawful Evil",
     "ac": 11,
@@ -11076,6 +11077,10 @@
     "sections": {
       "Traits": [
         {
+          "name": "Coven Magic",
+          "text": "While within 30 feet of at least two hag allies, the hag can cast one of the following spells, requiring no Material components, using the spell's normal casting time, and using Intelligence as the spellcasting ability (spell save DC 14): *Augury*, *Find Familiar*, *Identify*, *Locate Object*, *Scrying*, or *Unseen Servant*. The hag must finish a Long Rest before using this trait to cast that spell again."
+        },
+        {
           "name": "Magic Resistance",
           "text": "The hag has Advantage on saving throws against spells and other magical effects."
         },
@@ -11095,7 +11100,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The hag casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 14):\n\n- **At Will:** *Detect Magic*, *Etherealness*, *Magic Missile*\n- **2/Day Each:** *Phantasmal Killer*, *Plane Shift*"
+          "text": "The hag casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 14):\n\n- **At Will:** *Detect Magic*, *Etherealness*, *Magic Missile* (level 4 version)\n- **2/Day Each:** *Phantasmal Killer*, *Plane Shift* (self only)"
         },
         {
           "name": "Nightmare Haunting (1/Day; Requires Soul Bag)",
@@ -11113,7 +11118,7 @@
       "max_attack_bonus": 7,
       "max_dc": 14,
       "max_single_hit": 13,
-      "n_traits": 2,
+      "n_traits": 3,
       "n_actions": 4,
       "has_multiattack": true,
       "has_bonus_actions": true,
@@ -11198,7 +11203,7 @@
     "name": "Noble",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 15,
@@ -11523,7 +11528,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The oni casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 13):\n\n- **At Will:** \n- **1/Day Each:** *Charm Person*, *Darkness*, *Gaseous Form*, *Sleep*"
+          "text": "The oni casts one of the following spells, requiring no Material components and using Charisma as the spellcasting ability (spell save DC 13):\n\n- **1/Day Each:** *Charm Person* (level 2 version), *Darkness*, *Gaseous Form*, *Sleep*"
         }
       ],
       "Bonus Actions": [
@@ -11819,7 +11824,7 @@
     "name": "Pirate Captain",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 17,
@@ -11898,7 +11903,7 @@
     "name": "Pirate",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 14,
@@ -12152,8 +12157,9 @@
     "name": "Priest Acolyte",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
+    "subtype": "Cleric",
     "alignment": "Neutral",
     "ac": 13,
     "ac_note": "13",
@@ -12225,8 +12231,9 @@
     "name": "Priest",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
+    "subtype": "Cleric",
     "alignment": "Neutral",
     "ac": 13,
     "ac_note": "13",
@@ -12275,7 +12282,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The priest casts one of the following spells, using Wisdom as the spellcasting ability:\n\n- **At Will:** *Light*, *Thaumaturgy*\n- **1/Day Each:** *Spirit Guardians*"
+          "text": "The priest casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 13):\n\n- **At Will:** *Light*, *Thaumaturgy*\n- **1/Day:** *Spirit Guardians*"
         }
       ],
       "Bonus Actions": [
@@ -12287,7 +12294,7 @@
     },
     "derived": {
       "max_attack_bonus": 5,
-      "max_dc": null,
+      "max_dc": 13,
       "max_single_hit": 11,
       "n_traits": 0,
       "n_actions": 4,
@@ -12302,7 +12309,7 @@
     "name": "Pseudodragon",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Dragon",
     "alignment": "Neutral Good",
     "ac": 14,
@@ -12450,7 +12457,7 @@
     "name": "Quasit",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Fiend",
     "subtype": "Demon",
     "alignment": "Chaotic Evil",
@@ -12557,7 +12564,7 @@
     },
     "skills": "Deception +10, Insight +8, Perception +8",
     "immunities": "Charmed, Frightened",
-    "vulnerabilities": "Piercing",
+    "vulnerabilities": "Piercing damage from weapons wielded by creatures under the effect of a Bless spell",
     "senses": "truesight 60 ft.; Passive Perception 18",
     "languages": "Common, Infernal",
     "cr": 13.0,
@@ -13198,7 +13205,7 @@
     "name": "Scout",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 13,
@@ -13304,6 +13311,10 @@
           "text": "The hag can breathe air and water."
         },
         {
+          "name": "Coven Magic",
+          "text": "While within 30 feet of at least two hag allies, the hag can cast one of the following spells, requiring no Material components, using the spell's normal casting time, and using Intelligence as the spellcasting ability (spell save DC 11): *Augury*, *Find Familiar*, *Identify*, *Locate Object*, *Scrying*, or *Unseen Servant*. The hag must finish a Long Rest before using this trait to cast that spell again."
+        },
+        {
           "name": "Vile Appearance",
           "text": "*Wisdom Saving Throw*: DC 11, any Beast or Humanoid that starts its turn within 30 feet of the hag and can see the hag's true form. *Failure:*  The target has the Frightened condition until the start of its next turn. *Success:*  The target is immune to this hag's Vile Appearance for 24 hours."
         }
@@ -13327,7 +13338,7 @@
       "max_attack_bonus": 5,
       "max_dc": 13,
       "max_single_hit": 13,
-      "n_traits": 2,
+      "n_traits": 3,
       "n_actions": 3,
       "has_multiattack": false,
       "has_bonus_actions": false,
@@ -14130,7 +14141,7 @@
     "name": "Sphinx of Wonder",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Celestial",
     "alignment": "Lawful Good",
     "ac": 13,
@@ -14256,7 +14267,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The naga casts one of the following spells, requiring no Somatic or Material components and using Intelligence as the spellcasting ability (spell save DC 14):\n\n- **At Will:** *Detect Magic*, *Mage Hand*, *Minor Illusion*, *Water Breathing*\n- **2/Day Each:** *Detect Thoughts*, *Dimension Door*, *Hold Person*, *Lightning Bolt*"
+          "text": "The naga casts one of the following spells, requiring no Somatic or Material components and using Intelligence as the spellcasting ability (spell save DC 14):\n\n- **At Will:** *Detect Magic*, *Mage Hand*, *Minor Illusion*, *Water Breathing*\n- **2/Day Each:** *Detect Thoughts*, *Dimension Door*, *Hold Person* (level 3 version), *Lightning Bolt* (level 4 version)"
         }
       ]
     },
@@ -14277,7 +14288,7 @@
     "name": "Sprite",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Fey",
     "alignment": "Neutral Good",
     "ac": 15,
@@ -14347,7 +14358,7 @@
     "name": "Spy",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 12,
@@ -14489,7 +14500,7 @@
     "name": "Stirge",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Monstrosity",
     "alignment": "Unaligned",
     "ac": 13,
@@ -14760,7 +14771,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The giant casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 18):\n\n- **At Will:** *Detect Magic*, *Light*\n- **1/Day Each:** *Control Weather*"
+          "text": "The giant casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 18):\n\n- **At Will:** *Detect Magic*, *Light*\n- **1/Day:** *Control Weather*"
         }
       ]
     },
@@ -14843,7 +14854,7 @@
       "Bonus Actions": [
         {
           "name": "Shape-Shift",
-          "text": "The succubus shape-shifts to resemble a Medium or Small Humanoid or back into its true form. Its game statistics are the same in each form, except its Fly Speed is available only in its true form. Any equipment it's wearing or carrying isn't transformed."
+          "text": "The succubus shape-shifts into a Medium or Small Humanoid, or it returns to its true form. Its game statistics are the same in each form, except its Fly Speed is available only in its true form. Any equipment it is wearing or carrying isn't transformed."
         }
       ]
     },
@@ -14974,7 +14985,7 @@
     "name": "Tough Boss",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 16,
@@ -15046,7 +15057,7 @@
     "name": "Tough",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 12,
@@ -15431,7 +15442,7 @@
     "name": "Vampire Familiar",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral Evil",
     "ac": 15,
@@ -15510,7 +15521,7 @@
     "flags": [
       "PB not listed; computed from CR"
     ],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Undead",
     "alignment": "Lawful Evil",
     "ac": 16,
@@ -15615,7 +15626,7 @@
     "name": "Vampire Spawn",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Undead",
     "alignment": "Neutral Evil",
     "ac": 16,
@@ -15899,7 +15910,7 @@
     "name": "Warrior Infantry",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 13,
@@ -15963,7 +15974,7 @@
     "name": "Warrior Veteran",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Humanoid",
     "alignment": "Neutral",
     "ac": 17,
@@ -16113,8 +16124,9 @@
     "name": "Werebear",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Monstrosity",
+    "subtype": "Lycanthrope",
     "alignment": "Neutral Good",
     "ac": 15,
     "ac_note": "15",
@@ -16155,7 +16167,7 @@
         },
         {
           "name": "Bite (Bear or Hybrid Form Only)",
-          "text": "*Melee Attack Roll:* +7, reach 5 ft. 17 (2d12 + 4) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 14. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Werebear under the DM's control and has 10 Hit Points. *Success:*  The target is immune to this werebear's curse for 24 hours."
+          "text": "*Melee Attack Roll:* +7, reach 5 ft. 17 (2d12 + 4) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 14. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Werebear under the GM's control and has 10 Hit Points. *Success:*  The target is immune to this werebear's curse for 24 hours."
         },
         {
           "name": "Handaxe (Humanoid or Hybrid Form Only)",
@@ -16190,8 +16202,9 @@
     "name": "Wereboar",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Monstrosity",
+    "subtype": "Lycanthrope",
     "alignment": "Neutral Evil",
     "ac": 15,
     "ac_note": "15",
@@ -16232,7 +16245,7 @@
         },
         {
           "name": "Gore (Boar or Hybrid Form Only)",
-          "text": "*Melee Attack Roll:* +5, reach 5 ft. 12 (2d8 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 12. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Wereboar under the DM's control and has 10 Hit Points. *Success:*  The target is immune to this wereboar's curse for 24 hours."
+          "text": "*Melee Attack Roll:* +5, reach 5 ft. 12 (2d8 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 12. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Wereboar under the GM's control and has 10 Hit Points. *Success:*  The target is immune to this wereboar's curse for 24 hours."
         },
         {
           "name": "Javelin (Humanoid or Hybrid Form Only)",
@@ -16267,8 +16280,9 @@
     "name": "Wererat",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Monstrosity",
+    "subtype": "Lycanthrope",
     "alignment": "Lawful Evil",
     "ac": 13,
     "ac_note": "13",
@@ -16309,7 +16323,7 @@
         },
         {
           "name": "Bite (Rat or Hybrid Form Only)",
-          "text": "*Melee Attack Roll:* +5, reach 5 ft. 8 (2d4 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 11. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Wererat under the DM's control and has 10 Hit Points. *Success:*  The target is immune to this wererat's curse for 24 hours."
+          "text": "*Melee Attack Roll:* +5, reach 5 ft. 8 (2d4 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 11. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Wererat under the GM's control and has 10 Hit Points. *Success:*  The target is immune to this wererat's curse for 24 hours."
         },
         {
           "name": "Scratch",
@@ -16344,8 +16358,9 @@
     "name": "Weretiger",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Monstrosity",
+    "subtype": "Lycanthrope",
     "alignment": "Neutral",
     "ac": 12,
     "ac_note": "12",
@@ -16386,7 +16401,7 @@
         },
         {
           "name": "Bite (Tiger or Hybrid Form Only)",
-          "text": "*Melee Attack Roll:* +5, reach 5 ft. 12 (2d8 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 13. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Weretiger under the DM's control and has 10 Hit Points. *Success:*  The target is immune to this weretiger's curse for 24 hours."
+          "text": "*Melee Attack Roll:* +5, reach 5 ft. 12 (2d8 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 13. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Weretiger under the GM's control and has 10 Hit Points. *Success:*  The target is immune to this weretiger's curse for 24 hours."
         },
         {
           "name": "Scratch",
@@ -16425,8 +16440,9 @@
     "name": "Werewolf",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Medium or Small",
     "type": "Monstrosity",
+    "subtype": "Lycanthrope",
     "alignment": "Chaotic Evil",
     "ac": 15,
     "ac_note": "15",
@@ -16473,7 +16489,7 @@
         },
         {
           "name": "Bite (Wolf or Hybrid Form Only)",
-          "text": "*Melee Attack Roll:* +5, reach 5 ft. 12 (2d8 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 12. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Werewolf under the DM's control and has 10 Hit Points. *Success:*  The target is immune to this werewolf's curse for 24 hours."
+          "text": "*Melee Attack Roll:* +5, reach 5 ft. 12 (2d8 + 3) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. *Constitution Saving Throw*: DC 12. *Failure:*  The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Werewolf under the GM's control and has 10 Hit Points. *Success:*  The target is immune to this werewolf's curse for 24 hours."
         },
         {
           "name": "Scratch",
@@ -16661,7 +16677,7 @@
     "name": "Will-o'-Wisp",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Undead",
     "alignment": "Chaotic Evil",
     "ac": 19,
@@ -16871,7 +16887,7 @@
     "name": "Wraith",
     "source_file": "12_MonstersA-Z.md",
     "flags": [],
-    "size": "Medium",
+    "size": "Medium or Small",
     "type": "Undead",
     "alignment": "Neutral Evil",
     "ac": 13,
@@ -17513,7 +17529,7 @@
         },
         {
           "name": "Weakening Breath",
-          "text": "*Strength Saving Throw*: DC 17, each creature that isn't currently affected by this breath in a 30-foot Cone. *Failure:*  The target has Disadvantage on Strength-based D20 Test and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
+          "text": "*Strength Saving Throw*: DC 17, each creature that isn't currently affected by this breath in a 30-foot Cone. *Failure:*  The target has Disadvantage on Strength-based D20 Tests and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically."
         }
       ]
     },
@@ -18206,9 +18222,7 @@
   {
     "name": "Baboon",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Small",
     "type": "Beast",
     "alignment": "Unaligned",
@@ -18238,7 +18252,7 @@
     "senses": "Passive Perception 11",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -18270,10 +18284,8 @@
   {
     "name": "Bat",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 12,
@@ -18302,13 +18314,13 @@
     "senses": "blindsight 60 ft.; Passive Perception 11",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Actions": [
         {
           "name": "Bite",
-          "text": "*Melee Attack Roll:* +4 to hit, reach 5 ft. 1 Piercing damage."
+          "text": "*Melee Attack Roll:* +4, reach 5 ft. 1 Piercing damage."
         }
       ]
     },
@@ -18389,10 +18401,8 @@
   {
     "name": "Badger",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 11,
@@ -18423,7 +18433,7 @@
     "senses": "darkvision 30 ft.; Passive Perception 13",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Actions": [
@@ -18695,10 +18705,8 @@
   {
     "name": "Cat",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 12,
@@ -18728,7 +18736,7 @@
     "senses": "darkvision 60 ft.; Passive Perception 13",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -18821,10 +18829,8 @@
   {
     "name": "Crab",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 11,
@@ -18854,7 +18860,7 @@
     "senses": "blindsight 30 ft.; Passive Perception 9",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -18949,9 +18955,7 @@
   {
     "name": "Deer",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Medium",
     "type": "Beast",
     "alignment": "Unaligned",
@@ -18982,7 +18986,7 @@
     "senses": "darkvision 60 ft.; Passive Perception 14",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -19133,9 +19137,7 @@
   {
     "name": "Eagle",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Small",
     "type": "Beast",
     "alignment": "Unaligned",
@@ -19166,7 +19168,7 @@
     "senses": "Passive Perception 16",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Actions": [
@@ -19316,7 +19318,7 @@
     "name": "Flying Snake",
     "source_file": "13_Animals.md",
     "flags": [],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Monstrosity",
     "alignment": "Unaligned",
     "ac": 14,
@@ -19377,10 +19379,8 @@
   {
     "name": "Frog",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 11,
@@ -19410,7 +19410,7 @@
     "senses": "darkvision 30 ft.; Passive Perception 11",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -20070,9 +20070,7 @@
   {
     "name": "Giant Fire Beetle",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Small",
     "type": "Beast",
     "alignment": "Unaligned",
@@ -20103,7 +20101,7 @@
     "senses": "blindsight 30 ft.; Passive Perception 8",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -20433,6 +20431,12 @@
           "name": "Tentacles",
           "text": "*Melee Attack Roll:* +5, reach 10 ft. 10 (2d6 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 13) from all eight tentacles. While Grappled, the target has the Restrained condition."
         }
+      ],
+      "Reactions": [
+        {
+          "name": "Ink Cloud (1/Day)",
+          "text": "*Trigger:* The octopus takes damage while underwater. *Response:* The octopus releases ink that fills a 10-foot Cube centered on itself, and the octopus moves up to its Swim Speed. The Cube is Heavily Obscured for 1 minute or until a strong current or similar effect disperses the ink."
+        }
       ]
     },
     "derived": {
@@ -20443,7 +20447,7 @@
       "n_actions": 1,
       "has_multiattack": false,
       "has_bonus_actions": false,
-      "has_reactions": false,
+      "has_reactions": true,
       "has_legendary": false,
       "has_spellcasting": false
     }
@@ -20500,7 +20504,7 @@
         },
         {
           "name": "Spellcasting",
-          "text": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:\n\n- **At Will:** *Detect Evil and Good*, *Detect Magic*\n- **1/Day Each:** *Clairvoyance*"
+          "text": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:\n\n- **At Will:** *Detect Evil and Good*, *Detect Magic*\n- **1/Day:** *Clairvoyance*"
         }
       ]
     },
@@ -21227,9 +21231,7 @@
   {
     "name": "Goat",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Medium",
     "type": "Beast",
     "alignment": "Unaligned",
@@ -21260,7 +21262,7 @@
     "senses": "darkvision 60 ft.; Passive Perception 12",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Actions": [
@@ -21286,10 +21288,8 @@
   {
     "name": "Hawk",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 13,
@@ -21319,7 +21319,7 @@
     "senses": "Passive Perception 16",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Actions": [
@@ -21475,9 +21475,7 @@
   {
     "name": "Hyena",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Medium",
     "type": "Beast",
     "alignment": "Unaligned",
@@ -21508,7 +21506,7 @@
     "senses": "darkvision 60 ft.; Passive Perception 13",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -21540,9 +21538,7 @@
   {
     "name": "Jackal",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Small",
     "type": "Beast",
     "alignment": "Unaligned",
@@ -21573,7 +21569,7 @@
     "senses": "darkvision 90 ft.; Passive Perception 15",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Actions": [
@@ -21737,10 +21733,8 @@
   {
     "name": "Lizard",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 10,
@@ -21769,7 +21763,7 @@
     "senses": "darkvision 30 ft.; Passive Perception 9",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -21891,7 +21885,7 @@
       "DEX": 2,
       "CON": 1,
       "INT": -4,
-      "WIS": 1,
+      "WIS": 3,
       "CHA": -2
     },
     "skills": "Perception +5",
@@ -21984,12 +21978,83 @@
     }
   },
   {
+    "name": "Octopus",
+    "source_file": "13_Animals.md",
+    "flags": [],
+    "size": "Small",
+    "type": "Beast",
+    "alignment": "Unaligned",
+    "ac": 12,
+    "ac_note": "12",
+    "hp": 3,
+    "hp_formula": "1d6",
+    "speed": "5 ft., Swim 30 ft.",
+    "initiative_bonus": 2,
+    "initiative_score": 12,
+    "stats": {
+      "STR": 4,
+      "DEX": 15,
+      "CON": 11,
+      "INT": 3,
+      "WIS": 10,
+      "CHA": 4
+    },
+    "saves": {
+      "STR": -3,
+      "DEX": 2,
+      "CON": 0,
+      "INT": -4,
+      "WIS": 0,
+      "CHA": -3
+    },
+    "skills": "Perception +2, Stealth +6",
+    "senses": "darkvision 30 ft.; Passive Perception 12",
+    "cr": 0.0,
+    "cr_str": "0",
+    "xp": 10,
+    "pb": 2,
+    "sections": {
+      "Traits": [
+        {
+          "name": "Compression",
+          "text": "The octopus can move through a space as narrow as 1 inch without expending extra movement to do so."
+        },
+        {
+          "name": "Water Breathing",
+          "text": "The octopus can breathe only underwater."
+        }
+      ],
+      "Actions": [
+        {
+          "name": "Tentacles",
+          "text": "*Melee Attack Roll:* +4, reach 5 ft. 1 Bludgeoning damage."
+        }
+      ],
+      "Reactions": [
+        {
+          "name": "Ink Cloud (1/Day)",
+          "text": "*Trigger:* A creature ends its turn within 5 feet of the octopus while underwater. *Response:* The octopus releases ink that fills a 5-foot Cube centered on itself, and the octopus moves up to its Swim Speed. The Cube is Heavily Obscured for 1 minute or until a strong current or similar effect disperses the ink."
+        }
+      ]
+    },
+    "derived": {
+      "max_attack_bonus": 4,
+      "max_dc": null,
+      "max_single_hit": null,
+      "n_traits": 2,
+      "n_actions": 1,
+      "has_multiattack": false,
+      "has_bonus_actions": false,
+      "has_reactions": true,
+      "has_legendary": false,
+      "has_spellcasting": false
+    }
+  },
+  {
     "name": "Owl",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 11,
@@ -22019,13 +22084,13 @@
     "senses": "darkvision 120 ft.; Passive Perception 15",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
         {
           "name": "Flyby",
-          "text": "The owl doesn't provoke Opportunity Attacks when it flies out of an enemy's reach."
+          "text": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
         }
       ],
       "Actions": [
@@ -22078,7 +22143,7 @@
       "WIS": 2,
       "CHA": -2
     },
-    "skills": "Perception +4, Stealth +6",
+    "skills": "Perception +4, Stealth +7",
     "senses": "darkvision 60 ft.; Passive Perception 14",
     "cr": 0.25,
     "cr_str": "1/4",
@@ -22114,10 +22179,8 @@
   {
     "name": "Piranha",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 13,
@@ -22146,7 +22209,7 @@
     "senses": "darkvision 60 ft.; Passive Perception 8",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -22424,10 +22487,8 @@
   {
     "name": "Rat",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 10,
@@ -22457,13 +22518,13 @@
     "senses": "darkvision 30 ft.; Passive Perception 12",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
         {
           "name": "Agile",
-          "text": "The rat doesn't provoke Opportunity Attacks when it moves out of an enemy's reach."
+          "text": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
         }
       ],
       "Actions": [
@@ -22489,10 +22550,8 @@
   {
     "name": "Raven",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 12,
@@ -22522,7 +22581,7 @@
     "senses": "Passive Perception 13",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -22806,10 +22865,8 @@
   {
     "name": "Scorpion",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 11,
@@ -22838,7 +22895,7 @@
     "senses": "blindsight 10 ft.; Passive Perception 9",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Actions": [
@@ -22868,7 +22925,7 @@
       "XP listed 0, table says 10",
       "PB not listed; computed from CR"
     ],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 12,
@@ -22930,10 +22987,8 @@
   {
     "name": "Spider",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 12,
@@ -22963,7 +23018,7 @@
     "senses": "darkvision 30 ft.; Passive Perception 10",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -23220,7 +23275,7 @@
     },
     "saves": {
       "STR": -1,
-      "DEX": 0,
+      "DEX": 2,
       "CON": -1,
       "INT": -4,
       "WIS": 0,
@@ -23587,7 +23642,7 @@
     "name": "Venomous Snake",
     "source_file": "13_Animals.md",
     "flags": [],
-    "size": "Small",
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 12,
@@ -23642,9 +23697,7 @@
   {
     "name": "Vulture",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
+    "flags": [],
     "size": "Medium",
     "type": "Beast",
     "alignment": "Unaligned",
@@ -23675,7 +23728,7 @@
     "senses": "Passive Perception 13",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Traits": [
@@ -23763,10 +23816,8 @@
   {
     "name": "Weasel",
     "source_file": "13_Animals.md",
-    "flags": [
-      "XP listed 0, table says 10"
-    ],
-    "size": "Small",
+    "flags": [],
+    "size": "Tiny",
     "type": "Beast",
     "alignment": "Unaligned",
     "ac": 13,
@@ -23796,7 +23847,7 @@
     "senses": "darkvision 60 ft.; Passive Perception 13",
     "cr": 0.0,
     "cr_str": "0",
-    "xp": 0,
+    "xp": 10,
     "pb": 2,
     "sections": {
       "Actions": [

@@ -11,6 +11,7 @@ import { useAttackChoices, newUseAttackState, useAttackProblem, useAttackValue, 
 import { newSaveState, fieldsOfSaveState, nameOfSaveState, previewSave } from '../save-edit.mjs';
 import { pointersTo, dropPointer } from '../multiattack-edit.mjs';
 import { balanceCheck } from '../balance-check.mjs';
+import { dprAfterDataOrder2024 } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -121,9 +122,19 @@ describe('5. a form that cannot be written yet', () => {
   test('a complete one can', () => expect(useAttackProblem(s, stateOn(s, 'Bite'))).toBe(''));
   test.each([
     ['no name', { name: ' ' }],
-    ['a name another row has', { name: 'Fiery Mace' }],
     ['no attack chosen', { row: '' }],
   ])('%s', (_, over) => expect(useAttackProblem(s, { ...stateOn(s, 'Bite'), ...over })).not.toBe(''));
+  // Kenji, 15 December: "if I want to use 'sabre' I can't name it sabre?" A name is refused only by another legendary
+  // action; print 2014 names 4 of 93 after the attack they use (the Lich's Paralyzing Touch)
+  test('the name of the attack it uses, or of another action, can be its name', () => {
+    expect(useAttackProblem(s, stateOn(s, 'Bite', { name: 'Bite' }))).toBe('');
+    expect(useAttackProblem(s, stateOn(s, 'Bite', { name: 'Fiery Mace' }))).toBe('');
+  });
+  test('a second legendary action may not take the first one\'s name', () => {
+    const t = pitfiend();
+    applyLegendary(t, useAttackValue(t, stateOn(t, 'Bite', { name: 'Bite' })));
+    expect(useAttackProblem(t, stateOn(t, 'Bite', { name: 'Bite' }))).not.toBe('');
+  });
 });
 
 describe('6. removing an attack a legendary action uses', () => {
@@ -145,6 +156,6 @@ describe('7. damage per round is unchanged on every sheet in the data', () => {
   test('SRD 2024 and both forties read what they read before the order', () => {
     const now = { srd: Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m))])), recorded: {} };
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
-    expect(now).toEqual({ srd: { ...BEFORE.srd, ...PART_B.srd2024, ...PART_E.srd2024 }, recorded: { ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded } });
+    expect(now).toEqual({ srd: dprAfterDataOrder2024({ ...BEFORE.srd, ...PART_B.srd2024, ...PART_E.srd2024 }), recorded: { ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded } });
   });
 });

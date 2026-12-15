@@ -26,6 +26,7 @@ const render14 = (x) => [
   line('Senses', x.senses), line('Languages', x.languages), line('Challenge', x.challenge_rating),
   ...(x.abilities ?? []).map((e) => `${e.name}. ${e.description}`),
   ...(x.actions?.length ? ['Actions', ...x.actions.map((e) => `${e.name}. ${e.description}`)] : []),
+  ...(x.reactions?.length ? ['Reactions', ...x.reactions.map((e) => `${e.name}. ${e.description}`)] : []),
   ...(x.legendary_actions?.length ? ['Legendary Actions', ...x.legendary_actions.map((e) => `${e.name}. ${e.description}`)] : []),
 ].filter(Boolean).join('\n');
 

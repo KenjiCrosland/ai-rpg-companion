@@ -11,6 +11,7 @@ import { PRINT_2014_RAW, legacyToBlock } from '../../reskin/print-2014.mjs';
 import { balanceCheck } from '../balance-check.mjs';
 import { readSheet, ensureRowIds } from '../row-fields.mjs';
 import { multiattackState, applyMultiattack } from '../multiattack-edit.mjs';
+import { dprAfterDataOrder2014, dprAfterDataOrder2024 } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const BEFORE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-before-swap-2026-12-11.json'), 'utf8'));
@@ -28,7 +29,7 @@ describe('1. exactly the five sheets the measurement named move, to its figures'
     for (const x of PRINT_2014_RAW) { const b = legacyToBlock(x); if (Number.isFinite(b.cr) && b.hp > 0) now.srd2014[x.name] = dprOf(b, '2014'); }
     for (const m of SRD) now.srd2024[m.name] = dprOf(clone(m), '2024');
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
-    expect(now).toEqual({ srd2014: BEFORE.srd2014, srd2024: { ...BEFORE.srd2024, ...MOVES.srd2024 }, recorded: BEFORE.recorded });
+    expect(now).toEqual({ srd2014: dprAfterDataOrder2014(BEFORE.srd2014), srd2024: dprAfterDataOrder2024({ ...BEFORE.srd2024, ...MOVES.srd2024 }), recorded: BEFORE.recorded });
     expect(MOVES.srd2024).toEqual({ 'Ice Devil': 81, Werebear: 31, Wererat: 14, Weretiger: 23, Werewolf: 23 });
   });
 });

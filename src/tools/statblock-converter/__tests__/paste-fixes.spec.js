@@ -23,6 +23,9 @@ const BEFORE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-p
 const MOVES = [...new Set([
   ...JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-parse-moves-2026-12-13.json'), 'utf8')).moved,
   ...JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-parse-moves-2026-12-14.json'), 'utf8')).moved, // the 5e.tools and PDF order
+  // the 2014 data order (15 December): the SRD 5.1 file corrected from the PDF; every block listed moved because its
+  // data changed (the fields are named beside each in the fixture), with the parser untouched
+  ...JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-parse-moves-2026-12-15.json'), 'utf8')).moved,
 ])];
 const STATS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const parser = new DOMParser(); // jest's own browser-like environment
@@ -40,22 +43,27 @@ beforeAll(() => {
 afterAll(() => quiet.forEach((s) => s.mockRestore()));
 
 describe('every layout reads to its target (the "after" table of the Part B report)', () => {
-  // [blocks, name right, AC/HP/CR/scores right, rows right], measured 13 December 2026
+  // [blocks, name right, AC/HP/CR/scores right, rows right], measured 13 December 2026; the 2014 rows remeasured 15
+  // December after the 2014 data order (317 SRD 5.1 monsters, ten non-SRD ones out; each 2014 layout now misses fewer
+  // rows than before: the two "Bite." swarms read, and the reactions every layout now writes are read)
   const TARGET = {
-    'D&D Beyond 2024': [329, 329, 329, 324],
-    'D&D Beyond 2014': [327, 327, 327, 322],
-    'printed 2014 tab table': [327, 327, 327, 321],
-    d20srd: [327, 327, 327, 321],
-    Roll20: [327, 327, 327, 321],
-    'Homebrewery 2014': [327, 327, 327, 318],
-    'Homebrewery 2024': [329, 329, 329, 324],
-    'Homebrewery blockquote': [327, 327, 327, 318],
+    // 2024 re-measured 15 December (the 2024 data order): the Octopus added and read; the PDF layout's column wrap now
+    // starts a line with a name-like phrase in the Archmage's longer spell list and the Green and Sea Hags' new Coven
+    // Magic, and no longer in the Priest's (294 → 292)
+    'D&D Beyond 2024': [330, 330, 330, 325],
+    'D&D Beyond 2014': [317, 317, 317, 315],
+    'printed 2014 tab table': [317, 317, 317, 314],
+    d20srd: [317, 317, 317, 314],
+    Roll20: [317, 317, 317, 314],
+    'Homebrewery 2014': [317, 317, 317, 312],
+    'Homebrewery 2024': [330, 330, 330, 325],
+    'Homebrewery blockquote': [317, 317, 317, 312],
     // the 5e.tools and PDF order (14 December): 5e.tools reads as D&D Beyond 2024 and printed 2014 do; the PDFs' residue
     // is a column wrap that starts a line with a name-like phrase (the report lists them)
-    '5e.tools 2024': [329, 329, 329, 324],
-    '5e.tools 2014': [327, 327, 327, 321],
-    'PDF 2024': [329, 329, 329, 294],
-    'PDF 2014': [327, 327, 327, 313],
+    '5e.tools 2024': [330, 330, 330, 325],
+    '5e.tools 2014': [317, 317, 317, 315],
+    'PDF 2024': [330, 330, 330, 292],
+    'PDF 2014': [317, 317, 317, 306],
   };
   for (const [kind, target] of Object.entries(TARGET)) {
     test(kind, () => {
@@ -191,10 +199,11 @@ describe('5e.tools: the page\'s foot and what follows the stat block are not abi
   });
   test('T3: a 2014 monster under 5e.tools\' 2024-style top is read as 2014 whenever its rows show it', () => {
     // a monster with no attack or save written out (the Frog: two traits) has nothing in its text to tell the editions
-    // apart; it keeps the edition the top shows (4 of 327, named in the report)
+    // apart; it keeps the edition the top shows (3 of 317, named in the report; the Gold Dragon Wyrmling had no rows at
+    // all until the 2014 data order of 15 December)
     const told = (t) => /\bto hit\b|(?:Weapon|Spell) Attack:|must (?:make|succeed on) a DC \d+/.test(t);
     const texts = PRINT_2014_RAW.map((x, i) => [x.name, fiveEtools2014(x, i)]);
-    expect(texts.filter(([, t]) => !told(t)).map(([n]) => n).sort()).toEqual(['Frog', 'Gold Dragon Wyrmling', 'Sea Horse', 'Shrieker']);
+    expect(texts.filter(([, t]) => !told(t)).map(([n]) => n).sort()).toEqual(['Frog', 'Sea Horse', 'Shrieker']);
     expect(texts.filter(([, t]) => told(t) && parseStatblockText(t).edition !== '2014').map(([n]) => n)).toEqual([]);
   });
 });
@@ -281,7 +290,7 @@ describe('the messy-block order', () => {
   // our data's initiative is print's since the initiative order (14 December): source A, which our data was first built
   // from, dropped the doubled PB on 30 monsters; source B's own copy differs from print on 5 (the Bone Devil +14 for +7, …)
   test('1: every 2024 layout that prints initiative is read as printed', () => {
-    const TARGET = { 'D&D Beyond 2024': 329, 'Homebrewery 2024': 329, '5e.tools 2024': 329, 'PDF 2024': 329, 'source A': 299, 'source B': 224 };
+    const TARGET = { 'D&D Beyond 2024': 330, 'Homebrewery 2024': 330, '5e.tools 2024': 330, 'PDF 2024': 330, 'source A': 299, 'source B': 224 }; // 330: the Octopus (15 December)
     for (const [kind, want] of Object.entries(TARGET)) {
       const got = CORPUS.filter((c) => c.kind === kind && c.source?.initiative_bonus != null)
         .filter((c) => { const m = parseStatblockText(c.text).model; return Number(m.initiative_bonus) === Number(c.source.initiative_bonus) && Number(m.initiative_score) === Number(c.source.initiative_score); }).length;
@@ -302,8 +311,10 @@ describe('the messy-block order', () => {
     expect(r.unplaced[0].text).toMatch(/^Rooted sentinel\nWhile it stands/);
     expect(rowsIn(r)).toEqual(['Barkskin', 'Slam']);
   });
-  test('3: the clean layouts place nearly everything (the count per layout, measured 14 December)', () => {
-    const TARGET = { 'D&D Beyond 2024': 1, 'Homebrewery 2024': 1, '5e.tools 2024': 1, 'PDF 2024': 1, 'source A': 1, 'printed 2014': 3, 'D&D Beyond 2014': 3, Roll20: 3, 'PDF 2014': 4 };
+  test('3: the clean layouts place nearly everything (the count per layout, measured 14 December; the 2014 layouts 15 December)', () => {
+    // the 2014 layouts left text unplaced on 3 blocks (4 in the PDF) before the 2014 data order; two of them were the
+    // swarms whose action was stored as "Bite." with its own full stop
+    const TARGET = { 'D&D Beyond 2024': 1, 'Homebrewery 2024': 1, '5e.tools 2024': 1, 'PDF 2024': 1, 'source A': 1, 'printed 2014': 1, 'D&D Beyond 2014': 1, Roll20: 1, 'PDF 2014': 2 };
     for (const [kind, want] of Object.entries(TARGET)) {
       expect([kind, CORPUS.filter((c) => c.kind === kind && parseStatblockText(c.text).unplaced.length).length]).toEqual([kind, want]);
     }

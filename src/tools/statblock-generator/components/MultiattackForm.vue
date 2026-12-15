@@ -60,8 +60,17 @@
         <ParField label="It can replace one attack with">
           <ParSelect v-model="replace" :options="otherOptions" data-testid="ma-replace" />
         </ParField>
+        <!-- a swap for Spellcasting names its spell, as print does ("…a use of Spellcasting to cast Acid Arrow") -->
+        <ParField v-if="replaceCasts" label="To cast">
+          <ParSelect v-if="replaceCasts.length" v-model="replaceCast" :options="castOptions(replaceCasts, replaceCast)" data-testid="ma-replace-cast" />
+          <ParInput v-else v-model="replaceCast" placeholder="Any spell" data-testid="ma-replace-cast" />
+        </ParField>
         <ParField label="…and it also uses">
           <ParSelect v-model="also" :options="otherOptions" data-testid="ma-also" />
+        </ParField>
+        <ParField v-if="alsoCasts" label="To cast">
+          <ParSelect v-if="alsoCasts.length" v-model="alsoCast" :options="castOptions(alsoCasts, alsoCast)" data-testid="ma-also-cast" />
+          <ParInput v-else v-model="alsoCast" placeholder="Any spell" data-testid="ma-also-cast" />
         </ParField>
       </div>
 
@@ -81,7 +90,7 @@
  */
 import { ref, computed } from 'vue';
 import { ParInput, ParSelect, ParCheckbox, ParField, ParCardButton } from '@/parchment';
-import { attackChoices, otherActionChoices, editionOfSheet } from '../format-2024/multiattack-edit.mjs';
+import { attackChoices, otherActionChoices, editionOfSheet, castChoices } from '../format-2024/multiattack-edit.mjs';
 import { addQuickAttacks, previewMultiattackWithQuick, quickAttackFields, attackProblem, attackNumbers } from '../format-2024/attack-edit.mjs';
 import { DAMAGE_TYPES, ABILITY_NAMES } from '../format-2024/row-fields.mjs';
 import { balanceCheck } from '../format-2024/balance-check.mjs';
@@ -122,6 +131,18 @@ const startLines = () => {
 const lines = ref(startLines());
 const replace = ref(props.initial?.replace ?? '');
 const also = ref(props.initial?.also ?? '');
+// "to cast": the spell kept as read or picked ('' is any spell); shown only while the row picked is Spellcasting
+const replaceCast = ref(props.initial?.replaceCast ?? '');
+const alsoCast = ref(props.initial?.alsoCast ?? '');
+const replaceCasts = computed(() => castChoices(working.value, replace.value));
+const alsoCasts = computed(() => castChoices(working.value, also.value));
+const plain = (t) => String(t ?? '').replace(/\*/g, '').trim();
+/** the block's spells, "Any spell" first; a spell read with a note ("Acid Arrow (level 3 version)") is offered as read */
+const castOptions = (spells, current) => {
+  const opts = [{ value: '', label: 'Any spell' }, ...spells.map((x) => ({ value: x, label: x }))];
+  if (current && !spells.includes(current)) opts.push({ value: current, label: plain(current) });
+  return opts;
+};
 const inlineText = ref(props.inlinePrefill);
 
 function addLine(choice) {
@@ -179,6 +200,8 @@ const draft = computed(() => ({
   lines: lines.value.map((l) => ({ count: count(l.count), rows: [...l.rows] })),
   replace: replace.value || null,
   also: also.value || null,
+  ...(replaceCasts.value && String(replaceCast.value ?? '').trim() ? { replaceCast: String(replaceCast.value).trim() } : {}),
+  ...(alsoCasts.value && String(alsoCast.value ?? '').trim() ? { alsoCast: String(alsoCast.value).trim() } : {}),
 }));
 const inlineOut = computed(() => (props.askInline ? String(inlineText.value).trim() : null));
 const preview = computed(() => {
@@ -231,4 +254,7 @@ defineExpose({ preview, invalidWhy, value, afterCheck, counted });
    (the owner's screenshot, 6 December); "Nothing" already says each is optional */
 .ma-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem 1rem; align-items: end; }
 .ma-form__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the design system's select caret (ParSelect: a 10px lapis chevron 1rem from the right edge), in place of the
+   browser's arrow, which sat on the border (Kenji, 15 December). Declared after the rule above so its `background` does not undo it. */
+.ma-form__quick-select { appearance: none; -webkit-appearance: none; padding-right: 3.2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 4L5 7L8 4' stroke='%232A4D70' stroke-width='1' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 10px 10px; cursor: pointer; }
 </style>

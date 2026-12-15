@@ -16,7 +16,7 @@ import { lintStatblock, stripBloodiedSplit } from '../format-2024/lint.mjs';
 import { HIT_DIE_BY_SIZE } from '../format-2024/dice.mjs';
 import { WEAPONS, weaponFor, weaponProp, namesWeapon } from './weapons.mjs';
 import { cardBudget, dmgRow, SINGLE_TARGET_CEILING, SINGLE_TARGET_SAVE_CEILING, ceilingBandOf } from './card-budgets.mjs';
-import { NOVA_CAP, gateOf, SIZES, saveStatsFor } from './templates.mjs'; // one definition of a row's gate: the field first, the name only as print's canon/a missed-stamp signal
+import { NOVA_CAP, gateOf, SIZES, sizesOf, saveStatsFor } from './templates.mjs'; // one definition of a row's gate: the field first, the name only as print's canon/a missed-stamp signal
 import { CONTROL_SPELL_LEVEL, CONTROL_AT_WILL_CR, SPELL_DAMAGE_AVG, printCanonFor, nearPrintCr } from './generate.mjs';
 import { speciesFor } from './species.mjs';
 import { LINE_VERBS } from './route.mjs'; // the router's own key tables — one definition for what keys an engine (stage 1b)
@@ -1761,7 +1761,7 @@ function gateReader(raw, m, ctx, F) {
     // "Small or Medium Humanoid" and the corpus keeps the first word — the Druid
     // reads Small), so this gate does not demand it either: one rule, both sides
     // (druid smoke 2026-10-18)
-    if (pcb.size && String(m.size ?? '') !== pcb.size && !/^Humanoid\b/i.test(String(pcb.type ?? '')) && !/\b(?:tiny|small|medium|large|huge|gargantuan)\b/i.test(String(ctx.userConcept ?? ''))) F('exact-body-identity', 'fail', `size ${m.size} — the ${pcb.name}'s is ${pcb.size}`, m.size);
+    if (sizesOf(pcb.size).length && !sizesOf(pcb.size).includes(String(m.size ?? '')) && !/^Humanoid\b/i.test(String(pcb.type ?? '')) && !/\b(?:tiny|small|medium|large|huge|gargantuan)\b/i.test(String(ctx.userConcept ?? ''))) F('exact-body-identity', 'fail', `size ${m.size} — the ${pcb.name}'s is ${pcb.size}`, m.size);
     const dice = (t) => (/\d+ \(\d+d\d+(?: [+-] \d+)?\)/.exec(String(t ?? '')) ?? [''])[0]; // the attack's own expression; print's riders ride separately
     for (const r of [...(pcb.meleeRows ?? []), ...(pcb.rangedRows ?? []), ...(pcb.rulesRows ?? [])]) { const row = rows.find(({ e }) => bare(e.name).toLowerCase() === String(r.name ?? '').toLowerCase())?.e; if (!row) continue; const want = dice(r.text ?? r.dmg ?? ''); const have = dice(row.text); if (want && have && want !== have) F('exact-body-identity', 'fail', `${bare(row.name)}: ${have} — the ${pcb.name}'s is ${want}`, have); }
   }

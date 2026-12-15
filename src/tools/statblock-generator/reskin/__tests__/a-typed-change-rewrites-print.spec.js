@@ -147,6 +147,16 @@ describe('Parts B and C — through the pipeline', () => {
     const { asked } = await build({ concept: 'Giant Spider', body: 'Giant Spider', cr: 1, path: 'exact', changes: [{ row: 'Web', change: 'remove', quote: 'x' }] });
     expect(asked).toHaveLength(0);
   });
+  test('a print body printed "Medium or Small" accepts either size on the sheet and refuses another (the 2024 data order, 15 December)', async () => {
+    const { sheet } = await build({ concept: 'Mummy', body: 'Mummy', cr: 3, path: 'exact' });
+    sheet.generation.pipeline = { path: 'exact', print_body: 'Mummy', relation: 'is', class: null, by: 'code' };
+    const sizeFindings = (size) => Object.values(checkBlock({ ...sheet, size }).gates).flatMap((g) => g.findings ?? [])
+      .filter((f) => f.rule === 'exact-body-identity' && /^size /.test(f.message ?? ''));
+    expect(entry('Mummy').size).toBe('Medium or Small');
+    expect(sizeFindings('Medium')).toEqual([]);
+    expect(sizeFindings('Small')).toEqual([]);
+    expect(sizeFindings('Large')).toHaveLength(1);
+  });
   test('the changed sheets pass the gates that compare a sheet to print', async () => {
     for (const [concept, body, cr, changes] of [
       ['Young Black Dragon — undead, breath is necrotic', 'Young Black Dragon', 7, [{ row: 'Acid Breath', change: 'damage_type', to: 'Necrotic', quote: 'breath is necrotic' }]],

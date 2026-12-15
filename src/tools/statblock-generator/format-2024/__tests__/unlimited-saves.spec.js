@@ -11,6 +11,7 @@ import { bestThreeRounds } from '../spell-damage.mjs';
 import { writeFieldRows, inlineForPage } from '../row-fields.mjs';
 import { applySave } from '../save-edit.mjs';
 import { multiattackState, applyMultiattack } from '../multiattack-edit.mjs';
+import { dprAfterDataOrder2024 } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -38,7 +39,7 @@ const PART_E = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dpr-mov
 describe('1 to 3. only the sheets the order names move', () => {
   test('1. SRD 2024: the six read their new figures; the other 323 read what they read before', () => {
     const now = Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m), '2024')]));
-    expect(now).toEqual({ ...BEFORE.srd, ...MOVES_SRD, ...PART_B.srd2024, ...PART_E.srd2024 });
+    expect(now).toEqual(dprAfterDataOrder2024({ ...BEFORE.srd, ...MOVES_SRD, ...PART_B.srd2024, ...PART_E.srd2024 }));
   });
   test('2. the recorded sheets of both forties: the Weeping Icon reads 55; the other 79 read what they read before', () => {
     const now = {};

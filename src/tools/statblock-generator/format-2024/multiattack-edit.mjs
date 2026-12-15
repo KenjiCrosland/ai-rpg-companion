@@ -56,6 +56,19 @@ export function otherActionChoices(sheet) {
 }
 
 /**
+ * THE SPELLS "TO CAST" CAN NAME (the three-notes order, 15 December): null when the row is not the sheet's Spellcasting
+ * row (no "to cast" then); the block's spells when the spell form made it; [] for a block written as text (the GM types).
+ */
+export function castChoices(sheet, id) {
+  if (!id) return null;
+  const copy = clone(sheet);
+  ensureRowIds(copy);
+  const r = actionsOf(copy).find((x) => x.id === id);
+  if (!r || !/^Spellcasting$/i.test(bareName(r.name))) return null;
+  return r.fields?.kind === 'spellcasting' ? (r.fields.groups ?? []).flatMap((g) => g.spells ?? []) : [];
+}
+
+/**
  * Saves a form onto the sheet: ids, the Multiattack's fields (a new row at the top of Actions when there is none), the
  * monster's name in sentences when the GM gave one, and every field row's sentence. Mutates and returns the row.
  */

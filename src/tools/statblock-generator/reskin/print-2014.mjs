@@ -78,8 +78,10 @@ export function exact2014Printing(name) {
     damage_immunities: x.damage_immunities || '', condition_immunities: x.condition_immunities || '',
     senses: String(x.senses ?? '').replace(/\s{2,}/g, ' ').trim(), languages: x.languages || '',
     challenge_rating: String(x.challenge_rating ?? ''), proficiency_bonus: String(x.proficiency_bonus ?? ''),
-    abilities: entries(x.abilities), actions: entries(x.actions),
-    reactions: entries(x.reactions), legendary_actions: entries(x.legendary_actions),
+    // print's Reactions fold into `abilities` as "Name (Reaction)", the 2014 card's and every reader's convention
+    // (toLegacyModel writes the same); a separate `reactions` list would not be shown (the 2014 data order, 15 Dec 2026)
+    abilities: [...entries(x.abilities), ...entries(x.reactions).map((e) => ({ ...e, name: `${e.name} (Reaction)` }))], actions: entries(x.actions),
+    reactions: [], legendary_actions: entries(x.legendary_actions), // the list stays, empty: the served block's shape is unchanged
     generation: { path: 'reskin', pipeline: { path: 'exact', print_body: x.name, relation: 'is', class: null, species: null, by: 'code' }, source: 'srd-5.1', calls: 0 },
   };
 }

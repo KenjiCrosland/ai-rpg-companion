@@ -157,10 +157,13 @@ export function saveStateOf({ name, fields: f }, sheet) {
  * WHY THE FORM CANNOT BE APPLIED YET, or '' when it can: a name no other row has; an area or range in feet; a damage
  * type and dice on every damage line; an escape DC for Grappled; and something that happens on a failed save.
  */
-export function saveProblem(sheet, st) {
+export function saveProblem(sheet, st, { section = null } = {}) {
   const name = String(st.name ?? '').trim();
   if (!name) return 'Give the save a name.';
-  if (rowsOfSheet(sheet).some((r) => bareName(r.name).toLowerCase() === bareName(name).toLowerCase())) return 'Another row already has this name.';
+  // in Legendary Actions a name is refused only by another legendary action (the three-notes order, 15 December); the
+  // other sections keep the sheet-wide rule
+  if (section === 'Legendary Actions') { if (rowsIn(sheet, section).some((r) => bareName(r.name).toLowerCase() === bareName(name).toLowerCase())) return 'Another legendary action already has this name.'; }
+  else if (rowsOfSheet(sheet).some((r) => bareName(r.name).toLowerCase() === bareName(name).toLowerCase())) return 'Another row already has this name.';
   if (st.who === 'one' && !(num(st.range) > 0)) return 'Give the range in feet.';
   if (st.who !== 'one' && !(num(st.size) > 0)) return 'Give the area a size in feet.';
   if (st.who !== 'one' && st.shape === 'Line' && !(num(st.width) > 0)) return 'Give the line a width in feet.';

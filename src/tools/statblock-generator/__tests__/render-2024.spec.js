@@ -114,8 +114,8 @@ describe('optional fields', () => {
 // 4. Whole-corpus smoke
 // ---------------------------------------------------------------------------
 describe('whole-corpus render', () => {
-  test('all 329 SRD monsters render with name, CR line, and their sections', () => {
-    expect(monsters.length).toBe(329);
+  test('all 330 SRD monsters render with name, CR line, and their sections', () => {
+    expect(monsters.length).toBe(330); // 330: the Octopus (the 2024 data order, 15 December)
     for (const m of monsters) {
       const out = renderStatblock2024(m);
       expect(out.startsWith(`## ${m.name}\n`)).toBe(true);

@@ -13,6 +13,7 @@ import { applySave } from '../save-edit.mjs';
 import { multiattackState, applyMultiattack } from '../multiattack-edit.mjs';
 import { fromLegacyModel, toLegacyModel } from '../generate.mjs';
 import { sustainedOf } from '../../reskin/damage-read.mjs';
+import { dprAfterDataOrder2014, evAfterDataOrder2014, dprAfterDataOrder2024 } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -64,7 +65,7 @@ describe('1. no stored sheet moves', () => {
       now.recorded[key] = dprOf(s);
       carrying += rowsWithIt(s);
     }
-    expect(now).toEqual({ srd2014: { ...BEFORE.srd2014, ...PART_B.srd2014 }, srd2024: { ...BEFORE.srd2024, ...PART_B.srd2024, ...PART_E.srd2024 }, recorded: { ...BEFORE.recorded, ...PART_B.recorded } });
+    expect(now).toEqual({ srd2014: dprAfterDataOrder2014({ ...BEFORE.srd2014, ...PART_B.srd2014 }), srd2024: dprAfterDataOrder2024({ ...BEFORE.srd2024, ...PART_B.srd2024, ...PART_E.srd2024 }), recorded: { ...BEFORE.recorded, ...PART_B.recorded } });
     expect(carrying).toBe(0);
   });
 });

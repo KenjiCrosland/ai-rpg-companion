@@ -33,7 +33,10 @@ const READ = Object.fromEntries(Object.entries(SOURCES).map(([label, list]) => [
 
 describe('1. every attack the reader reads survives the form untouched', () => {
   test('the counts are pinned (the order, section 2)', () => {
-    expect([READ['SRD 2024'].length, READ['SRD 2014'].length, READ.Forties.length]).toEqual([376, 450, 113]);
+    // SRD 2014 450 → 441 with the 2014 data order (15 December): twelve attacks of the ten non-SRD monsters out; the Gold
+    // Dragon Wyrmling's Bite, the Lamia's Dagger and the Stone Giant's Greatclub in
+    // SRD 2024 376 → 378 with the 2024 data order (15 December): the Bat's Bite reads, and the Octopus's Tentacles
+    expect([READ['SRD 2024'].length, READ['SRD 2014'].length, READ.Forties.length]).toEqual([378, 441, 113]);
   });
   test.each(Object.keys(SOURCES))('%s: fields → form → fields, and the writer prints what it printed', (label) => {
     for (const { row, res, ctx } of READ[label]) {

@@ -42,7 +42,7 @@ describe("print's own traits decide what counts as a save", () => {
   const forces = mentions.filter((t) => traitForcesASave(t.text));
 
   test('the corpus is the one we measured against', () => {
-    expect(all.length).toBe(324);
+    expect(all.length).toBe(329); // 324 → 329 with the 2024 data order (15 December): three hags' Coven Magic, the Octopus's two traits
     expect(mentions.length).toBe(85);
   });
 

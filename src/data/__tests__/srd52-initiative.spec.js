@@ -17,10 +17,10 @@ describe('initiative in our SRD data', () => {
   test('the bonus is the DEX modifier, or that plus PB once or twice; only the Archmage is none of those', () => {
     expect(srd52.filter((m) => kindOf(m) === 'other').map((m) => m.name)).toEqual(['Archmage']);
   });
-  test('the counts are print\'s: 219 the DEX modifier, 73 plus PB, 36 plus twice PB, 1 other', () => {
+  test('the counts are print\'s: 220 the DEX modifier, 73 plus PB, 36 plus twice PB, 1 other', () => {
     const counts = {};
     for (const m of srd52) counts[kindOf(m)] = (counts[kindOf(m)] ?? 0) + 1;
-    expect(counts).toEqual({ dex: 219, 'dex+pb': 73, 'dex+2pb': 36, other: 1 });
+    expect(counts).toEqual({ dex: 220, 'dex+pb': 73, 'dex+2pb': 36, other: 1 }); // 220: the Octopus (the 2024 data order, 15 December)
   });
   test('the score is 10 plus the bonus, or 15 plus it for the two with Advantage', () => {
     const fifteen = srd52.filter((m) => m.initiative_score === 15 + m.initiative_bonus).map((m) => m.name).sort();

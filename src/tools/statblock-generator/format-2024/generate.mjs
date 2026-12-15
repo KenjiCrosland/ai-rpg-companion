@@ -1350,6 +1350,9 @@ export function fromLegacyModel(legacy) {
     else put('Traits', e);
   }
   for (const e of legacy.actions ?? []) put('Actions', e);
+  // the SRD 5.1 file keeps print's Reactions as a list of its own (the 2014 data order, 15 Dec 2026); a sheet the app
+  // writes folds them into `abilities` as "Name (Reaction)", read above
+  for (const e of legacy.reactions ?? []) put('Reactions', e);
   for (const e of legacy.legendary_actions ?? []) put('Legendary Actions', e);
 
   // The internal/2024 convention capitalizes damage types and conditions

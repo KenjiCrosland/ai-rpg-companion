@@ -8,7 +8,7 @@
  * SRD 2024's 82 rows; never a cost), 2014 a cost in the name, "(Costs 2 Actions)" (37 of SRD 2014's 93; never once a
  * round). The cost is read from the name, always (`costOf` in reskin/damage-read.mjs). For a NEW row only.
  */
-import { ensureRowIds, rowsOfSheet, bareName, inlineForPage } from './row-fields.mjs';
+import { ensureRowIds, rowsOfSheet, bareName, inlineForPage, rowsOfSection } from './row-fields.mjs';
 import { applyAttack, previewAttack, editionOfSheet } from './attack-edit.mjs';
 import { attackChoices } from './multiattack-edit.mjs';
 import { sustainedOf } from '../reskin/damage-read.mjs';
@@ -33,7 +33,10 @@ export function useAttackProblem(sheet, st) {
   const name = String(st.name ?? '').trim();
   if (!useAttackChoices(sheet).some((c) => c.id === st.row)) return 'Choose the attack it uses.';
   if (!name) return 'Give the legendary action a name.';
-  if (rowsOfSheet(sheet).some((r) => bareName(r.name).toLowerCase() === bareName(name).toLowerCase())) return 'Another row already has this name.';
+  // A NAME IS REFUSED ONLY WITHIN LEGENDARY ACTIONS (Kenji, 15 December: "if I want to use 'sabre' I can't name it
+  // sabre?"). Print 2014 names 4 of 93 legendary actions after the attack they use (the Lich's Paralyzing Touch); the
+  // check, the linter and a CR change read such a sheet correctly (measured in the three-notes order).
+  if (rowsOfSection(sheet, LEGENDARY).some((r) => bareName(r.name).toLowerCase() === bareName(name).toLowerCase())) return 'Another legendary action already has this name.';
   return '';
 }
 /** what Done stores: the name with its cost (2014), the fields, and "once a round" (2024) */

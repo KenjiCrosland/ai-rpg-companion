@@ -74,7 +74,7 @@ describe('1. round trip on pinned published rows', () => {
     ['Ankheg', 'Actions', 'Bite', 'a grapple, kept in the free text'],
     ['Ape', 'Actions', 'Rock', 'ranged'],
     ['Badger', 'Actions', 'Bite', 'flat damage, no dice'],
-    ['Banshee', 'Actions', 'Corrupting Touch', 'a spell attack'],
+    ['Specter', 'Actions', 'Life Drain', 'a spell attack'], // the Banshee stood here until the 2014 data order (15 December) took it out: not SRD 5.1
     ['Bat', 'Actions', 'Bite', '"one creature"'],
   ];
   test.each(EXACT_2014)('2014 %s: %s (%s) comes back exactly', (name, section, row) => {
@@ -114,15 +114,26 @@ describe('2. the corpus law: no read row changes a number', () => {
   const MEASURED = {
     // 8 December: print's Spellcasting rows written exactly as the spell block form writes them read too, and write back
     // exactly (8 rows: read 649 → 657, exact 536 → 544; the spell block order)
-    'SRD 2024': { read: 657, exact: 544, spacing: 111, differs: 2, unread: 120 },
+    // 15 December (the 2024 data order): the Bat's Bite (print's "+4,", not "+4 to hit,") and the Octopus's Tentacles
+    // read; eight Spellcasting rows (six dragons, the Green Hag, the Mummy Lord) carry print's notes now ("(level 5
+    // version)") and so are no longer the spell form's own list: they stay text, word for word
+    // and the three-notes order (15 December): a Multiattack that swaps an attack for "a use of Spellcasting to cast X"
+    // reads, so the nine single-spell swaps (eight dragons, the Cloud Giant) read and write back exactly
+    'SRD 2024': { read: 660, exact: 547, spacing: 111, differs: 2, unread: 111 },
     // 6 December: the 2014 choice form reads; the Chain Devil's "makes two attacks with its chains" now reads as two
     // Chain attacks (same numbers, written "makes two chain attacks")
-    'SRD 2014': { read: 561, exact: 538, spacing: 19, differs: 4, unread: 282 },
+    // 15 December (the 2014 data order): the ten non-SRD monsters' rows out (13 exact, 1 spacing, 7 unread); the Gold
+    // Dragon Wyrmling's Bite, the Lamia's Dagger and the Stone Giant's Greatclub in (exact); the source's "*Melee or
+    // *Ranged Weapon Attack:**" typo corrected, so 8 rows come back exact instead of differing only in spacing; the two
+    // breaths, two reactions and two swarms' "Bites" (renamed from "Bite.") in, unread as before
+    'SRD 2014': { read: 550, exact: 536, spacing: 10, differs: 4, unread: 279 },
     // stage 1 (4 December): the 2014 Multiattack reader reads the writer's "replace one attack with" tail: 8 more
     // recorded rows read, each differing only by print's lower-case attack names (the owner's ruling: follow print)
     // 6 December: the 10 recorded 2014 choice Multiattacks ("makes three attacks, using Rapier, Kick, or Pistol.") read;
     // each differs only by print's lower-case names
-    Forties: { read: 225, exact: 140, spacing: 54, differs: 31, unread: 48 },
+    // the three-notes order (15 December): two recorded Multiattacks that cast a spell read: the Hollow King's back exactly,
+    // the 2014 Adult Red Dragon's with "rend" in the 2014 writer's lower case, numbers unchanged
+    Forties: { read: 227, exact: 141, spacing: 54, differs: 32, unread: 46 },
   };
   const SOURCES = {
     'SRD 2024': SRD_2024.map((m) => ({ sheet: m, edition: '2024' })),

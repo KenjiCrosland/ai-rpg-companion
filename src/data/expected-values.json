@@ -1,6 +1,6 @@
 {
  "2014": {
-  "monsters": 232,
+  "monsters": 225,
   "rich_crs": [
    "1/4",
    "1/2",
@@ -8,21 +8,20 @@
    "2",
    "3",
    "4",
-   "5",
-   "6"
+   "5"
   ],
   "widths": {
    "hp": {
-    "low": 0.6,
+    "low": 0.64,
     "high": 1.41,
     "unit": "ratio",
-    "n": 144
+    "n": 129
    },
    "ac": {
     "low": -3,
     "high": 4,
     "unit": "points",
-    "n": 144
+    "n": 129
    },
    "atk": {
     "low": -2,
@@ -32,7 +31,7 @@
     "measured": {
      "low": -1,
      "high": 1,
-     "n": 143
+     "n": 129
     }
    },
    "dc": {
@@ -42,15 +41,15 @@
     "ruled": true,
     "measured": {
      "low": -1,
-     "high": 1,
-     "n": 73
+     "high": 2,
+     "n": 64
     }
    },
    "dpr": {
-    "low": 0.56,
+    "low": 0.6,
     "high": 1.4,
     "unit": "ratio",
-    "n": 144
+    "n": 129
    }
   },
   "beyond": {
@@ -93,7 +92,7 @@
     },
     "dc": {
      "low": -6,
-     "high": 3,
+     "high": 4,
      "unit": "points"
     }
    }
@@ -157,7 +156,7 @@
    },
    "2": {
     "source": "srd",
-    "n": 33,
+    "n": 32,
     "monsters": [
      "Ankheg",
      "Awakened Tree",
@@ -180,7 +179,6 @@
      "Merrow",
      "Mimic",
      "Minotaur Skeleton",
-     "Nothic",
      "Ochre Jelly",
      "Ogre",
      "Ogre Zombie",
@@ -203,7 +201,7 @@
    },
    "3": {
     "source": "srd",
-    "n": 20,
+    "n": 18,
     "monsters": [
      "Basilisk",
      "Bearded Devil",
@@ -219,31 +217,27 @@
      "Nightmare",
      "Owlbear",
      "Phase Spider",
-     "Spectator",
      "Veteran",
      "Werewolf",
      "Wight",
-     "Winter Wolf",
-     "Yeti"
+     "Winter Wolf"
     ],
     "typical": {
      "hp": 58,
      "ac": 14,
      "atk": 5,
      "dc": 12,
-     "dpr": 19.333333333333332
+     "dpr": 20
     }
    },
    "4": {
     "source": "srd",
-    "n": 12,
+    "n": 10,
     "monsters": [
-     "Banshee",
      "Black Pudding",
      "Chuul",
      "Couatl",
      "Ettin",
-     "Flameskull",
      "Ghost",
      "Lamia",
      "Red Dragon Wyrmling",
@@ -256,7 +250,7 @@
      "ac": 13,
      "atk": 5,
      "dc": 13,
-     "dpr": 20
+     "dpr": 22
     }
    },
    "5": {
@@ -295,11 +289,10 @@
     }
    },
    "6": {
-    "source": "srd",
-    "n": 10,
+    "source": "card",
+    "n": 9,
     "monsters": [
      "Chimera",
-     "Cyclops",
      "Drider",
      "Invisible Stalker",
      "Mage",
@@ -310,11 +303,11 @@
      "Young White Dragon"
     ],
     "typical": {
-     "hp": 114,
      "ac": 15,
+     "hp": 105,
      "atk": 7,
-     "dc": 15,
-     "dpr": 42.666666666666664
+     "dc": 14,
+     "dpr": 35
     }
    },
    "7": {
@@ -710,7 +703,7 @@
    },
    "1/8": {
     "source": "card",
-    "n": 8,
+    "n": 7,
     "monsters": [
      "Bandit",
      "Cultist",
@@ -718,8 +711,7 @@
      "Kobold",
      "Merfolk",
      "Noble",
-     "Tribal Warrior",
-     "Twig Blight"
+     "Tribal Warrior"
     ],
     "typical": {
      "ac": 13,
@@ -790,32 +782,30 @@
    }
   },
   "srd": {
-   "count": 327,
-   "scored": 298,
-   "with_outside": 137,
-   "with_outside_on_target": 78,
+   "count": 317,
+   "scored": 288,
+   "with_outside": 139,
+   "with_outside_on_target": 79,
    "overall": {
-    "on": 227,
-    "slightly-under": 20,
-    "slightly-over": 27,
-    "under": 7,
-    "over": 16,
-    "unknown": 1
+    "on": 219,
+    "slightly-under": 17,
+    "slightly-over": 28,
+    "under": 8,
+    "over": 16
    },
    "defense": {
-    "on": 224,
-    "slightly-under": 35,
+    "on": 212,
+    "slightly-under": 34,
     "over": 6,
-    "under": 8,
-    "slightly-over": 25
+    "under": 10,
+    "slightly-over": 26
    },
    "offense": {
-    "on": 187,
-    "slightly-over": 47,
-    "slightly-under": 33,
-    "over": 25,
-    "under": 5,
-    "unknown": 1
+    "on": 179,
+    "slightly-over": 52,
+    "slightly-under": 31,
+    "over": 23,
+    "under": 3
    },
    "unbalanced": []
   }
@@ -939,7 +929,7 @@
      "dpr": 1
     },
     "unflagged": {
-     "n": 28,
+     "n": 29,
      "hp": [
       1,
       13
@@ -1610,7 +1600,7 @@
    }
   },
   "srd": {
-   "count": 329,
+   "count": 330,
    "scored": 301,
    "with_outside": 113,
    "with_outside_on_target": 78,

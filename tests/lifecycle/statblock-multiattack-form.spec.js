@@ -264,3 +264,37 @@ test.describe('Statblock Generator — the Multiattack form', () => {
     expect(Object.values(s.sections).flat().some((r) => r.id || r.fields)).toBe(false);
   });
 });
+
+// A SWAP FOR SPELLCASTING NAMES ITS SPELL (the three-notes order, 15 December; Kenji: "usually the multiattack replacement
+// is limited to a specific spell"). Print: "It can replace one attack with a use of Spellcasting to cast *Acid Arrow*."
+test.describe('Statblock Generator — a Multiattack that casts a spell', () => {
+  test('a spell block made in the form; "replace one attack with" Spellcasting, "to cast" one of its spells; save, reload: the sentence names the spell and the form reopens with it picked', async ({ page }) => {
+    await open(page, [pitfiend], pitfiend.name);
+    await page.getByTestId('add-spell-Actions').click();
+    await page.getByTestId('spell-how-1').check();
+    await page.getByTestId('spell-add').fill('Fireball');
+    await page.getByTestId('spell-add').press('Enter');
+    await page.getByTestId('spell-save').click();
+    await expect(page.getByTestId('spell-panel')).toHaveCount(0);
+    await page.getByTestId('ma-edit').click();
+    await expect(page.getByTestId('ma-replace-cast')).toHaveCount(0); // only once Spellcasting is the row it uses
+    const replace = page.getByTestId('ma-replace').locator('select');
+    await replace.selectOption(await replace.locator('option', { hasText: /^Spellcasting$/ }).getAttribute('value'));
+    const cast = page.getByTestId('ma-replace-cast').locator('select');
+    await expect(cast).toHaveValue(''); // any spell, until one is picked
+    await cast.selectOption('Fireball');
+    expect(await previewSentence(page)).toMatch(/It can replace one attack with a use of Spellcasting to cast Fireball\.$/);
+    await page.getByTestId('ma-save').click();
+    await saveCard(page);
+    await expect(page.getByTestId('sheet-editor')).toHaveCount(0);
+    await page.reload();
+    const m = multiOf(await stored(page, pitfiend.name));
+    expect(textOf(m)).toMatch(/It can replace one attack with a use of Spellcasting to cast \*Fireball\*\.$/);
+    expect(m.fields.replaceCast).toBe('Fireball');
+    await page.getByRole('button', { name: /Forms/ }).click();
+    await page.locator('.statblock-row__button', { hasText: pitfiend.name }).click();
+    await page.getByTestId('edit-statblock').click();
+    await page.getByTestId('ma-edit').click();
+    await expect(page.getByTestId('ma-replace-cast').locator('select')).toHaveValue('Fireball');
+  });
+});

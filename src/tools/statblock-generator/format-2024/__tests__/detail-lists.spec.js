@@ -26,13 +26,13 @@ const ed14 = (kind) => ({ edition: '2014', kind });
 
 describe('1. every saved line reads and writes back to itself', () => {
   test('the count is pinned, and every one writes back to itself', () => {
-    expect(LINES.length).toBe(322); // SRD 2024, both forties with their cached other editions, the pinned sheets
+    expect(LINES.length).toBe(323); // SRD 2024, both forties with their cached other editions, the pinned sheets (323: the Horned Devil's Cold resistance, 15 December)
     for (const l of LINES) expect(writeList(readList(l))).toBe(l);
   });
-  test('317 of them are chip lines; the 5 that hold an item off the field\'s list stay text boxes (section 10)', () => {
+  test('317 of them are chip lines; the 6 that hold an item off the field\'s list stay text boxes (section 10)', () => {
     const not = FIELD_LINES.filter(([v, kind]) => !isChipLine(v, kind)).map(([v]) => v);
     expect(FIELD_LINES.length - not.length).toBe(317);
-    expect(not).toHaveLength(5);
+    expect(not).toHaveLength(6); // the sixth: the Rakshasa's vulnerability, print's whole qualified line since the 2024 data order (15 December)
     expect(not).toContain('Psychic; Charmed (with Mind Blank)');
   });
 });

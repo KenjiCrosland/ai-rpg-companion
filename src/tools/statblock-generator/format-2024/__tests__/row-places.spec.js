@@ -62,7 +62,9 @@ describe('1. the rows named hold the number', () => {
 describe('2. ties come back in sheet order, the same every time', () => {
   // measured 3 December with these readers. The order's 52 and 41 save DC ties also counted a Spellcasting row's "spell
   // save DC" (and one skill check DC); the save DC stat has never read those, so neither does the row that sets it.
-  const TIES = { 2024: { atk: 71, dc: 37 }, 2014: { atk: 143, dc: 32 } };
+  // 2014 re-measured 15 December (the 2014 data order): atk 143 → 141 (the Allosaurus and Cyclops out); dc 32 → 33 (the
+  // Banshee out; the Gold Dragon Wyrmling's two breaths and the Pit Fiend's restored Innate Spellcasting in)
+  const TIES = { 2024: { atk: 71, dc: 37 }, 2014: { atk: 141, dc: 33 } };
   test.each(['2024', '2014'])('%s SRD: tied rows are in sheet order, a second read is identical, and the tie counts are pinned', (ed) => {
     const ties = { atk: 0, dc: 0 };
     for (const sheet of SRD[ed]) {

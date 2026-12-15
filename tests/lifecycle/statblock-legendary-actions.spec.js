@@ -191,3 +191,20 @@ test.describe('Statblock Generator — new legendary actions', () => {
     expect(out).toEqual({ scrolls: false, page: false, outside: [], unnamed: [] });
   });
 });
+
+// A LEGENDARY ACTION MAY TAKE THE NAME OF THE ATTACK IT USES (the three-notes order, 15 December; Kenji: "if I want to
+// use 'sabre' I can't name it sabre?"). Print 2014 does it 4 times in 93 (the Lich's Paralyzing Touch).
+test.describe('Statblock Generator — a legendary action named after its attack', () => {
+  test('"+ Use an attack", the Fiery Mace, named "Fiery Mace"; Done, save, reload: both rows there, the Multiattack unchanged', async ({ page }) => {
+    await open(page, [pitfiend], pitfiend.name);
+    await useAttack(page, 'Fiery Mace', 'Fiery Mace');
+    await expect(page.getByTestId('use-attack-save')).toBeEnabled();
+    await page.getByTestId('use-attack-save').click();
+    await save(page);
+    await page.reload();
+    const s = await stored(page, pitfiend.name);
+    expect(legOf(s).at(-1).name).toBe('Fiery Mace');
+    expect(legOf(s).at(-1).fields.row).toBe(actionsOf(s).find((r) => r.name === 'Fiery Mace').id);
+    expect(textOf(actionsOf(s).find((r) => r.name === 'Multiattack'))).toBe(textOf(actionsOf(pitfiend).find((r) => r.name === 'Multiattack')));
+  });
+});

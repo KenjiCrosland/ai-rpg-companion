@@ -1,0 +1,102 @@
+{
+ "note": "The 2014 data order (plans/HANDOFF-srd2014-data-order-2026-12-15.md): src/data/srd-monsters.json corrected from the official SRD 5.1 PDF and its ten non-SRD monsters taken out. A test that pins SRD 5.1 figures from before 15 December reads them through srd-data-orders.mjs, which applies exactly these changes and nothing else.",
+ "removed": [
+  "Allosaurus",
+  "Ankylosaurus",
+  "Banshee",
+  "Cyclops",
+  "Flameskull",
+  "Nothic",
+  "Pteranodon",
+  "Spectator",
+  "Twig Blight",
+  "Yeti"
+ ],
+ "dpr": {
+  "Gold Dragon Wyrmling": 21,
+  "Stone Giant": 38
+ },
+ "dpr_why": {
+  "Gold Dragon Wyrmling": "had no traits or actions; now Bite and its two breaths, as printed",
+  "Stone Giant": "its Multiattack is two greatclub attacks and the Greatclub row was missing; it priced two rocks (56)"
+ },
+ "expected_values_2014": {
+  "widths": {
+   "hp": {
+    "low": 0.64,
+    "high": 1.41,
+    "unit": "ratio",
+    "n": 129
+   },
+   "ac": {
+    "low": -3,
+    "high": 4,
+    "unit": "points",
+    "n": 129
+   },
+   "atk": {
+    "low": -2,
+    "high": 2,
+    "unit": "points",
+    "ruled": true,
+    "measured": {
+     "low": -1,
+     "high": 1,
+     "n": 129
+    }
+   },
+   "dc": {
+    "low": -2,
+    "high": 2,
+    "unit": "points",
+    "ruled": true,
+    "measured": {
+     "low": -1,
+     "high": 2,
+     "n": 64
+    }
+   },
+   "dpr": {
+    "low": 0.6,
+    "high": 1.4,
+    "unit": "ratio",
+    "n": 129
+   }
+  },
+  "by_cr": {
+   "3": {
+    "source": "srd",
+    "n": 18,
+    "typical": {
+     "hp": 58,
+     "ac": 14,
+     "atk": 5,
+     "dc": 12,
+     "dpr": 20
+    }
+   },
+   "4": {
+    "source": "srd",
+    "n": 10,
+    "typical": {
+     "hp": 85,
+     "ac": 13,
+     "atk": 5,
+     "dc": 13,
+     "dpr": 22
+    }
+   },
+   "6": {
+    "source": "card",
+    "n": 9,
+    "typical": {
+     "ac": 15,
+     "hp": 105,
+     "atk": 7,
+     "dc": 14,
+     "dpr": 35
+    }
+   }
+  }
+ }
+}

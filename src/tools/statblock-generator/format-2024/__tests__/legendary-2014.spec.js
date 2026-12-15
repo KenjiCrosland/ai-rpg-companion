@@ -12,6 +12,7 @@ import { PRINT_2014_RAW, legacyToBlock } from '../../reskin/print-2014.mjs';
 import { balanceCheck } from '../balance-check.mjs';
 import { writeFieldRows, inlineForPage } from '../row-fields.mjs';
 import { useAttackChoices, newUseAttackState, useAttackValue, applyLegendary } from '../legendary-edit.mjs';
+import { dprAfterDataOrder2014, evAfterDataOrder2014, dprAfterDataOrder2024 } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -41,10 +42,10 @@ describe('1 to 3. only the sheets the order names move', () => {
   test('1. SRD 2014: the 23 read their new figures; the other 304 read what they read before', () => {
     const now = {};
     for (const x of PRINT_2014_RAW) { const b = legacyToBlock(x); if (!Number.isFinite(b.cr) || !(b.hp > 0)) continue; now[x.name] = dprOf(b, '2014'); }
-    expect(now).toEqual({ ...BEFORE.srd2014, ...MOVES_2014, ...PART_B.srd2014 });
+    expect(now).toEqual(dprAfterDataOrder2014({ ...BEFORE.srd2014, ...MOVES_2014, ...PART_B.srd2014 }));
   });
   test('2. SRD 2024: every monster reads what it read before', () => {
-    expect(Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m), '2024')]))).toEqual({ ...BEFORE.srd2024, ...PART_B.srd2024, ...PART_E.srd2024 });
+    expect(Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m), '2024')]))).toEqual(dprAfterDataOrder2024({ ...BEFORE.srd2024, ...PART_B.srd2024, ...PART_E.srd2024 }));
   });
   test('3. the recorded sheets: the canary forty\'s Ancient Gold Dragon reads 146; the other 79 read what they read before', () => {
     const now = {};
@@ -78,7 +79,7 @@ describe('6. the typical figures and band widths do not move', () => {
   // damage per round's typicals and width moved on purpose with stage 6 Part B (11 December; pinned in
   // read-rows-priced.spec.js): this order's claim is about everything else
   test('the expected-values file is what the corpora build, and its typicals and widths are those of the day before (damage per round aside, since stage 6 Part B)', () => {
-    const before = JSON.parse(execFileSync('git', ['show', '9237ec47:src/data/expected-values.json'], { cwd: ROOT }).toString());
+    const before = evAfterDataOrder2014(JSON.parse(execFileSync('git', ['show', '9237ec47:src/data/expected-values.json'], { cwd: ROOT }).toString()));
     const noDpr = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'dpr'));
     for (const ed of ['2014', '2024']) {
       expect(noDpr(EXPECTED[ed].widths)).toEqual(noDpr(before[ed].widths));

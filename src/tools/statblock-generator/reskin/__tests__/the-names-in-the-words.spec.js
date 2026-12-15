@@ -73,9 +73,10 @@ describe('the finder: closed facts only', () => {
   });
 
   test('the edition rule: a name only the 2014 book carries is found only on a 2014 sheet', () => {
-    // the Banshee is in 5.1 and not in 5.2
-    expect(names('a banshee that wails for the drowned', '2014')).toContain('Banshee');
-    expect(names('a banshee that wails for the drowned', '2024')).toEqual([]);
+    // the Androsphinx is in 5.1 and not in 5.2 (5.2 calls it the Sphinx of Valor). The Banshee stood here until the 2014
+    // data order of 15 December took it out of the 5.1 file: it is a Monster Manual monster, not SRD 5.1
+    expect(names('an androsphinx guarding the tomb gate', '2014')).toContain('Androsphinx');
+    expect(names('an androsphinx guarding the tomb gate', '2024')).toEqual([]);
   });
 
   test('every name comes with the span of the GM\'s words that found it', () => {

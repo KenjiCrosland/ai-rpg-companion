@@ -15,7 +15,7 @@ import { renderStatblock2024 } from '../format-2024/render.mjs';
 import printBlocks from '@/data/srd52-monsters.json';
 import { attackDamageTypeOf, clauseAsksACurse, declaredBodyFacts, templateExcludedBy, sheetEngines, conditionsImposedTwice, bandFor, composedReason, leadForSeat, composedCandidates, gateStandsDown, LINE_MOVE, orderByStamps, NOVA_CAP, liveBodyRequirements, readBodyVerdicts, templatesFor, shapesForAsked, renderTemplate, AUGMENTATION_KINDS, coveredBySheet, fallbackMenu, rankByVerb, conceptVerbs, valueCheck, SEAT_DEFAULT_TRAIT, MECHANIC_OWED_TRAIT, TEMPLATE_BY_ID, buildIdeaPrompt, validateIdeaResponse, parseIdeas, buildFitPrompt, validateFitResponse, parseFit, TEMPLATES, blindDealable, UTILITY, gateOf, saveStatsFor, conditionEarnedByDamage, splitMinorClause, isPlaceholderRowName, significantWords, citationsIn, mayCurseUnasked} from './templates.mjs';
 import { drawLibraryRow, nameHash, curseEffectFor } from './library.mjs';
-import { imposedByFrame } from './templates.mjs';
+import { imposedByFrame, sizesOf } from './templates.mjs';
 import { BANDS as TEMPLATE_BANDS } from './shapes.mjs';
 import { cardBudget } from './card-budgets.mjs';
 import { lintStatblock, EMPTY_SAVE_OUTCOME, saveIsUnrollable } from '../format-2024/lint.mjs';
@@ -442,6 +442,28 @@ export const PRINT_ROW_NAMES = new Set((Array.isArray(printBlocks) ? printBlocks
   .filter(Boolean));
 // THE PRINT WINDOW: print's own numbers ride when the sheet sits within a CR of print — and for fractional print CRs within one step (1/8 ↔ 1/4), never four steps (checker sweep 2026-10-02)
 export const nearPrintCr = (cr, pcCr) => Number.isFinite(cr) && Number.isFinite(pcCr) && Math.abs(cr - pcCr) <= 1 && (pcCr >= 1 || Math.max(cr, pcCr) / Math.min(cr, pcCr) <= 2);
+/**
+ * ADD SPELLS TO A SPELLCASTING ROW'S AT-WILL OR ONCE-A-DAY LINE, in print's markup (the 2024 data order, 15 December).
+ * Print writes "1/Day:" over a single spell and "1/Day Each:" over two or more, and some lists have no At Will line at
+ * all (the Oni). Adding to a "1/Day:" line makes it "1/Day Each:"; a missing line is added (At Will first, as print
+ * orders them). Before, only "1/Day Each:" and an existing At Will line were found, so the spells added to the Priest's
+ * one-spell daily line were silently dropped once the data printed "1/Day:".
+ */
+export function addToSpellLine(text, kind, spells) {
+  const list = spells.map((x) => `*${x}*`).join(', ');
+  if (kind === 'At Will') {
+    const at = /(\*\*At Will:\*\*[ \t]*)([^\n]*)/i;
+    if (at.test(text)) return text.replace(at, (m0, lead, l) => (l.trim() ? `${lead}${l}, ${list}` : `${lead}${list}`));
+    const firstLine = /\n- \*\*\d+\/Day/i;
+    return firstLine.test(text) ? text.replace(firstLine, (m0) => `\n- **At Will:** ${list}${m0}`) : `${text}\n- **At Will:** ${list}`;
+  }
+  const each = /(\*\*1\/Day Each:\*\*[ \t]*)([^\n]*)/i;
+  if (each.test(text)) return text.replace(each, (m0, lead, l) => `${lead}${l}, ${list}`);
+  const one = /\*\*1\/Day:\*\*[ \t]*([^\n]*)/i;
+  if (one.test(text)) return text.replace(one, (m0, l) => `**1/Day Each:** ${l}, ${list}`);
+  return `${text}\n- **1/Day Each:** ${list}`;
+}
+
 export function printCanonFor(conceptText, cr) {
   { const dashed = String(conceptText ?? '').split(/\s[—–]\s/); if (dashed.length > 1 && !printCanonFor(dashed[0], cr)) return printCanonFor(dashed.slice(1).join(' — '), cr); } // a Name that is no print creature: the description carries the head noun; a print Name with an addition takes the normal read below (the Goblin Boss riding a worg keeps its mounted seat) // "Grandmother Ash — An old hag …": the Name prefix hid the head noun (step 8)
   const wordsOf = (s) => String(s ?? '').toLowerCase().replace(/[^a-z' -]/g, ' ').trim().split(/\s+/).filter((w) => w && !['a', 'an', 'the'].includes(w));
@@ -10199,8 +10221,8 @@ Return ONLY JSON with EXACTLY these corrected pieces:
           // All 8 saved cases read right by this rule against 4 or 5 before. The test is `nearPrintCr`, the one
           // the final price pass uses for print's numbers.
           const printSizeHolds = nearPrintCr(cr, pc.cr) || scaled.style === 'mounted';
-          if (!printSizeHolds && pc.size && String(monster.size ?? '') !== pc.size) trace('print canon size:', `${monster.size} stays — the ${pc.name} is ${pc.size} at print's CR ${pc.cr}, and this sheet stands at CR ${cr}`);
-          if (printSizeHolds && pc.size && /^(?:Tiny|Small|Medium|Large|Huge|Gargantuan)$/.test(pc.size) && !/^Humanoid\b/i.test(pc.type ?? '') && !/swarm/i.test(monster.size ?? '') && String(monster.size ?? '') !== pc.size) { /* a single print size, and never for a print Humanoid: the scrape clipped "Small or Medium" to "Small" on every NPC block (the Mage, 2026-10-01) */ trace('print canon size:', `${monster.size} -> ${pc.size} — the ${pc.name}'s`); monster.size = pc.size; { const conM = Math.floor(((monster.stats?.CON ?? 10) - 10) / 2); const fromHp = Number(scaled.hp ?? monster.hp); /* the intended HP — rebuilding from an already-rounded formula compounded two roundings (127 → 123 → 119, the brass gate-golem) */ monster.hp_formula = scaled.print_hp_formula ?? hpFormulaForSize(fromHp, pc.size, conM); /* print's own dice stand where print's HP does — the clipped Small re-rolled the Mummy's 9d8 + 18 into 11d6 + 22 (2026-10-18) */ const dmS = /(\d+)d(\d+)(?:\s*([+-])\s*(\d+))?/.exec(monster.hp_formula ?? ''); if (dmS) monster.hp = Math.floor(Number(dmS[1]) * (Number(dmS[2]) + 1) / 2) + (dmS[3] === '-' ? -1 : 1) * Number(dmS[4] ?? 0); } /* the hit die follows the size (15d20 on a Huge Treant, checker 2026-10-02) */ }
+          if (!printSizeHolds && pc.size && !sizesOf(pc.size).includes(String(monster.size ?? ''))) trace('print canon size:', `${monster.size} stays — the ${pc.name} is ${pc.size} at print's CR ${pc.cr}, and this sheet stands at CR ${cr}`);
+          if (printSizeHolds && sizesOf(pc.size).length && !/^Humanoid\b/i.test(pc.type ?? '') && !/swarm/i.test(monster.size ?? '') && !sizesOf(pc.size).includes(String(monster.size ?? ''))) { /* print's size, or the first of print's two ("Medium or Small": a sheet already one of them keeps it; the 2024 data order, 15 December) */ /* a single print size, and never for a print Humanoid: the scrape clipped "Small or Medium" to "Small" on every NPC block (the Mage, 2026-10-01) */ trace('print canon size:', `${monster.size} -> ${sizesOf(pc.size)[0]} — the ${pc.name}'s`); monster.size = sizesOf(pc.size)[0]; { const conM = Math.floor(((monster.stats?.CON ?? 10) - 10) / 2); const fromHp = Number(scaled.hp ?? monster.hp); /* the intended HP — rebuilding from an already-rounded formula compounded two roundings (127 → 123 → 119, the brass gate-golem) */ monster.hp_formula = scaled.print_hp_formula ?? hpFormulaForSize(fromHp, monster.size, conM); /* print's own dice stand where print's HP does — the clipped Small re-rolled the Mummy's 9d8 + 18 into 11d6 + 22 (2026-10-18) */ const dmS = /(\d+)d(\d+)(?:\s*([+-])\s*(\d+))?/.exec(monster.hp_formula ?? ''); if (dmS) monster.hp = Math.floor(Number(dmS[1]) * (Number(dmS[2]) + 1) / 2) + (dmS[3] === '-' ? -1 : 1) * Number(dmS[4] ?? 0); } /* the hit die follows the size (15d20 on a Huge Treant, checker 2026-10-02) */ }
           // THE CALL'S CLAIM IS VALIDATED, NOT TRUSTED (2026-11-10). "goblin boss" shipped
           // Humanoid on 4 of 5 rolls: the identity call answers `type_source: user` where the GM
           // named no type at all, and a GM-named type rightly outranks print — so print's own Fey
@@ -11560,10 +11582,8 @@ Return ONLY JSON with EXACTLY these corrected pieces:
               const addAw = chassisAw.filter((x) => !seen.has(x) && !NEVER_AT_WILL.has(x)).slice(0, Math.max(0, want.aw - haveAw.length));
               const addDl = chassisDl.filter((x) => !seen.has(x) && !addAw.includes(x)).slice(0, Math.max(0, want.dl - haveDl.length));
               if (addAw.length || addDl.length) {
-                if (addAw.length) sameRules.text = sameRules.text.replace(/(At Will:\*?\*?\s*)([^\n]*)/i, (m0, lead, list) => `${lead}${list}, ${addAw.map((x) => `*${x}*`).join(', ')}`);
-                if (addDl.length) sameRules.text = /\d\/Day/i.test(sameRules.text)
-                  ? sameRules.text.replace(/(1\/Day Each:\*?\*?\s*)([^\n]*)/i, (m0, lead, list) => `${lead}${list}, ${addDl.map((x) => `*${x}*`).join(', ')}`)
-                  : `${sameRules.text}\n- **1/Day Each:** ${addDl.map((x) => `*${x}*`).join(', ')}`;
+                if (addAw.length) sameRules.text = addToSpellLine(sameRules.text, 'At Will', addAw);
+                if (addDl.length) sameRules.text = addToSpellLine(sameRules.text, '1/Day', addDl);
                 trace('print canon: spell list topped up —', `the ${pc.name}'s list is written for CR ${pc.cr} and this sheet is CR ${cr}; print's own spells stand and the chassis's add ${[...addAw, ...addDl].join(', ')} to reach print's dedicated-caster size at this CR (${want.aw} at will, ${want.dl} daily)`);
               }
             }
@@ -11580,9 +11600,12 @@ Return ONLY JSON with EXACTLY these corrected pieces:
               for (const sp of named) {
                 const line = chassisText.split('\n').find((l) => (/At Will:/i.test(l) || /\d\/Day/i.test(l)) && new RegExp(`\\*${sp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\*`, 'i').test(l));
                 const label = line ? (/At Will:/i.test(line) ? 'At Will' : (/(\d\/Day(?: Each)?)/i.exec(line)?.[1] ?? '1/Day Each')) : '1/Day Each';
-                const labelRe = new RegExp(`(\\*\\*${label.replace('/', '\\/')}:\\*\\*\\s*)([^\\n]*)`, 'i');
-                if (labelRe.test(sameRules.text)) sameRules.text = sameRules.text.replace(labelRe, (m0, lead, list) => `${lead}${list}, *${sp}*`);
-                else sameRules.text = `${sameRules.text}\n- **${label}:** *${sp}*`;
+                if (/^(?:At Will|1\/Day)/i.test(label)) sameRules.text = addToSpellLine(sameRules.text, /^At Will/i.test(label) ? 'At Will' : '1/Day', [sp]);
+                else {
+                  const labelRe = new RegExp(`(\\*\\*${label.replace('/', '\\/')}:\\*\\*\\s*)([^\\n]*)`, 'i');
+                  if (labelRe.test(sameRules.text)) sameRules.text = sameRules.text.replace(labelRe, (m0, lead, list) => `${lead}${list}, *${sp}*`);
+                  else sameRules.text = `${sameRules.text}\n- **${label}:** *${sp}*`;
+                }
                 added.push(`${sp} (${label})`);
               }
               if (added.length) trace('print canon: spell list —', `the GM named ${added.map((x) => x.replace(/ \(.*\)$/, '')).join(' and ')}; added at ${added.map((x) => /\((.*)\)$/.exec(x)[1]).join(', ')} beside the ${pc.name}'s own`);

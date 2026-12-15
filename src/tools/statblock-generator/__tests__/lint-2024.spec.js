@@ -626,9 +626,10 @@ describe('band boundaries are inclusive', () => {
 // 3. SRD clean pass (false-positive guarantee)
 // ---------------------------------------------------------------------------
 describe('SRD corpus', () => {
-  test('context-free rules accept all 329 official blocks (3 documented quirks)', () => {
+  test('context-free rules accept all 330 official blocks (2 documented quirks)', () => {
     // The SRD source itself carries: vestigial "to hit" in exactly two
-    // attack lines (Ancient Gold Dragon's Rend, Bat's Bite), and two flat
+    // attack lines (Ancient Gold Dragon's Rend; the Bat's Bite was the other until the 2024 data order of 15 December
+    // corrected it to print's "+4,"), and two flat
     // damage bonuses that derive from no non-CON ability mod (Frost Giant's
     // War Cry +5, Giant Frog's Bite +2). Everything else must lint clean —
     // if a rule flags official text, the rule is wrong.
@@ -637,7 +638,6 @@ describe('SRD corpus', () => {
     // to attack lines — so it stays clean.)
     const QUIRKS = {
       'Ancient Gold Dragon': ['phrasing-to-hit'],
-      Bat: ['phrasing-to-hit'],
       'Giant Frog': ['attack-mod-coherence'],
     };
     for (const m of monsters) {

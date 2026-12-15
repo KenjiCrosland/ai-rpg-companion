@@ -183,7 +183,7 @@ const fields = computed(() => fieldsOfSaveState(st, props.sheet));
 const numbers = computed(() => { try { return saveNumbers(props.sheet, fields.value); } catch { return null; } });
 const worked = computed(() => (numbers.value && st.dcOn !== 'value' && numbers.value.mod != null ? `8 + ${numbers.value.pb} + ${numbers.value.mod}` : ''));
 
-const problem = computed(() => saveProblem(props.sheet, st));
+const problem = computed(() => saveProblem(props.sheet, st, { section: props.legendary ? 'Legendary Actions' : null }));
 // THE PANEL READS THESE: what Done stores, its name as it will print, and why it cannot be stored yet
 // in Legendary Actions the name carries a 2014 cost, "(Costs 2 Actions)", and never a Recharge; 2024 may be once a round
 const rowName = () => (props.legendary ? legendaryName(st.name, st.cost ?? 1, edition) : nameOfSaveState(st));
@@ -229,4 +229,7 @@ defineExpose({ value, problem, state: st, fullName, dc: computed(() => numbers.v
 .sv-form .sv-form__add { display: inline-flex; align-items: center; width: auto; height: 30px; padding: 0 1.2rem; font-size: 13px; }
 .sv-form__note { margin: 0; font-family: var(--par-font-sans); font-size: 12px; line-height: 1.4; color: var(--par-color-text-secondary); }
 .sv-form__note b { color: var(--par-color-text); }
+/* the design system's select caret (ParSelect: a 10px lapis chevron 1rem from the right edge), in place of the
+   browser's arrow, which sat on the border (Kenji, 15 December). Declared after the rule above so its `background` does not undo it. */
+.sv-form__select { appearance: none; -webkit-appearance: none; padding-right: 3.2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 4L5 7L8 4' stroke='%232A4D70' stroke-width='1' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 10px 10px; cursor: pointer; }
 </style>

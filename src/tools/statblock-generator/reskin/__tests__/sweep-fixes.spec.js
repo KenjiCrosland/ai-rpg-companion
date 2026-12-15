@@ -229,8 +229,11 @@ describe('the critic\'s audit, engine side (2026-10-02)', () => {
       for (const e of Object.values(m.sections).flat()) { const atk = /Attack Roll:\*? \+(\d+)/.exec(e.text ?? ''); if (atk) expect([e.name, Number(atk[1])]).toEqual([e.name, want]); }
     });
     test("a print block that prints \"Medium or Small\" is Medium, not Small (the vampire lord came out Small)", () => {
+      // the file keeps print's two sizes since the 2024 data order (15 December); where the engine must choose it takes
+      // the first, which is Medium (generate.mjs print canon size, through sizesOf)
+      const { sizesOf } = require('../templates.mjs');
       const corpus = require('@/data/srd52-monsters.json');
-      for (const n of ['Vampire', 'Archmage', 'Mummy Lord', 'Wraith', 'Mage', 'Assassin', 'Gladiator', 'Werebear', 'Vampire Spawn', 'Pirate Captain']) expect([n, corpus.find((x) => x.name === n).size]).toEqual([n, 'Medium']);
+      for (const n of ['Vampire', 'Archmage', 'Mummy Lord', 'Wraith', 'Mage', 'Assassin', 'Gladiator', 'Werebear', 'Vampire Spawn', 'Pirate Captain']) expect([n, corpus.find((x) => x.name === n).size, sizesOf(corpus.find((x) => x.name === n).size)[0]]).toEqual([n, 'Medium or Small', 'Medium']);
     });
   });
 

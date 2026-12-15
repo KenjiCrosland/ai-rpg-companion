@@ -169,6 +169,14 @@ describe('5. a save that cannot be written yet', () => {
     ['a damage line with no type', { damage: [{ n: 3, die: 6, type: '' }] }],
     ['Grappled with no escape DC', { condition: 'Grappled', escape: 0 }],
   ])('%s', (_, over) => expect(saveProblem(sheet, { ...ok, ...over })).not.toBe(''));
+  // in Legendary Actions only another legendary action refuses a name (the three-notes order, 15 December)
+  test('a legendary save may take an action\'s name, but not another legendary action\'s', () => {
+    const action = sheet.sections.Actions.find((r) => r.name !== 'Multiattack').name.replace(/ \(.*\)$/, '');
+    expect(saveProblem(sheet, { ...ok, name: action }, { section: 'Legendary Actions' })).toBe('');
+    const t = pitfiend();
+    applySave(t, 'Legendary Actions', { name: 'Gout', fields: fieldsOfSaveState(ok, t) });
+    expect(saveProblem(t, ok, { section: 'Legendary Actions' })).not.toBe('');
+  });
 });
 
 describe('6. damage per round: a save the monster can use every round', () => {

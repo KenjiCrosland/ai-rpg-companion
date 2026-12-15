@@ -1575,6 +1575,9 @@ export const NEEDS_BODY = {
 
 /** The size ladder, smallest first. One definition: the checker's engulf-size rule reads it too. */
 export const SIZES = ['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'];
+/** A print size line's sizes, a closed fact: "Medium or Small" → ['Medium', 'Small'], "Tiny" → ['Tiny']. SRD 5.2.1 prints
+ * 36 NPCs, undead and lycanthropes "Medium or Small"; the file kept one of the two until the 2024 data order (15 December). */
+export const sizesOf = (size) => String(size ?? '').split(/\s+or\s+/i).map((s) => s.trim()).filter((s) => SIZES.includes(s));
 const NEEDS_ENGINE_KEY = new Set(['swallow', 'hook-drag', 'snatch', 'reel', 'pull-through']);
 const ENGINE_KEY_WORD = /\b(?:grapple|grapples|grappled|grab|grabs|grabbing|seize|seizes|hold|holds|clutch|clutches|wrestle|constrict|constricts|crush|crushes|squeeze|squeezes|drag|drags|dragging|pull|pulls|pulling|haul|hauls|yank|yanks|hook|hooks|swallow|swallows|engulf|engulfs|devour|devours|gulp|smother|smothers|entomb|envelop|coil|coils|wrap|wraps|snare|snares|net|nets|tentacle|tentacles|jaws|maw|bite|bites|lash|lashes|whip|whips|chain|chains|rope|tongue|trunk|pin|pins|under|beneath|inside)\b/i;
 /**

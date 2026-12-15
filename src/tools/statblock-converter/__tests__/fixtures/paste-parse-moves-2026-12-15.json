@@ -1,0 +1,187 @@
+{
+ "note": "The 2014 data order (plans/HANDOFF-srd2014-data-order-2026-12-15.md): src/data/srd-monsters.json corrected from the official SRD 5.1 PDF. Every block here moved because its data changed (the field list beside it), not because the parser did; the parser was not touched. Written by scripts in the order report.",
+ "moved": [
+  "print14:Bandit Captain",
+  "print14:Black Pudding",
+  "print14:Chain Devil",
+  "print14:Duergar",
+  "print14:Erinyes",
+  "print14:Gibbering Mouther",
+  "print14:Gladiator",
+  "print14:Gnoll",
+  "print14:Gold Dragon Wyrmling",
+  "print14:Guard",
+  "print14:Horned Devil",
+  "print14:Knight",
+  "print14:Lion",
+  "print14:Lizardfolk",
+  "print14:Marilith",
+  "print14:Merfolk",
+  "print14:Merrow",
+  "print14:Noble",
+  "print14:Ochre Jelly",
+  "print14:Ogre",
+  "print14:Orc",
+  "print14:Pit Fiend",
+  "print14:Pseudodragon",
+  "print14:Sahuagin",
+  "print14:Salamander",
+  "print14:Shield Guardian",
+  "print14:Shrieker",
+  "print14:Stone Giant",
+  "print14:Swarm of Bats",
+  "print14:Swarm of Insects",
+  "print14:Swarm of Poisonous Snakes",
+  "print14:Swarm of Quippers",
+  "print14:Swarm of Rats",
+  "print14:Tribal Warrior",
+  "print14:Vampire",
+  "print14:Werewolf"
+ ],
+ "data_changed": {
+  "print14:Bandit Captain": [
+   "type_and_alignment",
+   "actions",
+   "reactions"
+  ],
+  "print14:Black Pudding": [
+   "senses",
+   "reactions"
+  ],
+  "print14:Chain Devil": [
+   "type_and_alignment",
+   "reactions"
+  ],
+  "print14:Duergar": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Erinyes": [
+   "type_and_alignment",
+   "reactions"
+  ],
+  "print14:Gibbering Mouther": [
+   "actions"
+  ],
+  "print14:Gladiator": [
+   "type_and_alignment",
+   "actions",
+   "reactions"
+  ],
+  "print14:Gnoll": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Gold Dragon Wyrmling": [
+   "abilities",
+   "actions"
+  ],
+  "print14:Guard": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Horned Devil": [
+   "type_and_alignment",
+   "hit_points",
+   "damage_resistances"
+  ],
+  "print14:Knight": [
+   "type_and_alignment",
+   "reactions"
+  ],
+  "print14:Lion": [
+   "abilities"
+  ],
+  "print14:Lizardfolk": [
+   "type_and_alignment",
+   "skills",
+   "actions"
+  ],
+  "print14:Marilith": [
+   "type_and_alignment",
+   "reactions"
+  ],
+  "print14:Merfolk": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Merrow": [
+   "actions"
+  ],
+  "print14:Noble": [
+   "type_and_alignment",
+   "reactions"
+  ],
+  "print14:Ochre Jelly": [
+   "senses",
+   "reactions"
+  ],
+  "print14:Ogre": [
+   "actions"
+  ],
+  "print14:Orc": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Pit Fiend": [
+   "type_and_alignment",
+   "abilities"
+  ],
+  "print14:Pseudodragon": [
+   "languages",
+   "abilities"
+  ],
+  "print14:Sahuagin": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Salamander": [
+   "actions"
+  ],
+  "print14:Shield Guardian": [
+   "reactions"
+  ],
+  "print14:Shrieker": [
+   "senses",
+   "reactions"
+  ],
+  "print14:Stone Giant": [
+   "actions",
+   "reactions"
+  ],
+  "print14:Swarm of Bats": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Swarm of Insects": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Swarm of Poisonous Snakes": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Swarm of Quippers": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Swarm of Rats": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Tribal Warrior": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Vampire": [
+   "type_and_alignment",
+   "actions"
+  ],
+  "print14:Werewolf": [
+   "type_and_alignment",
+   "armor_class",
+   "damage_immunities",
+   "actions"
+  ]
+ }
+}
