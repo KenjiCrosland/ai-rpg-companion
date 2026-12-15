@@ -77,3 +77,31 @@ the save) that the new controls make visible.
   count to update then, not a bug.
 - The gate order was written before the picks. Updated today: its saving throw steps use the buttons, its lines are
   built by picking, and its Part 3 (the 2024 saving throw gap) is closed by this build.
+
+## 5. The four fixes (`e912a8eb`): sound, with one small thing left
+
+Report: `HANDOFF-maker-picks-fixes-report-2026-12-14.md`. Probe: `scratchpad/audit3/ui2.cjs`.
+
+| Checked in the browser | Result |
+|---|---|
+| "Thieves' Tools +5", "Devil's Sight 120 ft.", "Climb or Fly 20 ft. (GM's choice)" typed with Enter, at 1440 and at 400 wide | Each becomes a chip; no sideways scroll; no chip past its box |
+| A kept text retyped into a chip's shape ("ste" to "Stealth +2") | Becomes the Stealth chip, proficient |
+| DEX 18, Stealth picked, DEX save pressed; then the DEX box emptied | Nothing moves (Stealth +6, save +6, still pressed) |
+| DEX 14 typed | Stealth +4, save +4 |
+| The DEX box emptied and left | The box becomes 1, the older rule, and the lines follow it |
+| Cancel with text still in a box | The editor closes; nothing is stored |
+
+**Item 3 was my mistake, and Opus caught it.** I read the save button's `textContent` ("STRsave +0") and called it
+what a screen reader hears. The accessible name was "STR save +0" all along. Opus's mutation did not go red for that
+reason, and the report says so plainly. Nothing was wrong; the explicit space is harmless.
+
+**One small thing left: a long kept text is cut off in its box.** Print's Swarm of Insects opens with "Climb or Fly
+20 ft. (GM's choice)" as kept text, and the box shows only the start of it (measured: the text is wider than its
+box at 1440 and at 400). It is stored whole and can be scrolled inside the box, but the board says kept text is
+shown. The box should be as wide as its text, wrapping inside the line. On a phone the kept-text box is 26 px tall;
+36 would match the chip's buttons. Both go to Opus at the start of the gate build (the gate order, section 1).
+
+**As ordered, and worth knowing:** half-typed text left in a box becomes a kept chip. Type "ste" and click away, and
+the Skills line holds "ste" as a dashed text chip (it stays visible, and retyping it "Stealth +2" turns it into the
+chip). That is what my order asked for and what the older chip boxes do. Kenji's to change if it bothers him at the
+table; I would leave it.

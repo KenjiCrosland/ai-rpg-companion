@@ -8,8 +8,8 @@ Three parts. Part 1 points at the bug order (built, `0744001d`). Part 2 is the g
 December by the picks (`8a9d9102`).
 
 **Revised 14 December after the picks were built:** saving throws are buttons under the scores in both editions;
-skills, senses and speed are picked chips. The journeys below say so. Build the picks' four fixes first
-(`plans/HANDOFF-maker-picks-fixes-order-2026-12-14.md`); the gate tests free text on those lines.
+skills, senses and speed are picked chips. The journeys below say so. The picks' four fixes are built and audited
+(`e912a8eb`); the gate tests free text on those lines.
 
 Today's counts, from `npx playwright test --list`: 253 tests in 65 files; 251 without the two real-endpoint smoke
 tests; 28 of them on the maker (`tests/lifecycle/maker-*.spec.js`, 5 files).
@@ -22,6 +22,44 @@ Kenji, 14 Dec: "lets fix all the bugs we know about first." They are in
 `plans/HANDOFF-maker-known-bugs-order-2026-12-14.md` (the stale CR line; skills and Passive Perception that do not
 follow a score or a CR). Build that order first. The gate then checks both: G1 and G5 read the listed CR after a CR
 change, and G1's step 5 reads the skills and Passive Perception after the score and CR changes.
+
+### 1.1 One small fix from the last audit, before the journeys
+
+`scripts/smoke-evidence/AUDIT-maker-known-bugs-and-picks-2026-12-14.md`, section 5. A kept text longer than its box
+is cut off: print's Swarm of Insects opens with "Climb or Fly 20 ft. (GM's choice)" and only the start shows, at
+1440 and at 400 wide.
+
+**Build** (`PickLine.vue`): a kept-text box is as wide as its text and never wider than the line (it wraps to its own
+row inside the chip box when it must); on a phone it is 36 px tall, like the chip's buttons. Test (regular suite,
+`maker-picks.spec.js`): the Swarm of Insects seeded and opened in the editor, at both widths: the kept text's box
+does not scroll inside itself (`scrollWidth` is not more than `clientWidth`), and nothing scrolls sideways. Mutation
+proof: the sizing taken out, red.
+
+### 1.2 Kenji, on seeing the picks built: both switches become checkboxes
+
+Kenji, 14 December, looking at the implementation (he had not seen the board): "pills for expertise seem too
+prominent and there's no affordance for clicking the save button." Fable's recommendation, which this section is;
+he reviews it on the live page.
+
+**The problem.** The save under each score is a plain pill that reads as a label, not something to click. The
+"expertise" and "hover" switches are filled pills on every chip, louder than the skill names beside them.
+
+**Build** (`SheetEditor.vue`, `PickLine.vue`), with the design system's `ParCheckbox`, as the Multiattack form uses:
+
+- **Saving throws.** Under each score, a checkbox whose label is the save: "save +0", ticked "save +7". No pill.
+  Ticked means what pressed meant; the number is worked out as now. A save off the rules stays ticked and keeps its
+  dashed mark (`data-rules`). One quiet hint line under the "Ability scores" heading says a save is ticked to make it
+  proficient (placeholder wording; Kenji's to change).
+- **Expertise and hover.** On the chip, a small checkbox with its word, in the secondary text colour, no border and
+  no fill around it. Ticked, only the box is lapis.
+- A screen reader hears the ability or the skill with it ("DEX save +7", "expertise in Stealth"), as now; read it with
+  a role-and-name locator (the role is now `checkbox`).
+- On a phone each checkbox's tap area is at least 36 px tall (the label counts).
+- Nothing changes in what is stored, in `saveOf` / `setSaveProficient`, or in the lines.
+
+**Tests.** The picks specs press these by test id and read `aria-pressed`; they now tick and read checked. Keep the
+test ids (`save-prof-DEX`, `skill-expertise-0`, `speed-hover-1`). The phone test's 36 px reads the tap area. No new
+behaviour to prove, so no new mutation proof; the existing ones must still go red.
 
 ---
 
