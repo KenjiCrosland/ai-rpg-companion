@@ -265,6 +265,16 @@ function vue_app_enqueue_assets() {
             button:focus, button:hover, input[type="button"]:focus, input[type="button"]:hover, input[type="reset"]:focus, input[type="reset"]:hover, input[type="submit"]:focus, input[type="submit"]:hover, .site-container div.wpforms-container-full .wpforms-form input[type="submit"]:focus, .site-container div.wpforms-container-full .wpforms-form input[type="submit"]:hover, .site-container div.wpforms-container-full .wpforms-form button[type="submit"]:focus, .site-container div.wpforms-container-full .wpforms-form button[type="submit"]:hover, .button:focus, .button:hover {
                 color: inherit;
             }
+            /* Icon buttons (close ✕, remove): each sets its own width and height, and the button padding the theme sets
+               (15px 30px) would widen it past them and push the ✕ off centre */
+            #app .atk-form__x,
+            #app .sv-form__x,
+            #app .sp-form__x,
+            #app .sheet-editor__x,
+            #app .ma-form__remove-line,
+            #app .ma-row__remove {
+                padding: 0;
+            }
 
             /* Patreon Button Overrides */
             .patreon-universal-button a {

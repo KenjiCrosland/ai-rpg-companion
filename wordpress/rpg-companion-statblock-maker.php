@@ -265,6 +265,24 @@ function vue_app_enqueue_assets() {
             button:focus, button:hover, input[type="button"]:focus, input[type="button"]:hover, input[type="reset"]:focus, input[type="reset"]:hover, input[type="submit"]:focus, input[type="submit"]:hover, .site-container div.wpforms-container-full .wpforms-form input[type="submit"]:focus, .site-container div.wpforms-container-full .wpforms-form input[type="submit"]:hover, .site-container div.wpforms-container-full .wpforms-form button[type="submit"]:focus, .site-container div.wpforms-container-full .wpforms-form button[type="submit"]:hover, .button:focus, .button:hover {
                 color: inherit;
             }
+            /* Icon buttons (close ✕, remove): each sets its own width and height, and the button padding the theme sets
+               (15px 30px) would widen it past them and push the ✕ off centre */
+            #app .tmpl-x,
+            #app .sig__x,
+            #app .atk-form__x,
+            #app .sv-form__x,
+            #app .sp-form__x,
+            #app .sheet-editor__x,
+            #app .ma-form__remove-line,
+            #app .ma-row__remove {
+                padding: 0;
+            }
+            #app .tmpl-x, #app .sig__x {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                line-height: 1;
+            }
 
             /* Patreon Button Overrides */
             .patreon-universal-button a {
@@ -338,19 +356,36 @@ function rpg_statblock_seo_content() {
 
         <h3>Frequently asked questions</h3>
 
-        <!-- Both answers are drafts waiting on the owner (plans/HANDOFF-maker-stands-apart-order-2026-12-13.md, section 2).
-             Facts behind the second: 53 of the 93 templates follow an SRD monster and 40 are original designs. -->
+        <!-- Drafts by Fable, 15 December, waiting on the owner. The AI answer merges the two earlier questions into one
+             (Kenji: say plainly that AI was used to build it and is not used to run it). Facts behind each answer are in
+             the code: 24 creature templates, CR 1 to 30; 330 and 317 SRD monsters; the balance check's five stats and its
+             "typical" (format-2024/balance-check.mjs); the paste layouts (statblock-converter/paste-layouts.mjs). -->
         <div class="rpg-faq" itemscope itemtype="https://schema.org/FAQPage">
+
+          <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary itemprop="name">Is the stat block maker free?</summary>
+            <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <p itemprop="text">
+                Yes. Building, checking and exporting are free, with no daily
+                limit.
+              </p>
+            </div>
+          </details>
 
           <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
             <summary itemprop="name">Does the stat block maker use AI?</summary>
             <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
               <p itemprop="text">
-                No. Nothing on your sheet is generated, and nothing you type is
-                sent to an AI model. A creature template is fixed text scaled by
-                arithmetic, and the balance check compares your numbers with the
-                monsters in the D&amp;D System Reference Document. If you want a
-                first draft written from an idea, the
+                AI helped build it. It does not run on AI. I created the tool with an
+                AI coding assistant, which wrote much of the code and helped me
+                derive the creature templates from monsters in the D&amp;D System
+                Reference Document. When you use the tool, no AI model is called:
+                nothing on your sheet is generated and nothing you type is sent to
+                one. A creature template is fixed text scaled by arithmetic, and
+                the balance check compares your numbers with published monsters.
+                Where a template follows a published monster its card says which
+                one; the rest are original designs and are marked that way. If you
+                want a first draft written from an idea, the
                 <a href="/ai-powered-dnd-5e-monster-statblock-generator/">statblock generator</a>
                 is a separate tool that does that with AI.
               </p>
@@ -358,14 +393,81 @@ function rpg_statblock_seo_content() {
           </details>
 
           <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-            <summary itemprop="name">Was AI used to make it?</summary>
+            <summary itemprop="name">What can I start from?</summary>
             <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
               <p itemprop="text">
-                Yes, in building it. The code was written with an AI coding
-                assistant, which also helped derive the creature templates from
-                monsters in the System Reference Document. Where a template
-                follows a published monster its card says which one; the rest are
-                original designs and are marked that way.
+                Four things. A blank sheet. A stat block you paste in. One of 24
+                creature templates (brutes, skirmishers, lurkers, casters,
+                defenders, swarms, oozes and dragons), each scaled to any Challenge
+                Rating from 1 to 30. Or a published monster from the System
+                Reference Document, 330 in the 2024 rules and 317 in the 2014
+                rules, opened as a copy you can rename and rework.
+              </p>
+            </div>
+          </details>
+
+          <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary itemprop="name">How does the balance check work?</summary>
+            <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <p itemprop="text">
+                It compares five numbers with published monsters of the same
+                Challenge Rating and edition: hit points, Armor Class, attack
+                bonus, save DC and damage per round. "Typical" is the median of the
+                System Reference Document monsters at that CR where there are ten
+                or more of them, and the figure from Blog of Holding's Monster
+                Manual on a Business Card where there are fewer. It also checks the
+                arithmetic, such as a hit point total against its Hit Dice or a
+                save DC against the ability behind it, and offers a fix beside each
+                finding. It never changes your sheet on its own.
+              </p>
+            </div>
+          </details>
+
+          <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary itemprop="name">Does it work with both the 2014 and 2024 rules?</summary>
+            <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <p itemprop="text">
+                Yes. A blank sheet, a creature template and a published monster
+                each have a 2014 or 2024 switch, and a pasted stat block is read in
+                the edition it was written in. A sheet keeps its own edition's
+                layout and wording, and the balance check compares it with that
+                edition's monsters.
+              </p>
+            </div>
+          </details>
+
+          <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary itemprop="name">What stat block formats can I paste?</summary>
+            <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <p itemprop="text">
+                Plain text copied from D&amp;D Beyond, open5e, Homebrewery, Roll20, a printed book or the SRD PDFs. The tool reads the layout
+                directly, with no AI. If part of a paste could not be placed in an
+                ability, the paste screen shows you that text, so nothing goes
+                missing without you knowing.
+              </p>
+            </div>
+          </details>
+
+          <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary itemprop="name">What can I export stat blocks to?</summary>
+            <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <p itemprop="text">
+                Homebrewery markdown, including the 2024 monster frame, for styled
+                PDFs. Foundry VTT via the 5e Statblock Importer module. Improved
+                Initiative JSON. Roll20 through the Conjure Creature Chrome
+                extension.
+              </p>
+            </div>
+          </details>
+
+          <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary itemprop="name">Where are my monsters saved?</summary>
+            <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <p itemprop="text">
+                In your browser's local storage, organized into folders. The
+                statblock generator uses the same library, so a monster made in
+                either tool shows up in both. Use the sidebar's Data options to
+                export a backup file or move your collection to another device.
               </p>
             </div>
           </details>
