@@ -180,6 +180,16 @@ touching anything under `chassis/` or `format-2024/`.
   flag and cover it. Old saved monsters' Build values map onto archetypes for
   regeneration (`BUILD_TO_ARCHETYPE`).
 
+### The balance check reads, and the generator's gates
+
+The linter's attack-bonus and save-DC readers (`maxAttackBonusOf`, `saveDcsOf` in `format-2024/lint.mjs`) are the
+generator's band rules: changing them changes what is built. The page's balance check has its own
+(`checkAttackBonusOf`, `checkSaveDcsOf` in `format-2024/expected-values.mjs`), which also read what pasted homebrew
+writes (an attack without print's label, a caster's "spell save DC N", "saving throw, DC N"), and typical is built
+with those. The check's page-only damage reads (bonus-action attacks, a save in Actions read from its sentence) are
+added in `bestThreeRounds`, not in `sustainedOf`'s `dmg`, so the engine's own read is untouched. Both replays are the
+proof that a check change did not move generation (27 December).
+
 ### Component Structure
 
 ```

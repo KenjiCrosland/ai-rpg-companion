@@ -92,7 +92,8 @@ describe('blocks read correctly before read the same', () => {
 });
 
 describe('fix 1: a 2014 spell list stays in its Spellcasting row', () => {
-  test.each([['Lich', 96], ['Mage', 61], ['Archmage', 72]])('%s, as printed, reads %i damage a round as our data does', (name, figure) => {
+  // 96, 61, 72 until the upcast order (27 December): a spell slot spent on a lower spell casts it at the slot's level
+  test.each([['Lich', 117], ['Mage', 66], ['Archmage', 99]])('%s, as printed, reads %i damage a round as our data does', (name, figure) => {
     for (const kind of ['printed 2014', 'D&D Beyond 2014', 'printed 2014 tab table']) {
       const c = CORPUS.find((x) => x.kind === kind && x.source.name === name);
       expect([kind, dpr(parseStatblockText(c.text).model, '2014')]).toEqual([kind, figure]);

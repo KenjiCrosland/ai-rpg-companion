@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { gotoTool } from '../helpers/page-nav.js';
 
@@ -285,4 +286,27 @@ test.describe('Stat block maker — paste a stat block', () => {
     await expect(page.getByTestId('paste-text')).toContainText('***Scorching Glow.***');
   });
 
+});
+
+// THE HOMEBREW FIXTURES (the upcast order's F2 and F3, 27 December): GMs' own blocks, pasted as they were sent
+const homebrew = (f) => fs.readFileSync(new URL(`../../src/tools/statblock-generator/format-2024/__tests__/fixtures/homebrew/${f}`, import.meta.url), 'utf8');
+test.describe('Stat block maker — what the check leaves out, on pasted homebrew', () => {
+  test('read mode: the damage row names the rows it does not count (the emu: its death burst and its bonus-action save)', async ({ page }) => {
+    await paste(page, homebrew('yellow-emu.md'));
+    await page.getByTestId('paste-open').click();
+    const details = page.locator('#sheet-bar-details');
+    await expect(details).toBeVisible();
+    await expect(details.getByTestId('damage-left-out')).toHaveText('Not counted: Fiery Rejuvanation and Wing Flap. Edit the sheet to say what each counts as.');
+  });
+  test('edit mode at 1280 × 720: the archfey\'s full check, an arithmetic finding and six spells not counted, fits the side panel', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await paste(page, homebrew('archfey.md'));
+    await page.getByTestId('paste-open').click();
+    await page.getByTestId('edit-statblock').click(); await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    const panel = page.getByTestId('sidebar-check');
+    await expect(panel.getByTestId('check-arithmetic')).toHaveCount(1);
+    await expect(panel.getByTestId('damage-left-out')).toContainText('6 spells not counted');
+    const scroll = await panel.locator('.sidebar-check__body').evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(scroll).toBeLessThanOrEqual(0);
+  });
 });

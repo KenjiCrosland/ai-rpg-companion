@@ -151,6 +151,17 @@ export function damageLeftOutText(s) {
   if (lo.spells?.length && !s.spellsNotCounted) parts.push(`Spells not counted (not priced in the SRD table): ${andList(lo.spells)}.`);
   return parts.join(' ');
 }
+/**
+ * THE SAME, AS A COUNT (the audit's F2, 27 December): the narrow side panel must hold the whole check with no scrolling
+ * (3 December), so there the line is "6 spells not counted" and the names are its tooltip, as the typical number carries
+ * its range. Counts only what the full line names.
+ */
+export function damageLeftOutShort(s) {
+  const lo = s?.leftOut; if (!lo) return '';
+  const rows = lo.rows?.length ?? 0; const spells = lo.spells?.length && !s.spellsNotCounted ? lo.spells.length : 0;
+  const parts = [rows ? `${rows} ${rows === 1 ? 'row' : 'rows'}` : '', spells ? `${spells} ${spells === 1 ? 'spell' : 'spells'}` : ''].filter(Boolean);
+  return parts.length ? `${parts.join(' and ')} not counted` : '';
+}
 /** the strip cell's tooltip on damage: the caster caveat and what the figure left out */
 export const damageTip = (s) => [s?.spellsNotCounted ? SPELLS_NOT_COUNTED : '', damageLeftOutText(s)].filter(Boolean).join(' ') || null;
 /**

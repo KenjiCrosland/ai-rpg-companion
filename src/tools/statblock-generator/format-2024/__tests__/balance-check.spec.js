@@ -229,9 +229,10 @@ describe('a caster whose damage reads far under', () => {
   });
   test('a caster whose spells are priced is judged on its best three rounds, and the page gets the rounds that made it', () => {
     const r14 = balanceCheck(as2014Page(PRINT_2014_RAW.find((m) => m.name === 'Mage')), { edition: '2014' });
-    expect(r14.stats.find((x) => x.key === 'dpr')).toMatchObject({ value: 61 });
+    // 61 → 66 with the upcast order (27 December): its 4th-level slots cast Fireball at level 4
+    expect(r14.stats.find((x) => x.key === 'dpr')).toMatchObject({ value: 66 });
     expect(r14.stats.find((x) => x.key === 'dpr').verdict).not.toBe('unknown');
-    expect(r14.damageWorking.rounds.map((r) => r.label)).toEqual(['Cone of Cold', 'Fireball', 'Fireball']);
+    expect(r14.damageWorking.rounds.map((r) => r.label)).toEqual(['Cone of Cold', 'Fireball, level 4', 'Fireball, level 4']);
     const r24 = balanceCheck(print2024.find((m) => m.name === 'Mage'), { edition: '2024' });
     expect(r24.badges.overall.level).toBe('on');
   });
@@ -397,7 +398,9 @@ describe('the generated sample (the recorded forties)', () => {
 // 27 December (the homebrew order, typical rebuilt): 2024 inside 217 → 225 (rich 134 → 141), as spell save DCs, bonus-action
 // attacks and every spellcasting row are read; 2014 178 → 170 (rich 94 → 89), its damage band's high edge 1.40 → 1.35 of
 // typical and seven 2014 monsters reading more damage (scripts/smoke-evidence/HANDOFF-balance-check-homebrew-report-2026-12-27.md)
-const CALIBRATION = { 2024: { all: 330, allInside: 225, rich: 224, richInside: 141 }, 2014: { all: 317, allInside: 170, rich: 183, richInside: 89 } };
+// 27 December (the upcast order, typical rebuilt again): 2014 inside 170 → 180 (rich 89 → 96), its damage band back to
+// 0.56–1.38 of typical as published casters read their slots at the slot's level
+const CALIBRATION = { 2024: { all: 330, allInside: 225, rich: 224, richInside: 141 }, 2014: { all: 317, allInside: 180, rich: 183, richInside: 96 } };
 // Re-measured 4 December on the forties re-recorded with the generator on the business cards: 2014 card 7 → 8 of 14 and
 // 2014 srd 17 → 18 of 20. The six 2014 sheets still outside at card CRs are not built to the budget: three casters whose
 // spell lists read above, two print bodies (Hydra, Stone Giant) on print's own numbers, and an ooze at AC 10.

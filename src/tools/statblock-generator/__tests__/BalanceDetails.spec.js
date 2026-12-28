@@ -64,3 +64,35 @@ describe('2. the table carries the result', () => {
     expect(html.indexOf('data-testid="check-arithmetic"')).toBeLessThan(html.indexOf('data-testid="check-hp"'));
   });
 });
+
+// THE LEFT-OUT LINE AND THE TILES' TOOLTIPS, RENDERED (the upcast order's F3, 27 December; their words are the check's own)
+describe('what the check leaves out, on the panel', () => {
+  // the 2014 Unicorn as a 2024-shaped sheet would not do: a 2024 sheet with a row that deals damage no read counts
+  const emu = { name: 'Emu', cr: 12, hp: 142, ac: 14, immunities: 'Fire, Radiant', stats: { STR: 19, DEX: 12, CON: 18, INT: 10, WIS: 15, CHA: 18 }, sections: {
+    Actions: [{ name: 'Beak', text: '*Melee Attack Roll:* +8, reach 5 ft. *Hit:* 11 (2d6 + 4) Piercing damage.' }],
+    'Bonus Actions': [{ name: 'Wing Flap', text: 'Each creature of the emu\'s choice within 10 feet must make a DC 16 Strength saving throw. On a failed save, a creature takes 11 (2d10) thunder damage.' }],
+    Reactions: [{ name: 'Flare', text: 'The emu adds 2 to its AC against one attack.' }],
+  } };
+  test('wide: the damage row carries the left-out line in the check\'s words; the tiles carry what each side does not weigh', async () => {
+    const { damageLeftOutText, defenseLeavesOutText, OFFENSE_LEAVES_OUT } = await import('../components/balance-words.mjs');
+    const r = balanceCheck(emu, { edition: '2024' });
+    const w = mount(BalanceDetails, { props: { result: r } });
+    const line = w.find('[data-testid="damage-left-out"]');
+    expect(line.text()).toBe(damageLeftOutText(r.stats.find((s) => s.key === 'dpr')));
+    expect(line.text()).toMatch(/^Not counted: Wing Flap\./);
+    expect(w.find('[data-testid="defense-leaves-out"]').attributes('data-tip')).toBe(defenseLeavesOutText(r.defenseLeftOut));
+    expect(w.find('[data-testid="defense-leaves-out"]').attributes('data-tip')).toMatch(/immunities \(Fire, Radiant\) and reactions \(Flare\)/);
+    expect(w.find('[data-testid="offense-leaves-out"]').attributes('data-tip')).toBe(OFFENSE_LEAVES_OUT);
+  });
+  test('narrow: the line is a count, the names in its tooltip', () => {
+    const r = balanceCheck(emu, { edition: '2024' });
+    const w = mount(BalanceDetails, { props: { result: r, narrow: true } });
+    const line = w.find('[data-testid="damage-left-out"]');
+    expect(line.find('button').text()).toBe('1 row not counted');
+    expect(line.attributes('data-text')).toMatch(/^Not counted: Wing Flap\./);
+  });
+  test('a sheet with nothing left out shows no line', () => {
+    const r = balanceCheck(axeBeak, { edition: '2024' });
+    expect(mount(BalanceDetails, { props: { result: r } }).find('[data-testid="damage-left-out"]').exists()).toBe(false);
+  });
+});

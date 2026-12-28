@@ -31,6 +31,19 @@ const MOVES = {
   '2024 Bulette dpr': [34, 38],
   '2024 Constrictor Snake dpr': [6, 7],
   '2024 Gelatinous Cube dpr': [12, 20],
+  // the upcast order (27 December): a spell priced at the level it is cast at, from a "(level N version)" note or a spell
+  // slot spent on a lower spell (the 2014 Lich's 8th- and 9th-level slots on Finger of Death's peers; the Mage's Fireball
+  // at level 4)
+  '2014 Archmage dpr': [72, 99],
+  '2014 Cult Fanatic dpr': [17, 22],
+  '2014 Druid dpr': [18, 27],
+  '2014 Guardian Naga dpr': [56, 58],
+  '2014 Lich dpr': [96, 117],
+  '2014 Mage dpr': [61, 66],
+  '2014 Priest dpr': [14, 20],
+  '2024 Guardian Naga dpr': [78, 80],
+  '2024 Mage dpr': [61, 66],
+  '2024 Mummy Lord dpr': [39, 47],
   // part I, the save DC: a caster's "spell save DC N", and "saving throw, DC N"
   '2014 Acolyte dc': [null, 12],
   '2014 Archmage dc': [null, 17],

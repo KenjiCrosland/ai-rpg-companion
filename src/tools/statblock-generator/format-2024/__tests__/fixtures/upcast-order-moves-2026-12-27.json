@@ -1,0 +1,69 @@
+{
+ "note": "The upcast order (plans/HANDOFF-check-upcast-and-audit-followups-order-2026-12-27.md): every damage-per-round figure it moves, a spell priced at the level it is cast at (a \"(level N version)\" note; a slot spent on a lower spell). Applied after the homebrew order's by srd-data-orders.mjs.",
+ "dpr2014": {
+  "Archmage": 99,
+  "Cult Fanatic": 22,
+  "Druid": 27,
+  "Guardian Naga": 58,
+  "Lich": 117,
+  "Mage": 66,
+  "Priest": 20
+ },
+ "dpr2024": {
+  "Guardian Naga": 80,
+  "Mage": 66,
+  "Mummy Lord": 47
+ },
+ "recorded": {
+  "gm40-2026-11-25/28-madame-zolga.json": 66,
+  "baseline-2026-11-25/26-marsh-witch.json": 66
+ },
+ "expected_values": {
+  "2014": {
+   "widths": {
+    "dc": {
+     "low": -2,
+     "high": 2,
+     "unit": "points",
+     "ruled": true,
+     "measured": {
+      "low": -1,
+      "high": 1,
+      "n": 71
+     }
+    },
+    "dpr": {
+     "low": 0.56,
+     "high": 1.38,
+     "unit": "ratio",
+     "n": 129
+    }
+   },
+   "dpr": {
+    "2": 16
+   }
+  },
+  "2024": {
+   "widths": {
+    "dc": {
+     "low": -2,
+     "high": 2,
+     "unit": "points",
+     "ruled": true,
+     "measured": {
+      "low": -1,
+      "high": 1,
+      "n": 79
+     }
+    },
+    "dpr": {
+     "low": 0.65,
+     "high": 1.4,
+     "unit": "ratio",
+     "n": 160
+    }
+   },
+   "dpr": {}
+  }
+ }
+}

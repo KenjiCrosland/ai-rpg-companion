@@ -70,14 +70,16 @@ const dealsNoDamage = (name) => NOT_DAMAGE.has(spellKey(name)) || SRD.get(spellK
  *   { srd: true, name, level, damage: 'unpriced' }         deals damage, with no figure in the table: not counted
  */
 export function spellFacts(name, edition, casterLevel = 1) {
-  const x = SRD.get(spellKey(name));
+  // a "(level N version)" note is kept with the name, and the spell is priced at that level (`castOf`)
+  const c = castOf(name);
+  const x = SRD.get(spellKey(c.name));
   if (!x) return { srd: false };
   // a spell the SRD has in the other edition only is still an SRD spell to the check (it prices Ice Knife on a 2014
   // sheet from the 2024 figure), so its note says so (the spell block layout order, section 4)
   const level = x.levels[edition] ?? x.levels[edition === '2014' ? '2024' : '2014'];
-  const base = { srd: true, name: x.name, level };
+  const base = { srd: true, name: c.at ? `${x.name} (level ${c.at} version)` : x.name, level };
   if (dealsNoDamage(x.name)) return { ...base, damage: 'none' };
-  const d = spellDamage(x.name, edition, casterLevel);
+  const d = spellDamage(x.name, edition, casterLevel, c.at);
   return d ? { ...base, damage: 'priced', avg: d.avg, area: !!d.area } : { ...base, damage: 'unpriced' };
 }
 /** the SRD spells of an edition, for the form's list: [{ name, level, school }] by name (the school is that edition's) */
@@ -87,8 +89,13 @@ const ordinal = /(\d+)(?:st|nd|rd|th)[- ]level spellcaster/i;
 /** a cantrip's dice at a caster level: one more at 5, 11 and 17 */
 export const cantripDice = (level) => (level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1);
 
-/** one casting's average damage for the edition, or null; a spell missing from the edition's SRD takes the other edition's figure */
-export function spellDamage(name, edition, casterLevel) {
+/**
+ * one casting's average damage for the edition, or null; a spell missing from the edition's SRD takes the other edition's
+ * figure. `castAt`: the level it is cast at, from a "(level N version)" note or a higher spell slot; a spell whose text
+ * scales gains its `up` per level above its own (the upcast order, 27 December), and returns `at`, the level it was
+ * priced at, only when that added damage. A level at or below the spell's own changes nothing.
+ */
+export function spellDamage(name, edition, casterLevel, castAt = null) {
   const s = TABLE.get(spellKey(name));
   if (!s) return null;
   // an edition the entry names is its own figure; `null` there is an SRD spell left unpriced in that edition on purpose
@@ -97,12 +104,29 @@ export function spellDamage(name, edition, casterLevel) {
   if (own == null) return null;
   // a cantrip's figure is one die's worth at level 1 (Chill Touch: 2014 1d8, 2024 1d10), a die more at 5, 11 and 17
   if (s.cantrip) return { name: s.name, avg: own * cantripDice(casterLevel), area: s.area, level: 0 };
-  return { name: s.name, avg: own, area: s.area, level: s.level };
+  const other = edition === '2014' ? '2024' : '2014';
+  const up = s.up ? (Object.hasOwn(s.up, edition) ? s.up[edition] : s.up[other]) : null;
+  const steps = up && castAt > s.level ? Math.floor((castAt - s.level) / (s.up_every?.[edition] ?? 1)) : 0;
+  return { name: s.name, avg: own + steps * up, area: s.area, level: s.level, ...(steps ? { at: castAt } : {}) };
 }
 
-const namesIn = (list) => (String(list).match(/\*[^*]+\*/g) ?? String(list).split(','))
-  .map((x) => x.replace(/[*.]/g, '').replace(/\(.*?\)/g, '').trim())
-  .filter((x) => x.length > 2);
+/**
+ * A LISTED SPELL AND THE LEVEL IT IS CAST AT (the upcast order's part A, 27 December): "*Fireball* (level 4 version)", the
+ * note inside the italics or after them, is Fireball cast at level 4. Print's own notation (30 of 330 SRD 5.2.1
+ * monsters); any other parenthesis is dropped, as before.
+ */
+const LEVEL_NOTE = /\s*\(level (\d+) version\)\s*$/i;
+export function castOf(item) {
+  const t = String(item ?? '').replace(/\*/g, '').trim();
+  const m = LEVEL_NOTE.exec(t);
+  return { name: (m ? t.slice(0, m.index) : t).replace(/\(.*?\)/g, '').replace(/\.\s*$/, '').trim(), at: m ? Number(m[1]) : null };
+}
+const namesIn = (list) => {
+  const text = String(list);
+  // with italics, each italic name and a level note right after it; without, each comma-separated item
+  const items = /\*[^*]+\*/.test(text) ? [...text.matchAll(/\*[^*]+\*(?:\s*\(level \d+ version\))?/gi)].map((x) => x[0]) : text.split(',');
+  return items.map(castOf).filter((c) => c.name.length > 2);
+};
 
 /**
  * THE SPELL USES A SPELLCASTING ROW GIVES, priced. Each line's label says how often: "At Will" / "Cantrips (at will)"
@@ -123,17 +147,21 @@ export function spellUses(text, edition, casterLevel) {
     else if (/(\d+)(?:st|nd|rd|th) level \((\d+) slots?\)/i.test(label)) { const m = /(\d+)(?:st|nd|rd|th) level \((\d+) slots?\)/i.exec(label); kind = 'slots'; level = Number(m[1]); n = Number(m[2]); }
     if (!kind) continue;
     const priced = [];
-    for (const name of names) {
-      const d = spellDamage(name, edition, casterLevel);
-      if (d) priced.push(d); else if (!dealsNoDamage(name)) unpriced.add(name);
+    for (const c of names) {
+      const d = spellDamage(c.name, edition, casterLevel, c.at);
+      if (d) priced.push({ ...d, noted: c.at }); else if (!dealsNoDamage(c.name)) unpriced.add(c.name);
     }
     if (kind === 'free') for (const d of priced) uses.push({ ...d, uses: Infinity });
     else if (kind === 'each') for (const d of priced) uses.push({ ...d, uses: n });
     else if (kind === 'pool') { const best = priced.sort((a, b) => b.avg - a.avg)[0]; if (best) uses.push({ ...best, uses: n }); }
     else { slotLines.push({ level, n }); slotSpells.push(...priced); }
   }
+  // A SLOT SPENT ON A LOWER SPELL CASTS IT AT THE SLOT'S LEVEL (the upcast order's part B, 27 December): each slot level
+  // takes its most damaging spell of that level or lower, priced at the slot's level (or the spell's own note, if higher)
   for (const { level, n } of slotLines) {
-    const best = slotSpells.filter((d) => d.level <= level && d.level > 0).sort((a, b) => b.avg - a.avg)[0];
+    const best = slotSpells.filter((d) => d.level <= level && d.level > 0)
+      .map((d) => spellDamage(d.name, edition, casterLevel, Math.max(level, d.noted ?? 0)) ?? d)
+      .sort((a, b) => b.avg - a.avg)[0];
     if (best) uses.push({ ...best, uses: n, slot: level });
   }
   return { uses, unpriced: [...unpriced] };
@@ -248,7 +276,8 @@ export function bestThreeRounds(m0, edition = '2024', { readRows = true } = {}) 
     const sp = spellUses(row.e.text, edition, level);
     for (const n of sp.unpriced) unpricedSet.add(n);
     pricedSpells += sp.uses.length;
-    for (const u of sp.uses) for (let i = 0; i < Math.min(FIGHT_ROUNDS, u.uses); i += 1) pool.push({ label: u.name, value: u.avg * (u.area ? 2 : 1) + legendary, area: u.area, kind: 'spell', rows: [{ loc: at(row), part: 'spell', amount: u.avg * (u.area ? 2 : 1) }, ...leg] });
+    // a spell priced above its own level says so: "Fireball, level 5"
+    for (const u of sp.uses) for (let i = 0; i < Math.min(FIGHT_ROUNDS, u.uses); i += 1) pool.push({ label: u.at ? `${u.name}, level ${u.at}` : u.name, value: u.avg * (u.area ? 2 : 1) + legendary, area: u.area, kind: 'spell', rows: [{ loc: at(row), part: 'spell', amount: u.avg * (u.area ? 2 : 1) }, ...leg] });
   }
   const unpriced = [...unpricedSet]; const row = castRows[0] ?? null;
   const rounds = pool.sort((a, b) => b.value - a.value).slice(0, FIGHT_ROUNDS).map((r) => ({ ...r, rows: [...(r.rows ?? [])] }));

@@ -39,19 +39,21 @@ export const dprAfterDataOrder2024 = (map) => ({ ...map, ...ORDER_2024.dpr });
  * published-monster guard (published-check-guard.spec.js) names each move with its before and after.
  */
 const HOMEBREW = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/homebrew-order-moves-2026-12-27.json'), 'utf8'));
-export const dprAfterHomebrewOrder = (edition, map) => {
-  const moves = edition === '2014' ? HOMEBREW.dpr2014 : HOMEBREW.dpr2024;
-  return { ...map, ...Object.fromEntries(Object.entries(moves).filter(([n]) => n in map)) };
-};
-/** a pinned map of recorded sheets, as the homebrew order left it (the 2014-shaped Vampire's "and uses Bite", part F) */
-export const recordedAfterHomebrewOrder = (map) => ({ ...map, ...Object.fromEntries(Object.entries(HOMEBREW.recorded).filter(([k]) => k in map)) });
+// THE UPCAST ORDER (27 December; plans/HANDOFF-check-upcast-and-audit-followups-order-2026-12-27.md): a spell priced at the
+// level it is cast at. Its moves are applied after the homebrew order's, by the same helpers: the orders since, in turn.
+const UPCAST = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/upcast-order-moves-2026-12-27.json'), 'utf8'));
+const LATER_ORDERS = [HOMEBREW, UPCAST];
+const keep = (moves, map) => Object.fromEntries(Object.entries(moves).filter(([n]) => n in map));
+export const dprAfterHomebrewOrder = (edition, map) => LATER_ORDERS.reduce((m, o) => ({ ...m, ...keep(edition === '2014' ? o.dpr2014 : o.dpr2024, m) }), map);
+/** a pinned map of recorded sheets, as the homebrew and upcast orders left it */
+export const recordedAfterHomebrewOrder = (map) => LATER_ORDERS.reduce((m, o) => ({ ...m, ...keep(o.recorded, m) }), map);
 /**
  * a pinned expected-values file as the homebrew order left it: the damage band and the save DC band's measurement (more
  * DCs read; the band itself is the ruled ±2), and the damage typicals it moved. Nothing else.
  */
 export function evAfterHomebrewOrder(ev) {
   const out = JSON.parse(JSON.stringify(ev));
-  for (const [ed, v] of Object.entries(HOMEBREW.expected_values)) {
+  for (const o of LATER_ORDERS) for (const [ed, v] of Object.entries(o.expected_values ?? {})) {
     out[ed].widths = { ...out[ed].widths, ...v.widths };
     for (const [cr, dpr] of Object.entries(v.dpr)) out[ed].by_cr[cr] = { ...out[ed].by_cr[cr], typical: { ...out[ed].by_cr[cr].typical, dpr } };
   }

@@ -68,7 +68,10 @@
             </td>
           </tr>
           <tr v-if="st.key === 'dpr' && damageLeftOutText(st)" class="bc__note-row">
-            <td colspan="4" class="bc__caveat" data-testid="damage-left-out">{{ damageLeftOutText(st) }}</td>
+            <td colspan="4" class="bc__caveat" data-testid="damage-left-out" :data-text="damageLeftOutText(st)">
+              <ParTooltip v-if="narrow" :text="damageLeftOutText(st)"><button type="button" class="bc__term">{{ damageLeftOutShort(st) }}</button></ParTooltip>
+              <template v-else>{{ damageLeftOutText(st) }}</template>
+            </td>
           </tr>
           <tr v-if="st.key === 'dpr' && damageRounds" class="bc__working-row">
             <td colspan="4" class="bc__working" data-testid="damage-working">{{ damageRounds }}</td>
@@ -113,7 +116,7 @@ import { ParButton, ParTooltip } from '@/parchment';
 import { SOURCES, cardTypical } from '../format-2024/expected-values.mjs';
 import { hpFixes, parseHpLine, applySheetFix, modOf } from '../format-2024/edit-help.mjs';
 import { openEdit, findingFixes, sheetWithFix } from '../format-2024/sheet-edit.mjs';
-import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum, damageLeftOutText, defenseLeavesOutText, OFFENSE_LEAVES_OUT } from './balance-words.mjs';
+import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum, damageLeftOutText, damageLeftOutShort, defenseLeavesOutText, OFFENSE_LEAVES_OUT } from './balance-words.mjs';
 
 const props = defineProps({
   /** one `balanceCheck` result: the saved sheet's in read mode, the live edit copy's in edit mode */

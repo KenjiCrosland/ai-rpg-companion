@@ -54,6 +54,21 @@ is not an AI tool, and there are no handoffs to the generator before its first r
   throw offers its modifier and its modifier plus PB; initiative only sets its score to 10 + its bonus (in 2024 the
   bonus need not be the DEX modifier, and no fix offers it); PB and XP from the CR. Never applied on their own, no "fix
   all" (Kenji, 14 December).
+- **What the balance check counts on a pasted sheet, and what it names instead** (Kenji, 27 December;
+  `plans/HANDOFF-balance-check-homebrew-order-2026-12-27.md`, `…/HANDOFF-check-upcast-and-audit-followups-order-2026-12-27.md`).
+  Counted: bonus-action attacks and routines of the sheet's own attacks (every round, or the rounds a limit allows); every
+  "Spellcasting" and "Innate Spellcasting" row; a spell at the level it is cast at (a "(level N version)" note, a slot
+  spent on a lower spell); a save in Actions the Save form does not fit, read from its sentence; a row in the other
+  edition's wording. Named beside the damage figure instead of counted: a bonus-action save the form does not fit, any
+  other row whose dice are damage that no read counts, and a spell with no figure. A GM's "counts as 0" takes any row
+  out. **Defense is hit points and Armor Class only** (Kenji: defensive features are not weighed, because published
+  monsters with them carry the same numbers); the Defense and Offense tiles' tooltips say what is not weighed, never at
+  rest in the panel (the full check must fit the side panel with no scrolling, 3 December).
+- Measure the check with `node --import ./scripts/alias-loader.mjs scripts/measure-check-thirdparty.mjs` (the four
+  homebrew fixtures, and 1,527 third-party monsters from the Open5e API, downloaded to the git-ignored `scripts/.cache/`;
+  its control is the SRD through the same converter). Every published monster's five numbers are pinned by
+  `format-2024/__tests__/published-check-guard.spec.js` against a baseline written by `scripts/snapshot-published-check.mjs`;
+  a move is named there, with its before and after, or the guard fails.
 - The page word is **"creature template"** (the owner, 13 December), never "body" or "archetype".
 - Measure with `node --import ./scripts/alias-loader.mjs scripts/measure-maker-templates.mjs`.
 - End to end: `tests/lifecycle/maker-templates.spec.js`, `maker-template-sheet.spec.js`; each asserts no request reaches

@@ -8,7 +8,8 @@ import path from 'node:path';
 import { parseStatblockText } from '@/tools/statblock-converter/statblock-text-parser.mjs';
 import { namesFromMarks } from '@/tools/statblock-converter/paste-names.mjs';
 import { balanceCheck } from '../balance-check.mjs';
-import { spellFacts } from '../spell-damage.mjs';
+import { spellFacts, spellUses, spellDamage } from '../spell-damage.mjs';
+import { spellNote } from '../spell-edit.mjs';
 import { gateFromName } from '../../reskin/damage-read.mjs';
 import { damageLeftOutText, defenseLeavesOutText, declaredLine } from '../../components/balance-words.mjs';
 import { sheetFromSrd } from '@/tools/statblock-maker/templates/srd-pick.mjs';
@@ -135,11 +136,13 @@ describe('I: the save DC', () => {
 });
 
 describe('J and K: every spellcasting row, and the spell table', () => {
-  test('the archfey: its second Spellcasting row is read (Prismatic Spray, Moonbeam), and its legendary "makes one weapon attack" counts (N)', () => {
+  test('the archfey: its second Spellcasting row is read, and its legendary "makes one weapon attack" counts (N)', () => {
     const b = checkOf(paste('archfey.md'));
-    expect(labels(b)).toEqual(['Prismatic Spray', 'Prismatic Spray', 'Moonbeam']);
+    // its Moonbeam, a spell of the second row, cast with its 8th-, 7th- and 6th-level slots (the upcast order, 27 December:
+    // 8d10, 7d10, 6d10 to two targets, each with three longbow shots from its legendary Attack); 72 before that order
+    expect(labels(b)).toEqual(['Moonbeam, level 8', 'Moonbeam, level 7', 'Moonbeam, level 6']);
     expect(tagKinds(b, 'Attack')).toContain('legendary');
-    expect(dprOf(b)).toMatchObject({ value: 72, verdict: 'in' });
+    expect(dprOf(b)).toMatchObject({ value: 95, verdict: 'above' });
   });
   test('a published 2014 "Innate Spellcasting" row is read: the Oni\'s Cone of Cold', () => {
     expect(labels(balanceCheck(sheetFromSrd('Oni', '2014'), { edition: '2014' }))).toContain('Cone of Cold');
@@ -172,5 +175,54 @@ describe('M and O: what the check does not weigh', () => {
     const a = checkOf(r); const c = checkOf({ ...r, model: bare });
     expect(['hp', 'ac'].map((k) => [stat(a, k).value, stat(a, k).verdict])).toEqual(['hp', 'ac'].map((k) => [stat(c, k).value, stat(c, k).verdict]));
     expect(a.badges.defense).toEqual(c.badges.defense);
+  });
+});
+
+// ---------------------------------------------------------------- the upcast order (27 December)
+describe('upcast A: a "(level N version)" note is priced at that level', () => {
+  test('the 2024 Mage\'s "Fireball (level 4 version)" is Fireball at level 4: 31.5, two targets', () => {
+    const b = balanceCheck(sheetFromSrd('Mage', '2024'), { edition: '2024' });
+    expect(labels(b)).toContain('Fireball, level 4');
+    expect(b.damageWorking.rounds.find((r) => r.label === 'Fireball, level 4').value).toBe(63);
+  });
+  test('the 2024 Archmage\'s notes: Cone of Cold at level 9 (54) and Lightning Bolt at level 7 (42)', () => {
+    const row = Object.values(sheetFromSrd('Archmage', '2024').sections).flat().find((e) => /^Spellcasting/.test(e.name));
+    const uses = spellUses(row.text, '2024', 18).uses.map((u) => [u.name, u.avg, u.at]);
+    expect(uses).toEqual(expect.arrayContaining([['Cone of Cold', 54, 9], ['Lightning Bolt', 42, 7]]));
+  });
+  test('the wizard fixture\'s "Fireball (level 4 version)" reads as cast at level 4', () => {
+    expect(labels(checkOf(paste('overly-prepared-wizard.md')))).toContain('Fireball, level 4');
+  });
+  test('a level at or below the spell\'s own, and a spell whose text does not scale, gain nothing', () => {
+    expect(spellDamage('Fireball', '2014', 10, 2).avg).toBe(28);
+    expect(spellDamage('Prismatic Spray', '2014', 10, 9)).toEqual({ name: 'Prismatic Spray', avg: 35, area: true, level: 7 });
+  });
+  test('the spell form\'s chip agrees with the check: the note kept with the name, the spell priced at it', () => {
+    const s = sheetFromSrd('Mage', '2024');
+    expect(spellNote(s, 'Fireball (level 4 version)')).toMatchObject({ text: '31, an area', counted: true, name: 'Fireball (level 4 version)' });
+    expect(spellNote(s, 'Fireball')).toMatchObject({ text: '28, an area', name: 'Fireball' });
+  });
+});
+
+describe('upcast B: a spell slot spent on a lower spell casts it at the slot\'s level', () => {
+  test('a 2014 caster whose best spell is Fireball spends its 5th-level slot on Fireball at level 5 (35, two targets)', () => {
+    const cast = { name: 'Spellcasting', description: 'The mage is a 9th-level spellcaster. It has the following wizard spells prepared:\n3rd level (2 slots): fireball\n5th level (1 slot): hold monster' };
+    const sheet = { name: 'T', type_and_alignment: 'Medium humanoid, any', armor_class: '12', hit_points: '40 (9d8)', speed: '30 ft.', attributes: 'STR 9, DEX 14, CON 11, INT 17, WIS 12, CHA 11', challenge_rating: '6 (2,300 XP)', abilities: [cast], actions: [{ name: 'Dagger', description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage.' }] };
+    const b = balanceCheck(sheet, { edition: '2014' });
+    expect(b.damageWorking.rounds.map((r) => [r.label, r.value])).toEqual([['Fireball, level 5', 70], ['Fireball', 56], ['Fireball', 56]]);
+  });
+});
+
+describe('audit F1: the left-out line names damage only', () => {
+  test('shorthand damage is still named: a damage type with no "damage" after it; healing beside it is not', () => {
+    const b = balanceCheck(sheet24({ Actions: [fist], Traits: [
+      { name: 'Scorching Aura', text: 'A creature that starts its turn here takes 22 (5d8) fire and must make DC 16 Con save or drop what it holds.' },
+      { name: 'Mending', text: 'It regains 11 (2d8 + 2) hit points at the start of its turn.' },
+    ] }), { edition: '2024' });
+    expect(dprOf(b).leftOut.rows).toEqual(['Scorching Aura']);
+  });
+  test('the 2014 Unicorn names its Charge, not its Healing Touch, which heals', () => {
+    const d = dprOf(balanceCheck(sheetFromSrd('Unicorn', '2014'), { edition: '2014' }));
+    expect(d.leftOut.rows).toEqual(['Charge']);
   });
 });
