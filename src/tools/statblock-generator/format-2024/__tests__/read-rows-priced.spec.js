@@ -99,7 +99,8 @@ describe('4. the typical figures and band widths', () => {
     expect(EXPECTED['2024'].widths.dpr).toMatchObject({ low: 0.67, high: 1.4 });
     // 0.59–1.35 → 0.56–1.38 with the upcast order (27 December), as published casters read their slots at the slot's level
     // high 1.38 → 1.33 with the Multiattack routine order (28 December)
-    expect(EXPECTED['2014'].widths.dpr).toMatchObject({ low: 0.56, high: 1.33 }); // low 0.56 → 0.6 with the 2014 data order (15 December)
+    // low 0.56 → 0.60 with the Multiattack gaps order (28 December): the Vampire, Vampire Spawn and Lamia no longer read high
+    expect(EXPECTED['2014'].widths.dpr).toMatchObject({ low: 0.6, high: 1.33 }); // low 0.56 → 0.6 with the 2014 data order (15 December)
     // no other stat's typical or width moved
     const rest = (f, ed) => JSON.stringify([Object.fromEntries(Object.entries(f[ed].widths).filter(([k]) => k !== 'dpr')),
       Object.fromEntries(Object.entries(f[ed].by_cr).map(([k, v]) => [k, Object.fromEntries(Object.entries(v.typical ?? {}).filter(([s]) => s !== 'dpr'))]))]);

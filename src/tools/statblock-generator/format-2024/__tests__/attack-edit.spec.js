@@ -36,7 +36,8 @@ describe('1. every attack the reader reads survives the form untouched', () => {
     // SRD 2014 450 → 441 with the 2014 data order (15 December): twelve attacks of the ten non-SRD monsters out; the Gold
     // Dragon Wyrmling's Bite, the Lamia's Dagger and the Stone Giant's Greatclub in
     // SRD 2024 376 → 378 with the 2024 data order (15 December): the Bat's Bite reads, and the Octopus's Tentacles
-    expect([READ['SRD 2024'].length, READ['SRD 2014'].length, READ.Forties.length]).toEqual([378, 441, 113]);
+    // SRD 2014 441 → 442 with the Multiattack gaps order (28 December): the Lamia's Claws, its stray Dagger text taken out, reads
+    expect([READ['SRD 2024'].length, READ['SRD 2014'].length, READ.Forties.length]).toEqual([378, 442, 113]);
   });
   test.each(Object.keys(SOURCES))('%s: fields → form → fields, and the writer prints what it printed', (label) => {
     for (const { row, res, ctx } of READ[label]) {

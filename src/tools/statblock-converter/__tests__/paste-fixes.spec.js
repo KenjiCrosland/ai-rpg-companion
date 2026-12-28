@@ -66,7 +66,9 @@ describe('every layout reads to its target (the "after" table of the Part B repo
     '5e.tools 2024': [330, 330, 330, 325],
     '5e.tools 2014': [317, 317, 317, 315],
     'PDF 2024': [330, 330, 330, 292],
-    'PDF 2014': [317, 317, 317, 306],
+    // 306 → 308 with the Multiattack gaps order (28 December): our SRD 5.1 file's Lamia and Stone Giant no longer carry the
+    // next row's text, so the PDF's own rows match them
+    'PDF 2014': [317, 317, 317, 308],
   };
   for (const [kind, target] of Object.entries(TARGET)) {
     test(kind, () => {

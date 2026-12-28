@@ -15,6 +15,8 @@
  *     Reel") adds nothing and does not block. An alternative ("or it makes …") is read the same way; the better counts.
  *   - An attack is found by the sheet's own row names: the name, singular or plural; else the one attack row whose name
  *     contains the word ("stinger" → "Tail Stinger").
+ *   - An alternative in a later sentence ("Alternatively, it makes two bomb attacks.") and "makes two attacks, only one of
+ *     which can be a bite" are read too (the gaps order, plans/HANDOFF-multiattack-gaps-order-2026-12-28.md).
  *   - ALL OR NOTHING: a part that cannot be placed, or a 2014 total ("makes five attacks: …") that its parts do not add
  *     up to, fails the read, and the price stays as it was. Half a sentence is never priced.
  *
@@ -65,8 +67,23 @@ function partOf(raw, attacks, choices) {
   return null;
 }
 
+/**
+ * "makes two attacks, only one of which can be a bite attack": one attack chosen from every attack on the sheet and the
+ * other N − 1 from every attack but X (`linesOf` prices a choice at its best). Null when X is not an attack on the
+ * sheet, or there is no other attack to make the rest with.
+ */
+function onlyOneOf(t, attacks) {
+  const m = /^(\w+) (?:melee |ranged |weapon )?attacks?,? only one of which can be (?:a |an )?(.+?)(?: attacks?)?$/.exec(t);
+  if (!m) return undefined; // not this form
+  const n = countOf(m[1]); const x = attackFor(m[2], attacks); const rest = attacks.filter((a) => a !== x);
+  if (!n || n < 2 || !x || !rest.length) return null;
+  return [[{ count: 1, rows: attacks }, { count: n - 1, rows: rest }]];
+}
+
 /** one routine (no "or it makes"): its alternatives, each a list of lines, or null */
 function linesOfRoutine(body, attacks) {
+  const only = onlyOneOf(body.trim(), attacks);
+  if (only !== undefined) return only;
   // "using A and B in any combination" holds joiners of its own: taken out before the split, read whole by its part
   const choices = [];
   let t = body.replace(/,? using (.+?)(?: in any combination|$)/g, (_, names) => { choices.push(names); return ` using ⟦${choices.length - 1}⟧`; });
@@ -105,8 +122,29 @@ function linesOfRoutine(body, attacks) {
  * better of its alternatives, by the attacks' own averages), or null when any part cannot be read.
  * `attacks` are the sheet's attack rows as the damage read sees them (`attackRowsOf`): `{ e, avg }`, with row ids.
  */
+/**
+ * AN ALTERNATIVE IN A LATER SENTENCE (the gaps order, part 1): "Alternatively, it makes two bomb attacks.", "…it can use
+ * Hurl Moonlight twice.", "…it can throw two magma balls." Its alternatives as lines when it names a count and attacks on
+ * the sheet, else null. A row that is not an attack is never priced here (a save is the damage read's own business), and
+ * an alternative that cannot be read never fails the routine before it.
+ */
+function laterAlternative(sentence, attacks) {
+  let t = sentence.trim().replace(/\.\s*$/, '');
+  const lead = /^(?:alternatively|or),? (.+)$/i.exec(t); if (!lead) return null;
+  t = lead[1].replace(/^(?:(?:it|he|she|they|the \w+) )?(?:can )?/i, '').trim();
+  let m = /^makes? (.+)$/i.exec(t);
+  if (m) return linesOfRoutine(m[1], attacks);
+  m = /^uses? (?:(?:its|his|her|their) )?(.+?) (twice|(\w+) times)$/i.exec(t);
+  if (m) { const n = m[2] === 'twice' ? 2 : countOf(m[3]); const r = attackFor(m[1], attacks); return n && r ? [[{ count: n, rows: [r] }]] : null; }
+  m = /^\w+ (\w+) (.+)$/.exec(t); // another verb, a count and an attack's name ("throw two magma balls")
+  if (m) { const n = countOf(m[1]); const r = n && attackFor(m[2], attacks); return n && r ? [[{ count: n, rows: [r] }]] : null; }
+  return null;
+}
+
 export function routineLinesForPricing(text, attacks) {
-  const sentence = String(text ?? '').split(/(?<=\.)\s+/).find((s) => /\bmakes\b/.test(s));
+  const sentences = String(text ?? '').split(/(?<=\.)\s+/);
+  const at = sentences.findIndex((s) => /\bmakes\b/.test(s));
+  const sentence = sentences[at];
   if (!sentence) return null;
   const body = sentence.slice(sentence.search(/\bmakes\b/) + 'makes '.length).replace(/\.\s*$/, '');
   let best = null; let bestSum = -1;
@@ -114,6 +152,13 @@ export function routineLinesForPricing(text, attacks) {
     const read = linesOfRoutine(alt, attacks);
     if (!read) return null; // every alternative must read, or the sentence is not read
     for (const parts of read) {
+      const sum = parts.reduce((a, x) => a + x.count * Math.max(...x.rows.map((r) => r.avg)), 0);
+      if (sum > bestSum) { best = parts; bestSum = sum; }
+    }
+  }
+  // a later "Alternatively, …" sentence: the better routine counts; one that cannot be read leaves the routine above
+  for (const later of sentences.slice(at + 1)) {
+    for (const parts of laterAlternative(later, attacks) ?? []) {
       const sum = parts.reduce((a, x) => a + x.count * Math.max(...x.rows.map((r) => r.avg)), 0);
       if (sum > bestSum) { best = parts; bestSum = sum; }
     }

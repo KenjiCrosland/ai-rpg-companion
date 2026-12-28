@@ -38,6 +38,8 @@ afterAll(() => quiet.forEach((s) => s.mockRestore()));
 // these cards still reads "on target" overall. From the Multiattack routine order: with the published Multiattacks read right, the 2014
 // damage band narrowed (high edge 1.38 → 1.33 of typical; CR 5 typical 29 → 26), and these 2014 template cards now read
 // just over on damage where their 2024 twins read inside. The cards did not change; the band did.
+// The gaps order, later the same night: the 2014 CR 4 damage typical fell 24 → 22 (the Lamia's Claws corrected in the SRD 5.1
+// file), and the 2014 defender at CR 4 now reads "runs a little hot" overall. Kenji: "accept it".
 const BAND_NARROWED_2014 = ['brute-charger at CR 5', 'skirmisher at CR 8', 'skirmisher-mounted at CR 5', 'skirmisher-mounted at CR 8',
   'skirmisher-hurler at CR 5', 'skirmisher-hurler at CR 8', 'skirmisher-winged at CR 5', 'skirmisher-winged at CR 8', 'dragon at CR 5',
   'dragon at CR 8', 'dragon at CR 15', 'dragon at CR 16'].map((w) => `${w} dpr`);

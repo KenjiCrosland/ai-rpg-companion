@@ -8931,7 +8931,7 @@
       },
       {
         "name": "Claws",
-        "description": "*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 14 (2d10 + 3) slashing damage. Dagger. *Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 5 (1d4 + 3) piercing damage."
+        "description": "*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 14 (2d10 + 3) slashing damage."
       },
       {
         "name": "Dagger",
@@ -12750,7 +12750,7 @@
     "actions": [
       {
         "name": "Multiattack",
-        "description": "The giant makes two greatclub attacks. Greatclub. *Melee Weapon Attack:* +9 to hit, reach 15 ft., one target. *Hit:* 19 (3d8 + 6) bludgeoning damage."
+        "description": "The giant makes two greatclub attacks."
       },
       {
         "name": "Greatclub",

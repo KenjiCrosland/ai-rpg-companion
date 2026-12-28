@@ -34,6 +34,13 @@ describe('each monster: the routine its text states', () => {
     ['2024', 'Tarrasque', 120], //       Bite 36 + 3 × Claw 28 (better than Tail 23)
     ['2024', 'Barbed Devil', 34], //     2 × Hurl Flame 17, better than Claws 10 + Tail 14
     ['2024', 'Medusa', 39], //           2 × Claw 10 + Snake Hair 5 + 14, better than 3 × Poison Ray 11
+    // the gaps order (28 December): "only one of which can be a bite", and the SRD 5.1 file's Lamia corrected
+    ['2014', 'Vampire', 25], //          bite 17 + unarmed strike 8, not two bites
+    ['2014', 'Vampire Spawn', 21], //    bite 13 + claws 8
+    ['2014', 'Wererat', 10], //          two shortswords × 5 (its bite, 4, is the weaker)
+    ['2014', 'Wereboar', 20], //         tusks 10 + maul 10
+    ['2014', 'Lamia', 19], //            claws 14 + dagger 5 (the file's Claws no longer carries the Dagger's text)
+    ['2014', 'Barbed Devil', 22], //     tail 10 + 2 claws × 6, better than its later "use Hurl Flame twice" (2 × 10)
   ];
   test.each(CASES)('%s %s: %i', (ed, name, sum) => {
     expect(routineRound(sheetFromSrd(name, ed), ed)).toBe(sum);
@@ -62,6 +69,36 @@ describe('a trailing or leading sentence does not block the read', () => {
   });
   test('"stinger" names the one attack whose name holds it ("Tail Stinger")', () => {
     expect(routineRound(sheet('The testbeast makes one Bite attack and one stinger attack. It can\'t make both against one target.'), '2024')).toBe(30);
+  });
+});
+
+describe('an alternative in a later sentence (the gaps order, part 1)', () => {
+  const BOMB = { name: 'Bomb', text: '*Ranged Attack Roll:* +6, range 20/60 ft. 21 (6d6) Fire damage.' };
+  const FIRST = 'The testbeast makes three attacks: one with its bite and two with its claws.'; // 20 + 2 × 8 = 36
+  test('"Alternatively, it makes two bomb attacks." is the better routine: 42', () => {
+    expect(routineRound(sheet(`${FIRST} Alternatively, it makes two bomb attacks.`, [BOMB]), '2024')).toBe(42);
+  });
+  test('"…it can use its Bomb twice." and "…it can throw two bombs." read the same', () => {
+    expect(routineRound(sheet(`${FIRST} Alternatively, it can use its Bomb twice.`, [BOMB]), '2024')).toBe(42);
+    expect(routineRound(sheet(`${FIRST} Alternatively, it can throw two bombs.`, [BOMB]), '2024')).toBe(42);
+  });
+  test('a weaker alternative leaves the first routine: 36', () => {
+    expect(routineRound(sheet(`${FIRST} Alternatively, it makes two tail stinger attacks.`), '2024')).toBe(36);
+  });
+  test('an alternative that names a save, or nothing on the sheet, leaves the first routine: 36', () => {
+    const JET = { name: 'Scalding Jet', text: '*Dexterity Saving Throw:* DC 14, one creature within 30 feet. *Failure:* 21 (6d6) Fire damage.' };
+    expect(routineRound(sheet(`${FIRST} Alternatively, it can use Scalding Jet twice.`, [JET]), '2024')).toBe(36);
+    expect(routineRound(sheet(`${FIRST} Alternatively, it can sing two songs.`), '2024')).toBe(36);
+  });
+});
+
+describe('"only one of which can be X" (the gaps order, part 2)', () => {
+  test('two attacks, only one a bite: the bite and the best other', () => {
+    expect(routineRound(sheet('The testbeast makes two attacks, only one of which can be a bite attack.'), '2024')).toBe(30); // 20 + 10
+  });
+  test('an X that is not an attack on the sheet leaves the read unread', () => {
+    const v = readRowsView(JSON.parse(JSON.stringify(sheet('The testbeast makes two attacks, only one of which can be a gore attack.'))), '2024');
+    expect(v.sections.Actions[0].fields ?? null).toBeNull();
   });
 });
 

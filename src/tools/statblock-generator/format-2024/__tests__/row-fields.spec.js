@@ -126,7 +126,9 @@ describe('2. the corpus law: no read row changes a number', () => {
     // Dragon Wyrmling's Bite, the Lamia's Dagger and the Stone Giant's Greatclub in (exact); the source's "*Melee or
     // *Ranged Weapon Attack:**" typo corrected, so 8 rows come back exact instead of differing only in spacing; the two
     // breaths, two reactions and two swarms' "Bites" (renamed from "Bite.") in, unread as before
-    'SRD 2014': { read: 550, exact: 536, spacing: 10, differs: 4, unread: 279 },
+    // 550 → 552 read with the Multiattack gaps order (28 December): the Lamia's Claws and the Stone Giant's Multiattack, each
+    // with the next row's stray text taken out of the SRD 5.1 file, read and come back exactly
+    'SRD 2014': { read: 552, exact: 538, spacing: 10, differs: 4, unread: 277 },
     // stage 1 (4 December): the 2014 Multiattack reader reads the writer's "replace one attack with" tail: 8 more
     // recorded rows read, each differing only by print's lower-case attack names (the owner's ruling: follow print)
     // 6 December: the 10 recorded 2014 choice Multiattacks ("makes three attacks, using Rapier, Kick, or Pistol.") read;

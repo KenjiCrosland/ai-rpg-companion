@@ -1,0 +1,26 @@
+{
+ "note": "The Multiattack gaps order (plans/HANDOFF-multiattack-gaps-order-2026-12-28.md): \"only one of which can be X\", an alternative in a later sentence, and the SRD 5.1 file's Lamia and Stone Giant rows corrected as text. Applied after the routine order's by srd-data-orders.mjs.",
+ "dpr2014": {
+  "Lamia": 19,
+  "Vampire": 25,
+  "Vampire Spawn": 21,
+  "Wererat": 10
+ },
+ "dpr2024": {},
+ "recorded": {},
+ "expected_values": {
+  "2014": {
+   "widths": {
+    "dpr": {
+     "low": 0.6,
+     "high": 1.33,
+     "unit": "ratio",
+     "n": 129
+    }
+   },
+   "dpr": {
+    "4": 22
+   }
+  }
+ }
+}

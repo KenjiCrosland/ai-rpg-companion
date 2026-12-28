@@ -105,7 +105,7 @@ const MOVES = {
   '2014 Dragon Turtle dpr': [87, 73],
   '2014 Glabrezu dpr': [64, 46],
   '2014 Horned Devil dpr': [45, 40],
-  '2014 Lamia dpr': [38, 24],
+  '2014 Lamia dpr': [38, 19], // 24 with the routine order; 19 with the gaps order, the file's Claws corrected (claws 14 + dagger 5)
   '2014 Merrow dpr': [22, 19],
   '2014 Nalfeshnee dpr': [96, 62],
   '2014 Purple Worm dpr': [44, 83],
@@ -119,6 +119,12 @@ const MOVES = {
   '2024 Chimera dpr': [28, 39],
   '2024 Medusa dpr': [38, 39],
   '2024 Tarrasque dpr': [76, 132],
+  // the Multiattack gaps order (28 December; plans/HANDOFF-multiattack-gaps-order-2026-12-28.md): "makes two attacks, only
+  // one of which can be a bite" is a bite and the best other attack, not two bites. Each lands on its text's own sum:
+  // pre-approved by Kenji the same night ("yes pre-approved", for any move that lands on the sum its own text states)
+  '2014 Vampire dpr': [34, 25],
+  '2014 Vampire Spawn dpr': [26, 21],
+  '2014 Wererat dpr': [8, 10],
 };
 
 let quiet;
