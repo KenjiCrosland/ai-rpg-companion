@@ -44,6 +44,10 @@ const MOVES = {
   '2024 Guardian Naga dpr': [78, 80],
   '2024 Mage dpr': [61, 66],
   '2024 Mummy Lord dpr': [39, 47],
+  // the D&D Beyond homebrew order (27 December): "makes as many Bite attacks as it has heads" is five Bites, the heads its
+  // trait states (10 → 50)
+  '2014 Hydra dpr': [10, 50],
+  '2024 Hydra dpr': [10, 50],
   // part I, the save DC: a caster's "spell save DC N", and "saving throw, DC N"
   '2014 Acolyte dc': [null, 12],
   '2014 Archmage dc': [null, 17],

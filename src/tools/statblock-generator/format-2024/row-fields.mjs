@@ -64,6 +64,12 @@ const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'sev
 const WORD_NUMBER = Object.fromEntries(NUMBER_WORDS.map((w, i) => [w, i]));
 const word = (n) => NUMBER_WORDS[n] ?? String(n);
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * THE SHEET'S OWN NAME, MATCHED IN ANY LETTER CASE (the D&D Beyond homebrew order, part 3, 27 December): print writes "The
+ * hydra makes…", and 14 of D&D Beyond's 40 top-rated homebrew monsters write "The Drachimera makes…". Each letter a
+ * class of its two cases, so the rest of the pattern keeps its own case, without the `(?i:…)` syntax older browsers lack.
+ */
+const caseless = (s) => esc(s).replace(/[a-z]/gi, (c) => (c.toLowerCase() === c.toUpperCase() ? c : `[${c.toLowerCase()}${c.toUpperCase()}]`));
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 /** a row's name without its gate or cost: "Fire Breath (Recharge 5-6)" → "Fire Breath" */
 export const bareName = (name) => String(name ?? '').replace(/\s*\([^)]*\)\s*$/, '').trim();
@@ -110,8 +116,10 @@ export function inlineOf(sheet) {
   if (sheet?.inline) return String(sheet.inline);
   const counts = new Map();
   for (const r of rowsOfSheet(sheet)) {
-    for (const m of String(r.text ?? r.description ?? '').matchAll(/(?:^|[.:] )The ([a-z][\w'-]*(?: [a-z][\w'-]*)?) (?:makes|uses|can|moves|casts|exhales|targets|beats|emits|teleports)\b/g)) {
-      const k = `the ${m[1]}`; counts.set(k, (counts.get(k) ?? 0) + 1);
+    // the name in either case: "The Drachimera makes…" is the drachimera (the D&D Beyond homebrew order, part 3; print
+    // writes it in lower case, 14 of D&D Beyond's 40 top-rated homebrew monsters capitalise it), kept in print's case
+    for (const m of String(r.text ?? r.description ?? '').matchAll(/(?:^|[.:] )The ([A-Za-z][\w'-]*(?: [A-Za-z][\w'-]*)?) (?:makes|uses|can|moves|casts|exhales|targets|beats|emits|teleports)\b/g)) {
+      const k = `the ${m[1].toLowerCase()}`; counts.set(k, (counts.get(k) ?? 0) + 1);
     }
   }
   const best = [...counts].sort((a, b) => b[1] - a[1])[0];
@@ -541,7 +549,7 @@ const splitCast = (words, ctx) => {
 };
 
 function readMultiattack(text, row, ctx) {
-  const subj = esc(cap(ctx.inline));
+  const subj = caseless(cap(ctx.inline)); // the sheet's own name in any case (part 3)
   let t = text.trim(); const fields = { kind: 'multiattack', lines: [], replace: null, also: null };
   if (ctx.edition === '2014') {
     // the tail the 2014 writer writes after the routine (the same sentence 2024 uses)
@@ -635,7 +643,7 @@ function writeMultiattack(f, ctx) {
 
 // ---------------------------------------------------------------- a legendary action that uses an attack
 function readUseAttack(text, row, ctx) {
-  const subj = esc(cap(ctx.inline));
+  const subj = caseless(cap(ctx.inline)); // the sheet's own name in any case (part 3)
   const m = new RegExp(`^${subj} (?:([^.]+?) )?makes (one|two|three|a|an) ([\\w' -]+?) attacks?\\.$`).exec(text.trim());
   if (!m) return null;
   const r = rowByWord(m[3], ctx);

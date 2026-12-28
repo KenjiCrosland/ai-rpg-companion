@@ -289,11 +289,26 @@ export function unlimitedSavesOf(m, edition = null, view = readerView(m, edition
  * priced at the strongest named. 2014 writes "one with its bite and two with its claws".
  * @returns { attacks, used, named } (`used` null when no attack is named)
  */
-function routineFromSentence(text, actionRows) {
+/**
+ * HOW MANY HEADS THE SHEET SAYS IT HAS (the D&D Beyond homebrew order, part 1, 27 December): print's "The hydra has five
+ * heads." in its Traits, a number word or digits. Null when the sheet states none.
+ */
+const HEAD_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+export function headsOf(m) {
+  for (const e of m?.sections?.Traits ?? []) {
+    const w = /\bhas (\w+) heads\b/i.exec(String(e?.text ?? ''))?.[1]?.toLowerCase();
+    const n = w == null ? NaN : HEAD_WORDS[w] ?? Number(w);
+    if (Number.isInteger(n) && n > 0) return n;
+  }
+  return null;
+}
+function routineFromSentence(text, actionRows, heads = null) {
   // `Number('five') ?? 1` is NaN: ?? only catches null/undefined, so a count word the
   // table lacked read as NaN attacks and the Hydra's offense read 1/4 beside bands "ok"
   // (critic A7, 2026-10-18). A count is a finite number or 1.
-  const n = /makes (\w+)/i.exec(text)?.[1]; const nn = WORDS[n?.toLowerCase()] ?? Number(n);
+  // "makes as many Bite attacks as it has heads" is as many as the sheet says it has (the published Hydra read 10 for 50)
+  const asHeads = heads && /\bmakes as many [\w' -]+? attacks? as it has heads\b/i.test(text);
+  const n = asHeads ? String(heads) : /makes (\w+)/i.exec(text)?.[1]; const nn = WORDS[n?.toLowerCase()] ?? Number(n);
   const named = actionRows.filter((r) => new RegExp(`\\b${esc(r.name)}s?\\b`, 'i').test(text));
   return { attacks: Number.isFinite(nn) ? nn : 1, used: named.slice().sort((a, b) => b.avg - a.avg)[0] ?? null, named };
 }
@@ -384,7 +399,7 @@ export function sustainedOf(m, edition = null) {
       if (gain > 0) swap = { row: swapIn, gain };
     }
   } else if (multi) {
-    const t = routineFromSentence(multi.text, actionRows);
+    const t = routineFromSentence(multi.text, actionRows, headsOf(m));
     attacks = t.attacks;
     if (t.used) used = t.used;
     namedRows = t.named;

@@ -1,0 +1,12 @@
+{
+ "note": "The D&D Beyond homebrew order (plans/HANDOFF-check-ddb-homebrew-order-2026-12-27.md): \"makes as many Bite attacks as it has heads\" counts the heads the sheet states. Applied after the upcast order's by srd-data-orders.mjs.",
+ "dpr2014": {
+  "Hydra": 50
+ },
+ "dpr2024": {
+  "Hydra": 50
+ },
+ "recorded": {
+  "baseline-2026-11-25/07-hydra.json": 50
+ }
+}

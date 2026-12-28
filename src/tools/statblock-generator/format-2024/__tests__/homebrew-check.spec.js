@@ -13,6 +13,8 @@ import { spellNote } from '../spell-edit.mjs';
 import { gateFromName } from '../../reskin/damage-read.mjs';
 import { damageLeftOutText, defenseLeavesOutText, declaredLine } from '../../components/balance-words.mjs';
 import { sheetFromSrd } from '@/tools/statblock-maker/templates/srd-pick.mjs';
+import { readRow, rowContext, ensureRowIds } from '../row-fields.mjs';
+import { fromLegacyModel } from '../generate.mjs';
 import SPELLS from '@/data/spell-damage.json';
 import SRD_SPELLS from '@/data/srd-spells.json';
 
@@ -224,5 +226,46 @@ describe('audit F1: the left-out line names damage only', () => {
   test('the 2014 Unicorn names its Charge, not its Healing Touch, which heals', () => {
     const d = dprOf(balanceCheck(sheetFromSrd('Unicorn', '2014'), { edition: '2014' }));
     expect(d.leftOut.rows).toEqual(['Charge']);
+  });
+});
+
+// ---------------------------------------------------------------- the D&D Beyond homebrew order (27 December)
+describe('ddb 1: "as many attacks as it has heads" counts the heads the sheet states', () => {
+  test.each(['2024', '2014'])('the published Hydra (%s): five Bites, 50 a round', (ed) => {
+    expect(dprOf(balanceCheck(sheetFromSrd('Hydra', ed), { edition: ed })).value).toBe(50);
+  });
+  const claw = { name: 'Claw', text: '*Melee Attack Roll:* +7, reach 5 ft. *Hit:* 11 (2d6 + 4) Slashing damage.' };
+  const multi = { name: 'Multiattack', text: 'The beast makes as many Claw attacks as it has heads.' };
+  test('three stated heads: three Claws; no stated count: one, as before', () => {
+    const heads = { name: 'Many Heads', text: 'The beast has three heads. While it has more than one head, it has Advantage on saving throws.' };
+    expect(dprOf(balanceCheck(sheet24({ Traits: [heads], Actions: [multi, claw] }), { edition: '2024' })).value).toBe(33);
+    expect(dprOf(balanceCheck(sheet24({ Actions: [multi, claw] }), { edition: '2024' })).value).toBe(11);
+  });
+});
+
+describe('ddb 2: a formatted copy\'s names are normalised as the text is', () => {
+  test('"Sonic Blast (Recharge 5–6)" with an en dash is read, gated, and not listed as unread', () => {
+    const text = ['Sonic Wyrm', 'Large Monstrosity, Unaligned', 'Armor Class 15', 'Hit Points 90 (12d10 + 24)', 'Speed 30 ft.',
+      'STR 18 (+4) DEX 12 (+1) CON 14 (+2) INT 3 (-4) WIS 12 (+1) CHA 6 (-2)', 'Challenge 6 (2,300 XP)', 'Actions',
+      'Bite. Melee Weapon Attack: +7 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) piercing damage.',
+      'Sonic Blast (Recharge 5–6). Each creature within 30 feet must make a DC 14 Constitution saving throw, taking 27 (6d8) thunder damage on a failed save, or half as much on a successful one.'].join('\n');
+    const r = parseStatblockText(text, { names: ['Bite', 'Sonic Blast (Recharge 5–6)'] });
+    expect(r.unread).toEqual([]);
+    expect(r.model.actions.map((e) => e.name)).toEqual(['Bite', 'Sonic Blast (Recharge 5-6)']);
+    expect(gateFromName(r.model.actions[1])).toBe('Recharge 5-6');
+  });
+});
+
+describe('ddb 3: a monster that writes its own name with a capital', () => {
+  const legacy = (legendary, multiattack = null) => ({ name: 'Drachimera', type_and_alignment: 'Huge monstrosity, unaligned', armor_class: '17', hit_points: '200 (16d12 + 96)', speed: '30 ft.',
+    attributes: 'STR 20, DEX 12, CON 22, INT 3, WIS 14, CHA 10', challenge_rating: '13 (10,000 XP)', abilities: [],
+    actions: [...(multiattack ? [{ name: 'Multiattack', description: multiattack }] : []), { name: 'Bite', description: 'Melee Weapon Attack: +8 to hit, reach 10 ft., one target. Hit: 10 (1d10 + 5) piercing damage.' }],
+    legendary_actions: legendary ? [{ name: 'Bite Attack', description: legendary }] : [] });
+  test('"The Drachimera makes a Bite attack." as a legendary action is one Bite, used three times a round', () => {
+    expect(dprOf(balanceCheck(legacy('The Drachimera makes a Bite attack.'), { edition: '2014' })).value).toBe(40);
+  });
+  test('"The Drachimera makes five Bite attacks." is read into fields', () => {
+    const m = ensureRowIds(fromLegacyModel(legacy(null, 'The Drachimera makes five Bite attacks.')));
+    expect(readRow(m.sections.Actions[0], 'Actions', rowContext(m, { edition: '2014' }))?.fields).toMatchObject({ kind: 'multiattack', lines: [{ count: 5 }] });
   });
 });

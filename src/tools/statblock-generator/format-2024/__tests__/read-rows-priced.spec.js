@@ -66,8 +66,10 @@ describe('2. typed, read and form-made read the same', () => {
 });
 
 describe('3. what is priced as before', () => {
-  test('a Multiattack the reader does not read: the Hydra\'s "as many Bite attacks as it has heads" reads as it did', () => {
-    expect(dprOf(srd('Hydra'))).toBe(BEFORE.srd2024.Hydra);
+  // the D&D Beyond homebrew order (27 December): the sentence read counts the heads the Hydra's trait states, 10 → 50; the
+  // claim here, that reading rows into fields changes nothing for a Multiattack the reader does not read, stands
+  test('a Multiattack the reader does not read: the Hydra\'s "as many Bite attacks as it has heads" reads the same with or without fields', () => {
+    expect(dprOf(srd('Hydra'))).toBe(50);
     expect(Math.round(bestThreeRounds(srd('Hydra'), '2024').dpr)).toBe(Math.round(bestThreeRounds(srd('Hydra'), '2024', { readRows: false }).dpr));
   });
   // Part B left these five as they were; Part E (the same day) prices the swap, and they read its figures

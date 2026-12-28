@@ -304,6 +304,10 @@ function fromHomebrewery(text) {
 export function parseStatblockText(rawText, { names = null } = {}) {
   // no formatted copy: the names a markdown paste marks itself (`namesFromMarks`, part C of the homebrew order)
   if (!names?.length) { const marked = namesFromMarks(rawText); if (marked.length) names = marked; }
+  // A DECLARED NAME IS NORMALISED AS THE TEXT IS (the D&D Beyond homebrew order, part 2, 27 December): D&D Beyond writes
+  // "Breath of Truth (Recharge 5–6)" with an en dash; the text below turns it into a hyphen, so the declared name never
+  // matched the row it made and the paste screen called a read row unread (4 of D&D Beyond's 40 top-rated monsters)
+  if (names?.length) names = names.map((n) => String(n).replace(/[\u2013\u2014\u2212]/g, '-').replace(/\u00a0/g, ' '));
   // Real-world copies (D&D Beyond, PDFs) use en/em dashes for negative
   // modifiers and non-breaking spaces; normalize before any matching.
   const unmarked = HOMEBREWERY.test(rawText) ? fromHomebrewery(rawText) : rawText;

@@ -801,9 +801,9 @@
     "slightly-over": 26
    },
    "offense": {
-    "on": 177,
+    "on": 178,
     "slightly-over": 57,
-    "slightly-under": 29,
+    "slightly-under": 28,
     "over": 23,
     "under": 2
    },
@@ -1603,12 +1603,12 @@
    "count": 330,
    "scored": 301,
    "with_outside": 105,
-   "with_outside_on_target": 73,
+   "with_outside_on_target": 74,
    "overall": {
-    "on": 259,
+    "on": 260,
     "slightly-over": 9,
     "slightly-under": 22,
-    "under": 6,
+    "under": 5,
     "over": 5
    },
    "defense": {
@@ -1619,10 +1619,10 @@
     "under": 7
    },
    "offense": {
-    "on": 225,
+    "on": 226,
     "slightly-over": 45,
     "slightly-under": 21,
-    "under": 5,
+    "under": 4,
     "over": 5
    },
    "unbalanced": []
