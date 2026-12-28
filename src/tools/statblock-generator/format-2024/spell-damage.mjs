@@ -59,7 +59,9 @@ const spellKey = (name) => {
   const k = String(name ?? '').trim().toLowerCase().replace(/[\u2018\u2019]/g, "'");
   return (SRD_NAME_OF_PRINT_NAME[k] ?? k).toLowerCase();
 };
-const dealsNoDamage = (name) => NOT_DAMAGE.has(spellKey(name)) || SRD.get(spellKey(name))?.damage === false;
+// a spell that deals damage in one edition and none in the other (2014 Contagion inflicts a disease): `not_damage_in`
+const NOT_DAMAGE_IN = Object.fromEntries(Object.entries(SPELLS._meta.not_damage_in ?? {}).filter(([k]) => k !== '_note').map(([ed, ns]) => [ed, new Set(ns.map((n) => n.toLowerCase()))]));
+const dealsNoDamage = (name, edition = null) => NOT_DAMAGE.has(spellKey(name)) || !!NOT_DAMAGE_IN[edition]?.has(spellKey(name)) || SRD.get(spellKey(name))?.damage === false;
 
 /**
  * WHAT THE SPELL BLOCK FORM SAYS BESIDE A SPELL (the spell block order, section 3): the SRD's name and level for the
@@ -78,7 +80,7 @@ export function spellFacts(name, edition, casterLevel = 1) {
   // sheet from the 2024 figure), so its note says so (the spell block layout order, section 4)
   const level = x.levels[edition] ?? x.levels[edition === '2014' ? '2024' : '2014'];
   const base = { srd: true, name: c.at ? `${x.name} (level ${c.at} version)` : x.name, level };
-  if (dealsNoDamage(x.name)) return { ...base, damage: 'none' };
+  if (dealsNoDamage(x.name, edition)) return { ...base, damage: 'none' };
   const d = spellDamage(x.name, edition, casterLevel, c.at);
   return d ? { ...base, damage: 'priced', avg: d.avg, area: !!d.area } : { ...base, damage: 'unpriced' };
 }
@@ -149,7 +151,7 @@ export function spellUses(text, edition, casterLevel) {
     const priced = [];
     for (const c of names) {
       const d = spellDamage(c.name, edition, casterLevel, c.at);
-      if (d) priced.push({ ...d, noted: c.at }); else if (!dealsNoDamage(c.name)) unpriced.add(c.name);
+      if (d) priced.push({ ...d, noted: c.at }); else if (!dealsNoDamage(c.name, edition)) unpriced.add(c.name);
     }
     if (kind === 'free') for (const d of priced) uses.push({ ...d, uses: Infinity });
     else if (kind === 'each') for (const d of priced) uses.push({ ...d, uses: n });

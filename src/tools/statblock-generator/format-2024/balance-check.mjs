@@ -18,8 +18,7 @@ import EXPECTED from '@/data/expected-values.json';
 import { RICH_MIN, RATIO_STATS, judge, hasLegendary, damageOf, checkAttackBonusOf, checkSaveDcsOf, checkAttackBonusRowsOf, checkSaveDcRowsOf } from './expected-values.mjs';
 import { lintStatblock } from './lint.mjs';
 import { damagePartsOf } from './spell-damage.mjs';
-import { DECLARE_SECTIONS } from '../reskin/damage-read.mjs';
-import { DAMAGE_TYPES } from '../reskin/facts.mjs';
+import { DECLARE_SECTIONS, DAMAGE_FIGURE } from '../reskin/damage-read.mjs';
 import { fromLegacyModel } from './generate.mjs';
 
 /** the linter's rules that are arithmetic: a total against its dice, a bonus against its table, a DC against its stats */
@@ -60,14 +59,6 @@ export function offsetOf(key, value, band) {
 const num = (v) => { const n = Number(String(v ?? '').match(/-?\d+/)?.[0]); return Number.isFinite(n) ? n : null; };
 
 /** The 2024-shaped model a check reads: a 2024 sheet as it is, a 2014 sheet (the legacy page shape) converted. */
-/**
- * A DICE FIGURE THAT IS DAMAGE: followed by "damage" (one word allowed between: "28 (8d6) fire damage", "14 (4d6) extra
- * damage"), or by one of the thirteen damage types alone, as shorthand homebrew writes it ("45 (10d8) lightning and is
- * blinded (DC 19 Dex half)"). Fable's audit, 27 December: with "damage" alone, 194 real damage rows on the 1,527
- * third-party sheets were neither counted nor named; no published sheet differs between the two. Healing ("regains 11
- * (2d8 + 2) hit points"), temporary hit points, summons and durations are neither.
- */
-const DAMAGE_FIGURE = new RegExp(`\\d+ \\(\\d+d\\d+(?: [+-] \\d+)?\\)\\s+(?:(?:${DAMAGE_TYPES.join('|')})\\b|(?:[A-Za-z]+ )?damage\\b)`, 'i');
 const modelOf = (sheet) => (sheet?.sections ? sheet : fromLegacyModel(sheet));
 
 /**

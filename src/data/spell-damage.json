@@ -4,6 +4,7 @@
   "source": "SRD 5.1 and SRD 5.2.1 by Wizards of the Coast LLC (CC BY 4.0), read through the 5e SRD API (dnd5eapi.co, /api/2014 and /api/2024) on 2 December, then corrected by hand against each spell's own text where the API lists only the first part of the damage (Flame Strike, Ice Storm, Ice Knife), damage per hit (Scorching Ray: three rays; Magic Missile: three darts), or a number that is not damage the caster deals (Sleep's hit point pool, Dimension Door's mishap, Teleport's mishap). A spell missing from an edition's SRD has no figure for that edition. Extended 27 December (the homebrew order's part K) by hand from each spell's SRD text, read through the same API: every SRD spell whose casting deals damage, at its own level, its first round's damage.",
   "up": "A spell cast with a higher slot (a \"(level N version)\" note, or a spell slot spent on a lower spell): `up` is what one casting gains per level above the spell's own, per edition, from its \"at higher levels\" text (27 December, plans/HANDOFF-check-upcast-and-audit-followups-order-2026-12-27.md); `up_every` levels per step where the text says \"for every two slot levels\". No `up`, no gain: Prismatic Spray, Chain Lightning (its extra bolts are more targets), the summons.",
   "cantrips": "A damage cantrip gains a die at caster level 5, 11 and 17: `die_avg` is one die's average, `dice` the count at level 1. A sheet's caster level is read from \"Nth-level spellcaster\" when it says so, and is its CR otherwise.",
+  "not_damage_in": { "_note": "Spells that deal damage in one edition's SRD and none in the other (27 December, plans/HANDOFF-check-three-small-faults-order-2026-12-27.md): SRD 5.1's Contagion inflicts a disease; SRD 5.2.1's deals 11d8 Necrotic.", "2014": ["Contagion"] },
   "not_damage": ["Sleep", "Dimension Door", "Teleport", "Geas", "Dream", "Control Water", "Fire Shield", "Web", "Bestow Curse", "Divine Favor", "Spiritual Weapon", "Power Word Kill", "Guardian of Faith", "Contact Other Plane", "Meld into Stone"],
   "unpriced": {
    "_note": "SRD spells that deal damage and are left unpriced on purpose (27 December, the homebrew order's part K): the balance check names them as not counted. An edition set to null below is one whose SRD has the spell but whose casting is one of these.",
@@ -63,7 +64,7 @@
   "Conjure Woodland Beings": { "level": 4, "area": true, "2014": null, "2024": 22.5, "up": { "2024": 4.5 } },
   "Cloudkill": { "level": 5, "area": true, "2014": 22.5, "2024": 22.5, "up": { "2014": 4.5, "2024": 4.5 } },
   "Cone of Cold": { "level": 5, "area": true, "2014": 36, "2024": 36, "up": { "2014": 4.5, "2024": 4.5 } },
-  "Contagion": { "level": 5, "area": false, "2024": 49.5 },
+  "Contagion": { "level": 5, "area": false, "2014": null, "2024": 49.5 },
   "Flame Strike": { "level": 5, "area": true, "2014": 28, "2024": 35, "up": { "2014": 3.5, "2024": 7 } },
   "Insect Plague": { "level": 5, "area": true, "2014": 22, "2024": 22, "up": { "2014": 5.5, "2024": 5.5 } },
   "Arcane Hand": { "level": 5, "area": false, "2014": 18, "2024": 22.5, "up": { "2014": 9, "2024": 9 } },

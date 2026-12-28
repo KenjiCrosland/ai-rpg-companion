@@ -44,7 +44,9 @@ const HOMEBREW = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/homeb
 const UPCAST = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/upcast-order-moves-2026-12-27.json'), 'utf8'));
 // THE D&D BEYOND HOMEBREW ORDER (27 December): the Hydra's "as many Bite attacks as it has heads"
 const DDB = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/ddb-order-moves-2026-12-27.json'), 'utf8'));
-const LATER_ORDERS = [HOMEBREW, UPCAST, DDB];
+// THE SMALL-FAULTS ORDER (27 December): 2014 Contagion deals no damage
+const FAULTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/faults-order-moves-2026-12-27.json'), 'utf8'));
+const LATER_ORDERS = [HOMEBREW, UPCAST, DDB, FAULTS];
 const keep = (moves, map) => Object.fromEntries(Object.entries(moves).filter(([n]) => n in map));
 export const dprAfterHomebrewOrder = (edition, map) => LATER_ORDERS.reduce((m, o) => ({ ...m, ...keep(edition === '2014' ? o.dpr2014 : o.dpr2024, m) }), map);
 /** a pinned map of recorded sheets, as the homebrew and upcast orders left it */

@@ -47,6 +47,13 @@ export const SPELLCASTING_NAME = /^(?:Innate )?Spellcasting\b/i;
  */
 export const UNLABELLED_ATTACK = /\+(\d+) to hit\b(?=[\s\S]*\bHit:\s*\d+ \(\d+d\d+)/;
 const isUnlabelledAttack = (e) => !SPELLCASTING_NAME.test(e?.name ?? '') && UNLABELLED_ATTACK.test(String(e?.text ?? ''));
+/**
+ * A DICE FIGURE THAT IS DAMAGE: followed by "damage" (one word allowed between: "28 (8d6) fire damage", "14 (4d6) extra
+ * damage"), or by one of the thirteen damage types alone, as shorthand homebrew writes it ("45 (10d8) lightning and is
+ * blinded"). Healing ("regains 11 (2d8 + 2) hit points"), temporary hit points, summons and durations are neither. One
+ * definition: the balance check's left-out line and the legendary text read below (the small-faults order, 27 December).
+ */
+export const DAMAGE_FIGURE = new RegExp(`\\d+ \\(\\d+d\\d+(?: [+-] \\d+)?\\)\\s+(?:(?:${DAMAGE_TYPES.join('|')})\\b|(?:[A-Za-z]+ )?damage\\b)`, 'i');
 export const allRows = (m) => Object.entries(m.sections ?? {}).flatMap(([sec, es]) => (es ?? []).filter((e) => !/^Legendary Action Uses/.test(e?.name ?? '')).map((e) => ({ sec, e }))); // the 2024 preamble is not a row
 export const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
@@ -59,7 +66,9 @@ export const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
 // three forms, returned in print's case so every reader of a gate sees one spelling. Measured: 23 of 1,527 third-party
 // sheets; no published monster's figure moves.
 const GATE_IN_NAME = /\((recharge [\d–-]+|recharges? after a short or long rest|\d+\/day)\)/i;
-const printCase = (g) => g.replace(/^recharge/i, 'Recharge').replace(/\/day$/i, '/Day').replace(/ after a short or long rest$/i, ' after a Short or Long Rest');
+// …and with a hyphen whatever dash the name has: SRD 5.1 and D&D Beyond write "Recharge 4–6", which `novaUses` must read
+// as two uses, as it reads "Recharge 4-6" (the small-faults order, 27 December)
+const printCase = (g) => g.replace(/[\u2013\u2014\u2212]/g, '-').replace(/^recharge/i, 'Recharge').replace(/\/day$/i, '/Day').replace(/ after a short or long rest$/i, ' after a Short or Long Rest');
 export const gateFromName = (e) => { const g = GATE_IN_NAME.exec(String(e?.name ?? ''))?.[1]; return g ? printCase(g) : null; };
 export const gateOf = (e) => e?.gate ?? gateFromName(e);
 /**
@@ -496,7 +505,9 @@ export function sustainedOf(m, edition = null) {
       const best = (named.length ? named : inActions).slice().sort((a, b) => b.avg - a.avg)[0];
       const k = WORDS[any[1].toLowerCase()] ?? 1; per = best ? best.avg * k : 0;
     }
-    else per = (String(e.text ?? '').split(/\bIf\b/)[0].match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0);
+    // only the figures that are damage (the small-faults order, 27 December): the 2014 Unicorn's "Heal Self … regains 11
+    // (2d8 + 2) hit points" counted as 11 legendary damage
+    else per = (String(e.text ?? '').split(/\bIf\b/)[0].match(new RegExp(DAMAGE_FIGURE.source, 'gi')) ?? []).reduce((a, p) => a + avgOf(p), 0);
     // the DMG counts every use: a cost-1 damaging option with no repeat clause fires Uses times between turns (the critic's audit 2026-10-02 — one Searing Ray was counted where three fire)
     const times = once ? 1 : Math.max(1, Math.floor(legUses / cost));
     return { name: bare(e.name), avg: per * times, per, times, sec: 'Legendary Actions', e };

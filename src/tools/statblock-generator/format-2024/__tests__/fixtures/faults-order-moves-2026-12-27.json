@@ -1,0 +1,34 @@
+{
+ "note": "The small-faults order (plans/HANDOFF-check-three-small-faults-order-2026-12-27.md): 2014 Contagion deals no damage. Applied after the D&D Beyond order's by srd-data-orders.mjs.",
+ "dpr2014": {
+  "Mummy Lord": 145
+ },
+ "dpr2024": {},
+ "recorded": {},
+ "expected_values": {
+  "2014": {
+   "widths": {
+    "dc": {
+     "low": -2,
+     "high": 2,
+     "unit": "points",
+     "ruled": true,
+     "measured": {
+      "low": -1,
+      "high": 1,
+      "n": 71
+     }
+    },
+    "dpr": {
+     "low": 0.56,
+     "high": 1.38,
+     "unit": "ratio",
+     "n": 129
+    }
+   },
+   "dpr": {
+    "5": 29
+   }
+  }
+ }
+}

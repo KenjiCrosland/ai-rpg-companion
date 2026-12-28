@@ -225,13 +225,17 @@ describe('9. the legendary note', () => {
     }
     return out;
   };
-  test('SRD 2024: 18 legendary actions are priced and weaker; one prices at nothing (the Aboleth\'s Psychic Drain)', () => {
-    expect(legendaryReasons(SRD.map(clone))).toEqual({ 'weaker-legendary': 18, unpriced: 1 });
+  // 17 and 2 since the small-faults order (27 December): a legendary action's dice count only when they are damage, so the
+  // 2024 Unicorn's Shimmering Shield (10 (3d6) Temporary Hit Points) prices at nothing, beside the Aboleth's Psychic Drain
+  test('SRD 2024: 17 legendary actions are priced and weaker; two price at nothing (the Aboleth\'s Psychic Drain, the Unicorn\'s Shimmering Shield)', () => {
+    expect(legendaryReasons(SRD.map(clone))).toEqual({ 'weaker-legendary': 17, unpriced: 2 });
   });
-  test('SRD 2014: 22 are priced and weaker; none is left unread', () => {
+  test('SRD 2014: 21 are priced and weaker; one prices at nothing (the Unicorn\'s Heal Self)', () => {
     // 22 since the homebrew order's part N (27 December): the Unicorn's legendary Hooves ("makes one attack with its
     // hooves") is priced, 3 × 11, and outranks its Heal Self, which the text read priced at its healing dice (11)
-    expect(legendaryReasons(SRD14.map(([, b]) => b))).toEqual({ 'weaker-legendary': 22 });
+    // 21 and 1 since the small-faults order (27 December): its Heal Self ("regains 11 (2d8 + 2) hit points") is healing, not
+    // damage, and prices at nothing
+    expect(legendaryReasons(SRD14.map(([, b]) => b))).toEqual({ 'weaker-legendary': 21, unpriced: 1 });
   });
   test('a weaker legendary action names the one counted', () => {
     const tags = balanceCheck(clone(SRD.find((m) => m.name === 'Adult Black Dragon')), { edition: '2024' }).rowTags;

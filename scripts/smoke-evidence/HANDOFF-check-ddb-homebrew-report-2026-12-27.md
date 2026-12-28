@@ -88,3 +88,6 @@ published monster. The homebrew spec and the published guard were run again for 
 Still open, with the earlier reports' lists: Kenji's word on the Hydra's move, and the four wordings seen on the 40 and
 not ordered (a 2014 eye-ray table, an attack that heals, an ability paid for in temporary hit points, a Multiattack
 with "or").
+
+
+**Kenji, 27 December (after all three orders):** "all the published moves are approved." Every move named in `published-check-guard.spec.js` to that date stands.

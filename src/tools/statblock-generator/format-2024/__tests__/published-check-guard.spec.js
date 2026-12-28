@@ -8,7 +8,8 @@
 import BASELINE from './fixtures/published-check-baseline.json';
 import { publishedNumbers } from './published-numbers.mjs';
 
-// '<edition> <monster> <stat>': [before, after], each with the part that moved it; for Kenji's approval in the report
+// '<edition> <monster> <stat>': [before, after], each with the part that moved it. Every move below was approved by Kenji
+// on 27 December 2026 ("all the published moves are approved"); a new move needs his word before it is named here.
 const MOVES = {
   // part A, a bonus action that attacks: "Rampage (1/Day). … it makes one Bite attack" is one more Bite in one round
   '2024 Giant Hyena dpr': [10, 13],
@@ -21,7 +22,9 @@ const MOVES = {
   '2014 Xorn dpr': [39, 31],
   // part N, a legendary "makes one attack with its X": a cost-1 action used three times a round (the Mummy Lord's Rotting
   // Fist, 3 × 35; the Unicorn's Hooves, 3 × 11, which outranks its Heal Self, priced before at its healing dice)
-  '2014 Mummy Lord dpr': [50, 155],
+  // 155 → 145 with the small-faults order (27 December; Kenji's yes the same day): its Contagion round is gone, 2014's
+  // Contagion inflicting a disease and dealing no damage
+  '2014 Mummy Lord dpr': [50, 145],
   '2014 Unicorn dpr': [30, 52],
   // question 2, a save in Actions the Save form does not fit, priced from its sentence (Engulf, Deadly Leap, Constrict,
   // Draining Kiss, Third Roar); Kenji's ruling of 27 December

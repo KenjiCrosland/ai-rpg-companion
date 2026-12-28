@@ -269,3 +269,37 @@ describe('ddb 3: a monster that writes its own name with a capital', () => {
     expect(readRow(m.sections.Actions[0], 'Actions', rowContext(m, { edition: '2014' }))?.fields).toMatchObject({ kind: 'multiattack', lines: [{ count: 5 }] });
   });
 });
+
+// ---------------------------------------------------------------- the small-faults order (27 December)
+describe('faults 1: 2014 Contagion deals no damage', () => {
+  const caster = (spells) => ({ name: 'Plague Priest', type_and_alignment: 'Medium humanoid, any', armor_class: '13', hit_points: '60 (11d8 + 11)', speed: '30 ft.',
+    attributes: 'STR 10, DEX 12, CON 12, INT 10, WIS 17, CHA 12', challenge_rating: '6 (2,300 XP)',
+    abilities: [{ name: 'Spellcasting', description: `The priest is a 9th-level spellcaster. It has the following cleric spells prepared:\n${spells}` }],
+    actions: [{ name: 'Mace', description: 'Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 3 (1d6) bludgeoning damage.' }] });
+  test('a 2014 caster whose only damage spell is Contagion: no spell round, and nothing named as left out', () => {
+    const d = dprOf(balanceCheck(caster('5th level (1 slot): contagion'), { edition: '2014' }));
+    expect(d.value).toBe(3);
+    expect(d.leftOut ?? null).toBeNull();
+  });
+  test('on a 2024 sheet Contagion is priced (11d8 Necrotic, 49.5)', () => {
+    expect(spellDamage('Contagion', '2024', 9)).toMatchObject({ avg: 49.5 });
+    expect(spellDamage('Contagion', '2014', 9)).toBeNull();
+  });
+});
+
+describe('faults 2: "Recharge 4–6" with an en dash is two uses', () => {
+  test('a row named "(Recharge 4–6)" that beats the attacks is in two of the three rounds', () => {
+    const blast = { name: 'Blast (Recharge 4–6)', text: '*Dexterity Saving Throw:* DC 14, each creature in a 15-foot Cone. *Failure:* 28 (8d6) Fire damage. *Success:* Half damage.' };
+    const b = balanceCheck(sheet24({ Actions: [fist, blast] }, 5), { edition: '2024' });
+    expect(gateFromName(blast)).toBe('Recharge 4-6');
+    expect(labels(b)).toEqual(['Blast', 'Blast', 'Fist']);
+  });
+});
+
+describe('faults 3: a legendary action\'s dice count only when they are damage', () => {
+  const legendary = (text) => sheet24({ Actions: [fist], 'Legendary Actions': [{ name: 'Mend', text }] });
+  test('"regains 11 (2d8 + 2) Hit Points" adds nothing; "takes 11 (2d8 + 2) Fire damage" still adds three uses', () => {
+    expect(dprOf(balanceCheck(legendary('The beast regains 11 (2d8 + 2) Hit Points.'), { edition: '2024' })).value).toBe(11);
+    expect(dprOf(balanceCheck(legendary('One creature within 10 feet takes 11 (2d8 + 2) Fire damage.'), { edition: '2024' })).value).toBe(11 + 33);
+  });
+});

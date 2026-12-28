@@ -149,3 +149,6 @@ needed for it.
   does not mark Fireball in the list.
 - Still open from the homebrew report: Kenji's word on the published moves (now 64 with this order's ten), the one
   template card at the edge, 2014 Contagion, the en-dash "Recharge 4–6", and a legendary action's healing dice.
+
+
+**Kenji, 27 December (after all three orders):** "all the published moves are approved." Every move named in `published-check-guard.spec.js` to that date stands.

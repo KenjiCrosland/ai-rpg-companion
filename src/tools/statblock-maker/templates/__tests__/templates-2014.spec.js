@@ -30,8 +30,10 @@ afterAll(() => quiet.forEach((s) => s.mockRestore()));
 
 // AT THE EDGE OF THE REBUILT 2014 DAMAGE BAND (27 December). The homebrew order's rebuild narrowed the 2014 band and
 // left five 2014 cards just past an edge their 2024 twins are inside; the upcast order's rebuild (the same day) widened
-// it to 0.56–1.38 of typical and four are inside again. One remains, its damage unchanged: 148 against 146.6. Named for
-// Kenji in scripts/smoke-evidence/HANDOFF-check-upcast-and-audit-followups-report-2026-12-27.md, not fixed here
+// it to 0.56–1.38 of typical and four are inside again. One remains, its damage unchanged: 148 against 146.6.
+// LEFT AS IT IS (Kenji gave Fable the call, 27 December): it is 1% past an edge that moved twice in one day as the reads
+// improved, and a template's scaling is the generator's engine (`scaleDonor`), not worth touching for a point. Look again
+// only if it is still outside after the reads have settled; never widen this list to make a rebuild pass.
 const AT_THE_EDGE_2014 = new Set(['caster-warpriest at CR 17 dpr']);
 describe('every card at every CR, in 2014 rules', () => {
   test.each(LINES.map((l) => [l.id]))('%s, CR 1 to 30', (lineId) => {

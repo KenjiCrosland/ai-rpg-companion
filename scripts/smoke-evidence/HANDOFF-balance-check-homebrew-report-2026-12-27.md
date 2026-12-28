@@ -203,3 +203,6 @@ the page shows them; and the four fixtures opened in the maker in a browser at 1
 Also open, from section 7 and Kenji's spot check: a legendary action's healing dice counted as damage; 2014 Contagion
 at 2024's damage; "Recharge 4–6" with an en dash; and whether a spell slot may be spent on a lower spell in the read
 (it may, by the rules; the archfey reads 72 that way and about 56 the other).
+
+
+**Kenji, 27 December (after all three orders):** "all the published moves are approved." Every move named in `published-check-guard.spec.js` to that date stands.
