@@ -107,10 +107,7 @@
                 <h3>Legendary Actions</h3>
                 <!-- Official 2014 convention: 3 uses per round regardless of
                      how many options are listed; named, not "The monster". -->
-                <p class="statblock-p">{{ legendaryOwnerName }} can take 3
-                    legendary actions, choosing from the options below. Only one legendary action
-                    option can be used at a time and only at the end of another creature's turn.
-                    {{ legendaryOwnerName }} regains spent legendary actions at the start of its turn.</p>
+                <p class="statblock-p">{{ legendaryPreamble2014(monster) }}</p>
                 <ul class="abilities">
                     <li v-for="(action, index) in viewLegendary" :key="'legendary-' + index">
                         <strong>{{ action.name }}: </strong>
@@ -156,6 +153,7 @@
 </template>
 
 <script setup>
+import { legendaryPreamble2014 } from './legendary-owner.mjs';
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, defineAsyncComponent } from 'vue';
 import CardFooterAction from './CardFooterAction.vue';
 import StatblockSkeletonPtOne from './StatblockSkeletonPtOne.vue';
@@ -253,18 +251,6 @@ const OPTIONAL_LINES = [['skills', 'Skills:'], ['saving_throws', 'Saving Throws:
     ['damage_resistances', 'Damage Resistances:'], ['damage_immunities', 'Damage Immunities:'], ['condition_immunities', 'Condition Immunities:']];
 const present = (v) => !!v && v.length > 0 && v !== 'None';
 
-const legendaryOwnerName = computed(() => {
-    // Strip any leading article so a saved "The Hanging Shroud" doesn't
-    // render as "The the hanging shroud".
-    const name = props.monster?.name?.trim().replace(/^the\s+/i, '');
-    // a person's name stays a name ("Aurex the Deathless" → "Aurex"); a creature's reads as the creature (critic's audit 2026-10-02: "The aurex the deathless can take 3 legendary actions")
-    const epithet = /^([A-Z][\w'-]+)\s+(?:the|of)\s+/.exec(name ?? '');
-    if (epithet) return epithet[1];
-    // the rows' own short form when the block carries one ("the marshal", not "the ashen marshal" — critic's release audit 2026-10-03)
-    const inline = String(props.monster?.inline ?? '').trim();
-    if (inline) return inline.charAt(0).toUpperCase() + inline.slice(1);
-    return name ? `The ${name.toLowerCase()}` : 'The monster';
-});
 
 // ---------------------------------------------------------------------------
 // EDIT MODE (scripts/smoke-evidence/HANDOFF-sheet-editor-report-2026-12-06.md): the card hands the sheet to the sheet editor and keeps only

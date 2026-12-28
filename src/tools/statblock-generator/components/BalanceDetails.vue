@@ -20,7 +20,7 @@
       </p>
     </div>
     <p v-if="result.unflagged" class="bc__note" data-testid="check-cr0">
-      CR 0 runs from a {{ result.unflagged.hp[0] }} hit point creature to a {{ result.unflagged.hp[1] }} hit point one, so nothing is flagged here.
+      {{ cr0Text(result) }}
     </p>
 
     <div v-for="(a, i) in result.arithmetic ?? []" :key="i" class="bc__fact" data-testid="check-arithmetic">
@@ -85,7 +85,7 @@
       <p v-if="result.arithmetic === null" class="bc__note">The arithmetic could not be read on this sheet.</p>
       <p v-else-if="!result.arithmetic.length" class="bc__note">No arithmetic errors.</p>
     <p v-if="result.source" class="bc__note" data-testid="check-source">
-      {{ sourceParts.pre }}<ParTooltip :text="srdTip"><button type="button" class="bc__term" data-testid="srd-term">SRD</button></ParTooltip>{{ sourceParts.post }}<template v-if="result.source.hpFrom"> Hit points use the 2024 card's formula here: the 2018 one runs about a third below the SRD monsters at this CR.</template>
+      {{ sourceSplit.pre }}<ParTooltip :text="srdTip"><button type="button" class="bc__term" data-testid="srd-term">SRD</button></ParTooltip>{{ sourceSplit.post }}<template v-if="result.source.hpFrom"> {{ HP_FROM_NOTE }}</template>
       <button type="button" class="bc__link" :aria-expanded="howOpen ? 'true' : 'false'" :aria-controls="`${idBase}-how`"
         data-testid="check-source-toggle" @click="howOpen = !howOpen">How we arrived at these numbers</button>
     </p>
@@ -118,7 +118,7 @@ import { ParButton, ParTooltip } from '@/parchment';
 import { SOURCES, cardTypical } from '../format-2024/expected-values.mjs';
 import { hpFixes, parseHpLine, applySheetFix, modOf } from '../format-2024/edit-help.mjs';
 import { openEdit, findingFixes, sheetWithFix } from '../format-2024/sheet-edit.mjs';
-import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum, damageLeftOutText, damageLeftOutShort, defenseLeavesOutText, OFFENSE_LEAVES_OUT, playsLikeText, playsLikeHow } from './balance-words.mjs';
+import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum, damageLeftOutText, damageLeftOutShort, defenseLeavesOutText, OFFENSE_LEAVES_OUT, playsLikeText, playsLikeHow, FACT_LABEL, cr0Text, sourceParts, HP_FROM_NOTE } from './balance-words.mjs';
 
 const props = defineProps({
   /** one `balanceCheck` result: the saved sheet's in read mode, the live edit copy's in edit mode */
@@ -146,14 +146,8 @@ const howOpen = ref(false);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const sources = computed(() => SOURCES[props.result.edition] ?? SOURCES[2024]);
 const srd = computed(() => props.result.source?.srd ?? null);
-// the source line, split around "SRD" so the term carries its tooltip
-const sourceParts = computed(() => {
-  const { source: src, cr } = props.result;
-  if (!src) return { pre: '', post: '' };
-  if (src.kind === 'srd') return { pre: `Compared with ${src.n} `, post: ` monsters at CR ${cr}.` };
-  if (src.n) return { pre: `Only ${src.n} `, post: ` ${src.n === 1 ? 'monster exists' : 'monsters exist'} at CR ${cr}, so these values use a formula.` };
-  return { pre: 'No ', post: ` monsters exist at CR ${cr}, so these values use a formula.` };
-});
+// the source line, split around "SRD" so the term carries its tooltip (the words are shared with a copied text)
+const sourceSplit = computed(() => sourceParts(props.result));
 const srdTip = computed(() => `The System Reference Document: the monsters Wizards of the Coast released for anyone to use. ${srd.value?.count ?? 'About 330'} in this edition.`);
 const typicalTip = computed(() => {
   const { source: src, cr } = props.result;
@@ -221,7 +215,6 @@ function fixesFor(a, i) {
   return [];
 }
 // The arithmetic rules by what they check (closed: the eight rule ids balanceCheck reports).
-const FACT_LABEL = { 'hp-formula': 'Hit points', 'damage-dice': 'Damage', pb: 'Proficiency bonus', xp: 'XP', saves: 'Saving throws', initiative: 'Initiative', 'spell-dc-ability': 'Spell save DC', 'save-dc-unsupported': 'Save DC' };
 </script>
 
 <style scoped>

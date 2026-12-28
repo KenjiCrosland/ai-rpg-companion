@@ -17,8 +17,9 @@ is not an AI tool, and there are no handoffs to the generator before its first r
   creature in either edition's shape, `origin: { kind: 'blank' }`, named by the same free-name rule as a template's sheet).
 - `components/PasteStart.vue`, `PasteOrigin.vue`: the paste start (the parser in `../statblock-converter/statblock-text-parser.mjs`, names from a paste's formatting in `paste-names.mjs`; no AI). Measure the parser with `scripts/measure-maker-paste.mjs`; its layouts are `../statblock-converter/paste-layouts.mjs` (D&D Beyond, open5e, Homebrewery, printed 2014, Roll20, 5e.tools and the SRD PDFs). The parser's three layout lists (`PAGE_FOOT`, `AFTER_THE_BLOCK`, `PRINT_LABELS`) were approved by Kenji on 14 December ("Mythic Actions" added the same day); do not add to them without his word. The paste screen names text that became part of no ability (`unplaced`), so it never says more was read than was.
 - **The first screen opens on the paste card** and shows the balance check, with "plays like CR X", before anything is saved
-  (`plans/HANDOFF-checker-front-and-share-order-2026-12-27.md`). **Share** (sheet bar, maker only): Copy result, and Copy link,
-  which puts the sheet after `#m=1.` (deflate-raw JSON, base64url, `format-2024/share.mjs`). A link is untrusted input:
+  (`plans/HANDOFF-checker-front-and-share-order-2026-12-27.md`). **Share** (sheet bar, maker only): Copy as text (the stat block
+  and its check, `format-2024/sheet-text.mjs`: what the card shows, light marks, no tables; the check in the page's own
+  words from `balance-words.mjs`), and Copy link, which puts the sheet after `#m=1.` (deflate-raw JSON, base64url, `format-2024/share.mjs`). A link is untrusted input:
   `sanitizeSheet` rebuilds it from an allow-list, and `components/SharedMonster.vue` shows it unsaved until "Save a copy".
   Never add a key to the allow-list that could carry what a GM typed into the generator (`generation`).
 - `components/SrdPicker.vue` and `templates/srd-pick.mjs`: the published-monster start (the rules, a CR, a search, one type

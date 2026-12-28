@@ -1,37 +1,14 @@
 /**
  * SHARING A CHECK, WITH NO ACCOUNT (plans/HANDOFF-checker-front-and-share-order-2026-12-27.md, part 4; Kenji, 27 December).
  *
- *   resultText  a short plain-text summary of a sheet's check, for anywhere text is pasted (Discord included)
  *   encodeShare / decodeShare  the sheet itself in a link, after a `#` (browsers never send it to a server): JSON,
  *               compressed with the browser's own CompressionStream('deflate-raw'), as base64url, behind a version
  *   sanitizeSheet  a decoded sheet rebuilt from an allow-list. A link is untrusted input: anyone can write one.
  *
+ * The text copy (the stat block and its check) is `sheet-text.mjs`.
+ *
  * Pure but for the two codecs, which need CompressionStream (every current browser; Node 18 and later).
  */
-import { playsLikeText } from '../components/balance-words.mjs';
-
-// ---------------------------------------------------------------- the text summary
-const show = (key, v) => (v == null ? null : key === 'atk' ? `+${v}` : String(Math.round(v)));
-const STAT_LINE = { hp: 'Hit points', ac: 'AC', atk: 'Attack', dc: 'Save DC', dpr: 'Damage' };
-
-/**
- * Three lines: the name, CR and rules with what it plays like; each stat the sheet has beside its typical value; the
- * page it was checked on. A stat the sheet does not have is left out, and so is a typical the CR has none for.
- */
-export function resultText(sheet, check, url) {
-  const ed = check?.edition ?? (sheet?.sections ? '2024' : '2014');
-  const roughly = ed === '2014' ? 'roughly ' : '';
-  const pl = check?.playsLike ?? {};
-  const sides = [pl.defense ? `defense ${roughly}CR ${pl.defense}` : '', pl.offense ? `offense ${roughly}CR ${pl.offense}` : ''].filter(Boolean).join(', ');
-  const lead = playsLikeText(check);
-  const line1 = `${sheet?.name || 'Unnamed monster'}, CR ${check?.cr ?? '?'} (${ed} rules).${lead ? ` ${lead}${sides ? ` (${sides})` : ''}.` : ''}`;
-  const stats = (check?.stats ?? []).filter((s) => s.value != null).map((s) => {
-    const typical = s.band?.typical != null ? ` (typical ${show(s.key, s.band.typical)})` : '';
-    return `${STAT_LINE[s.key]} ${show(s.key, s.value)}${s.key === 'dpr' ? ' a round' : ''}${typical}`;
-  });
-  return [line1, stats.join(' · '), `Checked with Kenji's Stat Block Maker: ${url}`].filter(Boolean).join('\n');
-}
-
 // ---------------------------------------------------------------- what a link carries
 /**
  * THE ALLOW-LIST. A header key is kept only when it is listed for the sheet's edition, and only as a string, a finite

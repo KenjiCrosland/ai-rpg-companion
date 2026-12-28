@@ -6,7 +6,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { resultText, encodeShare, decodeShare, sanitizeSheet, shareableSheet, LIMITS } from '../share.mjs';
+import { encodeShare, decodeShare, sanitizeSheet, shareableSheet, LIMITS } from '../share.mjs';
 import { balanceCheck } from '../balance-check.mjs';
 import { parseStatblockText } from '@/tools/statblock-converter/statblock-text-parser.mjs';
 import { sheetFromSrd, srdRows } from '@/tools/statblock-maker/templates/srd-pick.mjs';
@@ -91,23 +91,5 @@ describe('a link is untrusted input', () => {
   test('a "counts as" survives only as a whole number of 0 to 9,999', () => {
     const s = shareableSheet({ name: 'X', sections: { Actions: [{ name: 'A', text: 't', declared: { damage: 12, area: true, often: 'once', x: 1 } }, { name: 'B', text: 't', declared: { damage: -3 } }] } });
     expect(s.sections.Actions.map((r) => r.declared ?? null)).toEqual([{ damage: 12, area: true, often: 'once' }, null]);
-  });
-});
-
-describe('copy result', () => {
-  test('the three lines, in the check\'s own numbers (the archfey, a 2014 sheet: "roughly like")', () => {
-    const r = paste('archfey.md');
-    const check = balanceCheck(JSON.parse(JSON.stringify(r.model)), { edition: r.edition });
-    const text = resultText(r.model, check, 'https://cros.land/dnd-5e-stat-block-maker/');
-    const [l1, l2, l3] = text.split('\n');
-    expect(l1).toMatch(/^Archfey, CR 10 \(2014 rules\)\. Plays roughly like CR \d+ \(defense roughly CR \d+, offense roughly CR \d+\)\.$/);
-    expect(l2).toBe(`Hit points 117 (typical ${Math.round(check.stats[0].band.typical)}) · AC 16 (typical 16) · Attack +7 (typical +9) · Save DC 18 (typical 16) · Damage 95 a round (typical 63)`);
-    expect(l3).toBe("Checked with Kenji's Stat Block Maker: https://cros.land/dnd-5e-stat-block-maker/");
-  });
-  test('a stat the sheet does not have is left out, and a 2024 sheet at its CR says so', () => {
-    const s = sheetFromSrd('Owlbear', '2024');
-    const text = resultText(s, balanceCheck(s, { edition: '2024' }), 'u');
-    expect(text.split('\n')[0]).toMatch(/^Owlbear, CR 3 \(2024 rules\)\. Plays like its CR/);
-    expect(text).not.toMatch(/Save DC/);
   });
 });

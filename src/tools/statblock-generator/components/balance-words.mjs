@@ -144,10 +144,11 @@ export const SPELLS_NOT_COUNTED = 'Spells not counted as damage, so it may hit h
  * and the damage spells the table has no figure for, named beside the number. A caster under typical with none of its
  * spells priced already says so (`SPELLS_NOT_COUNTED`, its tooltip naming them), so there the spells are not named twice.
  */
-export function damageLeftOutText(s) {
+export function damageLeftOutText(s, { editHint = true } = {}) {
   const lo = s?.leftOut; if (!lo) return '';
   const parts = [];
-  if (lo.rows?.length) parts.push(`Not counted: ${andList(lo.rows)}. Edit the sheet to say what ${lo.rows.length === 1 ? 'it counts' : 'each counts'} as.`);
+  // `editHint: false` (a copy of the check, for a reader): the instruction to the editor is left out
+  if (lo.rows?.length) parts.push(`Not counted: ${andList(lo.rows)}.${editHint ? ` Edit the sheet to say what ${lo.rows.length === 1 ? 'it counts' : 'each counts'} as.` : ''}`);
   // a spell typed by hand may not be an SRD spell at all, so the words say what the check knows: it has no figure for it
   if (lo.spells?.length && !s.spellsNotCounted) parts.push(`Spells not counted (not priced in the SRD table): ${andList(lo.spells)}.`);
   return parts.join(' ');
@@ -190,13 +191,14 @@ export const damageTip = (s) => [s?.spellsNotCounted ? SPELLS_NOT_COUNTED : '', 
  * sentences in the Details panel. Defense names this sheet's own resistance and immunity lines and its reactions, read
  * from fields; Offense says it counts damage only.
  */
-export function defenseLeavesOutText(d) {
+export function defenseLeavesOutText(d, { onlyNamed = false } = {}) {
   const named = [
     d?.resistances ? `resistances (${d.resistances})` : null,
     d?.immunities ? `immunities (${d.immunities})` : null,
     d?.reactions?.length ? `reactions (${d.reactions.join(', ')})` : null,
   ].filter(Boolean);
   const lead = 'Defense compares hit points and armor class only';
+  if (onlyNamed && !named.length) return '';
   return named.length ? `${lead}: this sheet's ${andList(named)} are not weighed.` : `${lead}; resistances, immunities, reactions and traits like Legendary Resistance are not weighed.`;
 }
 export const OFFENSE_LEAVES_OUT = 'Damage per round counts damage only: conditions and control, such as a charm, a stun or a banishment, are not weighed.';
@@ -232,4 +234,37 @@ export function declaredLine(d, limit) {
     bold: `${d.avg} damage to ${d.area ? 'an area' : 'one target'}`,
     tail: `${d.area ? ` (${d.avg * 2})` : ''}, ${when}.`,
   };
+}
+
+/**
+ * THE CHECK'S ONE-LINE SUMMARY, as the sheet bar shows it: "Balance at CR 10: 1 arithmetic error; on target". Moved from
+ * SheetBar.vue so a copied text says the same (plans/HANDOFF-share-as-text-order-2026-12-28.md).
+ */
+export function checkLineText(r) {
+  if (!r?.source) return 'The CR could not be read, so balance was not checked.';
+  const n = r.counts?.arithmetic ?? 0;
+  const parts = [];
+  if (n > 0) parts.push(`${n} ${n === 1 ? 'arithmetic error' : 'arithmetic errors'}`);
+  if (r.unflagged) parts.push('not flagged at CR 0');
+  else parts.push(r.badges?.overall ? overallWord(r.badges.overall).toLowerCase() : 'not enough info yet');
+  return `Balance at CR ${r.cr}: ${parts.join('; ')}`;
+}
+/** an arithmetic finding's label, as the panel shows it ("Hit points. HP listed 117 but …") */
+export const FACT_LABEL = { 'hp-formula': 'Hit points', 'damage-dice': 'Damage', pb: 'Proficiency bonus', xp: 'XP', saves: 'Saving throws', initiative: 'Initiative', 'spell-dc-ability': 'Spell save DC', 'save-dc-unsupported': 'Save DC' };
+export const factText = (a) => `${FACT_LABEL[a?.rule] ? `${FACT_LABEL[a.rule]}. ` : ''}${a?.message ?? ''}`;
+/** the CR 0 note: nothing is flagged there */
+export const cr0Text = (r) => (r?.unflagged ? `CR 0 runs from a ${r.unflagged.hp[0]} hit point creature to a ${r.unflagged.hp[1]} hit point one, so nothing is flagged here.` : '');
+/** where typical came from, split around "SRD" so the panel can give the term its tooltip */
+export function sourceParts(r) {
+  const src = r?.source; const cr = r?.cr;
+  if (!src) return { pre: '', post: '' };
+  if (src.kind === 'srd') return { pre: `Compared with ${src.n} `, post: ` monsters at CR ${cr}.` };
+  if (src.n) return { pre: `Only ${src.n} `, post: ` ${src.n === 1 ? 'monster exists' : 'monsters exist'} at CR ${cr}, so these values use a formula.` };
+  return { pre: 'No ', post: ` monsters exist at CR ${cr}, so these values use a formula.` };
+}
+export const HP_FROM_NOTE = "Hit points use the 2024 card's formula here: the 2018 one runs about a third below the SRD monsters at this CR.";
+export function sourceText(r) {
+  if (!r?.source) return '';
+  const { pre, post } = sourceParts(r);
+  return `${pre}SRD${post}${r.source.hpFrom ? ` ${HP_FROM_NOTE}` : ''}`;
 }

@@ -91,7 +91,7 @@ test.describe('Stat block maker — sharing a check', () => {
     await page.reload();
     await expect(page.getByTestId('shared-monster')).toHaveCount(0);
   });
-  test('Copy result puts the three-line summary on the clipboard', async ({ page }) => {
+  test('Copy as text puts the stat block and its check on the clipboard', async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await gotoTool(page, 'statblock-maker');
     await page.getByTestId('maker-start-srd').click();
@@ -99,12 +99,21 @@ test.describe('Stat block maker — sharing a check', () => {
     await page.getByTestId('srd-open-owlbear').click();
     await expect(page.getByTestId('sheet-editor')).toBeVisible(); // the editor has opened before Save is pressed
     await page.getByTestId('bar-save-edit').click();
+    await page.getByTestId('check-details-toggle').click();
+    const damage = await page.locator('#sheet-bar-details').getByTestId('check-dpr').getAttribute('data-value');
+    // a visitor's own tracking parameter on the address is not shared, in the text or in the link
+    await page.evaluate(() => history.replaceState(null, '', '?fbclid=tracking-marker'));
     await page.getByTestId('bar-share').click();
-    await page.getByTestId('share-result').click();
+    await page.getByTestId('share-text').click();
     const text = await page.evaluate(() => navigator.clipboard.readText());
-    expect(text.split('\n')).toHaveLength(3);
-    expect(text).toMatch(/^Owlbear, CR 3 \(2024 rules\)\. Plays like/);
-    expect(text).toMatch(/Checked with Kenji's Stat Block Maker: http/);
+    expect(text).not.toContain('tracking-marker');
+    await page.getByTestId('share-link').click(); // the menu stays open after a copy
+    await expect(page.getByTestId('share-link')).toHaveAttribute('data-last-link', /#m=1\./);
+    expect(await page.getByTestId('share-link').getAttribute('data-last-link')).not.toContain('tracking-marker');
+    expect(text).toMatch(/^\*\*Owlbear\*\*/);
+    expect(text).toContain('**Rend.** *Melee Attack Roll:*');
+    expect(text).toContain(`- Damage per round: ${damage} (typical`);
+    expect(text).toMatch(/\nChecked with Kenji's Stat Block Maker: http[^#\s]+$/);
   });
   test('a link opened while a sheet has unsaved edits asks first: "Keep editing" keeps the edit, "Discard" shows the shared monster', async ({ page }) => {
     await gotoTool(page, 'statblock-maker');

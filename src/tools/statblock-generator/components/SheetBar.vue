@@ -56,8 +56,9 @@
               @click="menuOpen = false; $emit('how-to-import')">How to import</button>
           </div>
         </div>
-        <!-- SHARE (the checker order, part 4), on the maker: a short text summary for anywhere, and a link that carries the
-             monster itself after a "#" (no account, nothing stored) -->
+        <!-- SHARE (the checker order, part 4), on the maker: the stat block and its check as text
+             (plans/HANDOFF-share-as-text-order-2026-12-28.md), and a link that carries the monster itself after a "#" (no
+             account, nothing stored) -->
         <div v-if="share" class="sheet-bar__menu-wrap" @keydown.esc="shareOpen = false" @focusout="onShareFocusOut">
           <ParButton variant="secondary-filled" size="small" data-testid="bar-share" aria-haspopup="true"
             :aria-expanded="shareOpen ? 'true' : 'false'" aria-controls="sheet-bar-share-menu" @click="shareOpen = !shareOpen">
@@ -65,9 +66,9 @@
             <template #icon-right><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg></template>
           </ParButton>
           <div v-if="shareOpen" id="sheet-bar-share-menu" class="sheet-bar__menu" data-testid="share-menu">
-            <button type="button" class="sheet-bar__menu-item" data-testid="share-result" @click="copyResult">
-              <span>Copy result<span class="sheet-bar__menu-note"> · a short summary, for anywhere</span></span>
-              <span v-if="copied === 'result'" class="sheet-bar__menu-done" role="status">Copied</span>
+            <button type="button" class="sheet-bar__menu-item" data-testid="share-text" @click="copyText">
+              <span>Copy as text<span class="sheet-bar__menu-note"> · the stat block and its check</span></span>
+              <span v-if="copied === 'text'" class="sheet-bar__menu-done" role="status">Copied</span>
             </button>
             <button v-if="linksWork" type="button" class="sheet-bar__menu-item" data-testid="share-link" :data-last-link="lastLink || null" @click="copyLink">
               <span>Copy link<span class="sheet-bar__menu-note"> · anyone with it sees this monster</span></span>
@@ -90,9 +91,10 @@ import { ParButton } from '@/parchment';
 import { balanceCheck } from '../format-2024/balance-check.mjs';
 import { useStatblockExport, ROLL20_EXTENSION_URL } from './useStatblockExport.mjs';
 import { useToast } from '@/composables/useToast';
-import { resultText, encodeShare, canShareLinks } from '../format-2024/share.mjs';
+import { encodeShare, canShareLinks } from '../format-2024/share.mjs';
+import { shareText } from '../format-2024/sheet-text.mjs';
 import BalanceDetails from './BalanceDetails.vue';
-import { toneOf, stripText, overallWord, overallShort, STRIP_LABEL, damageTip, playsLikeText } from './balance-words.mjs';
+import { toneOf, stripText, overallWord, overallShort, STRIP_LABEL, damageTip, playsLikeText, checkLineText } from './balance-words.mjs';
 
 const props = defineProps({
   /** the sheet as saved: the 2024 shape, or the 2014 legacy shape on the 2014 tab */
@@ -119,17 +121,8 @@ defineExpose({ openDetails: () => { detailsOpen.value = true; } });
 const menuOpen = ref(false);
 const copied = ref(null);
 
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const clean = computed(() => !!result.value.source && (result.value.unflagged || result.value.badges.overall?.level === 'on') && !(result.value.counts.arithmetic > 0));
-const checkLine = computed(() => {
-  const r = result.value;
-  if (!r.source) return 'The CR could not be read, so balance was not checked.';
-  const parts = [];
-  if (r.counts.arithmetic > 0) parts.push(plural(r.counts.arithmetic, 'arithmetic error', 'arithmetic errors'));
-  if (r.unflagged) parts.push('not flagged at CR 0');
-  else parts.push(r.badges.overall ? overallWord(r.badges.overall).toLowerCase() : 'not enough info yet');
-  return `Balance at CR ${r.cr}: ${parts.join('; ')}`;
-});
+const checkLine = computed(() => checkLineText(result.value));
 // the strip's verdict: "runs a little soft", "unbalanced: hit points far under"; its tone tints only what is off
 const stripVerdict = computed(() => {
   const r = result.value;
@@ -172,10 +165,19 @@ const toast = useToast();
 const shareOpen = ref(false);
 const lastLink = ref('');
 const linksWork = canShareLinks();
-const pageUrl = () => `${location.origin}${location.pathname}${location.search}`;
+// the page alone: no "#…", and no "?…" either (a visitor's own tracking parameters, such as ?fbclid=…, are not for sharing)
+const pageUrl = () => `${location.origin}${location.pathname}`;
 const markCopied = (key) => { copied.value = key; clearTimeout(copiedTimer); copiedTimer = setTimeout(() => { copied.value = null; }, 2000); };
-async function copyResult() {
-  try { await navigator.clipboard.writeText(resultText(props.monster, result.value, pageUrl())); markCopied('result'); toast.success('Copied the result.'); } catch { toast.error('Failed to copy content.'); }
+// one Discord message holds 2,000 characters: a longer copy is made all the same, and the toast says so
+const DISCORD_LIMIT = 2000;
+const longNote = (n, what) => `Copied. At ${n.toLocaleString('en-US')} characters ${what} is longer than one Discord message.`;
+async function copyText() {
+  try {
+    const text = shareText(props.monster, result.value, pageUrl());
+    await navigator.clipboard.writeText(text);
+    markCopied('text');
+    toast.success(text.length > DISCORD_LIMIT ? longNote(text.length, 'this') : 'Copied the stat block and its check.');
+  } catch { toast.error('Failed to copy content.'); }
 }
 async function copyLink() {
   try {
@@ -183,7 +185,7 @@ async function copyLink() {
     lastLink.value = link;
     await navigator.clipboard.writeText(link);
     markCopied('link');
-    toast.success(link.length > 2000 ? `Copied. At ${link.length.toLocaleString('en-US')} characters this link is too long for a Discord message; use Copy result there.` : 'Copied the link. Anyone who opens it sees this monster and its check.');
+    toast.success(link.length > DISCORD_LIMIT ? longNote(link.length, 'this link') : 'Copied the link. Anyone who opens it sees this monster and its check.');
   } catch { toast.error('Failed to copy content.'); }
 }
 function onShareFocusOut(ev) {
