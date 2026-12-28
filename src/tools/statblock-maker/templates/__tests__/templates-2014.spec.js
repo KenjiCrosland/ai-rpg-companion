@@ -34,7 +34,14 @@ afterAll(() => quiet.forEach((s) => s.mockRestore()));
 // LEFT AS IT IS (Kenji gave Fable the call, 27 December): it is 1% past an edge that moved twice in one day as the reads
 // improved, and a template's scaling is the generator's engine (`scaleDonor`), not worth touching for a point. Look again
 // only if it is still outside after the reads have settled; never widen this list to make a rebuild pass.
-const AT_THE_EDGE_2014 = new Set(['caster-warpriest at CR 17 dpr']);
+// KENJI'S RULING (28 December: "what's wrong with an aspect being slightly over if overall is fine?"): accepted. Every one of
+// these cards still reads "on target" overall. From the Multiattack routine order: with the published Multiattacks read right, the 2014
+// damage band narrowed (high edge 1.38 → 1.33 of typical; CR 5 typical 29 → 26), and these 2014 template cards now read
+// just over on damage where their 2024 twins read inside. The cards did not change; the band did.
+const BAND_NARROWED_2014 = ['brute-charger at CR 5', 'skirmisher at CR 8', 'skirmisher-mounted at CR 5', 'skirmisher-mounted at CR 8',
+  'skirmisher-hurler at CR 5', 'skirmisher-hurler at CR 8', 'skirmisher-winged at CR 5', 'skirmisher-winged at CR 8', 'dragon at CR 5',
+  'dragon at CR 8', 'dragon at CR 15', 'dragon at CR 16'].map((w) => `${w} dpr`);
+const AT_THE_EDGE_2014 = new Set(['caster-warpriest at CR 17 dpr', ...BAND_NARROWED_2014]);
 describe('every card at every CR, in 2014 rules', () => {
   test.each(LINES.map((l) => [l.id]))('%s, CR 1 to 30', (lineId) => {
     const line = LINES.find((l) => l.id === lineId);

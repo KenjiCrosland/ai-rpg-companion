@@ -1,0 +1,56 @@
+{
+ "note": "The Multiattack routine order (plans/HANDOFF-multiattack-routine-read-order-2026-12-28.md): a Multiattack the form's reader cannot read is priced part by part. Applied after the small-faults order's by srd-data-orders.mjs.",
+ "dpr2014": {
+  "Bandit Captain": 17,
+  "Barbed Devil": 22,
+  "Behir": 81,
+  "Centaur": 20,
+  "Chimera": 42,
+  "Dragon Turtle": 73,
+  "Glabrezu": 46,
+  "Horned Devil": 40,
+  "Lamia": 24,
+  "Merrow": 19,
+  "Nalfeshnee": 62,
+  "Purple Worm": 83,
+  "Roper": 22,
+  "Sahuagin": 7,
+  "Tarrasque": 148,
+  "Tyrannosaurus Rex": 53,
+  "Werewolf": 13,
+  "Wyvern": 46
+ },
+ "dpr2024": {
+  "Barbed Devil": 34,
+  "Chimera": 39,
+  "Medusa": 39,
+  "Tarrasque": 132
+ },
+ "recorded": {},
+ "expected_values": {
+  "2014": {
+   "widths": {
+    "dpr": {
+     "low": 0.56,
+     "high": 1.33,
+     "unit": "ratio",
+     "n": 129
+    }
+   },
+   "dpr": {
+    "5": 26
+   }
+  },
+  "2024": {
+   "widths": {
+    "dpr": {
+     "low": 0.67,
+     "high": 1.4,
+     "unit": "ratio",
+     "n": 160
+    }
+   },
+   "dpr": {}
+  }
+ }
+}

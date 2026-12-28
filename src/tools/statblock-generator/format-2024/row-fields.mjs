@@ -61,7 +61,7 @@ export const ACTION_SECTIONS = ['Actions', 'Bonus Actions', 'Reactions', 'Legend
 export const FIELD_KINDS = ['attack', 'save', 'multiattack', 'use-attack', 'spellcasting'];
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const WORD_NUMBER = Object.fromEntries(NUMBER_WORDS.map((w, i) => [w, i]));
+export const WORD_NUMBER = Object.fromEntries(NUMBER_WORDS.map((w, i) => [w, i]));
 const word = (n) => NUMBER_WORDS[n] ?? String(n);
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /**

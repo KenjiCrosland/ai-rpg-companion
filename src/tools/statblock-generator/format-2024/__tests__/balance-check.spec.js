@@ -400,7 +400,10 @@ describe('the generated sample (the recorded forties)', () => {
 // typical and seven 2014 monsters reading more damage (scripts/smoke-evidence/HANDOFF-balance-check-homebrew-report-2026-12-27.md)
 // 27 December (the upcast order, typical rebuilt again): 2014 inside 170 → 180 (rich 89 → 96), its damage band back to
 // 0.56–1.38 of typical as published casters read their slots at the slot's level
-const CALIBRATION = { 2024: { all: 330, allInside: 225, rich: 224, richInside: 141 }, 2014: { all: 317, allInside: 180, rich: 183, richInside: 96 } };
+const CALIBRATION = { 2024: { all: 330, allInside: 223, rich: 224, richInside: 140 }, 2014: { all: 317, allInside: 169, rich: 183, richInside: 89 } };
+// 28 December (the Multiattack routine order): a Multiattack priced by its parts. The misread Wyvern, Tarrasque and the rest
+// had widened the damage band; read right, the band narrows (2014 high edge 1.38 → 1.33 of typical, 2024 low 0.65 → 0.67,
+// 2014 CR 5 typical 29 → 26), so more published monsters sit just over it: 2024 225 → 223 of 330, 2014 180 → 169 of 317.
 // Re-measured 4 December on the forties re-recorded with the generator on the business cards: 2014 card 7 → 8 of 14 and
 // 2014 srd 17 → 18 of 20. The six 2014 sheets still outside at card CRs are not built to the budget: three casters whose
 // spell lists read above, two print bodies (Hydra, Stone Giant) on print's own numbers, and an ooze at AC 10.

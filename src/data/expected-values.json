@@ -47,7 +47,7 @@
    },
    "dpr": {
     "low": 0.56,
-    "high": 1.38,
+    "high": 1.33,
     "unit": "ratio",
     "n": 129
    }
@@ -285,7 +285,7 @@
      "ac": 15,
      "atk": 7,
      "dc": 15,
-     "dpr": 29
+     "dpr": 26
     }
    },
    "6": {
@@ -784,13 +784,13 @@
   "srd": {
    "count": 317,
    "scored": 288,
-   "with_outside": 137,
-   "with_outside_on_target": 80,
+   "with_outside": 148,
+   "with_outside_on_target": 88,
    "overall": {
-    "on": 226,
+    "on": 225,
     "slightly-over": 25,
-    "slightly-under": 17,
-    "over": 17,
+    "over": 20,
+    "slightly-under": 15,
     "under": 3
    },
    "defense": {
@@ -801,17 +801,17 @@
     "slightly-over": 26
    },
    "offense": {
-    "on": 178,
-    "slightly-over": 57,
+    "on": 171,
+    "slightly-over": 59,
     "slightly-under": 28,
-    "over": 23,
+    "over": 28,
     "under": 2
    },
    "unbalanced": [],
    "plays_like": {
     "n": 288,
-    "exact": 111,
-    "within_one": 234
+    "exact": 113,
+    "within_one": 237
    }
   }
  },
@@ -864,7 +864,7 @@
     }
    },
    "dpr": {
-    "low": 0.65,
+    "low": 0.67,
     "high": 1.4,
     "unit": "ratio",
     "n": 160
@@ -1607,13 +1607,13 @@
   "srd": {
    "count": 330,
    "scored": 301,
-   "with_outside": 105,
-   "with_outside_on_target": 74,
+   "with_outside": 107,
+   "with_outside_on_target": 75,
    "overall": {
     "on": 260,
     "slightly-over": 9,
-    "slightly-under": 22,
-    "under": 5,
+    "slightly-under": 21,
+    "under": 6,
     "over": 5
    },
    "defense": {
@@ -1624,16 +1624,16 @@
     "under": 7
    },
    "offense": {
-    "on": 226,
-    "slightly-over": 45,
-    "slightly-under": 21,
-    "under": 4,
+    "on": 223,
+    "slightly-over": 44,
+    "slightly-under": 24,
+    "under": 5,
     "over": 5
    },
    "unbalanced": [],
    "plays_like": {
     "n": 301,
-    "exact": 177,
+    "exact": 179,
     "within_one": 283
    }
   }

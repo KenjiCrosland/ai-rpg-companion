@@ -65,7 +65,8 @@ is not an AI tool, and there are no handoffs to the generator before its first r
   Counted: bonus-action attacks and routines of the sheet's own attacks (every round, or the rounds a limit allows); every
   "Spellcasting" and "Innate Spellcasting" row; a spell at the level it is cast at (a "(level N version)" note, a slot
   spent on a lower spell); a save in Actions the Save form does not fit, read from its sentence; a row in the other
-  edition's wording. Named beside the damage figure instead of counted: a bonus-action save the form does not fit, any
+  edition's wording; a Multiattack the form's reader cannot read, priced by its parts on the page's copy only
+  (`format-2024/routine-read.mjs`, 28 December: the 2014 Tarrasque's bite, claws, horns and tail, not five bites). Named beside the damage figure instead of counted: a bonus-action save the form does not fit, any
   other row whose dice are damage that no read counts, and a spell with no figure. A GM's "counts as 0" takes any row
   out. **Defense is hit points and Armor Class only** (Kenji: defensive features are not weighed, because published
   monsters with them carry the same numbers); the Defense and Offense tiles' tooltips say what is not weighed, never at

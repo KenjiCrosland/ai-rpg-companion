@@ -93,6 +93,32 @@ const MOVES = {
   '2024 Spirit Naga dc': [null, 14],
   '2024 Stone Golem dc': [null, 17],
   '2024 Unicorn dc': [null, 14],
+  // the Multiattack routine order (28 December; plans/HANDOFF-multiattack-routine-read-order-2026-12-28.md): a Multiattack the
+  // form's reader cannot read is priced part by part, not as its first count times its strongest attack (the 2014
+  // Tarrasque's bite, two claws, horns and tail, 148 not 180; the Roper's four tendrils deal no damage). Approved by
+  // Kenji on 28 December ("approved"); the list is at the top of scripts/smoke-evidence/HANDOFF-multiattack-routine-read-report-2026-12-28.md
+  '2014 Bandit Captain dpr': [18, 17],
+  '2014 Barbed Devil dpr': [30, 22],
+  '2014 Behir dpr': [89, 81],
+  '2014 Centaur dpr': [22, 20],
+  '2014 Chimera dpr': [43, 42],
+  '2014 Dragon Turtle dpr': [87, 73],
+  '2014 Glabrezu dpr': [64, 46],
+  '2014 Horned Devil dpr': [45, 40],
+  '2014 Lamia dpr': [38, 24],
+  '2014 Merrow dpr': [22, 19],
+  '2014 Nalfeshnee dpr': [96, 62],
+  '2014 Purple Worm dpr': [44, 83],
+  '2014 Roper dpr': [88, 22],
+  '2014 Sahuagin dpr': [8, 7],
+  '2014 Tarrasque dpr': [180, 148],
+  '2014 Tyrannosaurus Rex dpr': [66, 53],
+  '2014 Werewolf dpr': [12, 13],
+  '2014 Wyvern dpr': [70, 46],
+  '2024 Barbed Devil dpr': [17, 34],
+  '2024 Chimera dpr': [28, 39],
+  '2024 Medusa dpr': [38, 39],
+  '2024 Tarrasque dpr': [76, 132],
 };
 
 let quiet;

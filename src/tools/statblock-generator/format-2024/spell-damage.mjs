@@ -18,6 +18,7 @@ import SPELLS from '@/data/spell-damage.json';
 import SRD_SPELLS from '@/data/srd-spells.json';
 import { allRows, sustainedOf, novasOf, novaUses, attackRowsOf, declaredOf, withAverages, SPELLCASTING_NAME } from '../reskin/damage-read.mjs';
 import { readRow, rowContext, ensureRowIds, bareName, ACTION_SECTIONS } from './row-fields.mjs';
+import { routineLinesForPricing } from './routine-read.mjs';
 
 export const FIGHT_ROUNDS = 3;
 const TABLE = new Map(Object.entries(SPELLS.spells).map(([name, v]) => [name.toLowerCase(), { name, ...v }]));
@@ -201,6 +202,14 @@ export function readRowsView(m, edition = '2024') {
       if (!res?.fields) continue;
       Object.assign(row, { fields: res.fields }, res.cost != null ? { cost: res.cost } : {}, res.once ? { once: true } : {}, res.trigger ? { trigger: res.trigger } : {});
     }
+  }
+  // A MULTIATTACK THE FORM'S READER CANNOT READ IS PRICED BY ITS PARTS (plans/HANDOFF-multiattack-routine-read-order-
+  // 2026-12-28.md): on this copy only, so the form and the saved sheet never see these lines (`routine-read.mjs`)
+  const multi = (v.sections?.Actions ?? []).find((r) => /^Multiattack\b/i.test(String(r.name ?? ''))); // as `sustainedOf` finds it
+  if (multi && !multi.fields && !declaredOf(multi, 'Actions')) {
+    const attacks = attackRowsOf(v).filter((a) => a.sec === 'Actions' && a.e !== multi);
+    const lines = routineLinesForPricing(multi.text, attacks);
+    if (lines) multi.fields = { kind: 'multiattack', lines, replace: null, also: null, readFor: 'pricing' };
   }
   return v;
 }

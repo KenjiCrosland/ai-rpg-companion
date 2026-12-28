@@ -95,9 +95,11 @@ describe('4. the typical figures and band widths', () => {
     expect(changed('2024')).toEqual([['5', 33, 34], ['6', 40, 45]]);
     expect(changed('2014')).toEqual([]);
     // the homebrew order (27 December) rebuilt typical with its new reads: 2024 0.69–1.42 → 0.65–1.40, 2014 0.60–1.40 → 0.59–1.35
-    expect(EXPECTED['2024'].widths.dpr).toMatchObject({ low: 0.65, high: 1.4 });
+    // 0.65 → 0.67 with the Multiattack routine order (28 December): the misread routines had widened the band
+    expect(EXPECTED['2024'].widths.dpr).toMatchObject({ low: 0.67, high: 1.4 });
     // 0.59–1.35 → 0.56–1.38 with the upcast order (27 December), as published casters read their slots at the slot's level
-    expect(EXPECTED['2014'].widths.dpr).toMatchObject({ low: 0.56, high: 1.38 }); // low 0.56 → 0.6 with the 2014 data order (15 December)
+    // high 1.38 → 1.33 with the Multiattack routine order (28 December)
+    expect(EXPECTED['2014'].widths.dpr).toMatchObject({ low: 0.56, high: 1.33 }); // low 0.56 → 0.6 with the 2014 data order (15 December)
     // no other stat's typical or width moved
     const rest = (f, ed) => JSON.stringify([Object.fromEntries(Object.entries(f[ed].widths).filter(([k]) => k !== 'dpr')),
       Object.fromEntries(Object.entries(f[ed].by_cr).map(([k, v]) => [k, Object.fromEntries(Object.entries(v.typical ?? {}).filter(([s]) => s !== 'dpr'))]))]);

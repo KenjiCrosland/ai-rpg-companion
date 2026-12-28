@@ -1,0 +1,122 @@
+/**
+ * A MULTIATTACK IS THE SUM OF ITS PARTS (plans/HANDOFF-multiattack-routine-read-order-2026-12-28.md; Kenji, 28 December).
+ *
+ * The page prices a Multiattack by its lines (`sustainedOf`). On a published or pasted sheet the lines come from the
+ * form's reader (`readMultiattack`), which reads only the sentences the Multiattack form can write back whole. When it
+ * cannot, the price fell to the first count after "makes" times the strongest attack named: the 2014 Tarrasque read 180
+ * for 148, the Roper 88 for 22, the 2024 Tarrasque 36 for 120.
+ *
+ * This read is for PRICING ONLY. It runs on the page's copy (`readRowsView`) when the form's reader returned no lines,
+ * and the lines it finds go on that copy, never on the saved sheet. The form and the generator's reads are not touched.
+ *
+ *   - The routine is the sentence with "makes"; sentences before and after it do not block the read.
+ *   - It is split on the sentence's own joiners into parts. A part is a count and an attack on the sheet, or a count and
+ *     a choice of attacks (priced at the best, as `linesOf` does). A part that uses a row that is not an attack ("uses
+ *     Reel") adds nothing and does not block. An alternative ("or it makes …") is read the same way; the better counts.
+ *   - An attack is found by the sheet's own row names: the name, singular or plural; else the one attack row whose name
+ *     contains the word ("stinger" → "Tail Stinger").
+ *   - ALL OR NOTHING: a part that cannot be placed, or a 2014 total ("makes five attacks: …") that its parts do not add
+ *     up to, fails the read, and the price stays as it was. Half a sentence is never priced.
+ *
+ * No list of attack words: count words (the reader's own), the sheet's row names and the sentence's joiners only.
+ */
+import { WORD_NUMBER, bareName } from './row-fields.mjs';
+
+const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const countOf = (w) => { const k = String(w ?? '').toLowerCase(); const n = WORD_NUMBER[k] ?? (/^\d+$/.test(k) ? Number(k) : null); return n > 0 ? n : null; };
+const POSSESSIVE = /^(?:either )?(?:with|using) (?:its|his|her|their) /;
+/** a row's name as a sentence says it: no "(…)" note */
+const spokenName = (name) => bareName(name).toLowerCase();
+
+/** an attack row of the sheet for a word of the sentence: by name, singular or plural, else the one name containing it */
+function attackFor(word, attacks) {
+  const w = String(word).toLowerCase().replace(POSSESSIVE, '').replace(/^(?:its|his|her|their) /, '').replace(/ attacks?$/, '').trim();
+  if (!w) return null;
+  const forms = [...new Set([w, w.replace(/es$/, ''), w.replace(/s$/, '')])].filter(Boolean);
+  const exact = attacks.filter((a) => forms.includes(spokenName(a.e.name)));
+  if (exact.length === 1) return exact[0];
+  if (exact.length > 1) return null;
+  const inside = attacks.filter((a) => forms.some((f) => f.length > 2 && new RegExp(`\\b${esc(f)}\\b`).test(spokenName(a.e.name))));
+  return inside.length === 1 ? inside[0] : null;
+}
+const choiceOf = (names, attacks) => {
+  const rows = names.split(/, or |, | or | and /).map((n) => attackFor(n, attacks));
+  return rows.length && rows.every(Boolean) ? rows : null;
+};
+
+/**
+ * One part: { count, rows } for an attack part, 'skip' for a part that uses a row that is not an attack, null when it
+ * cannot be read. `choices` holds the "using … in any combination" lists taken out before splitting.
+ */
+function partOf(raw, attacks, choices) {
+  const p = raw.trim().replace(/^(?:and |then |it then |it )?makes? /, '').trim();
+  if (!p) return null;
+  if (/^(?:it )?(?:can )?uses? |^(?:it )?can use /.test(p)) return 'skip';
+  let m = /^(\w+) (?:other )?(?:melee |ranged |weapon )?attacks? using ⟦(\d+)⟧$/.exec(p);
+  if (m) { const n = countOf(m[1]); const rows = choiceOf(choices[Number(m[2])], attacks); return n && rows ? { count: n, rows } : null; }
+  m = /^(\w+) (?:other )?(?:melee |ranged |weapon )?attacks? (?:either )?(?:with|using) (?:its|his|her|their) (.+)$/.exec(p);
+  if (m) { const n = countOf(m[1]); const rows = choiceOf(m[2].replace(/ or (?:its|his|her|their) /g, ' or '), attacks); return n && rows ? { count: n, rows } : null; }
+  m = /^(\w+) (?:with|using) (?:its|his|her|their) (.+)$/.exec(p);
+  if (m) { const n = countOf(m[1]); const rows = choiceOf(m[2].replace(/ or (?:its|his|her|their) /g, ' or '), attacks); return n && rows ? { count: n, rows } : null; }
+  m = /^(\w+) to (\w[\w' -]*)$/.exec(p);
+  if (m) { const n = countOf(m[1]); const r = attackFor(m[2], attacks); return n && r ? { count: n, rows: [r] } : null; }
+  m = /^(\w+) (.+?) attacks?$/.exec(p);
+  if (m) { const n = countOf(m[1]); const rows = choiceOf(m[2], attacks); return n && rows ? { count: n, rows } : null; }
+  return null;
+}
+
+/** one routine (no "or it makes"): its alternatives, each a list of lines, or null */
+function linesOfRoutine(body, attacks) {
+  // "using A and B in any combination" holds joiners of its own: taken out before the split, read whole by its part
+  const choices = [];
+  let t = body.replace(/,? using (.+?)(?: in any combination|$)/g, (_, names) => { choices.push(names); return ` using ⟦${choices.length - 1}⟧`; });
+  t = t.trim();
+  // 2014's "makes N attacks: one with its A and two with its B": a stated total its parts must add up to
+  const header = /^(\w+) (?:melee |ranged |weapon )?attacks?: (.+)$/.exec(t);
+  const total = header ? countOf(header[1]) : null;
+  if (header && !total) return null;
+  const list = header ? header[2] : t;
+  // a 2014 list may hold its own alternative: "… and one with its hooves or two with its longbow", where "or" is
+  // followed by a count and "with its" (an "or" between two names, "its claws or spear", is a choice, read by its part)
+  const alts = header ? list.split(/ or (?=\w+ (?:with|using) (?:its|his|her|their) )/).filter((x) => countOf(x.split(' ')[0])) : [list];
+  if (header && alts.length !== list.split(/ or (?=\w+ (?:with|using) (?:its|his|her|their) )/).length) return null;
+  const out = [];
+  for (const alt of alts) {
+    // a part that uses another row runs to the next "makes" ("uses Fling, Lightning Strike, or Swallow")
+    const parts = []; let using = false;
+    for (const r of alt.split(/, and |, | and /)) {
+      const s = r.trim();
+      if (using && !/^(?:and |then |it )?makes? /.test(s)) continue;
+      using = false;
+      const part = partOf(s, attacks, choices);
+      if (part === 'skip') { using = true; continue; }
+      if (!part) return null;
+      parts.push(part);
+    }
+    if (!parts.length) return null;
+    if (total != null && parts.reduce((a, x) => a + x.count, 0) !== total) return null;
+    out.push(parts);
+  }
+  return out;
+}
+
+/**
+ * THE ROUTINE'S LINES, read from a Multiattack's sentence for pricing: `[{ count, rows: [id] }]` for the routine (the
+ * better of its alternatives, by the attacks' own averages), or null when any part cannot be read.
+ * `attacks` are the sheet's attack rows as the damage read sees them (`attackRowsOf`): `{ e, avg }`, with row ids.
+ */
+export function routineLinesForPricing(text, attacks) {
+  const sentence = String(text ?? '').split(/(?<=\.)\s+/).find((s) => /\bmakes\b/.test(s));
+  if (!sentence) return null;
+  const body = sentence.slice(sentence.search(/\bmakes\b/) + 'makes '.length).replace(/\.\s*$/, '');
+  let best = null; let bestSum = -1;
+  for (const alt of body.split(/,? or (?:it )?makes /)) {
+    const read = linesOfRoutine(alt, attacks);
+    if (!read) return null; // every alternative must read, or the sentence is not read
+    for (const parts of read) {
+      const sum = parts.reduce((a, x) => a + x.count * Math.max(...x.rows.map((r) => r.avg)), 0);
+      if (sum > bestSum) { best = parts; bestSum = sum; }
+    }
+  }
+  return best?.map((x) => ({ count: x.count, rows: x.rows.map((r) => r.e.id) })) ?? null;
+}

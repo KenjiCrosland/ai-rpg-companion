@@ -46,7 +46,9 @@ const UPCAST = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/upcast-
 const DDB = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/ddb-order-moves-2026-12-27.json'), 'utf8'));
 // THE SMALL-FAULTS ORDER (27 December): 2014 Contagion deals no damage
 const FAULTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/faults-order-moves-2026-12-27.json'), 'utf8'));
-const LATER_ORDERS = [HOMEBREW, UPCAST, DDB, FAULTS];
+// THE MULTIATTACK ROUTINE ORDER (28 December): a Multiattack the form's reader cannot read is priced part by part
+const ROUTINE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/routine-order-moves-2026-12-28.json'), 'utf8'));
+const LATER_ORDERS = [HOMEBREW, UPCAST, DDB, FAULTS, ROUTINE];
 const keep = (moves, map) => Object.fromEntries(Object.entries(moves).filter(([n]) => n in map));
 export const dprAfterHomebrewOrder = (edition, map) => LATER_ORDERS.reduce((m, o) => ({ ...m, ...keep(edition === '2014' ? o.dpr2014 : o.dpr2024, m) }), map);
 /** a pinned map of recorded sheets, as the homebrew and upcast orders left it */
