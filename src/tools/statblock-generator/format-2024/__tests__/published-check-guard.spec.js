@@ -1,0 +1,90 @@
+/**
+ * THE PUBLISHED-MONSTER GUARD (plans/HANDOFF-balance-check-homebrew-order-2026-12-27.md, section 5). Every SRD monster
+ * of both editions, read by the page's balance check, keeps the five numbers in the baseline
+ * (`fixtures/published-check-baseline.json`, written by `scripts/snapshot-published-check.mjs`), except the moves named
+ * below, each with its number before and after. A move that is not named fails; a named move that did not happen
+ * fails too, so the list stays the truth.
+ */
+import BASELINE from './fixtures/published-check-baseline.json';
+import { publishedNumbers } from './published-numbers.mjs';
+
+// '<edition> <monster> <stat>': [before, after], each with the part that moved it; for Kenji's approval in the report
+const MOVES = {
+  // part A, a bonus action that attacks: "Rampage (1/Day). … it makes one Bite attack" is one more Bite in one round
+  '2024 Giant Hyena dpr': [10, 13],
+  '2024 Gnoll Warrior dpr': [6, 8],
+  // part J, every spellcasting row: "Innate Spellcasting" is read (the Oni's Cone of Cold 1/Day, the Efreeti's Wall of Fire)
+  '2014 Efreeti dpr': [40, 42],
+  '2014 Oni dpr': [30, 44],
+  // part F, a row read in its own wording: "makes three claw attacks and one bite attack" is 2024's form; the 2014 read
+  // priced four attacks as three Bites (3 × 13), now 3 × 6 + 13
+  '2014 Xorn dpr': [39, 31],
+  // part N, a legendary "makes one attack with its X": a cost-1 action used three times a round (the Mummy Lord's Rotting
+  // Fist, 3 × 35; the Unicorn's Hooves, 3 × 11, which outranks its Heal Self, priced before at its healing dice)
+  '2014 Mummy Lord dpr': [50, 155],
+  '2014 Unicorn dpr': [30, 52],
+  // question 2, a save in Actions the Save form does not fit, priced from its sentence (Engulf, Deadly Leap, Constrict,
+  // Draining Kiss, Third Roar); Kenji's ruling of 27 December
+  '2014 Androsphinx dpr': [107, 139],
+  '2014 Gelatinous Cube dpr': [10, 20],
+  '2014 Succubus/Incubus dpr': [6, 32],
+  '2024 Bulette dpr': [34, 38],
+  '2024 Constrictor Snake dpr': [6, 7],
+  '2024 Gelatinous Cube dpr': [12, 20],
+  // part I, the save DC: a caster's "spell save DC N", and "saving throw, DC N"
+  '2014 Acolyte dc': [null, 12],
+  '2014 Archmage dc': [null, 17],
+  '2014 Couatl dc': [13, 14],
+  '2014 Cult Fanatic dc': [null, 11],
+  '2014 Deva dc': [null, 17],
+  '2014 Drider dc': [null, 13],
+  '2014 Druid dc': [null, 12],
+  '2014 Efreeti dc': [null, 15],
+  '2014 Glabrezu dc': [null, 16],
+  '2014 Green Hag dc': [null, 12],
+  '2014 Guardian Naga dc': [15, 16],
+  '2014 Gynosphinx dc': [null, 16],
+  '2014 Lamia dc': [null, 13],
+  '2014 Lich dc': [18, 20],
+  '2014 Mage dc': [null, 14],
+  '2014 Mummy Lord dc': [16, 17],
+  '2014 Night Hag dc': [null, 14],
+  '2014 Oni dc': [null, 13],
+  '2014 Planetar dc': [null, 20],
+  '2014 Priest dc': [null, 13],
+  '2014 Rakshasa dc': [null, 18],
+  '2014 Solar dc': [23, 25],
+  '2014 Spirit Naga dc': [13, 14],
+  '2024 Archmage dc': [null, 17],
+  '2024 Cloud Giant dc': [null, 15],
+  '2024 Cultist Fanatic dc': [null, 12],
+  '2024 Deva dc': [null, 17],
+  '2024 Drider dc': [null, 14],
+  '2024 Druid dc': [null, 13],
+  '2024 Dryad dc': [null, 14],
+  '2024 Efreeti dc': [null, 16],
+  '2024 Green Hag dc': [null, 12],
+  '2024 Ice Devil dc': [null, 17],
+  '2024 Mage dc': [null, 14],
+  '2024 Night Hag dc': [null, 14],
+  '2024 Oni dc': [null, 13],
+  '2024 Priest dc': [null, 13],
+  '2024 Sea Hag dc': [11, 13],
+  '2024 Spirit Naga dc': [null, 14],
+  '2024 Stone Golem dc': [null, 17],
+  '2024 Unicorn dc': [null, 14],
+};
+
+let quiet;
+beforeAll(() => { quiet = [jest.spyOn(console, 'log').mockImplementation(() => {}), jest.spyOn(console, 'warn').mockImplementation(() => {})]; });
+afterAll(() => quiet.forEach((s) => s.mockRestore()));
+
+test('every published monster reads the numbers it read, except the moves named', () => {
+  const now = publishedNumbers();
+  const moved = {};
+  for (const ed of ['2024', '2014']) for (const [name, v] of Object.entries(now[ed])) for (const [k, after] of Object.entries(v)) {
+    const before = BASELINE[ed][name]?.[k] ?? null;
+    if (before !== after) moved[`${ed} ${name} ${k}`] = [before, after];
+  }
+  expect(moved).toEqual(MOVES);
+}, 120000);

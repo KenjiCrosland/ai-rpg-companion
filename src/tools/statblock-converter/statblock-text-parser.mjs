@@ -10,6 +10,7 @@
 import { crNumberFor, crKeyFor } from '@/tools/statblock-generator/format-2024/generate.mjs';
 import challengeRatings from '@/data/challengeRatings.json';
 import srd52 from '@/data/srd52-monsters.json';
+import { namesFromMarks } from './paste-names.mjs';
 
 // THE SRD'S OWN SPELLING OF A MONSTER'S NAME, by its capitals (fix 4 of the maker's paste order): a name copied in
 // capitals ("ADULT RED DRAGON", D&D Beyond's 2024 pages) is shown as the SRD spells it. Print names, a closed fact.
@@ -301,6 +302,8 @@ function fromHomebrewery(text) {
  *   unplaced: [{ section, text }]: passages of the abilities' text that became part of no ability }
  */
 export function parseStatblockText(rawText, { names = null } = {}) {
+  // no formatted copy: the names a markdown paste marks itself (`namesFromMarks`, part C of the homebrew order)
+  if (!names?.length) { const marked = namesFromMarks(rawText); if (marked.length) names = marked; }
   // Real-world copies (D&D Beyond, PDFs) use en/em dashes for negative
   // modifiers and non-breaking spaces; normalize before any matching.
   const unmarked = HOMEBREWERY.test(rawText) ? fromHomebrewery(rawText) : rawText;

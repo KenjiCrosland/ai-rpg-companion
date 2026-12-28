@@ -12,7 +12,9 @@
         <span class="bc__verdict-word">{{ overallWord(result.badges.overall) }}</span>
       </p>
       <p v-for="b in SIDES" :key="b.key" class="bc__verdict" :class="tileClass(b.key)" :data-testid="`badge-${b.key}`" :data-level="result.badges[b.key]?.level ?? 'unknown'">
-        <span class="bc__verdict-label">{{ b.label }}</span>
+        <!-- what each side does not weigh (the homebrew order's parts M and O), on its label: the full check must fit the
+             side panel with no scrolling (3 December), so the sentences sit here and in "How we arrived", not at rest -->
+        <span class="bc__verdict-label"><ParTooltip :text="leavesOut(b.key)"><button type="button" class="bc__term" :data-testid="`${b.key}-leaves-out`" :data-tip="leavesOut(b.key)">{{ b.label }}</button></ParTooltip></span>
         <span class="bc__verdict-word">{{ sideWord(result.badges[b.key]) }}</span>
       </p>
     </div>
@@ -65,6 +67,9 @@
               <template v-else>{{ SPELLS_NOT_COUNTED }}</template>
             </td>
           </tr>
+          <tr v-if="st.key === 'dpr' && damageLeftOutText(st)" class="bc__note-row">
+            <td colspan="4" class="bc__caveat" data-testid="damage-left-out">{{ damageLeftOutText(st) }}</td>
+          </tr>
           <tr v-if="st.key === 'dpr' && damageRounds" class="bc__working-row">
             <td colspan="4" class="bc__working" data-testid="damage-working">{{ damageRounds }}</td>
           </tr>
@@ -95,6 +100,7 @@
       <li>Damage per round: the best three rounds of a fight, divided by three. Each round is the creature's attacks, a limited ability (a Recharge, a once-a-day breath) or one use of a spell; each use counts once, legendary damage is added to every round, and an area spell or ability counts two targets. Spell damage is each spell's average at its own level, from the SRD; a cantrip grows with the caster's level. A spell the table has no damage for counts as nothing; when that leaves a caster under typical, the damage row says its spells were not counted.</li>
       <li v-if="beyondText">Beyond the books: {{ beyondText }}. No SRD monster at CR 1 or higher is that far from typical, so a sheet past one of these lines reads unbalanced, whatever its other stats. Damage per round is not judged this way yet.</li>
       <li v-if="srd">Outside is not wrong: {{ srd.with_outside }} of {{ srd.scored }} SRD monsters in this edition have a stat outside typical, and {{ srd.with_outside_on_target }} of those read on target overall.</li>
+      <li data-testid="check-defense-leaves-out">What is not weighed: {{ leavesOut('defense') }} {{ OFFENSE_LEAVES_OUT }}</li>
       <li>Advisory only. Your sheet saves either way.</li>
     </ol>
     </div>
@@ -107,7 +113,7 @@ import { ParButton, ParTooltip } from '@/parchment';
 import { SOURCES, cardTypical } from '../format-2024/expected-values.mjs';
 import { hpFixes, parseHpLine, applySheetFix, modOf } from '../format-2024/edit-help.mjs';
 import { openEdit, findingFixes, sheetWithFix } from '../format-2024/sheet-edit.mjs';
-import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum } from './balance-words.mjs';
+import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum, damageLeftOutText, defenseLeavesOutText, OFFENSE_LEAVES_OUT } from './balance-words.mjs';
 
 const props = defineProps({
   /** one `balanceCheck` result: the saved sheet's in read mode, the live edit copy's in edit mode */
@@ -159,6 +165,7 @@ const damageRounds = computed(() => damageSum(props.result.damageWorking));
 const readingText = (st) => { const t = stripText(st, !!props.result.unflagged); return t.charAt(0).toUpperCase() + t.slice(1); };
 const valueText = (s) => (s.verdict === 'none' || s.value == null ? '—' : show(s, s.value));
 const SIDES = [{ key: 'defense', label: 'Defense' }, { key: 'offense', label: 'Offense' }];
+const leavesOut = (key) => (key === 'defense' ? defenseLeavesOutText(props.result.defenseLeftOut) : OFFENSE_LEAVES_OUT);
 // the typical number's tooltip: the usual range at this CR, then where typical came from
 const rangeTip = (st) => `Usually ${show(st, st.band.low)} to ${show(st, st.band.high)} at CR ${props.result.cr}. ${typicalTip.value}`;
 const showBadges = computed(() => !!props.result.source && !props.result.unflagged);

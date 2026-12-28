@@ -8,7 +8,7 @@
       <div class="declare__f">
         <label class="declare__lab" for="declare-damage">Counts as</label>
         <div class="declare__num">
-          <input id="declare-damage" ref="numBox" v-model="state.damage" class="declare__input" type="number" min="1" step="1"
+          <input id="declare-damage" ref="numBox" v-model="state.damage" class="declare__input" type="number" min="0" step="1"
             inputmode="numeric" data-testid="declare-damage" @keydown.enter.prevent="tryApply" />
           <span class="declare__said">damage to</span>
         </div>

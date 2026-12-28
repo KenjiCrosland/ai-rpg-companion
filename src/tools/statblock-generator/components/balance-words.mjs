@@ -96,13 +96,16 @@ export function tagText(tag) {
     case 'swap': return { text: `The routine swaps one attack for this: ${r(tag.perRound)} more a round.` };
     case 'replace': return { text: `Adds ${r(tag.perRound)} a round: it can replace one attack and hits more than one target.` };
     case 'legendary': return { text: `Adds ${r(tag.perRound)} to every round of damage.` };
-    case 'bonus': return { text: `A bonus action with no limit: adds ${r(tag.perRound)} to every round of damage${tag.area ? ' (two targets)' : ''}.` };
+    case 'bonus': return { text: tag.limited
+      ? `A bonus action: adds ${r(tag.perRound)} to ${tag.rounds >= 3 ? 'every round' : `${tag.rounds} of its 3 rounds`} of damage.`
+      : `A bonus action with no limit: adds ${r(tag.perRound)} to every round of damage${tag.area ? ' (two targets)' : ''}.` };
     // a declared row usable every round, in Traits or Bonus Actions (stage 5)
     case 'added': return { text: `Adds ${r(tag.perRound)} to every round of damage${tag.area ? ' (two targets)' : ''}.` };
     case 'uses': return { text: `The Multiattack uses it: adds ${r(tag.perRound)} to each round of attacks${tag.area ? ' (two targets)' : ''}.` };
     case 'ability': {
       const v = tag.values[0];
-      return { text: `Damage per round uses this ${inRounds(tag.rounds)}: ${r(v.value)}${v.area ? ' (two targets)' : ''}.` };
+      // a save priced from its sentence alone (the homebrew order's question 2) says so: the GM may correct it
+      return { text: `Damage per round uses this ${inRounds(tag.rounds)}: ${r(v.value)}${v.area ? ' (two targets)' : ''}${tag.fromText ? ', read from its sentence' : ''}.` };
     }
     case 'spells': {
       const seen = new Map(); for (const v of tag.values) if (!seen.has(v.label)) seen.set(v.label, v);
@@ -135,10 +138,43 @@ export function crChangeText(s) {
  * strip cell's tooltip.
  */
 export const SPELLS_NOT_COUNTED = 'Spells not counted as damage, so it may hit harder than this.';
+/**
+ * WHAT THE DAMAGE FIGURE LEFT OUT (the homebrew order's parts E and L, 27 December): the rows with damage no read counts,
+ * and the damage spells the table has no figure for, named beside the number. A caster under typical with none of its
+ * spells priced already says so (`SPELLS_NOT_COUNTED`, its tooltip naming them), so there the spells are not named twice.
+ */
+export function damageLeftOutText(s) {
+  const lo = s?.leftOut; if (!lo) return '';
+  const parts = [];
+  if (lo.rows?.length) parts.push(`Not counted: ${andList(lo.rows)}. Edit the sheet to say what ${lo.rows.length === 1 ? 'it counts' : 'each counts'} as.`);
+  // a spell typed by hand may not be an SRD spell at all, so the words say what the check knows: it has no figure for it
+  if (lo.spells?.length && !s.spellsNotCounted) parts.push(`Spells not counted (not priced in the SRD table): ${andList(lo.spells)}.`);
+  return parts.join(' ');
+}
+/** the strip cell's tooltip on damage: the caster caveat and what the figure left out */
+export const damageTip = (s) => [s?.spellsNotCounted ? SPELLS_NOT_COUNTED : '', damageLeftOutText(s)].filter(Boolean).join(' ') || null;
+/**
+ * WHAT THE CHECK DOES NOT WEIGH (the homebrew order's parts M and O; Kenji's ruling on defense, 27 December). Two standing
+ * sentences in the Details panel. Defense names this sheet's own resistance and immunity lines and its reactions, read
+ * from fields; Offense says it counts damage only.
+ */
+export function defenseLeavesOutText(d) {
+  const named = [
+    d?.resistances ? `resistances (${d.resistances})` : null,
+    d?.immunities ? `immunities (${d.immunities})` : null,
+    d?.reactions?.length ? `reactions (${d.reactions.join(', ')})` : null,
+  ].filter(Boolean);
+  const lead = 'Defense compares hit points and armor class only';
+  return named.length ? `${lead}: this sheet's ${andList(named)} are not weighed.` : `${lead}; resistances, immunities, reactions and traits like Legendary Resistance are not weighed.`;
+}
+export const OFFENSE_LEAVES_OUT = 'Damage per round counts damage only: conditions and control, such as a charm, a stun or a banishment, are not weighed.';
 /** the tooltip naming the spells the read could not price, when it has any */
 export const unpricedSpellsTip = (s) => (s?.unpricedSpells?.length ? `Not counted: ${s.unpricedSpells.join(', ')}.` : '');
-/** a row the GM may say counts as N damage (stage 5): left out with no read, in Traits, Actions or Bonus Actions */
-export const canDeclare = (tag) => tag?.kind === 'not-counted' && tag.reason === 'unpriced' && DECLARE_SECTIONS.includes(tag.section);
+/**
+ * a row the GM may say counts as N damage (stage 5): left out with no read, in Traits, Actions or Bonus Actions; or a save
+ * the check counted from its sentence alone (the homebrew order's question 2), which the GM may correct or leave out
+ */
+export const canDeclare = (tag) => DECLARE_SECTIONS.includes(tag?.section) && ((tag.kind === 'not-counted' && tag.reason === 'unpriced') || (tag.kind === 'ability' && tag.fromText));
 /** the tags for one row of a result, by its place */
 export const tagsAt = (result, loc) => (result?.rowTags ?? []).find((x) => x.loc.section === loc.section && x.loc.entry === loc.entry)?.tags ?? [];
 
@@ -148,12 +184,16 @@ export const tagsAt = (result, loc) => (result?.rowTags ?? []).find((x) => x.loc
  */
 export const declareHint = (figures) => (figures?.length ? `Its text says ${figures.join(', ')}.` : '');
 export function declareHelp({ limit, often }) {
+  return `${declareHelpOf({ limit, often })} 0 leaves it out.`;
+}
+function declareHelpOf({ limit, often }) {
   if (limit) return `An area counts two targets, as the check does everywhere. Change "${limit}" in the name and this follows.`;
   if (often === 'once') return 'Once a fight counts as one of its three best rounds, as a Recharge does.';
   return "A trait's or a bonus action's damage is added on top of the round; an action's is a round the monster can take instead.";
 }
 /** "You said this counts as **21 damage to an area** (42), on its Recharge 5-6." in three parts, the middle one bold */
 export function declaredLine(d, limit) {
+  if (d.avg === 0) return { lead: 'You said ', bold: 'not to count this', tail: ' in damage per round.' };
   const when = limit ? `on its ${limit}` : d.often === 'once' ? 'once a fight' : 'every round';
   return {
     lead: 'You said this counts as ',

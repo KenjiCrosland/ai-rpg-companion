@@ -13,7 +13,7 @@ import { applySave } from '../save-edit.mjs';
 import { multiattackState, applyMultiattack } from '../multiattack-edit.mjs';
 import { fromLegacyModel, toLegacyModel } from '../generate.mjs';
 import { sustainedOf } from '../../reskin/damage-read.mjs';
-import { dprAfterDataOrder2014, evAfterDataOrder2014, dprAfterDataOrder2024 } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
+import { dprAfterDataOrder2014, evAfterDataOrder2014, dprAfterDataOrder2024, dprAfterHomebrewOrder, recordedAfterHomebrewOrder } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -65,7 +65,7 @@ describe('1. no stored sheet moves', () => {
       now.recorded[key] = dprOf(s);
       carrying += rowsWithIt(s);
     }
-    expect(now).toEqual({ srd2014: dprAfterDataOrder2014({ ...BEFORE.srd2014, ...PART_B.srd2014 }), srd2024: dprAfterDataOrder2024({ ...BEFORE.srd2024, ...PART_B.srd2024, ...PART_E.srd2024 }), recorded: { ...BEFORE.recorded, ...PART_B.recorded } });
+    expect(now).toEqual({ srd2014: dprAfterHomebrewOrder('2014', dprAfterDataOrder2014({ ...BEFORE.srd2014, ...PART_B.srd2014 })), srd2024: dprAfterHomebrewOrder('2024', dprAfterDataOrder2024({ ...BEFORE.srd2024, ...PART_B.srd2024, ...PART_E.srd2024 })), recorded: recordedAfterHomebrewOrder({ ...BEFORE.recorded, ...PART_B.recorded }) });
     expect(carrying).toBe(0);
   });
 });
@@ -228,8 +228,10 @@ describe('9. the legendary note', () => {
   test('SRD 2024: 18 legendary actions are priced and weaker; one prices at nothing (the Aboleth\'s Psychic Drain)', () => {
     expect(legendaryReasons(SRD.map(clone))).toEqual({ 'weaker-legendary': 18, unpriced: 1 });
   });
-  test('SRD 2014: 21 are priced and weaker; none is left unread', () => {
-    expect(legendaryReasons(SRD14.map(([, b]) => b))).toEqual({ 'weaker-legendary': 21 });
+  test('SRD 2014: 22 are priced and weaker; none is left unread', () => {
+    // 22 since the homebrew order's part N (27 December): the Unicorn's legendary Hooves ("makes one attack with its
+    // hooves") is priced, 3 × 11, and outranks its Heal Self, which the text read priced at its healing dice (11)
+    expect(legendaryReasons(SRD14.map(([, b]) => b))).toEqual({ 'weaker-legendary': 22 });
   });
   test('a weaker legendary action names the one counted', () => {
     const tags = balanceCheck(clone(SRD.find((m) => m.name === 'Adult Black Dragon')), { edition: '2024' }).rowTags;

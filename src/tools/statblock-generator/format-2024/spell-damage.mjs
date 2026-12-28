@@ -16,7 +16,7 @@
  */
 import SPELLS from '@/data/spell-damage.json';
 import SRD_SPELLS from '@/data/srd-spells.json';
-import { allRows, sustainedOf, novasOf, novaUses, attackRowsOf, declaredOf, withAverages } from '../reskin/damage-read.mjs';
+import { allRows, sustainedOf, novasOf, novaUses, attackRowsOf, declaredOf, withAverages, SPELLCASTING_NAME } from '../reskin/damage-read.mjs';
 import { readRow, rowContext, ensureRowIds, bareName, ACTION_SECTIONS } from './row-fields.mjs';
 
 export const FIGHT_ROUNDS = 3;
@@ -91,9 +91,13 @@ export const cantripDice = (level) => (level >= 17 ? 4 : level >= 11 ? 3 : level
 export function spellDamage(name, edition, casterLevel) {
   const s = TABLE.get(spellKey(name));
   if (!s) return null;
-  if (s.cantrip) return { name: s.name, avg: s.cantrip.die_avg * s.cantrip.dice * cantripDice(casterLevel), area: s.area, level: 0 };
-  const avg = s[edition] ?? s[edition === '2014' ? '2024' : '2014'];
-  return avg == null ? null : { name: s.name, avg, area: s.area, level: s.level };
+  // an edition the entry names is its own figure; `null` there is an SRD spell left unpriced in that edition on purpose
+  // (2014's Conjure Fey summons a creature; `_meta.unpriced`). Only an edition the entry leaves out takes the other's.
+  const own = Object.hasOwn(s, edition) ? s[edition] : s[edition === '2014' ? '2024' : '2014'];
+  if (own == null) return null;
+  // a cantrip's figure is one die's worth at level 1 (Chill Touch: 2014 1d8, 2024 1d10), a die more at 5, 11 and 17
+  if (s.cantrip) return { name: s.name, avg: own * cantripDice(casterLevel), area: s.area, level: 0 };
+  return { name: s.name, avg: own, area: s.area, level: s.level };
 }
 
 const namesIn = (list) => (String(list).match(/\*[^*]+\*/g) ?? String(list).split(','))
@@ -152,6 +156,10 @@ export function readRowsView(m, edition = '2024') {
   // damage written as dice with no average is read at the dice's average (`withAverages`, the maker's paste order)
   for (const rows of Object.values(v.sections ?? {})) for (const row of rows ?? []) if (typeof row?.text === 'string') row.text = withAverages(row.text);
   const ctx = rowContext(v, { edition });
+  // ONE SHEET, TWO WORDINGS (the homebrew order's part F, 27 December): a row is read in the wording it is written in,
+  // whatever the sheet's edition. A pasted 2024 sheet may hold a row written in 2014's words ("Melee Weapon Attack: +8 to
+  // hit"), and a 2014 sheet one in 2024's: a row the sheet's own edition does not read is read in the other's.
+  const other = rowContext(v, { edition: edition === '2014' ? '2024' : '2014' });
   // attacks and saves first, so a Multiattack or a legendary row can point at a row already read (as `readSheet`)
   const order = (r) => (/^Multiattack$/i.test(bareName(r.name)) ? 1 : 0);
   for (const section of ACTION_SECTIONS) {
@@ -159,12 +167,16 @@ export function readRowsView(m, edition = '2024') {
       if (row.fields || declaredOf(row, section)) continue;
       let res = null;
       try { res = readRow(row, section, ctx); } catch { res = null; }
+      if (!res?.fields) { try { const o = readRow(row, section, other); if (o?.fields) res = o; } catch { /* the sheet's own read stands */ } }
       if (!res?.fields) continue;
       Object.assign(row, { fields: res.fields }, res.cost != null ? { cost: res.cost } : {}, res.once ? { once: true } : {}, res.trigger ? { trigger: res.trigger } : {});
     }
   }
   return v;
 }
+
+export { SPELLCASTING_NAME };
+export const spellcastingRowsOf = (m) => allRows(m).filter(({ sec, e }) => !declaredOf(e, sec) && SPELLCASTING_NAME.test(e.name ?? ''));
 
 /**
  * THE BEST THREE ROUNDS of a 2024-shaped sheet.
@@ -181,11 +193,17 @@ export function bestThreeRounds(m0, edition = '2024', { readRows = true } = {}) 
   const bonusSaves = s.unlimited?.bonus ?? [];
   // A DECLARED ROW IN TRAITS OR BONUS ACTIONS, USABLE EVERY ROUND, IS ADDED TO EVERY ROUND (stage 5), as a bonus save is
   const added = s.declared?.added ?? [];
-  const legendary = (s.legendary?.avg ?? 0) + bonusSaves.reduce((a, b) => a + b.value, 0) + added.reduce((a, b) => a + b.value, 0);
+  // A BONUS ACTION THAT ATTACKS (the homebrew order's part A): one with no limit is added to every round; a limited one
+  // to as many of the three rounds as it has uses, after the rounds are chosen (below)
+  const bonusEvery = (s.bonusAttacks ?? []).filter((b) => b.uses == null);
+  const bonusLimited = (s.bonusAttacks ?? []).filter((b) => b.uses != null);
+  const legendary = (s.legendary?.avg ?? 0) + bonusSaves.reduce((a, b) => a + b.value, 0) + added.reduce((a, b) => a + b.value, 0)
+    + bonusEvery.reduce((a, b) => a + b.value, 0);
   // each round carries the rows behind it and their amounts, which add up to the round's value (3 December)
   const leg = [
     ...(s.legendary?.avg ? [{ loc: at(s.legendary), part: 'legendary', amount: s.legendary.avg }] : []),
     ...bonusSaves.map((b) => ({ loc: at(b), part: 'bonus', amount: b.value })),
+    ...bonusEvery.map((b) => ({ loc: at(b), part: 'bonus', amount: b.value })),
     ...added.map((b) => ({ loc: at(b), part: 'added', amount: b.value, area: !!b.area })),
   ];
   // a Multiattack with fields is priced line by line, so each attack carries its own amount (action forms, stage 0)
@@ -208,22 +226,33 @@ export function bestThreeRounds(m0, edition = '2024', { readRows = true } = {}) 
   for (const n of novasOf(m)) {
     const k = Math.min(FIGHT_ROUNDS, novaUses(n.gate));
     const value = n.avg * (n.area ? 2 : 1);
-    for (let i = 0; i < k; i += 1) pool.push({ label: n.name, value: value + legendary, area: !!n.area, kind: 'ability', rows: [{ loc: at(n), part: 'ability', amount: value }, ...leg] });
+    // a 2014 menu ("Breath Weapons (Recharge 5–6)") is priced by its strongest option, the row beneath it: that row is
+    // counted too, and says so (the homebrew order's part D: 20 SRD 5.1 dragons read "the check can't read this row")
+    const option = n.option ? { section: n.sec, entry: n.option.name } : null;
+    for (let i = 0; i < k; i += 1) pool.push({ label: n.name, value: value + legendary, area: !!n.area, kind: 'ability', rows: [{ loc: at(n), part: 'ability', amount: value, ...(option ? { option } : {}) }, ...leg] });
   }
   // a save in Actions with no limit is a round the monster can take instead, in each of the three (part B); so is a
   // declared action usable every round (stage 5)
   for (const a of [...(s.unlimited?.alone ?? []), ...(s.declared?.alone ?? [])]) {
-    for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: a.name, value: a.value + legendary, area: !!a.area, kind: 'ability', rows: [{ loc: at(a), part: 'ability', amount: a.value }, ...leg] });
+    // `fromText`: a save priced from its sentence alone (question 2), which the page lets the GM correct
+    for (let i = 0; i < FIGHT_ROUNDS; i += 1) pool.push({ label: a.name, value: a.value + legendary, area: !!a.area, kind: 'ability', rows: [{ loc: at(a), part: 'ability', amount: a.value, ...(a.fromText ? { fromText: true } : {}) }, ...leg] });
   }
-  const row = allRows(m).find(({ sec, e }) => !declaredOf(e, sec) && /^Spellcasting/i.test(e.name ?? ''));
-  let unpriced = []; let pricedSpells = 0;
-  if (row) {
+  // EVERY SPELLCASTING ROW (the homebrew order's part J, 27 December): print names two, "Spellcasting" and "Innate
+  // Spellcasting" (24 SRD 5.1 monsters: the Pit Fiend's at-will Fireball, the Oni's Cone of Cold), and a homebrew caster
+  // may have both (a CR 10 archfey: its damage spells in the second). Each row's uses are its own, at its own caster
+  // level; the three best rounds take from all of them.
+  const castRows = spellcastingRowsOf(m);
+  const unpricedSet = new Set(); let pricedSpells = 0;
+  for (const row of castRows) {
     const level = Number(ordinal.exec(row.e.text ?? '')?.[1]) || Math.max(1, Math.round(Number(m.cr) || 1));
     const sp = spellUses(row.e.text, edition, level);
-    unpriced = sp.unpriced; pricedSpells = sp.uses.length;
+    for (const n of sp.unpriced) unpricedSet.add(n);
+    pricedSpells += sp.uses.length;
     for (const u of sp.uses) for (let i = 0; i < Math.min(FIGHT_ROUNDS, u.uses); i += 1) pool.push({ label: u.name, value: u.avg * (u.area ? 2 : 1) + legendary, area: u.area, kind: 'spell', rows: [{ loc: at(row), part: 'spell', amount: u.avg * (u.area ? 2 : 1) }, ...leg] });
   }
-  const rounds = pool.sort((a, b) => b.value - a.value).slice(0, FIGHT_ROUNDS);
+  const unpriced = [...unpricedSet]; const row = castRows[0] ?? null;
+  const rounds = pool.sort((a, b) => b.value - a.value).slice(0, FIGHT_ROUNDS).map((r) => ({ ...r, rows: [...(r.rows ?? [])] }));
+  for (const b of bonusLimited) for (const r of rounds.slice(0, b.uses)) { r.value += b.value; r.rows.push({ loc: at(b), part: 'bonus', amount: b.value }); }
   return { dpr: rounds.reduce((a, r) => a + r.value, 0) / FIGHT_ROUNDS, rounds, spells: !!row, pricedSpells, unpriced, sustained: s, candidates: pool, view: m };
 }
 
@@ -271,16 +300,21 @@ export function damagePartsOf(m0, best) {
   }
   if (s.legendary?.avg) add({ section: s.legendary.sec, entry: s.legendary.e.name }, 'legendary', { perRound: s.legendary.avg });
   for (const b of s.unlimited?.bonus ?? []) add({ section: b.sec, entry: b.e.name }, 'bonus', { perRound: b.value, area: !!b.area });
+  // a bonus action that attacks (the homebrew order's part A): every round, or the rounds its limit allows
+  for (const b of s.bonusAttacks ?? []) add({ section: b.sec, entry: b.e.name }, 'bonus', { perRound: b.value, area: false, rounds: b.uses ?? FIGHT_ROUNDS, limited: b.uses != null });
   for (const b of s.declared?.added ?? []) add({ section: b.sec, entry: b.e.name }, 'added', { perRound: b.value, area: !!b.area });
   const counted = new Map();
   for (const r of best.rounds) for (const x of r.rows ?? []) if (x.part === 'ability' || x.part === 'spell') {
-    const k = key(x.loc); const c = counted.get(k) ?? { loc: x.loc, part: x.part, rounds: 0, values: [] };
-    c.rounds += 1; c.values.push({ label: r.label, value: x.amount, area: !!r.area }); counted.set(k, c);
+    for (const loc of [x.loc, ...(x.option ? [x.option] : [])]) {
+      const k = key(loc); const c = counted.get(k) ?? { loc, part: x.part, rounds: 0, values: [], fromText: !!x.fromText };
+      c.rounds += 1; c.values.push({ label: r.label, value: x.amount, area: !!r.area }); counted.set(k, c);
+    }
   }
-  for (const c of counted.values()) add(c.loc, c.part === 'spell' ? 'spells' : 'ability', { rounds: c.rounds, values: c.values });
+  for (const c of counted.values()) add(c.loc, c.part === 'spell' ? 'spells' : 'ability', { rounds: c.rounds, values: c.values, section: c.loc.section, ...(c.fromText ? { fromText: true } : {}) });
   // what remains with damage dice is not counted, with the reason
   for (const [section, es] of Object.entries(m.sections ?? {})) for (const e of es ?? []) {
     if (!/\d+\s*\(\d+d\d+/.test(e.text ?? '')) continue;
+    if (declaredOf(e, section)?.avg === 0) continue; // the GM said not to count it: the editor says so, nothing else
     const loc = { section, entry: e.name };
     if (seen.has(key(loc))) continue;
     const candidate = best.candidates.some((r) => (r.rows ?? []).some((x) => x.loc && key(x.loc) === key(loc)));

@@ -326,7 +326,7 @@ export function avgDice(expr) {
 
 const modOf = (score) => Math.floor((score - 10) / 2);
 
-function entriesOf(monster) {
+export function entriesOf(monster) {
   const out = [];
   for (const [section, entries] of Object.entries(monster.sections ?? {})) {
     for (const entry of entries ?? []) out.push({ section, entry });
@@ -351,11 +351,11 @@ export const SAVE_DC_RXS = [/Saving Throw\*?:?\*?\s*DC\s+(\d+)/gi, /DC\s+(\d+)\s
  * THE NUMBERS A ROW HOLDS (action forms, stage 0, 4 December). A row with fields holds its fields' numbers (an attack's
  * bonus, a save's DC) and whatever its free text still writes; a row without fields holds what its sentence writes.
  */
-const matched = (text, re) => [...String(text ?? '').matchAll(re)].map((m) => Number(m[1]));
-const atkValuesOf = (entry, ctx) => (entry.fields
+export const matched = (text, re) => [...String(text ?? '').matchAll(re)].map((m) => Number(m[1]));
+export const atkValuesOf = (entry, ctx) => (entry.fields
   ? [...(entry.fields.kind === 'attack' ? [numbersOf(entry.fields, ctx).atk] : []), ...matched(freeTextOf(entry.fields), ATTACK_BONUS_RX)]
   : matched(entry.text, ATTACK_BONUS_RX));
-const dcValuesOf = (entry, ctx) => (entry.fields
+export const dcValuesOf = (entry, ctx) => (entry.fields
   ? [...(entry.fields.kind === 'save' ? [numbersOf(entry.fields, ctx).dc] : []), ...SAVE_DC_RXS.flatMap((re) => matched(freeTextOf(entry.fields), re))]
   : SAVE_DC_RXS.flatMap((re) => matched(entry.text, re)));
 export const maxAttackBonusOf = (monster) => {

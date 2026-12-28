@@ -12,6 +12,7 @@ import { balanceCheck } from '../format-2024/balance-check.mjs';
 const print2024 = (Array.isArray(monsters) ? monsters : (monsters.monsters ?? Object.values(monsters))).filter((m) => m.sections);
 const veteran = print2024.find((m) => m.name === 'Gladiator'); // 2024 CR 5: attacks, no save DC
 const mage = print2024.find((m) => m.name === 'Mage'); // a caster with a save DC
+const axeBeak = print2024.find((m) => m.name === 'Axe Beak'); // a beast with no saving throw: its save DC is none
 const rowsOf = (w) => Object.fromEntries(['hp', 'ac', 'atk', 'dc', 'dpr'].map((k) => {
   const tr = w.find(`[data-testid="check-${k}"]`);
   const [valueTd, typicalTd] = tr.findAll('td');
@@ -32,6 +33,7 @@ describe('2. the table carries the result', () => {
     ['hit points outside the band', () => ({ ...veteran, hp: Math.round(veteran.hp * 0.6) })],
     ['hit points beyond the books', () => ({ ...veteran, hp: 10 })],
     ['a caster with a save DC', () => mage],
+    ['a beast with no saving throw', () => axeBeak],
   ])('%s: every row shows the result\'s value, typical and verdict', (label, sheet) => {
     const r = balanceCheck(sheet(), { edition: '2024' });
     for (const narrow of [false, true]) {
@@ -41,7 +43,7 @@ describe('2. the table carries the result', () => {
   });
   test('the verdicts the table must show are all reached by these sheets: inside, outside, beyond the books, none on the sheet', () => {
     const seen = new Set();
-    for (const s of [veteran, { ...veteran, hp: Math.round(veteran.hp * 0.6) }, { ...veteran, hp: 10 }, mage]) for (const st of balanceCheck(s, { edition: '2024' }).stats) seen.add(st.verdict);
+    for (const s of [veteran, { ...veteran, hp: Math.round(veteran.hp * 0.6) }, { ...veteran, hp: 10 }, mage, axeBeak]) for (const st of balanceCheck(s, { edition: '2024' }).stats) seen.add(st.verdict);
     expect([...seen].filter((v) => ['in', 'below', 'far-below', 'none'].includes(v)).sort()).toEqual(['below', 'far-below', 'in', 'none']);
   });
   test('a sheet whose CR cannot be read: no verdicts, every row unknown, and the table still renders', () => {

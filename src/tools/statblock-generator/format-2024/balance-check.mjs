@@ -15,9 +15,10 @@
  * made from. No new rule is written here.
  */
 import EXPECTED from '@/data/expected-values.json';
-import { RICH_MIN, RATIO_STATS, judge, hasLegendary, damageOf } from './expected-values.mjs';
-import { lintStatblock, maxAttackBonusOf, saveDcsOf, attackBonusRowsOf, saveDcRowsOf } from './lint.mjs';
+import { RICH_MIN, RATIO_STATS, judge, hasLegendary, damageOf, checkAttackBonusOf, checkSaveDcsOf, checkAttackBonusRowsOf, checkSaveDcRowsOf } from './expected-values.mjs';
+import { lintStatblock } from './lint.mjs';
 import { damagePartsOf } from './spell-damage.mjs';
+import { DECLARE_SECTIONS } from '../reskin/damage-read.mjs';
 import { fromLegacyModel } from './generate.mjs';
 
 /** the linter's rules that are arithmetic: a total against its dice, a bonus against its table, a DC against its stats */
@@ -89,13 +90,13 @@ export function balanceCheck(sheet, { edition = null } = {}) {
   try { model = modelOf(sheet); } catch { model = null; }
   const cr = crKeyOf(model?.cr ?? sheet?.cr ?? sheet?.challenge_rating);
   const table = EXPECTED[ed] ?? null;
-  const dcs = model ? saveDcsOf(model) : [];
+  const dcs = model ? checkSaveDcsOf(model) : [];
   let dmg = null;
   try { dmg = model ? damageOf(model, ed) : null; } catch { dmg = null; }
   const values = {
     hp: num(model?.hp),
     ac: num(model?.ac),
-    atk: model ? maxAttackBonusOf(model) : null,
+    atk: model ? checkAttackBonusOf(model) : null,
     dc: dcs.length ? Math.max(...dcs) : null,
     dpr: dmg?.dpr == null ? null : Math.round(dmg.dpr),
     legendary: model ? hasLegendary(model) : false,
@@ -145,12 +146,29 @@ export function balanceCheck(sheet, { edition = null } = {}) {
   const rowTags = [];
   const tagRow = (loc, tag) => { if (!loc?.entry) return; const at = rowTags.find((x) => x.loc.section === loc.section && x.loc.entry === loc.entry); if (at) at.tags.push(tag); else rowTags.push({ loc, tags: [tag] }); };
   if (model) {
-    const atk = attackBonusRowsOf(model); const dc = saveDcRowsOf(model);
+    const atk = checkAttackBonusRowsOf(model); const dc = checkSaveDcRowsOf(model);
     stats.find((s) => s.key === 'atk').rows = atk.rows;
     stats.find((s) => s.key === 'dc').rows = dc.rows;
     if (atk.rows.length) tagRow(atk.rows[0], { kind: 'sets-atk', others: atk.rows.length - 1, value: atk.value });
     if (dc.rows.length) tagRow(dc.rows[0], { kind: 'sets-dc', others: dc.rows.length - 1, value: dc.value });
     if (dmg?.best) for (const p of damagePartsOf(model, dmg.best)) tagRow(p.loc, { kind: p.part, ...p.detail });
   }
-  return { edition: ed, cr, source, stats, arithmetic, counts, badges: j.badges, unflagged: j.unflagged ? entry.unflagged : null, damageWorking, rowTags };
+  // WHAT THE DAMAGE FIGURE LEFT OUT (the homebrew order's parts E and L, 27 December): the rows with damage that no read
+  // counts, in Traits, Actions and Bonus Actions (the sections a GM can say what a row counts as), and every damage spell
+  // the spell table has no figure for, whatever the verdict. The page names them beside the number, so a figure that
+  // reads low says why. Read off the row tags and the spell read; the page works out nothing.
+  const dprStat = stats.find((x) => x.key === 'dpr');
+  const leftRows = rowTags.filter((t) => DECLARE_SECTIONS.includes(t.loc.section) && t.tags.some((x) => x.kind === 'not-counted' && x.reason === 'unpriced')).map((t) => t.loc.entry);
+  const leftSpells = dmg?.best?.unpriced ?? [];
+  if (leftRows.length || leftSpells.length) dprStat.leftOut = { rows: leftRows, spells: leftSpells };
+  // WHAT DEFENSE LEAVES OUT (the homebrew order's part O; Kenji's ruling of 27 December): Defense is hit points and armor
+  // class, and nothing else moves it. The sheet's own resistance and immunity lines and the names of its reactions are
+  // returned for the page to name, from fields alone; no ability text is read and no feature is detected.
+  const field = (v) => (String(v ?? '').trim() || null);
+  const defenseLeftOut = model ? {
+    resistances: field(model.resistances),
+    immunities: field(model.immunities),
+    reactions: (model.sections?.Reactions ?? []).map((e) => e.name).filter(Boolean),
+  } : null;
+  return { edition: ed, cr, source, stats, arithmetic, counts, badges: j.badges, unflagged: j.unflagged ? entry.unflagged : null, damageWorking, rowTags, defenseLeftOut };
 }

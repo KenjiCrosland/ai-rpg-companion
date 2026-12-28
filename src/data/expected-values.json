@@ -41,13 +41,13 @@
     "ruled": true,
     "measured": {
      "low": -1,
-     "high": 2,
-     "n": 64
+     "high": 1,
+     "n": 71
     }
    },
    "dpr": {
-    "low": 0.6,
-    "high": 1.4,
+    "low": 0.59,
+    "high": 1.35,
     "unit": "ratio",
     "n": 129
    }
@@ -196,7 +196,7 @@
      "ac": 13,
      "atk": 5,
      "dc": 12,
-     "dpr": 14
+     "dpr": 15.333333333333334
     }
    },
    "3": {
@@ -250,7 +250,7 @@
      "ac": 13,
      "atk": 5,
      "dc": 13,
-     "dpr": 22
+     "dpr": 24
     }
    },
    "5": {
@@ -784,14 +784,14 @@
   "srd": {
    "count": 317,
    "scored": 288,
-   "with_outside": 139,
-   "with_outside_on_target": 79,
+   "with_outside": 147,
+   "with_outside_on_target": 81,
    "overall": {
     "on": 219,
-    "slightly-under": 17,
-    "slightly-over": 28,
-    "under": 8,
-    "over": 16
+    "slightly-over": 31,
+    "slightly-under": 16,
+    "over": 17,
+    "under": 5
    },
    "defense": {
     "on": 212,
@@ -801,11 +801,11 @@
     "slightly-over": 26
    },
    "offense": {
-    "on": 179,
-    "slightly-over": 52,
-    "slightly-under": 31,
-    "over": 23,
-    "under": 3
+    "on": 169,
+    "slightly-over": 58,
+    "slightly-under": 32,
+    "over": 27,
+    "under": 2
    },
    "unbalanced": []
   }
@@ -855,12 +855,12 @@
     "measured": {
      "low": -1,
      "high": 1,
-     "n": 70
+     "n": 79
     }
    },
    "dpr": {
-    "low": 0.69,
-    "high": 1.42,
+    "low": 0.65,
+    "high": 1.4,
     "unit": "ratio",
     "n": 160
    }
@@ -1014,7 +1014,7 @@
      "ac": 13,
      "atk": 5,
      "dc": 12,
-     "dpr": 15
+     "dpr": 16
     }
    },
    "3": {
@@ -1595,20 +1595,20 @@
      "ac": 13,
      "atk": 4,
      "dc": 11,
-     "dpr": 7
+     "dpr": 7.666666666666667
     }
    }
   },
   "srd": {
    "count": 330,
    "scored": 301,
-   "with_outside": 113,
-   "with_outside_on_target": 78,
+   "with_outside": 105,
+   "with_outside_on_target": 73,
    "overall": {
-    "on": 258,
-    "slightly-over": 10,
-    "slightly-under": 20,
-    "under": 8,
+    "on": 259,
+    "slightly-over": 9,
+    "slightly-under": 21,
+    "under": 7,
     "over": 5
    },
    "defense": {
@@ -1619,11 +1619,11 @@
     "under": 7
    },
    "offense": {
-    "on": 217,
+    "on": 225,
     "slightly-over": 45,
-    "slightly-under": 27,
-    "under": 8,
-    "over": 4
+    "slightly-under": 21,
+    "under": 5,
+    "over": 5
    },
    "unbalanced": []
   }

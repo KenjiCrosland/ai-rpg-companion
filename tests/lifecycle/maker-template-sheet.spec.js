@@ -129,10 +129,11 @@ test.describe('Stat block maker — a creature template in the editor', () => {
     await openTemplate(page, 'brute-grappler');
     const slot = page.getByTestId('signature-slot');
     await expect(slot).toBeVisible();
-    // the three figures, as the page's own check gives them on this sheet (scripts/measure-maker-templates.mjs: 14, 77, 38)
-    await expect(page.getByTestId('fits-every-round')).toHaveText('14');
-    await expect(page.getByTestId('fits-recharge')).toHaveText('77');
-    await expect(page.getByTestId('fits-area')).toHaveText('38');
+    // the three figures, as the page's own check gives them on this sheet (scripts/measure-maker-templates.mjs: 13, 74, 37;
+    // 14, 77, 38 before typical was rebuilt by the homebrew order, 27 December)
+    await expect(page.getByTestId('fits-every-round')).toHaveText('13');
+    await expect(page.getByTestId('fits-recharge')).toHaveText('74');
+    await expect(page.getByTestId('fits-area')).toHaveText('37');
     await page.getByTestId('signature-save').click();
     await expect(page.getByTestId('save-often')).toHaveValue('Recharge 5-6');
     await page.getByTestId('save-name').fill('Bog Breath');

@@ -42,3 +42,27 @@ export function namesFromHtml(html, parser = typeof DOMParser !== 'undefined' ? 
   }
   return out;
 }
+
+/**
+ * THE ABILITY NAMES A MARKDOWN PASTE DECLARES (plans/HANDOFF-balance-check-homebrew-order-2026-12-27.md, part C). A
+ * stat block written in markdown (Homebrewery, GM Binder, Reddit) marks each ability's name the way the page shows it:
+ * a bold run that opens its line, "***Fist.***" or "**Fist.**", with or without Homebrewery's leading ">". A list
+ * item ("- **At Will:** *Detect Magic*") is a line of the row above, never a name. The name is the run's text up to its full stop or colon, as `namesFromHtml` reads a bold run; a run with no
+ * full stop or colon ("**Armor Class** 20") declares no name. The page's own marks and punctuation, not its wording.
+ * Measured on the Reddit user's wizard (27 December): four rows whose names hold a dash, an accent or a limit mid-name
+ * were folded into the row above; with these names every row is its own.
+ * @returns the declared names, in order, each once
+ */
+export function namesFromMarks(text) {
+  const out = [];
+  for (const line of String(text ?? '').split('\n')) {
+    const m = /^\s*(?:>\s*)*\*{2,3}([^*\n]+?)\*{2,3}/.exec(line);
+    if (!m) continue;
+    const run = m[1].replace(/\s+/g, ' ').trim();
+    const end = /^(.*?)[.:](?:\s|$)/.exec(run);
+    if (!end) continue;
+    const name = end[1].trim();
+    if (name && name.length <= 80 && !out.includes(name)) out.push(name);
+  }
+  return out;
+}

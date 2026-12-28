@@ -76,13 +76,22 @@ describe('the best three rounds', () => {
   test('a monster with no spells, no legendary actions and at most one limited ability reads as the offense read always did', () => {
     // (a legendary monster reads higher now: its legendary damage is added to a breath round too, where the old read let
     // the breath replace it — legendary actions happen on other creatures' turns either way)
-    let n = 0;
+    let n = 0; const pageOnly = [];
     const legendary = (x) => (x.sections['Legendary Actions'] ?? []).length > 0;
     for (const m of print2024.filter((x) => !allRows(x).some(({ e }) => /^Spellcasting/.test(e.name ?? '')) && novasOf(x).length <= 1 && !legendary(x))) {
       n += 1;
       // the old offense read prices sentences: compared without stage 6 Part B's reading of rows into fields (11 December)
-      expect([m.name, Math.round(bestThreeRounds(m, '2024', { readRows: false }).dpr)]).toEqual([m.name, Math.round(sustainedOf(m).dmg)]);
+      const b = bestThreeRounds(m, '2024', { readRows: false });
+      // THE PAGE'S OWN READS (the homebrew order, 27 December): a bonus action that attacks (part A) and a save in Actions
+      // priced from its sentence (question 2) are added by the page's read only, as bonus-action saves are; the engine's
+      // read is unchanged. Named here, so the list stays the truth.
+      if ((b.sustained.bonusAttacks ?? []).length || (b.sustained.unlimited?.alone ?? []).some((a) => a.fromText)) {
+        if (Math.round(b.dpr) !== Math.round(sustainedOf(m).dmg)) pageOnly.push(m.name);
+        continue;
+      }
+      expect([m.name, Math.round(b.dpr)]).toEqual([m.name, Math.round(sustainedOf(m).dmg)]);
     }
     expect(n).toBeGreaterThan(200);
+    expect(pageOnly.sort()).toEqual(['Bulette', 'Constrictor Snake', 'Gelatinous Cube', 'Giant Hyena', 'Gnoll Warrior', 'Otyugh']);
   });
 });

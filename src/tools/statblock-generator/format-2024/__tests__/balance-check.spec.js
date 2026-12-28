@@ -223,7 +223,9 @@ describe('a caster whose damage reads far under', () => {
     // inside the band (26 → 65, typical 69) and the caveat for a caster reading under no longer applies
     // 11 December (stage 6 Part B): the Couatl's damage is unchanged (11), but the 2024 band's low edge moved 0.62 → 0.69
     // of typical with the rebuilt widths, so its Offense reads slightly under
-    expect(got).toEqual([['Couatl', true, 'slightly-under', 'on'], ['Glabrezu', true, 'on', 'on'], ['Gynosphinx', undefined, 'on', 'on']]);
+    // 27 December (the homebrew order): the 2024 damage band's low edge moved 0.69 → 0.65 of typical with the rebuilt
+    // widths, and the Couatl's Offense reads on target again (its damage, 11, is unchanged)
+    expect(got).toEqual([['Couatl', true, 'on', 'on'], ['Glabrezu', true, 'on', 'on'], ['Gynosphinx', undefined, 'on', 'on']]);
   });
   test('a caster whose spells are priced is judged on its best three rounds, and the page gets the rounds that made it', () => {
     const r14 = balanceCheck(as2014Page(PRINT_2014_RAW.find((m) => m.name === 'Mage')), { edition: '2014' });
@@ -392,7 +394,10 @@ describe('the generated sample (the recorded forties)', () => {
 // non-beasts (the Cyclops was one of the ten) and takes the business card now, and the corrected sheets (the Gold
 // Dragon Wyrmling had no actions, the Horned Devil 148 hit points, twelve monsters no reactions) read their print figures
 // 15 December (the 2024 data order): the Octopus added, at CR 0 and inside: 2024 all 329 → 330, allInside 216 → 217
-const CALIBRATION = { 2024: { all: 330, allInside: 217, rich: 224, richInside: 134 }, 2014: { all: 317, allInside: 178, rich: 183, richInside: 94 } };
+// 27 December (the homebrew order, typical rebuilt): 2024 inside 217 → 225 (rich 134 → 141), as spell save DCs, bonus-action
+// attacks and every spellcasting row are read; 2014 178 → 170 (rich 94 → 89), its damage band's high edge 1.40 → 1.35 of
+// typical and seven 2014 monsters reading more damage (scripts/smoke-evidence/HANDOFF-balance-check-homebrew-report-2026-12-27.md)
+const CALIBRATION = { 2024: { all: 330, allInside: 225, rich: 224, richInside: 141 }, 2014: { all: 317, allInside: 170, rich: 183, richInside: 89 } };
 // Re-measured 4 December on the forties re-recorded with the generator on the business cards: 2014 card 7 → 8 of 14 and
 // 2014 srd 17 → 18 of 20. The six 2014 sheets still outside at card CRs are not built to the budget: three casters whose
 // spell lists read above, two print bodies (Hydra, Stone Giant) on print's own numbers, and an ooze at AC 10.
@@ -401,4 +406,6 @@ const CALIBRATION = { 2024: { all: 330, allInside: 217, rich: 224, richInside: 1
 // 15 December (the 2014 data order): 2014 CR 6 takes the business card (nine SRD 5.1 non-beasts there now), so four
 // recorded 2014 sheets at CR 6 are judged on the card, all four inside: 2014 card 8 → 12 of 14 → 18, 2014 srd 17 of 20 →
 // 14 of 16; the 2014 sheets inside overall go 25 → 26 of 34
-const GENERATED_SAMPLE = { '2014 card': [12, 18], '2014 srd': [14, 16], '2024 card': [20, 23], '2024 srd': [19, 23] };
+// 27 December (the homebrew order): 2014 srd 14 → 13 of 16, the recorded 2014 Owlbear (28 damage at CR 3, unchanged) now
+// just above the rebuilt band (high edge 28 → 27)
+const GENERATED_SAMPLE = { '2014 card': [12, 18], '2014 srd': [13, 16], '2024 card': [20, 23], '2024 srd': [19, 23] };

@@ -1,0 +1,75 @@
+{
+ "note": "The homebrew order (plans/HANDOFF-balance-check-homebrew-order-2026-12-27.md): every damage-per-round figure it moves on the SRD monsters and the recorded sheets, each with the part that moved it in the report (scripts/smoke-evidence/HANDOFF-balance-check-homebrew-report-2026-12-27.md). Tests that pin figures from before it read them through srd-data-orders.mjs's dprAfterHomebrewOrder.",
+ "dpr2014": {
+  "Androsphinx": 139,
+  "Efreeti": 42,
+  "Gelatinous Cube": 20,
+  "Mummy Lord": 155,
+  "Oni": 44,
+  "Succubus/Incubus": 32,
+  "Unicorn": 52,
+  "Xorn": 31
+ },
+ "dpr2024": {
+  "Bulette": 38,
+  "Constrictor Snake": 7,
+  "Gelatinous Cube": 20,
+  "Giant Hyena": 13,
+  "Gnoll Warrior": 8
+ },
+ "recorded": {
+  "baseline-2026-11-25/11-vampire.json": 81
+ },
+ "expected_values": {
+  "2014": {
+   "widths": {
+    "dc": {
+     "low": -2,
+     "high": 2,
+     "unit": "points",
+     "ruled": true,
+     "measured": {
+      "low": -1,
+      "high": 1,
+      "n": 71
+     }
+    },
+    "dpr": {
+     "low": 0.59,
+     "high": 1.35,
+     "unit": "ratio",
+     "n": 129
+    }
+   },
+   "dpr": {
+    "2": 15.333333333333334,
+    "4": 24
+   }
+  },
+  "2024": {
+   "widths": {
+    "dc": {
+     "low": -2,
+     "high": 2,
+     "unit": "points",
+     "ruled": true,
+     "measured": {
+      "low": -1,
+      "high": 1,
+      "n": 79
+     }
+    },
+    "dpr": {
+     "low": 0.65,
+     "high": 1.4,
+     "unit": "ratio",
+     "n": 160
+    }
+   },
+   "dpr": {
+    "2": 16,
+    "1/2": 7.666666666666667
+   }
+  }
+ }
+}

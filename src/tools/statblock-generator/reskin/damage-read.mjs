@@ -37,6 +37,16 @@ export function withAverages(text) {
       return `${avg} (${n}d${die}${flat ? ` ${sign} ${flat}` : ''})${rest}`;
     });
 }
+/** print's two spellcasting rows, "Spellcasting" and "Innate Spellcasting", a note after the name allowed ("(Psionics)") */
+export const SPELLCASTING_NAME = /^(?:Innate )?Spellcasting\b/i;
+/**
+ * AN ATTACK WRITTEN WITHOUT PRINT'S LABEL (the homebrew order's part H; Kenji's yes of 27 December): "Melee Weapon Attack.
+ * +8 to hit" (a full stop for the colon) or no label at all ("+8 to hit, reach 5 ft., one target. Hit: 7 (1d8 + 3)
+ * damage"): a bonus "to hit" and a hit for dice. Measured: 20 of 1,527 third-party sheets, 5 of them reading 0; no
+ * published monster moves. Never a spellcasting row ("+10 to hit with spell attacks").
+ */
+export const UNLABELLED_ATTACK = /\+(\d+) to hit\b(?=[\s\S]*\bHit:\s*\d+ \(\d+d\d+)/;
+const isUnlabelledAttack = (e) => !SPELLCASTING_NAME.test(e?.name ?? '') && UNLABELLED_ATTACK.test(String(e?.text ?? ''));
 export const allRows = (m) => Object.entries(m.sections ?? {}).flatMap(([sec, es]) => (es ?? []).filter((e) => !/^Legendary Action Uses/.test(e?.name ?? '')).map((e) => ({ sec, e }))); // the 2024 preamble is not a row
 export const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
@@ -44,7 +54,13 @@ export const bare = (n) => String(n ?? '').replace(/ \(.*\)$/, '');
 // ---------------------------------------------------------------- a row's gate (from templates.mjs)
 // print's limits in a name: "Recharge 5-6", "2/Day", and "Recharge(s) after a Short or Long Rest" (2024 Cloaker; 2014 ×10),
 // which the check prices as one use, as a 1/Day (the maker's save form offers it, 15 December)
-export const gateFromName = (e) => (/\((Recharge [\d–-]+|Recharges? after a Short or Long Rest|\d+\/Day)\)\s*$/.exec(String(e?.name ?? '')) ?? [])[1] ?? null;
+// IN ANY LETTER CASE, ANYWHERE IN THE NAME (the homebrew order's part G; Kenji's yes of 27 December): homebrew writes
+// "Ash Breath (recharge 6)", "Bend Luck (3/day)" and "Energy Blast (6/Day) - Elminster's Effulgent Spheres". The same
+// three forms, returned in print's case so every reader of a gate sees one spelling. Measured: 23 of 1,527 third-party
+// sheets; no published monster's figure moves.
+const GATE_IN_NAME = /\((recharge [\d–-]+|recharges? after a short or long rest|\d+\/day)\)/i;
+const printCase = (g) => g.replace(/^recharge/i, 'Recharge').replace(/\/day$/i, '/Day').replace(/ after a short or long rest$/i, ' after a Short or Long Rest');
+export const gateFromName = (e) => { const g = GATE_IN_NAME.exec(String(e?.name ?? ''))?.[1]; return g ? printCase(g) : null; };
 export const gateOf = (e) => e?.gate ?? gateFromName(e);
 /**
  * How many times a limited action is used in a fight, uncapped (callers cap it at their rounds): a daily limit its number,
@@ -60,14 +76,17 @@ export const novaUses = (gate) => { const d = /^(\d+)\/Day$/.exec(gate ?? ''); r
  * carry what the GM said it counts as: `row.declared = { damage, area, often }`. Honoured in Traits, Actions and Bonus
  * Actions only (the editor offers it nowhere else), never on the Multiattack. A declared row is counted by what the GM
  * said and by nothing else: every other read below skips it, and its text is never read for how often (only the limit in
- * its name, as for every row, else `often`). A value that is not a whole number of 1 or more is no declaration.
+ * its name, as for every row, else `often`). A value that is not a whole number of 0 or more is no declaration; 0 is
+ * "do not count it".
  * @returns { avg, area, often: 'round' | 'once' } | null
  */
 export const DECLARE_SECTIONS = ['Traits', 'Actions', 'Bonus Actions'];
 export function declaredOf(e, sec) {
   if (!DECLARE_SECTIONS.includes(sec) || /^Multiattack/.test(e?.name ?? '')) return null;
+  // 0 IS "DO NOT COUNT THIS ROW" (the homebrew order's question 2, 27 December): for a row the check counted on its own
+  // from its sentence, a GM who knows it needs a set-up says it counts as nothing
   const d = e?.declared; const n = d?.damage;
-  if (!d || !Number.isInteger(n) || n < 1) return null;
+  if (!d || !Number.isInteger(n) || n < 0) return null;
   return { avg: n, area: d.area === true, often: d.often === 'once' ? 'once' : 'round' };
 }
 /**
@@ -112,14 +131,14 @@ export const keepLargerAlternative = (text) => String(text ?? '').replace(ALT_DA
 // ---------------------------------------------------------------- arithmetic
 export function attackRowsOf(m) {
   const ctx = numbersContext(m);
-  return allRows(m).filter(({ sec, e }) => !declaredOf(e, sec) && (e.fields?.kind === 'attack' || (!e.fields && /Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '')))).map(({ sec, e }) => {
+  return allRows(m).filter(({ sec, e }) => !declaredOf(e, sec) && (e.fields?.kind === 'attack' || (!e.fields && (/Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '') || isUnlabelledAttack(e))))).map(({ sec, e }) => {
     // THE FIELDS ARE THE TRUTH (action forms, stage 0, 4 December): a row with attack fields is priced from them, never
     // from its sentence; the sentence is written from the same fields, so the two agree unless someone edits one alone
     if (e.fields?.kind === 'attack') {
       const n = numbersOf(e.fields, ctx); const d0 = n.damage[0];
       return { sec, e, weapon: e.weapon, name: bare(e.name), atk: n.atk, avg: n.avg, ranged: e.fields.form === 'ranged', bonus: d0 ? d0.flat : null, dice: d0 && d0.n ? `${d0.n}d${d0.die}` : null };
     } // 2024 "Attack Roll:" or 2014 "Melee Weapon Attack:" (the SRD 5.1 corpus reads by the same arithmetic)
-    const atk = Number(/Attack(?: Roll)?:\*?\s*\+(\d+)/.exec(e.text)?.[1] ?? NaN); // 2024 "Attack Roll: +7" or 2014 "Weapon Attack: +7 to hit"
+    const atk = Number(/Attack(?: Roll)?:\*?\s*\+(\d+)/.exec(e.text)?.[1] ?? UNLABELLED_ATTACK.exec(e.text)?.[1] ?? NaN); // 2024 "Attack Roll: +7" or 2014 "Weapon Attack: +7 to hit"; homebrew "+7 to hit" (part H)
     // an "—or N if …—" alternative is one hit: `keepLargerAlternative`, above
     const oneHit = keepLargerAlternative(e.text);
     const main = oneHit.replace(/,?\s*plus \d+ \(\d+d\d+(?: [+-] \d+)?\) \w+ damage if [^.]*\.?/g, '').split(/\bIf\b|\bWhen\b|, or \d+ \(/)[0]; // a rider that needs a condition ("if the attack roll had Advantage") is not always-on (critic's audit 2026-10-02)
@@ -184,7 +203,8 @@ export function novasOf(m) {
     const subs = menuOptionsAt(all, i);
     const src = subs.length ? subs.sort((a, b) => avgOf(b.text) - avgOf(a.text))[0] : e;
     const t = textSaveOf(src);
-    return t ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day' /* a once-per-fight trigger prices as a daily */, ...t } : null;
+    // `option`: the menu's option it was priced by, which the page tags as the menu is (the homebrew order's part D)
+    return t ? { sec, e, name: bare(e.name), gate: nameGate ? gateOf(e) : '1/Day' /* a once-per-fight trigger prices as a daily */, ...t, option: subs.length ? src : null } : null;
   }).filter(Boolean);
 }
 /** a save read from its sentence, as a limited save always has been: its first printed average, and whether it is an area */
@@ -242,22 +262,105 @@ export function unlimitedSavesOf(m, edition = null, view = readerView(m, edition
     else { try { const r = readRow(e, sec, ctx); f = r?.fields?.kind === 'save' ? r.fields : null; } catch { f = null; } }
     const usedByMulti = sec === 'Actions' && !!mf?.also && e.id === mf.also;
     let avg = 0; let area = false;
+    const notAttack = !e.fields && !/Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '') && !isUnlabelledAttack(e);
+    // A SAVE IN ACTIONS THE SAVE FORM DOES NOT FIT (the homebrew order's question 2; Kenji's ruling of 27 December): a row
+    // with a saving throw and damage, no limit, that the reader does not read as a save ("Dexterity Saving Throw: DC 16,
+    // each creature in up to 6 5 ft. cubes …", or 2014's "must make a DC 16 Strength saving throw … taking 11 (2d10)")
+    // is a round the monster can take instead, priced from its sentence as a limited save is (`textSaveOf`). Only in
+    // Actions: one in Bonus Actions would be added to every round, and print's own are follow-ups that need a set-up (a
+    // Swallow on a creature already grappled), so it is named at the number instead (`leftOut`).
+    const freeSave = !f && notAttack && sec === 'Actions' && !usedByMulti;
     if (f) { const n = numbersOf(f, ctx); avg = n.avg; area = n.area; }
-    else if (usedByMulti && !e.fields && !/Attack Roll|(?:Weapon|Spell) Attack:/.test(e.text ?? '')) { const t = textSaveOf(e); if (t) ({ avg, area } = t); }
+    else if ((usedByMulti || freeSave) && notAttack) { const t = textSaveOf(e); if (t) ({ avg, area } = t); }
     if (!avg) continue;
     const o = back.get(e);
     const item = { sec, e: o.e, name: bare(o.e.name), avg, area, value: avg * (area ? 2 : 1) };
     if (usedByMulti) out.uses.push(item);
+    else if (freeSave) { if (!(mf?.replace && e.id === mf.replace)) out.alone.push({ ...item, fromText: true }); continue; }
     else if (!f || !isPlainWho(f.who, inlines)) continue;
     else if (sec === 'Bonus Actions') out.bonus.push(item);
     else if (!(mf?.replace && e.id === mf.replace)) out.alone.push(item);
   }
   return out;
 }
+/**
+ * A ROUTINE OF THE SHEET'S OWN ATTACKS, READ FROM ITS SENTENCE (the Multiattack's read, moved here unchanged so a bonus
+ * action can use it: the homebrew order's part A). The count after "makes" and the attacks in Actions the sentence names;
+ * priced at the strongest named. 2014 writes "one with its bite and two with its claws".
+ * @returns { attacks, used, named } (`used` null when no attack is named)
+ */
+function routineFromSentence(text, actionRows) {
+  // `Number('five') ?? 1` is NaN: ?? only catches null/undefined, so a count word the
+  // table lacked read as NaN attacks and the Hydra's offense read 1/4 beside bands "ok"
+  // (critic A7, 2026-10-18). A count is a finite number or 1.
+  const n = /makes (\w+)/i.exec(text)?.[1]; const nn = WORDS[n?.toLowerCase()] ?? Number(n);
+  const named = actionRows.filter((r) => new RegExp(`\\b${esc(r.name)}s?\\b`, 'i').test(text));
+  return { attacks: Number.isFinite(nn) ? nn : 1, used: named.slice().sort((a, b) => b.avg - a.avg)[0] ?? null, named };
+}
+/** a routine's fields priced by its lines: a line with one attack is its count times that attack; a choice, the best */
+function linesOf(fields, rows) {
+  const lines = [];
+  for (const l of fields?.lines ?? []) {
+    const best = (l.rows ?? []).map((id) => rows.find((r) => r.e.id === id)).filter(Boolean).sort((a, b) => b.avg - a.avg)[0];
+    if (best) lines.push({ row: best, count: Number(l.count) || 0, each: best.avg });
+  }
+  return lines;
+}
+/**
+ * DAMAGE FROM BONUS ACTIONS THAT ATTACK (the homebrew order's part A, 27 December). A monk's "Flurry. The monk makes three
+ * of Fist, Grapple or Shove in any combination." and a "Tail Lash" bonus attack were counted by no read: a CR 9 monk read
+ * 22 a round where it deals 55. Two kinds, each read by a reader the sheet already has, never by its wording:
+ *   an attack row in Bonus Actions, priced as an attack row is;
+ *   a routine of the sheet's own attacks, read as a Multiattack is (its fields, else the Multiattack reader on its
+ *   sentence, else the count and the attacks in Actions it names). It qualifies by naming attacks of this sheet and
+ *   giving a count, with no damage of its own.
+ * `uses`: null for every round; else how many of the three rounds a limited one is used in (its limit in its name, or a
+ * once-a-fight trigger in its text), three at most. The page's read adds these (`bestThreeRounds`); the generator's
+ * read (`dmg` below) does not, as with bonus-action saves.
+ */
+function bonusAttacksOf(m, rows, view) {
+  const out = [];
+  const actionRows = rows.filter((r) => r.sec === 'Actions');
+  const usesOf = (e) => { const g = gateOf(e); return g ? Math.min(3, novaUses(g)) : TEXT_GATE.test(e.text ?? '') ? 1 : null; };
+  for (const r of rows.filter((x) => x.sec === 'Bonus Actions')) {
+    if (r.avg > 0) out.push({ sec: r.sec, e: r.e, name: r.name, avg: r.avg, value: r.avg, uses: usesOf(r.e), kind: 'attack' });
+  }
+  for (const { sec, e } of allRows(m)) {
+    if (sec !== 'Bonus Actions' || declaredOf(e, sec) || rows.some((r) => r.e === e)) continue;
+    const text = String(e.text ?? '');
+    if (/\d+ \(\d+d\d+/.test(text)) continue; // a row with damage of its own is not a routine of other rows
+    let lines = null;
+    if (e.fields?.kind === 'multiattack') lines = linesOf(e.fields, rows);
+    else if (!e.fields && view) {
+      // the Multiattack reader, on the row as it would read a Multiattack
+      let f = null;
+      try { const c = view.toCopy.get(e); f = c ? readRow({ ...c, name: 'Multiattack' }, 'Actions', view.ctx)?.fields ?? null : null; } catch { f = null; }
+      if (f?.kind === 'multiattack' && !f.replace && !f.also) {
+        // the reader points at the copy's rows by id: back to the sheet's own rows
+        const own = new Map(view.dup.map((x) => [x.e.id, view.back.get(x.e)?.e]));
+        lines = [];
+        for (const l of f.lines) {
+          const best = l.rows.map((id) => rows.find((r) => r.e === own.get(id))).filter(Boolean).sort((a, b) => b.avg - a.avg)[0];
+          if (best) lines.push({ row: best, count: Number(l.count) || 0, each: best.avg });
+        }
+      }
+    }
+    let avg = 0;
+    if (lines?.length) avg = lines.reduce((a, l) => a + l.count * l.each, 0);
+    else if (!e.fields) { const t = routineFromSentence(text, actionRows); if (t.used && t.named.length) avg = t.attacks * t.used.avg; }
+    if (avg > 0) out.push({ sec, e, name: bare(e.name), avg, value: avg, uses: usesOf(e), kind: 'routine' });
+  }
+  return out;
+}
+
 export function sustainedOf(m, edition = null) {
   const rows = attackRowsOf(m);
+  // THE ACTION IS CHOSEN FROM ACTIONS (the homebrew order's part B): an attack in Bonus Actions is `bonusAttacksOf`'s,
+  // and one in Reactions or Legendary Actions is never the monster's action. A Knight with its Multiattack taken out and
+  // a 40-damage attack under Reactions read 40 a round.
+  const actionRows = rows.filter((r) => r.sec === 'Actions');
   const multi = (m.sections?.Actions ?? []).find((e) => /^Multiattack/.test(e.name ?? ''));
-  let attacks = 1; let used = rows.slice().sort((a, b) => b.avg - a.avg)[0] ?? null;
+  let attacks = 1; let used = actionRows.slice().sort((a, b) => b.avg - a.avg)[0] ?? null;
   let namedRows = []; // the attack rows the Multiattack names (returned, 3 December: the page tags them)
   // A MULTIATTACK WITH FIELDS IS PRICED BY ITS LINES (action forms, stage 0, 4 December): a line with one attack is its
   // count times that attack; a choice ("any of A, B") is its count times the best of them; the routine is the sum. The
@@ -270,11 +373,7 @@ export function sustainedOf(m, edition = null) {
   // replace an attack is `replaceAoE`'s, below, read from the sentence as before.
   let swap = null;
   if (multi?.fields?.kind === 'multiattack') {
-    lines = [];
-    for (const l of multi.fields.lines ?? []) {
-      const best = (l.rows ?? []).map((id) => rows.find((r) => r.e.id === id)).filter(Boolean).sort((a, b) => b.avg - a.avg)[0];
-      if (best) lines.push({ row: best, count: Number(l.count) || 0, each: best.avg });
-    }
+    lines = linesOf(multi.fields, rows);
     attacks = lines.reduce((a, l) => a + l.count, 0) || 1;
     used = lines.slice().sort((a, b) => b.each - a.each)[0]?.row ?? used;
     namedRows = lines.map((l) => l.row).filter((r, i, all) => all.indexOf(r) === i);
@@ -285,13 +384,10 @@ export function sustainedOf(m, edition = null) {
       if (gain > 0) swap = { row: swapIn, gain };
     }
   } else if (multi) {
-    // `Number('five') ?? 1` is NaN: ?? only catches null/undefined, so a count word the
-    // table lacked read as NaN attacks and the Hydra's offense read 1/4 beside bands "ok"
-    // (critic A7, 2026-10-18). A count is a finite number or 1.
-    const n = /makes (\w+)/i.exec(multi.text)?.[1]; const nn = WORDS[n?.toLowerCase()] ?? Number(n); attacks = Number.isFinite(nn) ? nn : 1;
-    const named = rows.filter((r) => new RegExp(`\\b${esc(r.name)}s?\\b`, 'i').test(multi.text)); // 2014 writes "one with its bite and two with its claws"
-    if (named.length) used = named.slice().sort((a, b) => b.avg - a.avg)[0];
-    namedRows = named;
+    const t = routineFromSentence(multi.text, actionRows);
+    attacks = t.attacks;
+    if (t.used) used = t.used;
+    namedRows = t.named;
   }
   // an AT-WILL ray table fires three rays a round at random: three times the table's mean damage (print's Beholder; the orb at 13, rerun 2026-10-03)
   const rayRow = allRows(m).find(({ sec, e }) => !declaredOf(e, sec) && /fires three rays/.test(e.text ?? '') && !gateFromName(e));
@@ -374,7 +470,17 @@ export function sustainedOf(m, edition = null) {
     const cost = costOf(e);
     const once = /can['’]t (?:take|use) this action again|once per round|only once/i.test(e.text ?? '');
     let per = 0;
+    // "makes one weapon attack" / "makes one attack", naming no attack (the homebrew order's part N; Kenji's yes of 27
+    // December): the strongest attack in Actions, as a legendary action naming it would be. Print names the attack.
+    const any = !ref && /\bmakes (one|two|three|an?) (?:(?:weapon|melee|ranged) )?attacks?\b/i.exec(e.text ?? '');
     if (ref) { const r = rows.find((a) => a.name === ref[2]); const k = WORDS[ref[1]] ?? Number(ref[1]); per = r ? r.avg * (Number.isFinite(k) ? k : 1) : 0; }
+    else if (any) {
+      // the attack it names ("makes one attack with its hooves"), else the strongest in Actions
+      const inActions = rows.filter((a) => a.sec === 'Actions');
+      const named = inActions.filter((a) => new RegExp(`\\b${esc(a.name)}`, 'i').test(e.text ?? ''));
+      const best = (named.length ? named : inActions).slice().sort((a, b) => b.avg - a.avg)[0];
+      const k = WORDS[any[1].toLowerCase()] ?? 1; per = best ? best.avg * k : 0;
+    }
     else per = (String(e.text ?? '').split(/\bIf\b/)[0].match(/\d+ \(\d+d\d+(?: \+ \d+)?\)/g) ?? []).reduce((a, p) => a + avgOf(p), 0);
     // the DMG counts every use: a cost-1 damaging option with no repeat clause fires Uses times between turns (the critic's audit 2026-10-02 — one Searing Ray was counted where three fire)
     const times = once ? 1 : Math.max(1, Math.floor(legUses / cost));
@@ -409,6 +515,6 @@ export function sustainedOf(m, edition = null) {
   const dmg = (withLegendary * 3 + uses * Math.max(0, (nova ? nova.avg * (nova.area ? 2 : 1) : 0) - withLegendary)) / 3;
   // the rows behind each part (3 December, additions only): the page tags a row with its part in the damage figure
   const multiRow = multi ? { sec: 'Actions', e: multi } : null;
-  return { attacks, used, lines, swap, sustained: withLegendary, legendary, legendaryOptions, declared: declaredRowsOf(m), nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE, unlimited, usesSave };
+  return { attacks, used, lines, swap, bonusAttacks: bonusAttacksOf(m, rows, view), sustained: withLegendary, legendary, legendaryOptions, declared: declaredRowsOf(m), nova, dmg, multiRow, named: namedRows, rayRow: rays > 0 ? rayRow : null, rays, auraRows: aura > 0 ? auraRows : [], aura, replaceRow, replaceAoE, unlimited, usesSave };
 }
 

@@ -13,7 +13,7 @@ import { readRow, writeRow, rowContext, ensureRowIds, inlineForPage, canonicalSp
 import { newSpellState, fieldsOfSpellState, previewSpellBlock, applySpellBlock, spellNote, hasSpellBlock } from '../spell-edit.mjs';
 import { balanceCheck } from '../balance-check.mjs';
 import { bestThreeRounds } from '../spell-damage.mjs';
-import { dprAfterDataOrder2024 } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
+import { dprAfterDataOrder2024, dprAfterHomebrewOrder, recordedAfterHomebrewOrder } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -133,7 +133,9 @@ describe('6. an SRD spell that deals no damage is not listed as not counted', ()
   });
   test('the chips say what the check reads', () => {
     const s = pitfiend();
-    expect(['Hold Person', 'Shadow Lash', 'Eldritch Blast', 'Fireball'].map((n) => spellNote(s, n).counted)).toEqual([true, false, false, true]);
+    // Eldritch Blast has a figure since the homebrew order's part K (27 December); Hunter's Mark deals damage and is left
+    // unpriced on purpose (it adds to the caster's hits), so it stands for "deals damage, not priced"
+    expect(['Hold Person', 'Shadow Lash', 'Eldritch Blast', "Hunter's Mark", 'Fireball'].map((n) => spellNote(s, n).counted)).toEqual([true, false, true, false, true]);
   });
 });
 
@@ -141,7 +143,7 @@ describe('7. damage per round is unchanged on every sheet in the data', () => {
   test('SRD 2024 and both forties read what they read before the order', () => {
     const now = { srd: Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m))])), recorded: {} };
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
-    expect(now).toEqual({ srd: dprAfterDataOrder2024({ ...BEFORE.srd, ...PART_B.srd2024, ...PART_E.srd2024 }), recorded: { ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded } });
+    expect(now).toEqual({ srd: dprAfterHomebrewOrder('2024', dprAfterDataOrder2024({ ...BEFORE.srd, ...PART_B.srd2024, ...PART_E.srd2024 })), recorded: recordedAfterHomebrewOrder({ ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded }) });
   });
 });
 

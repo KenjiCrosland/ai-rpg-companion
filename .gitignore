@@ -50,3 +50,6 @@ PREMIUM-MIGRATION.md
 test-results/
 playwright-report/
 smoke-out/
+
+# third-party monster text downloaded by scripts/measure-check-thirdparty.mjs (OGL; never committed)
+/scripts/.cache/

@@ -754,7 +754,7 @@
     "2014": "Divination",
     "2024": "Divination"
    },
-   "damage": true
+   "damage": false
   },
   {
    "name": "Contagion",
@@ -2514,7 +2514,7 @@
     "2014": "Transmutation",
     "2024": "Transmutation"
    },
-   "damage": true
+   "damage": false
   },
   {
    "name": "Mending",

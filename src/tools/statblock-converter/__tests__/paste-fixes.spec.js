@@ -55,9 +55,12 @@ describe('every layout reads to its target (the "after" table of the Part B repo
     'printed 2014 tab table': [317, 317, 317, 314],
     d20srd: [317, 317, 317, 314],
     Roll20: [317, 317, 317, 314],
-    'Homebrewery 2014': [317, 317, 317, 312],
-    'Homebrewery 2024': [330, 330, 330, 325],
-    'Homebrewery blockquote': [317, 317, 317, 312],
+    // Homebrewery +2 each (27 December, the homebrew order's part C): the paste's own "***Name.***" marks name its rows,
+    // so the Dryad's "Speak with Beasts and Plants", the Kraken's "Tentacle Attack or Fling" and the Flesh Golem's
+    // "Aversion to Fire" are rows of their own instead of text of the row above
+    'Homebrewery 2014': [317, 317, 317, 314],
+    'Homebrewery 2024': [330, 330, 330, 327],
+    'Homebrewery blockquote': [317, 317, 317, 314],
     // the 5e.tools and PDF order (14 December): 5e.tools reads as D&D Beyond 2024 and printed 2014 do; the PDFs' residue
     // is a column wrap that starts a line with a name-like phrase (the report lists them)
     '5e.tools 2024': [330, 330, 330, 325],
@@ -314,7 +317,8 @@ describe('the messy-block order', () => {
   test('3: the clean layouts place nearly everything (the count per layout, measured 14 December; the 2014 layouts 15 December)', () => {
     // the 2014 layouts left text unplaced on 3 blocks (4 in the PDF) before the 2014 data order; two of them were the
     // swarms whose action was stored as "Bite." with its own full stop
-    const TARGET = { 'D&D Beyond 2024': 1, 'Homebrewery 2024': 1, '5e.tools 2024': 1, 'PDF 2024': 1, 'source A': 1, 'printed 2014': 1, 'D&D Beyond 2014': 1, Roll20: 1, 'PDF 2014': 2 };
+    // Homebrewery 2024 1 → 0 (27 December): its one block with unplaced text now reads its rows from the paste's marks
+    const TARGET = { 'D&D Beyond 2024': 1, 'Homebrewery 2024': 0, '5e.tools 2024': 1, 'PDF 2024': 1, 'source A': 1, 'printed 2014': 1, 'D&D Beyond 2014': 1, Roll20: 1, 'PDF 2014': 2 };
     for (const [kind, want] of Object.entries(TARGET)) {
       expect([kind, CORPUS.filter((c) => c.kind === kind && parseStatblockText(c.text).unplaced.length).length]).toEqual([kind, want]);
     }

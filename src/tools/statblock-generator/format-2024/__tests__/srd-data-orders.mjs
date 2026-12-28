@@ -30,3 +30,30 @@ export function evAfterDataOrder2014(ev) {
 const ORDER_2024 = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/srd2024-data-order-2026-12-15.json'), 'utf8'));
 /** a pinned SRD 5.2.1 name → damage-per-round map, as the 2024 data order left it (four sheets, the Octopus new) */
 export const dprAfterDataOrder2024 = (map) => ({ ...map, ...ORDER_2024.dpr });
+
+/**
+ * THE HOMEBREW ORDER (27 December 2026; plans/HANDOFF-balance-check-homebrew-order-2026-12-27.md): new reads of
+ * bonus-action damage, every spellcasting row, a row in the other edition's wording, a save the Save form does not fit
+ * and a legendary "makes one attack". A map pinned before it is read through this after the data orders, which applies
+ * exactly the figures that order moved (fixtures/homebrew-order-moves-2026-12-27.json) and nothing else. The
+ * published-monster guard (published-check-guard.spec.js) names each move with its before and after.
+ */
+const HOMEBREW = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/homebrew-order-moves-2026-12-27.json'), 'utf8'));
+export const dprAfterHomebrewOrder = (edition, map) => {
+  const moves = edition === '2014' ? HOMEBREW.dpr2014 : HOMEBREW.dpr2024;
+  return { ...map, ...Object.fromEntries(Object.entries(moves).filter(([n]) => n in map)) };
+};
+/** a pinned map of recorded sheets, as the homebrew order left it (the 2014-shaped Vampire's "and uses Bite", part F) */
+export const recordedAfterHomebrewOrder = (map) => ({ ...map, ...Object.fromEntries(Object.entries(HOMEBREW.recorded).filter(([k]) => k in map)) });
+/**
+ * a pinned expected-values file as the homebrew order left it: the damage band and the save DC band's measurement (more
+ * DCs read; the band itself is the ruled ±2), and the damage typicals it moved. Nothing else.
+ */
+export function evAfterHomebrewOrder(ev) {
+  const out = JSON.parse(JSON.stringify(ev));
+  for (const [ed, v] of Object.entries(HOMEBREW.expected_values)) {
+    out[ed].widths = { ...out[ed].widths, ...v.widths };
+    for (const [cr, dpr] of Object.entries(v.dpr)) out[ed].by_cr[cr] = { ...out[ed].by_cr[cr], typical: { ...out[ed].by_cr[cr].typical, dpr } };
+  }
+  return out;
+}

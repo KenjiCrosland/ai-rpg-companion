@@ -74,7 +74,11 @@ function addSave() {
   const area = fits.value?.rechargeArea ?? 0;
   if (!area) { props.api.openSave('Actions', null); return; }
   const st = newSaveState(live);
-  const d = diceOf(saveDamageDiceFor(area).dice);
+  // the nearest dice may average a point over the figure the slot says fits (37 → 11d6, 38), and a sheet at the band's
+  // edge then reads over (found 27 December, when the rebuilt band left no room): never more than the figure
+  const d0 = diceOf(saveDamageDiceFor(area).dice);
+  const avg = (x) => Math.floor((x.n * (x.die + 1)) / 2);
+  const d = d0 && avg(d0) > area && d0.n > 1 ? { ...d0, n: d0.n - 1 } : d0;
   props.api.openSave('Actions', { ...st, gate: 'Recharge 5-6', damage: d ? [{ ...st.damage[0], n: d.n, die: d.die }] : st.damage });
 }
 </script>

@@ -29,12 +29,12 @@ export function newDeclareState(row, place) {
   return { damage: first ? String(first) : '', area: false, often: 'round' };
 }
 
-/** the number the box holds, or null when it is not a whole number of 1 or more */
+/** the number the box holds, or null when it is not a whole number of 0 or more (0: do not count the row) */
 export function declaredDamage(state) {
   const t = String(state?.damage ?? '').trim();
   if (!/^\d+$/.test(t)) return null;
   const n = Number(t);
-  return n >= 1 ? n : null;
+  return n >= 0 ? n : null;
 }
 
 /** the value stored on the row, or null when the box cannot be stored. `often` is stored only when the GM was asked */

@@ -11,7 +11,7 @@ import { useAttackChoices, newUseAttackState, useAttackProblem, useAttackValue, 
 import { newSaveState, fieldsOfSaveState, nameOfSaveState, previewSave } from '../save-edit.mjs';
 import { pointersTo, dropPointer } from '../multiattack-edit.mjs';
 import { balanceCheck } from '../balance-check.mjs';
-import { dprAfterDataOrder2024 } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
+import { dprAfterDataOrder2024, dprAfterHomebrewOrder, recordedAfterHomebrewOrder } from './srd-data-orders.mjs'; // the 2014 and 2024 data orders of 15 December
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const ROOT = path.resolve(__dirname, '../../../../..');
@@ -156,6 +156,6 @@ describe('7. damage per round is unchanged on every sheet in the data', () => {
   test('SRD 2024 and both forties read what they read before the order', () => {
     const now = { srd: Object.fromEntries(SRD.map((m) => [m.name, dprOf(clone(m))])), recorded: {} };
     for (const key of Object.keys(BEFORE.recorded)) now.recorded[key] = dprOf(JSON.parse(fs.readFileSync(path.join(REC, key), 'utf8')).sheet);
-    expect(now).toEqual({ srd: dprAfterDataOrder2024({ ...BEFORE.srd, ...PART_B.srd2024, ...PART_E.srd2024 }), recorded: { ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded } });
+    expect(now).toEqual({ srd: dprAfterHomebrewOrder('2024', dprAfterDataOrder2024({ ...BEFORE.srd, ...PART_B.srd2024, ...PART_E.srd2024 })), recorded: recordedAfterHomebrewOrder({ ...BEFORE.recorded, ...LATER_MOVES, ...PART_B.recorded }) });
   });
 });

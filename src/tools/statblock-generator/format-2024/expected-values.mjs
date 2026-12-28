@@ -26,7 +26,9 @@
  * `judge` is the one scoring: the page's check calls it on a sheet, and the build calls it on every published
  * monster to store how many have a stat outside typical and still read on target overall.
  */
-import { maxAttackBonusOf, saveDcsOf } from './lint.mjs';
+import { atkValuesOf, dcValuesOf, entriesOf, matched } from './lint.mjs';
+import { numbersContext, freeTextOf } from './row-numbers.mjs';
+import { UNLABELLED_ATTACK } from '../reskin/damage-read.mjs';
 import { bestThreeRounds } from './spell-damage.mjs';
 import { card2024, card2014 } from './business-cards.mjs';
 
@@ -86,11 +88,32 @@ export function cardTypical(edition, crKey) {
   return { ...card, hp: cr >= 21 ? card2024(cr).hp : card.hp };
 }
 
+/**
+ * THE CHECK'S ATTACK BONUS AND SAVE DC (the homebrew order's parts H and I; Kenji's yes of 27 December). The linter's
+ * readers (`atkValuesOf`, `dcValuesOf`), which the generator's band rules also use and which therefore stay as they are,
+ * plus three forms a pasted sheet writes:
+ *   an attack without print's label, "+8 to hit … Hit: 7 (1d8 + 3)" (H), when the row has no labelled bonus;
+ *   a caster's "spell save DC 14" (I.1): 31 of 78 SRD casters read no save DC without it (the Mage, the Druid, the Priest);
+ *   "Strength or Dexterity saving throw, DC 18" (I.2), read as "Saving Throw: DC 18" is.
+ * Typical is built with these same readers (`readMonster`), so a sheet and the monsters it is compared with read alike.
+ */
+const UNLABELLED_ALL = new RegExp(UNLABELLED_ATTACK.source, 'g');
+const CHECK_DC_RXS = [/\bspell save DC (\d+)/gi, /saving throw,\s*DC\s+(\d+)/gi];
+const textOfEntry = (entry) => (entry.fields ? freeTextOf(entry.fields) : entry.text);
+const checkAtkValuesOf = (entry, ctx) => { const v = atkValuesOf(entry, ctx); return v.length ? v : /^(?:Innate )?Spellcasting\b/i.test(entry.name ?? '') ? [] : matched(textOfEntry(entry), UNLABELLED_ALL); };
+const checkDcValuesOf = (entry, ctx) => [...dcValuesOf(entry, ctx), ...CHECK_DC_RXS.flatMap((re) => matched(textOfEntry(entry), re))];
+const rowsWith = (monster, value, valuesOf) => { const ctx = numbersContext(monster); return value == null ? [] : entriesOf(monster)
+  .filter(({ entry }) => valuesOf(entry, ctx).includes(value)).map(({ section, entry }) => ({ section, entry: entry.name })); };
+export const checkAttackBonusOf = (monster) => { const ctx = numbersContext(monster); const all = entriesOf(monster).flatMap(({ entry }) => checkAtkValuesOf(entry, ctx)); return all.length ? Math.max(...all) : null; };
+export const checkSaveDcsOf = (monster) => { const ctx = numbersContext(monster); return entriesOf(monster).flatMap(({ entry }) => checkDcValuesOf(entry, ctx)); };
+export const checkAttackBonusRowsOf = (monster) => { const value = checkAttackBonusOf(monster); return { value, rows: rowsWith(monster, value, checkAtkValuesOf) }; };
+export const checkSaveDcRowsOf = (monster) => { const dcs = checkSaveDcsOf(monster); const value = dcs.length ? Math.max(...dcs) : null; return { value, rows: rowsWith(monster, value, checkDcValuesOf) }; };
+
 /** one published monster, read for the four stats with the readers the check uses */
 export const readMonster = (m, type, edition = '2024') => {
-  const dcs = saveDcsOf(m);
+  const dcs = checkSaveDcsOf(m);
   const dmg = damageOf(m, edition);
-  return { name: m.name, type, cr: crKeyOf(m.cr), hp: Number(m.hp) || null, ac: Number(m.ac) || null, atk: maxAttackBonusOf(m), dc: dcs.length ? Math.max(...dcs) : null, dpr: dmg.dpr, legendary: hasLegendary(m), spellcaster: dmg.spellsUnpriced };
+  return { name: m.name, type, cr: crKeyOf(m.cr), hp: Number(m.hp) || null, ac: Number(m.ac) || null, atk: checkAttackBonusOf(m), dc: dcs.length ? Math.max(...dcs) : null, dpr: dmg.dpr, legendary: hasLegendary(m), spellcaster: dmg.spellsUnpriced };
 };
 /**
  * A SHEET'S DAMAGE PER ROUND FOR THE CHECK, and whether it is a caster none of whose spells the table prices. Such a
@@ -102,8 +125,8 @@ export function damageOf(m, edition = '2024') {
   const b = bestThreeRounds(m, edition);
   return { dpr: b.dpr, rounds: b.rounds, spells: b.spells, spellsUnpriced: b.spells && !b.pricedSpells, best: b };
 }
-/** a row named Spellcasting: a caster's damage is partly in spells the damage read only partly prices */
-export const hasSpellcasting = (m) => Object.values(m?.sections ?? {}).some((es) => (es ?? []).some((e) => /^Spellcasting/i.test(e?.name ?? '')));
+/** a spellcasting row (print's "Spellcasting" or "Innate Spellcasting"): a caster's damage is partly in spells the damage read only partly prices */
+export const hasSpellcasting = (m) => Object.values(m?.sections ?? {}).some((es) => (es ?? []).some((e) => /^(?:Innate )?Spellcasting\b/i.test(e?.name ?? '')));
 export const hasLegendary = (m) => (m?.sections?.['Legendary Actions'] ?? []).some((e) => !/^Legendary Action Uses/.test(e?.name ?? ''));
 
 function editionTable(edition, monsters) {
