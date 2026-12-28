@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { gotoTool } from '../helpers/page-nav.js';
+import { gotoTool, showMakerTemplates } from '../helpers/page-nav.js';
 
 /**
  * THE MAKER'S CREATURE TEMPLATE START, END TO END (plans/HANDOFF-maker-creature-templates-order-2026-12-13.md, section
@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
   aiCalls = [];
   page.on('request', (r) => { if (r.url().includes('/api/ai/')) aiCalls.push(r.url()); });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await gotoTool(page, 'statblock-maker');
+  await gotoTool(page, 'statblock-maker'); await showMakerTemplates(page);
   await expect(page.getByTestId('template-catalog')).toBeVisible();
 });
 test.afterEach(() => { expect(aiCalls).toEqual([]); });

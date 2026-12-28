@@ -71,7 +71,7 @@ describe('2. the damage sum is the read\'s own rounds', () => {
       const leg = every('legendary') + every('bonus');
       let at = 0;
       for (const x of w.rounds) {
-        const piece = `${x.label} ${r(x.value) - leg}`;
+        const piece = `${x.label}: ${r(x.value) - leg}`;
         const i = sum.indexOf(piece, at);
         if (i < 0) { if (!(sum.indexOf(piece) >= 0 && w.rounds.every((y) => y.label === x.label && y.value === x.value))) wrong.push(`${s.name}: "${piece}" not in order in "${sum}"`); } else at = i + 1;
       }

@@ -5,13 +5,16 @@
     @new-sheet="start = 'template'">
     <template #landing>
       <div class="maker-landing" data-testid="maker-landing">
+        <!-- a monster from a shared link: shown, not saved, until "Save a copy" (the checker order, part 4) -->
+        <SharedMonster v-if="shared" :sheet="shared" @save="saveShared" @close="closeShared" />
+        <p v-if="sharedUnread" class="maker-shared-unread" role="status" data-testid="shared-unread">This link could not be read.</p>
         <header class="maker-hero parchment">
           <div class="maker-hero__brand">
             <span class="maker-hero__name">Kenji's Stat Block Maker</span>
             <span class="maker-hero__free">Free</span>
           </div>
           <h1 class="page-heading__title">Build or check a D&amp;D 5e monster stat block</h1>
-          <p class="page-heading__tagline">Start from a blank sheet, a stat block you paste, or a creature template. See how it compares with published monsters as you edit.</p>
+          <p class="page-heading__tagline">Paste a monster to see what CR it really plays like, or build one from a blank sheet, a creature template or a published monster.</p>
           <p class="maker-hero__plain">Instant and free, with no daily limit.</p>
         </header>
 
@@ -48,7 +51,9 @@
  * editor with the balance check beside it. A blank sheet does the same in the rules the GM picks; a paste opens in view
  * mode with the balance check's details open.
  */
-import { ref, computed, nextTick, provide, markRaw } from 'vue';
+import { ref, computed, nextTick, provide, markRaw, onMounted, onBeforeUnmount } from 'vue';
+import SharedMonster from './components/SharedMonster.vue';
+import { decodeShare } from '@/tools/statblock-generator/format-2024/share.mjs';
 import StatblockWorkspace from '@/tools/statblock-generator/components/StatblockWorkspace.vue';
 import { useStatblockLibrary } from '@/composables/useStatblockLibrary.js';
 import TemplateCatalog from './components/TemplateCatalog.vue';
@@ -75,7 +80,9 @@ const STARTS = [
   { id: 'template', title: 'Pick a creature template', line: 'Choose a role and style at any CR, then make it yours.', ready: true },
   { id: 'srd', title: 'Pick a published monster', line: 'Find one from the SRD and rework a copy.', ready: true },
 ];
-const start = ref('template');
+// THE FIRST SCREEN OPENS ON THE PASTE CARD (the checker order, part 1; Kenji's mockup, project/Maker.dc.html): checking a
+// monster is what people come for
+const start = ref('paste');
 
 const library = useStatblockLibrary();
 const workspace = ref(null);
@@ -149,6 +156,34 @@ async function openTemplate({ line, cr, edition = '2024' }) {
   workspace.value?.startEdit();
 }
 
+// A MONSTER FROM A SHARED LINK (the checker order, part 4): "#m=1.…" is decoded on load and shown, not saved. Saving or
+// closing takes the hash off the address, so a reload shows the library. A link that cannot be read says so once.
+const shared = ref(null);
+const sharedUnread = ref(false);
+const dropHash = () => { try { history.replaceState(null, '', `${location.pathname}${location.search}`); } catch { /* the address stays */ } };
+// on load, and when a link is pasted into the address bar of a page already open (only the "#…" changes, so the browser
+// does not reload)
+async function readSharedLink() {
+  if (!String(location.hash).startsWith('#m=')) return;
+  const sheet = await decodeShare(location.hash);
+  sharedUnread.value = !sheet;
+  if (!sheet) { shared.value = null; dropHash(); return; }
+  // through the workspace's own guard: a link opened while a sheet has unsaved edits asks first, as every way out does
+  const show = () => { library.newSheet(folderNow()); shared.value = sheet; };
+  if (workspace.value?.leaveEditThen) workspace.value.leaveEditThen(show); else show();
+}
+onMounted(() => { readSharedLink(); window.addEventListener('hashchange', readSharedLink); });
+onBeforeUnmount(() => window.removeEventListener('hashchange', readSharedLink));
+async function saveShared() {
+  const sheet = freeName(JSON.parse(JSON.stringify(shared.value)));
+  sheet.origin = { kind: 'link' };
+  shared.value = null; dropHash();
+  saveAndSelect(sheet);
+  await nextTick();
+  workspace.value?.openDetails();
+}
+function closeShared() { shared.value = null; dropHash(); }
+
 // A PUBLISHED MONSTER, a copy in the rules picked, opened in the editor: the GM came to change it
 // (plans/HANDOFF-maker-published-monster-order-2026-12-15.md). Its printed name, the next free number when taken.
 async function openSrd({ name, edition }) {
@@ -167,6 +202,7 @@ async function openBlank({ edition }) {
 
 <style scoped>
 .maker-landing { display: flex; flex-direction: column; gap: 2.4rem; padding-bottom: 4rem; }
+.maker-shared-unread { margin: 0; padding: 1rem 1.4rem; border-radius: var(--par-radius-md); background: var(--par-color-verdict-off-bg); color: var(--par-color-verdict-off-text); font-size: 1.5rem; }
 .maker-hero { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; padding: 1rem 1rem 0; }
 .maker-hero__brand { display: flex; align-items: center; gap: 0.8rem; font-size: 1.5rem; color: var(--color-action-hover); }
 .maker-hero__free {

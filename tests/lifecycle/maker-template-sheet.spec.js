@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { gotoTool, switchTool } from '../helpers/page-nav.js';
+import { gotoTool, showMakerTemplates, switchTool } from '../helpers/page-nav.js';
 
 /**
  * A CREATURE TEMPLATE OPENED IN THE MAKER'S EDITOR, END TO END (plans/HANDOFF-maker-creature-templates-order-2026-12-13.md,
@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(() => { expect(aiCalls).toEqual([]); });
 
 async function openTemplate(page, line, cr = '5') {
-  await gotoTool(page, 'statblock-maker');
+  await gotoTool(page, 'statblock-maker'); await showMakerTemplates(page);
   if (cr !== '5') await page.getByTestId('template-cr').locator('select').selectOption(cr);
   await page.getByTestId(`template-open-${line}`).click();
   await expect(page.getByTestId('sheet-editor')).toBeVisible();
@@ -106,7 +106,7 @@ test.describe('Stat block maker — a creature template in the editor', () => {
     // the font files held back two seconds: the box is first sized with the wider fallback font (the audit of 14 December, 2.3)
     await page.route(/\.(woff2?|ttf|otf)(\?.*)?$/, async (route) => { await new Promise((r) => setTimeout(r, 2000)); await route.continue(); });
     await page.setViewportSize({ width: 400, height: 860 });
-    await gotoTool(page, 'statblock-maker');
+    await gotoTool(page, 'statblock-maker'); await showMakerTemplates(page);
     await page.getByTestId('template-open-brute-grappler').click();
     await expect(page.getByTestId('sheet-editor')).toBeVisible();
     await page.waitForFunction(() => document.fonts.status === 'loaded' && document.fonts.check('700 28px "Source Serif 4"'), null, { timeout: 15000 });
@@ -196,7 +196,7 @@ test.describe('Stat block maker — a creature template in the editor', () => {
   });
 
   test('the generator still offers Re-roll on a generated sheet', async ({ page }) => {
-    await gotoTool(page, 'statblock-maker');
+    await gotoTool(page, 'statblock-maker'); await showMakerTemplates(page);
     await page.getByTestId('template-open-brute-grappler').click();
     await page.getByTestId('edit-name').fill('Bog Maw');
     await save(page);

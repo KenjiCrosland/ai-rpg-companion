@@ -15,7 +15,7 @@
  * made from. No new rule is written here.
  */
 import EXPECTED from '@/data/expected-values.json';
-import { RICH_MIN, RATIO_STATS, judge, hasLegendary, damageOf, checkAttackBonusOf, checkSaveDcsOf, checkAttackBonusRowsOf, checkSaveDcRowsOf } from './expected-values.mjs';
+import { RICH_MIN, RATIO_STATS, judge, playsLikeOf, hasLegendary, damageOf, checkAttackBonusOf, checkSaveDcsOf, checkAttackBonusRowsOf, checkSaveDcRowsOf } from './expected-values.mjs';
 import { lintStatblock } from './lint.mjs';
 import { damagePartsOf } from './spell-damage.mjs';
 import { DECLARE_SECTIONS, DAMAGE_FIGURE } from '../reskin/damage-read.mjs';
@@ -175,5 +175,8 @@ export function balanceCheck(sheet, { edition = null } = {}) {
     immunities: field(model.immunities),
     reactions: (model.sections?.Reactions ?? []).map((e) => e.name).filter(Boolean),
   } : null;
-  return { edition: ed, cr, source, stats, arithmetic, counts, badges: j.badges, unflagged: j.unflagged ? entry.unflagged : null, damageWorking, rowTags, defenseLeftOut };
+  // WHAT CR IT PLAYS LIKE, for each side (the checker order, part 3): needs no listed CR, so a sheet whose CR cannot be
+  // read still gets one
+  const playsLike = playsLikeOf(values, table);
+  return { edition: ed, cr, source, stats, arithmetic, counts, badges: j.badges, unflagged: j.unflagged ? entry.unflagged : null, damageWorking, rowTags, defenseLeftOut, playsLike };
 }

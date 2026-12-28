@@ -72,3 +72,12 @@ export async function switchTool(page, tool, opts = {}) {
   await page.evaluate((id) => localStorage.setItem('dev-current-page', id), pageId);
   await page.reload({ waitUntil: 'domcontentloaded' });
 }
+
+/**
+ * THE MAKER'S CREATURE TEMPLATES. The maker opens on the paste card (the checker order, 27 December: checking is what
+ * people come for); a test that works with the template catalog selects its card first.
+ */
+export async function showMakerTemplates(page) {
+  await page.getByTestId('maker-start-template').click();
+  await page.getByTestId('template-catalog').waitFor({ state: 'visible' });
+}

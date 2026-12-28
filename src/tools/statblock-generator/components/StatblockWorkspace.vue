@@ -131,7 +131,7 @@
         <template v-else-if="displayFormat === '2014' && (loadingPart1 || loadingPart2 || monster)">
           <div v-for="note in notes" :key="note.id" class="sb24-stage-note" :data-testid="note.id">{{ note.text }}</div>
           <slot v-if="monster && !loadingPart1" name="above-bar" :sheet="monster" />
-          <SheetBar ref="barRef" :tool-links="toolLinks" v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
+          <SheetBar ref="barRef" :tool-links="toolLinks" :share="!ai" v-if="!loadingPart1 && !loadingPart2 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
             @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
             :live="liveCheck" :panel-shown="checkInSidebar" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && !loadingPart2 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>
@@ -145,7 +145,7 @@
         <template v-else-if="displayFormat === '2024' && (loadingPart1 || monster)">
           <div v-for="note in notes" :key="note.id" class="sb24-stage-note" :data-testid="note.id">{{ note.text }}</div>
           <slot v-if="monster && !loadingPart1" name="above-bar" :sheet="monster" />
-          <SheetBar ref="barRef" :tool-links="toolLinks" v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
+          <SheetBar ref="barRef" :tool-links="toolLinks" :share="!ai" v-if="!loadingPart1 && monster" :monster="monster" :columns="userColumnsPreference" :editing="cardEditing"
             @use-in-encounter="leaveEditThen(useInEncounter)" @edit="cardRef?.startEdit()" @save="cardRef?.saveEdit()" @apply-fix="updateMonster" @how-to-import="openImportHelp"
             :live="liveCheck" :panel-shown="checkInSidebar" @jump="jumpTo" @details="onStripDetails" />
           <p v-if="!loadingPart1 && monster && notStatted.length" class="sb24-stage-note sb24-not-statted" data-testid="not-statted">Missing from this sheet: <template v-for="(r, i) in notStatted" :key="r">{{ i ? ', ' : '' }}“{{ r }}”</template>.</p>

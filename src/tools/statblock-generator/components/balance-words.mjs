@@ -50,8 +50,8 @@ export const sideWord = (b) => (b ? SIDE_WORDS[b.level] : 'Not enough info yet')
 
 /**
  * HOW DAMAGE PER ROUND WAS WORKED OUT, once, where the number is (3 December, the owner: the row notes were "obtuse" to
- * a newcomer). "The average of its three best rounds: Necrotic Breath 98 (two targets) · Multiattack 42 · Multiattack
- * 42", or "Every round: Multiattack 54." when the three are the same. Empty when the sheet deals no damage.
+ * a newcomer). "The average of its three best rounds: Necrotic Breath: 98 (two targets) · Multiattack: 42 · Multiattack:
+ * 42", or "Every round, Multiattack: 54." when the three are the same. Empty when the sheet deals no damage.
  */
 export function damageSum(w) {
   const rs = w?.rounds ?? [];
@@ -63,8 +63,9 @@ export function damageSum(w) {
   const legOnly = sum('legendary'); const bonus = sum('bonus'); const leg = legOnly + bonus + added.reduce((a, x) => a + Math.round(x.amount), 0);
   const plus = [legOnly ? `, plus ${legOnly} a round from legendary actions` : '', bonus ? `, plus ${bonus} a round from its bonus action` : '',
     ...added.map((x) => `, plus ${Math.round(x.amount)} a round from ${x.loc?.entry ?? 'a trait'}`)].join('');
-  const one = (x) => `${x.label} ${Math.round(x.value) - leg}${x.area ? ' (two targets)' : ''}`;
-  if (rs.every((x) => x.label === rs[0].label && x.value === rs[0].value)) return `Every round: ${one(rs[0])}${plus}.`;
+  // a colon sets every figure off from its label ("Moonbeam at level 8: 88"; Kenji, 27 December)
+  const one = (x) => `${x.label}: ${Math.round(x.value) - leg}${x.area ? ' (two targets)' : ''}`;
+  if (rs.every((x) => x.label === rs[0].label && x.value === rs[0].value)) return `Every round, ${one(rs[0])}${plus}.`;
   return `The average of its three best rounds: ${rs.map(one).join(' · ')}${plus}.`;
 }
 
@@ -161,6 +162,26 @@ export function damageLeftOutShort(s) {
   const rows = lo.rows?.length ?? 0; const spells = lo.spells?.length && !s.spellsNotCounted ? lo.spells.length : 0;
   const parts = [rows ? `${rows} ${rows === 1 ? 'row' : 'rows'}` : '', spells ? `${spells} ${spells === 1 ? 'spell' : 'spells'}` : ''].filter(Boolean);
   return parts.length ? `${parts.join(' and ')} not counted` : '';
+}
+/**
+ * WHAT CR IT PLAYS LIKE, IN WORDS (the checker order, part 3; Kenji, 27 December). Overall: "Plays like CR 12", or "Plays
+ * like its CR" when it is the listed one; a side: "like CR 7". On a 2014 sheet each says "roughly like" (Kenji, 27 December:
+ * "plays like about" read awkwardly): the 2014 books agree
+ * with themselves less (Overall within one step of the printed CR for 81% of SRD 5.1 monsters, 94% of SRD 5.2.1). Empty
+ * when the side has no answer.
+ */
+export function playsLikeText(result, side = 'overall') {
+  const cr = result?.playsLike?.[side];
+  if (!cr) return '';
+  const roughly = result.edition === '2014' ? 'roughly ' : '';
+  if (side !== 'overall') return `${roughly}like CR ${cr}`;
+  return cr === result.cr ? 'Plays like its CR' : `Plays ${roughly}like CR ${cr}`;
+}
+/** the "How we arrived" line: how it is found, and how often it gives the book's CR, from the build's own count */
+export function playsLikeHow(pl) {
+  if (!pl?.n) return '';
+  const pct = (k) => Math.round((100 * k) / pl.n);
+  return `Plays like: the CR whose typical numbers this sheet's sit closest to, for defense, offense and both together, by the same scoring. For the ${pl.n} SRD monsters it gives the printed CR for ${pct(pl.exact)}%, and lands within one CR of it for ${pct(pl.within_one)}%.`;
 }
 /** the strip cell's tooltip on damage: the caster caveat and what the figure left out */
 export const damageTip = (s) => [s?.spellsNotCounted ? SPELLS_NOT_COUNTED : '', damageLeftOutText(s)].filter(Boolean).join(' ') || null;

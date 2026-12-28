@@ -5,16 +5,17 @@
   <!-- A COMPACT TABLE (the owner's read of 3 December: "I shouldn't have to scroll to see all the attributes … open to
        other display modes that don't require a sliding bar"). The verdict first, then an arithmetic error if there is
        one, then one row a stat: this sheet, typical, the reading. The usual range is the typical number's tooltip. -->
-  <div class="bc" :class="{ 'bc--narrow': narrow }" data-testid="check-details">
+  <div class="bc" :class="{ 'bc--narrow': compact }" data-testid="check-details">
     <div v-if="showBadges" class="bc__verdicts" data-testid="check-badges">
       <p class="bc__verdict bc__verdict--overall" :class="tileClass('overall')" data-testid="badge-overall" :data-level="result.badges.overall?.level ?? 'unknown'">
-        <span class="bc__verdict-label">Overall</span>
+        <!-- what CR it plays like (the checker order, part 3): on the label's line, which costs the panel no height -->
+        <span class="bc__verdict-label">Overall<span v-if="playsLikeText(result)" class="bc__verdict-plays" data-testid="plays-like-overall">{{ playsLikeText(result) }}</span></span>
         <span class="bc__verdict-word">{{ overallWord(result.badges.overall) }}</span>
       </p>
       <p v-for="b in SIDES" :key="b.key" class="bc__verdict" :class="tileClass(b.key)" :data-testid="`badge-${b.key}`" :data-level="result.badges[b.key]?.level ?? 'unknown'">
         <!-- what each side does not weigh (the homebrew order's parts M and O), on its label: the full check must fit the
              side panel with no scrolling (3 December), so the sentences sit here and in "How we arrived", not at rest -->
-        <span class="bc__verdict-label"><ParTooltip :text="leavesOut(b.key)"><button type="button" class="bc__term" :data-testid="`${b.key}-leaves-out`" :data-tip="leavesOut(b.key)">{{ b.label }}</button></ParTooltip></span>
+        <span class="bc__verdict-label"><ParTooltip :text="leavesOut(b.key)"><button type="button" class="bc__term" :data-testid="`${b.key}-leaves-out`" :data-tip="leavesOut(b.key)">{{ b.label }}</button></ParTooltip><span v-if="playsLikeText(result, b.key)" class="bc__verdict-plays" :data-testid="`plays-like-${b.key}`"><!-- the 340 px panel: "roughly like CR 13" would wrap under its label, so "roughly" is read, not shown --><template v-if="compact && result.edition === '2014'"><span class="bc__sr">roughly </span>{{ playsLikeText(result, b.key).replace(/^roughly /, '') }}</template><template v-else>{{ playsLikeText(result, b.key) }}</template></span></span>
         <span class="bc__verdict-word">{{ sideWord(result.badges[b.key]) }}</span>
       </p>
     </div>
@@ -45,8 +46,8 @@
           <tr class="bc__row" :data-testid="`check-${st.key}`" :data-value="st.value ?? ''" :data-typical="st.band?.typical ?? ''"
             :data-spells-not-counted="st.spellsNotCounted ? 'true' : null">
             <th scope="row" class="bc__stat">
-              <button v-if="editing" type="button" class="bc__jump" :data-testid="`check-jump-${st.key}`" @click="$emit('jump', st.key)"><template v-if="narrow"><span aria-hidden="true">{{ STRIP_LABEL[st.key] }}</span><span class="bc__sr">{{ st.label }}</span></template><template v-else>{{ st.label }}</template></button>
-              <template v-else-if="narrow"><span aria-hidden="true">{{ STRIP_LABEL[st.key] }}</span><span class="bc__sr">{{ st.label }}</span></template>
+              <button v-if="editing" type="button" class="bc__jump" :data-testid="`check-jump-${st.key}`" @click="$emit('jump', st.key)"><template v-if="compact"><span aria-hidden="true">{{ STRIP_LABEL[st.key] }}</span><span class="bc__sr">{{ st.label }}</span></template><template v-else>{{ st.label }}</template></button>
+              <template v-else-if="compact"><span aria-hidden="true">{{ STRIP_LABEL[st.key] }}</span><span class="bc__sr">{{ st.label }}</span></template>
               <template v-else>{{ st.label }}</template>
             </th>
             <td class="bc__num bc__value">{{ valueText(st) }}</td>
@@ -69,7 +70,7 @@
           </tr>
           <tr v-if="st.key === 'dpr' && damageLeftOutText(st)" class="bc__note-row">
             <td colspan="4" class="bc__caveat" data-testid="damage-left-out" :data-text="damageLeftOutText(st)">
-              <ParTooltip v-if="narrow" :text="damageLeftOutText(st)"><button type="button" class="bc__term">{{ damageLeftOutShort(st) }}</button></ParTooltip>
+              <ParTooltip v-if="compact" :text="damageLeftOutText(st)"><button type="button" class="bc__term">{{ damageLeftOutShort(st) }}</button></ParTooltip>
               <template v-else>{{ damageLeftOutText(st) }}</template>
             </td>
           </tr>
@@ -103,6 +104,7 @@
       <li>Damage per round: the best three rounds of a fight, divided by three. Each round is the creature's attacks, a limited ability (a Recharge, a once-a-day breath) or one use of a spell; each use counts once, legendary damage is added to every round, and an area spell or ability counts two targets. Spell damage is each spell's average at its own level, from the SRD; a cantrip grows with the caster's level. A spell the table has no damage for counts as nothing; when that leaves a caster under typical, the damage row says its spells were not counted.</li>
       <li v-if="beyondText">Beyond the books: {{ beyondText }}. No SRD monster at CR 1 or higher is that far from typical, so a sheet past one of these lines reads unbalanced, whatever its other stats. Damage per round is not judged this way yet.</li>
       <li v-if="srd">Outside is not wrong: {{ srd.with_outside }} of {{ srd.scored }} SRD monsters in this edition have a stat outside typical, and {{ srd.with_outside_on_target }} of those read on target overall.</li>
+      <li v-if="playsLikeHow(result.source?.srd?.plays_like)" data-testid="check-plays-like-how">{{ playsLikeHow(result.source.srd.plays_like) }}</li>
       <li data-testid="check-defense-leaves-out">What is not weighed: {{ leavesOut('defense') }} {{ OFFENSE_LEAVES_OUT }}</li>
       <li>Advisory only. Your sheet saves either way.</li>
     </ol>
@@ -111,12 +113,12 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { ParButton, ParTooltip } from '@/parchment';
 import { SOURCES, cardTypical } from '../format-2024/expected-values.mjs';
 import { hpFixes, parseHpLine, applySheetFix, modOf } from '../format-2024/edit-help.mjs';
 import { openEdit, findingFixes, sheetWithFix } from '../format-2024/sheet-edit.mjs';
-import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum, damageLeftOutText, damageLeftOutShort, defenseLeavesOutText, OFFENSE_LEAVES_OUT } from './balance-words.mjs';
+import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum, damageLeftOutText, damageLeftOutShort, defenseLeavesOutText, OFFENSE_LEAVES_OUT, playsLikeText, playsLikeHow } from './balance-words.mjs';
 
 const props = defineProps({
   /** one `balanceCheck` result: the saved sheet's in read mode, the live edit copy's in edit mode */
@@ -130,6 +132,15 @@ const props = defineProps({
   narrow: { type: Boolean, default: false },
 });
 defineEmits(['apply-fix', 'jump']);
+// a phone gets the side panel's compact table too (the paste screen and a shared monster show the panel full width),
+// so the five rows keep to the screen instead of clipping their readings
+const PHONE = '(max-width: 600px)';
+const phone = ref(false);
+let phoneQuery = null;
+const syncPhone = () => { phone.value = !!phoneQuery?.matches; };
+onMounted(() => { if (typeof window === 'undefined' || !window.matchMedia) return; phoneQuery = window.matchMedia(PHONE); syncPhone(); phoneQuery.addEventListener?.('change', syncPhone); });
+onBeforeUnmount(() => phoneQuery?.removeEventListener?.('change', syncPhone));
+const compact = computed(() => props.narrow || phone.value);
 const howOpen = ref(false);
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -224,8 +235,11 @@ const FACT_LABEL = { 'hp-formula': 'Hit points', 'damage-dice': 'Damage', pb: 'P
 }
 .bc__verdict--overall { grid-column: 1 / -1; }
 .bc__verdict-label {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem;
   font-size: 1.1rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--par-color-text-secondary);
 }
+/* "plays like CR 12": on the label's line, in ordinary case */
+.bc__verdict-plays { letter-spacing: 0; text-transform: none; font-size: 1.3rem; font-weight: 600; }
 .bc__verdict-word { font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
 .bc__verdict--overall .bc__verdict-word { font-size: 1.8rem; }
 .bc__verdict--off { background: var(--par-color-verdict-off-bg); color: var(--par-color-verdict-off-text); }

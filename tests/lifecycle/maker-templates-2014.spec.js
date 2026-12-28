@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { gotoTool } from '../helpers/page-nav.js';
+import { gotoTool, showMakerTemplates } from '../helpers/page-nav.js';
 
 /**
  * A CREATURE TEMPLATE IN 2014 RULES, END TO END (the 2014 templates order, 15 December 2026). The catalog's rules switch
@@ -20,7 +20,7 @@ test.afterEach(() => { expect(aiCalls).toEqual([]); });
 
 test.describe('Stat block maker — a creature template in 2014 rules', () => {
   test('the rules switch on 2014: a card shows the 2014 numbers; opened, filled, saved and reloaded it is a 2014 sheet in 2014 prose', async ({ page }) => {
-    await gotoTool(page, 'statblock-maker');
+    await gotoTool(page, 'statblock-maker'); await showMakerTemplates(page);
     const nums = page.getByTestId('template-nums-brute-grappler');
     const at2024 = await nums.innerText();
     await page.getByTestId('template-rules').click();

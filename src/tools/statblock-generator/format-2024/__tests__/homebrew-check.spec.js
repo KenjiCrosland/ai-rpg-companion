@@ -142,7 +142,7 @@ describe('J and K: every spellcasting row, and the spell table', () => {
     const b = checkOf(paste('archfey.md'));
     // its Moonbeam, a spell of the second row, cast with its 8th-, 7th- and 6th-level slots (the upcast order, 27 December:
     // 8d10, 7d10, 6d10 to two targets, each with three longbow shots from its legendary Attack); 72 before that order
-    expect(labels(b)).toEqual(['Moonbeam, level 8', 'Moonbeam, level 7', 'Moonbeam, level 6']);
+    expect(labels(b)).toEqual(['Moonbeam at level 8', 'Moonbeam at level 7', 'Moonbeam at level 6']);
     expect(tagKinds(b, 'Attack')).toContain('legendary');
     expect(dprOf(b)).toMatchObject({ value: 95, verdict: 'above' });
   });
@@ -184,8 +184,8 @@ describe('M and O: what the check does not weigh', () => {
 describe('upcast A: a "(level N version)" note is priced at that level', () => {
   test('the 2024 Mage\'s "Fireball (level 4 version)" is Fireball at level 4: 31.5, two targets', () => {
     const b = balanceCheck(sheetFromSrd('Mage', '2024'), { edition: '2024' });
-    expect(labels(b)).toContain('Fireball, level 4');
-    expect(b.damageWorking.rounds.find((r) => r.label === 'Fireball, level 4').value).toBe(63);
+    expect(labels(b)).toContain('Fireball at level 4');
+    expect(b.damageWorking.rounds.find((r) => r.label === 'Fireball at level 4').value).toBe(63);
   });
   test('the 2024 Archmage\'s notes: Cone of Cold at level 9 (54) and Lightning Bolt at level 7 (42)', () => {
     const row = Object.values(sheetFromSrd('Archmage', '2024').sections).flat().find((e) => /^Spellcasting/.test(e.name));
@@ -193,7 +193,7 @@ describe('upcast A: a "(level N version)" note is priced at that level', () => {
     expect(uses).toEqual(expect.arrayContaining([['Cone of Cold', 54, 9], ['Lightning Bolt', 42, 7]]));
   });
   test('the wizard fixture\'s "Fireball (level 4 version)" reads as cast at level 4', () => {
-    expect(labels(checkOf(paste('overly-prepared-wizard.md')))).toContain('Fireball, level 4');
+    expect(labels(checkOf(paste('overly-prepared-wizard.md')))).toContain('Fireball at level 4');
   });
   test('a level at or below the spell\'s own, and a spell whose text does not scale, gain nothing', () => {
     expect(spellDamage('Fireball', '2014', 10, 2).avg).toBe(28);
@@ -211,7 +211,7 @@ describe('upcast B: a spell slot spent on a lower spell casts it at the slot\'s 
     const cast = { name: 'Spellcasting', description: 'The mage is a 9th-level spellcaster. It has the following wizard spells prepared:\n3rd level (2 slots): fireball\n5th level (1 slot): hold monster' };
     const sheet = { name: 'T', type_and_alignment: 'Medium humanoid, any', armor_class: '12', hit_points: '40 (9d8)', speed: '30 ft.', attributes: 'STR 9, DEX 14, CON 11, INT 17, WIS 12, CHA 11', challenge_rating: '6 (2,300 XP)', abilities: [cast], actions: [{ name: 'Dagger', description: '*Melee Weapon Attack:* +5 to hit, reach 5 ft., one target. *Hit:* 4 (1d4 + 2) piercing damage.' }] };
     const b = balanceCheck(sheet, { edition: '2014' });
-    expect(b.damageWorking.rounds.map((r) => [r.label, r.value])).toEqual([['Fireball, level 5', 70], ['Fireball', 56], ['Fireball', 56]]);
+    expect(b.damageWorking.rounds.map((r) => [r.label, r.value])).toEqual([['Fireball at level 5', 70], ['Fireball', 56], ['Fireball', 56]]);
   });
 });
 

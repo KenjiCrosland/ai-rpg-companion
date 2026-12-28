@@ -807,7 +807,12 @@
     "over": 23,
     "under": 2
    },
-   "unbalanced": []
+   "unbalanced": [],
+   "plays_like": {
+    "n": 288,
+    "exact": 111,
+    "within_one": 234
+   }
   }
  },
  "2024": {
@@ -1625,7 +1630,12 @@
     "under": 4,
     "over": 5
    },
-   "unbalanced": []
+   "unbalanced": [],
+   "plays_like": {
+    "n": 301,
+    "exact": 177,
+    "within_one": 283
+   }
   }
  },
  "_meta": {

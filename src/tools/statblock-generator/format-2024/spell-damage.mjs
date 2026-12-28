@@ -278,8 +278,8 @@ export function bestThreeRounds(m0, edition = '2024', { readRows = true } = {}) 
     const sp = spellUses(row.e.text, edition, level);
     for (const n of sp.unpriced) unpricedSet.add(n);
     pricedSpells += sp.uses.length;
-    // a spell priced above its own level says so: "Fireball, level 5"
-    for (const u of sp.uses) for (let i = 0; i < Math.min(FIGHT_ROUNDS, u.uses); i += 1) pool.push({ label: u.at ? `${u.name}, level ${u.at}` : u.name, value: u.avg * (u.area ? 2 : 1) + legendary, area: u.area, kind: 'spell', rows: [{ loc: at(row), part: 'spell', amount: u.avg * (u.area ? 2 : 1) }, ...leg] });
+    // a spell priced above its own level says so: "Fireball at level 5" (Kenji, 27 December: "level 8 88" ran together)
+    for (const u of sp.uses) for (let i = 0; i < Math.min(FIGHT_ROUNDS, u.uses); i += 1) pool.push({ label: u.at ? `${u.name} at level ${u.at}` : u.name, value: u.avg * (u.area ? 2 : 1) + legendary, area: u.area, kind: 'spell', rows: [{ loc: at(row), part: 'spell', amount: u.avg * (u.area ? 2 : 1) }, ...leg] });
   }
   const unpriced = [...unpricedSet]; const row = castRows[0] ?? null;
   const rounds = pool.sort((a, b) => b.value - a.value).slice(0, FIGHT_ROUNDS).map((r) => ({ ...r, rows: [...(r.rows ?? [])] }));

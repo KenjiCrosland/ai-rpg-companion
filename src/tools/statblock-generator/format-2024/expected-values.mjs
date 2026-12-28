@@ -192,6 +192,13 @@ function editionTable(edition, monsters) {
     unbalanced: monsters.filter((m) => m.cr && m.cr !== '0').map((m) => ({ m, j: judge(asPage(m), table, m.cr) })).filter(({ j }) => j.badges.overall?.level === 'unbalanced')
       .map(({ m, j }) => `${m.name} (${j.badges.overall.stat} far ${j.badges.overall.direction})`).sort(),
   };
+  // HOW OFTEN "PLAYS LIKE" GIVES THE BOOK'S CR (the checker order, part 3), for the page's "How we arrived" line: the
+  // published monsters above CR 0 with an Overall answer, by how many CR steps it lands from the one printed
+  const steps = monsters.filter((m) => m.cr && m.cr !== '0').map((m) => {
+    const p = playsLikeOf(asPage(m), table).overall;
+    return p == null ? null : Math.abs(CR_KEYS.indexOf(p) - CR_KEYS.indexOf(m.cr));
+  }).filter((d) => d != null);
+  table.srd.plays_like = { n: steps.length, exact: steps.filter((d) => d === 0).length, within_one: steps.filter((d) => d <= 1).length };
   return table;
 }
 const tally = (xs) => { const o = {}; for (const x of xs) o[x] = (o[x] ?? 0) + 1; return o; };
@@ -211,6 +218,30 @@ export function buildExpectedValues({ print2024Raw, print2014Blocks, type2014 })
     2024: editionTable('2024', p24),
     2014: editionTable('2014', p14),
   };
+}
+
+/**
+ * WHAT CR A SHEET PLAYS LIKE (the checker order, part 3; Kenji, 27 December). For each side, the CR whose typical values
+ * the sheet's own numbers sit closest to, by the check's own scoring: `judge` at every CR from 1/8 to 30, the CR whose
+ * Defense, Offense or Overall score is nearest zero. CR 0 is left out (nothing is flagged there); a tie takes the lower
+ * CR; a side with no score has no answer. It needs no listed CR. Measured on the SRD monsters above CR 0: Overall within
+ * one step of the book's CR for 94% (2024) and 81% (2014); the build records the edition's own figures (`plays_like`).
+ * @returns { defense, offense, overall } CR keys, each or null
+ */
+export function playsLikeOf(values, table) {
+  const out = { defense: null, offense: null, overall: null };
+  if (!table) return out;
+  const best = { defense: Infinity, offense: Infinity, overall: Infinity };
+  for (const cr of CR_KEYS) {
+    if (cr === '0' || !table.by_cr?.[cr]) continue;
+    const { badges } = judge(values, table, cr);
+    for (const side of Object.keys(out)) {
+      const s = badges?.[side]?.score;
+      if (s == null || !Number.isFinite(s)) continue;
+      if (Math.abs(s) < best[side]) { best[side] = Math.abs(s); out[side] = cr; }
+    }
+  }
+  return out;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { switchTool } from '../helpers/page-nav.js';
+import { switchTool, showMakerTemplates } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -385,6 +385,7 @@ test.describe('Maker release gate', () => {
       await page.locator('.sidebar-footer').getByRole('button', { name: '+ New statblock' }).click();
     };
     const openGrappler = async () => {
+      if (!(await page.getByTestId('template-catalog').isVisible())) await showMakerTemplates(page);
       await page.getByTestId('template-search').fill('grappl');
       await page.getByTestId('template-cr').locator('select').selectOption('5');
       await page.getByTestId('template-open-brute-grappler').click();
@@ -467,6 +468,7 @@ test.describe('Maker release gate', () => {
     await guard.markQuota(page);
 
     await test.step('1. the caster card at CR 20; its spells chosen in the row\'s own chooser', async () => {
+      await showMakerTemplates(page);
       await page.getByTestId('template-cr').locator('select').selectOption('20');
       await page.getByTestId('template-open-caster').click();
       await expect(page.getByTestId('sheet-editor')).toBeVisible();
@@ -541,6 +543,7 @@ test.describe('Maker release gate', () => {
     const spellRow = (m) => rowsIn(m, 'Actions').find((r) => /^Spellcasting/.test(r.name));
     await openMaker(page);
     await guard.markQuota(page);
+    await showMakerTemplates(page);
     await page.getByTestId('template-rules').click();
     await expect(page.getByTestId('template-rules')).toHaveAttribute('aria-checked', 'false');
     await page.getByTestId('template-cr').locator('select').selectOption('20');

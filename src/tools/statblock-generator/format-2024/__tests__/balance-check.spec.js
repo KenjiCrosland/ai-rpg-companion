@@ -232,7 +232,7 @@ describe('a caster whose damage reads far under', () => {
     // 61 → 66 with the upcast order (27 December): its 4th-level slots cast Fireball at level 4
     expect(r14.stats.find((x) => x.key === 'dpr')).toMatchObject({ value: 66 });
     expect(r14.stats.find((x) => x.key === 'dpr').verdict).not.toBe('unknown');
-    expect(r14.damageWorking.rounds.map((r) => r.label)).toEqual(['Cone of Cold', 'Fireball, level 4', 'Fireball, level 4']);
+    expect(r14.damageWorking.rounds.map((r) => r.label)).toEqual(['Cone of Cold', 'Fireball at level 4', 'Fireball at level 4']);
     const r24 = balanceCheck(print2024.find((m) => m.name === 'Mage'), { edition: '2024' });
     expect(r24.badges.overall.level).toBe('on');
   });

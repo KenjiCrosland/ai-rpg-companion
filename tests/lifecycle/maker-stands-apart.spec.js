@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gotoTool, switchTool } from '../helpers/page-nav.js';
+import { gotoTool, showMakerTemplates, switchTool } from '../helpers/page-nav.js';
 import { seedStorage } from '../helpers/storage.js';
 
 /**
@@ -22,7 +22,7 @@ test.describe('The maker stands apart from the AI tools', () => {
   test('the maker: no tool menu, no "Use in encounter" or "Create NPC" on a template\'s sheet or a generated one', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await seedStorage(page, 'monsters', { Fiends: [pitfiend] });
-    await gotoTool(page, 'statblock-maker');
+    await gotoTool(page, 'statblock-maker'); await showMakerTemplates(page);
     await expect(page.getByTestId('template-catalog')).toBeVisible();
     await expect(page.locator('#tool-select')).toHaveCount(0);
     await page.getByTestId('template-open-brute-grappler').click();
@@ -52,7 +52,7 @@ test.describe('The maker stands apart from the AI tools', () => {
     // the link is on the first screen
     await switchTool(page, 'statblock-generator', { premium: true });
     await page.getByTestId('maker-link').getByRole('link').click();
-    await expect(page.getByTestId('template-catalog')).toBeVisible();
+    await expect(page.getByTestId('paste-start')).toBeVisible(); // the maker opens on the paste card (27 December)
   });
 
   test('at phone width: the maker shows no tool menu in the bottom bar, its Menu button still opens the library; the generator keeps its menu', async ({ page }) => {

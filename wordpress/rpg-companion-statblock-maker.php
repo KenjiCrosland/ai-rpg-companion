@@ -339,14 +339,14 @@ function rpg_statblock_seo_content() {
       <div class="rpg-seo-spacer"></div>
       <div class="rpg-seo-inner">
 
-        <h2>D&amp;D 5e stat block maker</h2>
+        <h2>D&amp;D 5e stat block maker and CR checker</h2>
 
         <p>
-          Build a D&amp;D 5th edition monster from a creature template: a brute, a skirmisher, a lurker, a caster, a defender, a
-          swarm, an ooze or a dragon, each already scaled to any Challenge
-          Rating from 1 to 30. Name it, choose its damage types, write its
-          signature ability, and a balance check compares the sheet with
-          published monsters of the same CR as you edit.
+          Paste a D&amp;D 5th edition monster to see what CR it really plays
+          like, or build one from a blank sheet, a creature template or a
+          published monster. The balance check compares the stat block with
+          published monsters of every Challenge Rating as you paste or edit,
+          and says which CR its defense and its offense play like.
         </p>
 
         <p>
@@ -368,6 +368,21 @@ function rpg_statblock_seo_content() {
               <p itemprop="text">
                 Yes. Building, checking and exporting are free, with no daily
                 limit.
+              </p>
+            </div>
+          </details>
+
+          <details itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <summary itemprop="name">Is this a CR calculator?</summary>
+            <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+              <p itemprop="text">
+                It checks a stat block against published monsters. Paste or
+                build a monster and it compares five numbers with the SRD
+                monsters of every Challenge Rating: hit points, Armor Class,
+                attack bonus, save DC and damage per round. It tells you which CR
+                the monster plays like, for defense and offense separately. It
+                does not follow the 2014 Dungeon Master's Guide's table step by
+                step, and it says what it leaves out.
               </p>
             </div>
           </details>

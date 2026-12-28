@@ -58,7 +58,7 @@ describe('the best three rounds', () => {
   test('the 2014 Mage: Cone of Cold, then two Fireballs, each area spell counting two targets', () => {
     const b = bestThreeRounds(PRINT_2014.find((m) => m.name === 'Mage'), '2014');
     // its 4th-level slots cast Fireball at level 4 since the upcast order (27 December): 31.5, two targets
-    expect(b.rounds.map((r) => [r.label, r.value])).toEqual([['Cone of Cold', 72], ['Fireball, level 4', 63], ['Fireball, level 4', 63]]);
+    expect(b.rounds.map((r) => [r.label, r.value])).toEqual([['Cone of Cold', 72], ['Fireball at level 4', 63], ['Fireball at level 4', 63]]);
     expect(b.dpr).toBeCloseTo(66, 2); // (72 + 63 + 63) / 3
   });
   test('legendary damage is added to every round: a spell round and a breath round each carry it exactly', () => {
@@ -66,7 +66,7 @@ describe('the best three rounds', () => {
     const leg = sustainedOf(lich).legendary.avg;
     expect(leg).toBeGreaterThan(0);
     for (const r of bestThreeRounds(lich, '2014').rounds.filter((x) => x.kind === 'spell')) {
-      const [, name, at] = /^(.*?)(?:, level (\d+))?$/.exec(r.label); // "Fireball, level 9": cast at that level (the upcast order)
+      const [, name, at] = /^(.*?)(?: at level (\d+))?$/.exec(r.label); // "Fireball at level 9": cast at that level (the upcast order)
       const d = spellDamage(name, '2014', 18, at ? Number(at) : null);
       expect([r.label, r.value]).toEqual([r.label, d.avg * (d.area ? 2 : 1) + leg]);
     }

@@ -15,7 +15,7 @@
            tinted. "Use in encounter" and Export hide while editing: they act on the saved sheet, not the one on screen. -->
       <div v-else class="sheet-bar__strip" data-testid="check-strip">
         <span class="sheet-bar__cell sheet-bar__cell--verdict" :class="`sheet-bar__cell--${overallTone}`" data-testid="strip-verdict"
-          :data-level="result.badges?.overall?.level ?? 'unknown'" :data-cr="result.cr ?? ''" :title="`CR ${result.cr ?? '?'} · ${stripVerdict}`">
+          :data-level="result.badges?.overall?.level ?? 'unknown'" :data-cr="result.cr ?? ''" :title="[`CR ${result.cr ?? '?'}`, stripVerdict, playsLikeText(result).replace(/^P/, 'p')].filter(Boolean).join(' · ')">
           <span class="sheet-bar__cell-label">CR {{ result.cr ?? '?' }}</span>
           <span class="sheet-bar__cell-reading">{{ verdictShort }}</span>
         </span>
@@ -56,6 +56,25 @@
               @click="menuOpen = false; $emit('how-to-import')">How to import</button>
           </div>
         </div>
+        <!-- SHARE (the checker order, part 4), on the maker: a short text summary for anywhere, and a link that carries the
+             monster itself after a "#" (no account, nothing stored) -->
+        <div v-if="share" class="sheet-bar__menu-wrap" @keydown.esc="shareOpen = false" @focusout="onShareFocusOut">
+          <ParButton variant="secondary-filled" size="small" data-testid="bar-share" aria-haspopup="true"
+            :aria-expanded="shareOpen ? 'true' : 'false'" aria-controls="sheet-bar-share-menu" @click="shareOpen = !shareOpen">
+            Share
+            <template #icon-right><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg></template>
+          </ParButton>
+          <div v-if="shareOpen" id="sheet-bar-share-menu" class="sheet-bar__menu" data-testid="share-menu">
+            <button type="button" class="sheet-bar__menu-item" data-testid="share-result" @click="copyResult">
+              <span>Copy result<span class="sheet-bar__menu-note"> · a short summary, for anywhere</span></span>
+              <span v-if="copied === 'result'" class="sheet-bar__menu-done" role="status">Copied</span>
+            </button>
+            <button v-if="linksWork" type="button" class="sheet-bar__menu-item" data-testid="share-link" :data-last-link="lastLink || null" @click="copyLink">
+              <span>Copy link<span class="sheet-bar__menu-note"> · anyone with it sees this monster</span></span>
+              <span v-if="copied === 'link'" class="sheet-bar__menu-done" role="status">Copied</span>
+            </button>
+          </div>
+        </div>
         <ParButton variant="secondary-filled" size="small" data-testid="edit-statblock" @click="$emit('edit')">Edit</ParButton>
       </div>
     </div>
@@ -70,8 +89,10 @@ import { ref, computed } from 'vue';
 import { ParButton } from '@/parchment';
 import { balanceCheck } from '../format-2024/balance-check.mjs';
 import { useStatblockExport, ROLL20_EXTENSION_URL } from './useStatblockExport.mjs';
+import { useToast } from '@/composables/useToast';
+import { resultText, encodeShare, canShareLinks } from '../format-2024/share.mjs';
 import BalanceDetails from './BalanceDetails.vue';
-import { toneOf, stripText, overallWord, overallShort, STRIP_LABEL, damageTip } from './balance-words.mjs';
+import { toneOf, stripText, overallWord, overallShort, STRIP_LABEL, damageTip, playsLikeText } from './balance-words.mjs';
 
 const props = defineProps({
   /** the sheet as saved: the 2024 shape, or the 2014 legacy shape on the 2014 tab */
@@ -85,6 +106,8 @@ const props = defineProps({
   live: { type: Object, default: null },
   /** while editing on a wide screen: the full check is showing in the panel beside the sheet */
   panelShown: { type: Boolean, default: false },
+  /** the maker's Share menu (copy result, copy link); off on the generator */
+  share: { type: Boolean, default: false },
 });
 defineEmits(['use-in-encounter', 'edit', 'save', 'how-to-import', 'apply-fix', 'jump', 'details']);
 
@@ -142,6 +165,29 @@ async function copy(item) {
 }
 function onMenuFocusOut(ev) {
   if (!ev.currentTarget.contains(ev.relatedTarget)) menuOpen.value = false;
+}
+
+// SHARE (the checker order, part 4): the page's own address without its "#…", the text summary, and the link
+const toast = useToast();
+const shareOpen = ref(false);
+const lastLink = ref('');
+const linksWork = canShareLinks();
+const pageUrl = () => `${location.origin}${location.pathname}${location.search}`;
+const markCopied = (key) => { copied.value = key; clearTimeout(copiedTimer); copiedTimer = setTimeout(() => { copied.value = null; }, 2000); };
+async function copyResult() {
+  try { await navigator.clipboard.writeText(resultText(props.monster, result.value, pageUrl())); markCopied('result'); toast.success('Copied the result.'); } catch { toast.error('Failed to copy content.'); }
+}
+async function copyLink() {
+  try {
+    const link = `${pageUrl()}#${await encodeShare(props.monster)}`;
+    lastLink.value = link;
+    await navigator.clipboard.writeText(link);
+    markCopied('link');
+    toast.success(link.length > 2000 ? `Copied. At ${link.length.toLocaleString('en-US')} characters this link is too long for a Discord message; use Copy result there.` : 'Copied the link. Anyone who opens it sees this monster and its check.');
+  } catch { toast.error('Failed to copy content.'); }
+}
+function onShareFocusOut(ev) {
+  if (!ev.currentTarget.contains(ev.relatedTarget)) shareOpen.value = false;
 }
 </script>
 

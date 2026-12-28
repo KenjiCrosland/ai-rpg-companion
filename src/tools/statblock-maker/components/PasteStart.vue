@@ -26,6 +26,11 @@
       <p v-if="unplaced.length" class="paste__warn" data-testid="paste-unplaced">
         <strong>Not placed in any ability:</strong> {{ unplacedLine }}. Add {{ unplaced.length === 1 ? 'it' : 'them' }} in the editor.
       </p>
+      <!-- THE CHECK, BEFORE ANYTHING IS SAVED (the checker order, part 2): the panel the sheet shows, for what was read;
+           no fix buttons, since nothing is saved until "Open in editor" -->
+      <div v-if="check" class="paste__check" data-testid="paste-check">
+        <BalanceDetails :result="check" id-base="paste" />
+      </div>
       <div class="paste__actions">
         <ParButton variant="primary" data-testid="paste-open" :disabled="!result.model" @click="open">
           {{ result.missing.length || result.unread.length || unplaced.length ? 'Open in editor and fill it in' : 'Open in editor' }}
@@ -44,6 +49,8 @@ import { ref, computed } from 'vue';
 import { ParButton, ParTextarea } from '@/parchment';
 import { parseStatblockText } from '@/tools/statblock-converter/statblock-text-parser.mjs';
 import { namesFromHtml } from '@/tools/statblock-converter/paste-names.mjs';
+import BalanceDetails from '@/tools/statblock-generator/components/BalanceDetails.vue';
+import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
 
 /** open ({ sheet, edition, text }): save this sheet and show it */
 const emit = defineEmits(['open']);
@@ -51,6 +58,12 @@ const emit = defineEmits(['open']);
 const text = ref('');
 const names = ref([]);
 const result = computed(() => (text.value.trim() ? parseStatblockText(text.value, { names: names.value }) : null));
+// the check of what was read, on a copy, when the paste has a monster with a CR; nothing is written anywhere
+const check = computed(() => {
+  const r = result.value;
+  if (!r?.model || r.missing.includes('CR')) return null;
+  try { return balanceCheck(JSON.parse(JSON.stringify(r.model)), { edition: r.edition }); } catch { return null; }
+});
 
 function onPaste(e) {
   const html = e.clipboardData?.getData('text/html') ?? '';
@@ -100,4 +113,5 @@ function open() {
 .paste__warn { margin: 0; font-size: 1.45rem; color: var(--par-color-text); }
 .paste__warn strong { font-weight: 600; }
 .paste__actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+.paste__check { min-width: 0; padding-top: 0.4rem; border-top: 0.5px solid var(--par-color-border); }
 </style>
