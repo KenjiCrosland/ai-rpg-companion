@@ -261,7 +261,9 @@ test.describe('Stat block maker — paste a stat block', () => {
     await paste(page, MESSY);
     await expect(page.getByTestId('paste-unplaced')).toBeVisible();
     await expect(page.getByTestId('paste-unplaced')).toContainText('Rooted sentinel');
-    await expect(page.getByTestId('paste-open')).toHaveText(/fill it in/);
+    // something was not placed: the editor is offered first ("Save and fill it in"); "Save to my library" shows the details
+    await expect(page.getByTestId('paste-edit')).toHaveText('Save and fill it in');
+    await expect(page.getByTestId('paste-open')).toHaveText('Save to my library');
     await page.getByTestId('paste-open').click();
     let [m] = sheets(await library(page));
     expect([m.initiative_bonus, m.initiative_score, m.type, m.alignment]).toEqual([7, 17, 'Construct (Guardian, Warforged, Tree)', 'Lawful Neutral']);

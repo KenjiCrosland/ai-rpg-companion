@@ -132,12 +132,15 @@ function saveAndSelect(sheet) {
 // A PASTED SHEET (the paste order, Part C): saved as the parser read it, in its own edition's shape, nothing converted;
 // it keeps what was pasted, and a paste with no name is "Unnamed monster" so other tools can list it. It opens in view
 // mode with the balance check's details open.
-async function openPaste({ sheet, edition, text }) {
+// "Save to my library" shows it with the check's details open; "Save and edit" / "Save and fill it in" opens the editor
+// (plans/HANDOFF-paste-shows-the-statblock-order-2026-12-28.md)
+async function openPaste({ sheet, edition, text, mode = 'view' }) {
   if (!String(sheet.name ?? '').trim()) sheet.name = 'Unnamed monster';
   sheet.origin = { kind: 'paste', edition, text };
   saveAndSelect(sheet);
   await nextTick();
-  workspace.value?.openDetails();
+  if (mode === 'edit') workspace.value?.startEdit();
+  else workspace.value?.openDetails();
 }
 
 // A WORKING NAME, FREE IN ITS FOLDER: a template's sheet ("Unnamed Grappler") and a blank one ("Unnamed Monster") take the

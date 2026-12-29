@@ -41,16 +41,37 @@ test.describe('Stat block maker — the checker up front', () => {
     await expect(check.getByTestId('check-dpr')).toHaveAttribute('data-value', '44');
     await expect(check.getByTestId('damage-left-out')).toContainText('Fiery Rejuvanation and Wing Flap');
     await expect(check.getByTestId('plays-like-overall')).toBeVisible();
+    // the stat block itself, as read, before anything is saved (the paste-shows-the-statblock order)
+    await expect(page.getByTestId('preview-card')).toContainText('Yellow Emu');
+    await expect(page.getByTestId('preview-card')).toContainText('Radiant Flames');
+    await expect(page.getByTestId('paste-open')).toHaveText('Save to my library');
     expect(await sheets(page)).toEqual([]);
     await page.getByTestId('paste-open').click();
     await expect(page.locator('#sheet-bar-details')).toBeVisible();
     expect((await sheets(page)).map((s) => s.name)).toEqual(['Yellow Emu']);
+  });
+  test('"Save and edit" saves the pasted monster and opens the sheet editor on it', async ({ page }) => {
+    await gotoTool(page, 'statblock-maker');
+    await paste(page, homebrew('yellow-emu.md'));
+    await page.getByTestId('paste-edit').click();
+    await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    expect((await sheets(page)).map((s) => s.name)).toEqual(['Yellow Emu']);
+  });
+  test('a paste with something not read offers "Save and fill it in" first, and it opens the editor', async ({ page }) => {
+    await gotoTool(page, 'statblock-maker');
+    await paste(page, 'Gloomwing\nMedium beast, unaligned\nArmor Class 13\nSpeed 30 ft.\nActions\nBite. Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 6 (1d8 + 2) piercing damage.');
+    const first = page.locator('.paste__actions button').first();
+    await expect(first).toHaveText('Save and fill it in');
+    await first.click();
+    await expect(page.getByTestId('sheet-editor')).toBeVisible();
+    expect((await sheets(page)).map((s) => s.name)).toEqual(['Gloomwing']);
   });
   test('at 400 wide the paste screen with its check does not scroll sideways', async ({ page }) => {
     await page.setViewportSize({ width: 400, height: 860 });
     await gotoTool(page, 'statblock-maker');
     await paste(page, homebrew('archfey.md'));
     await expect(page.getByTestId('paste-check').getByTestId('check-dpr')).toBeVisible();
+    await expect(page.getByTestId('preview-card')).toBeVisible(); // the card is on screen too
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     // and the panel keeps to its own width: the compact table, not readings clipped at the edge
     const panel = page.getByTestId('paste-check').getByTestId('check-details');

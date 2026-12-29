@@ -1,0 +1,30 @@
+{
+ "note": "28 December (the paste-shows-the-statblock order): a CR the paste did not give is left blank in the read model, not written \"null (XP 0; PB +2)\". Source B's pages print no CR, so its blocks' fingerprints move; nothing else about them is read differently.",
+ "moved": [
+  "srcB:Assassin:5",
+  "srcB:Bandit Captain:33",
+  "srcB:Bandit:32",
+  "srcB:Chimera:51",
+  "srcB:Chuul:52",
+  "srcB:Clay Golem:53",
+  "srcB:Doppelganger:66",
+  "srcB:Hell Hound:107",
+  "srcB:Medusa:132",
+  "srcB:Minotaur Skeleton:139",
+  "srcB:Mummy:137",
+  "srcB:Satyr:171",
+  "srcB:Sea Hag:173",
+  "srcB:Sprite:182",
+  "srcB:Succubus:188",
+  "srcB:Vampire Familiar:197",
+  "srcB:Vampire Spawn:198",
+  "srcB:Vampire:199",
+  "srcB:Werebear:205",
+  "srcB:Wererat:207",
+  "srcB:Weretiger:208",
+  "srcB:Werewolf:209",
+  "srcB:Wight:211",
+  "srcB:Winter Wolf:214",
+  "srcB:Wraith:215"
+ ]
+}

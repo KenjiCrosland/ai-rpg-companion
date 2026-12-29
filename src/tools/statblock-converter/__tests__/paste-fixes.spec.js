@@ -31,6 +31,8 @@ const MOVES = [...new Set([
   'print14:Aboleth',
   // Kenji's ruling of 28 December, "or" is a small word in a name: the Kraken's "Tentacle Attack or Fling" is read as a row
   'print14:Kraken',
+  // a CR the paste did not give is blank, not "null (…)" (28 December): source B prints no CR, so its fingerprints move
+  ...JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-parse-moves-2026-12-28.json'), 'utf8')).moved,
 ])];
 const STATS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const parser = new DOMParser(); // jest's own browser-like environment

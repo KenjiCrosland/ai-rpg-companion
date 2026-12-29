@@ -3,7 +3,8 @@
        said in counts, and what it could not read is named, so the GM fixes the text or fills it in by hand. -->
   <section class="paste parchment" aria-label="Paste a stat block" data-testid="paste-start">
     <label for="maker-paste" class="paste__label">Your stat block</label>
-    <ParTextarea id="maker-paste" :model-value="text" :rows="9" data-testid="paste-box"
+    <!-- nine rows to paste into; four once the text reads as a monster, so its check and card sit nearer the top -->
+    <ParTextarea id="maker-paste" :model-value="text" :rows="readAsMonster ? 4 : 9" data-testid="paste-box"
       placeholder="Paste a stat block from a book, a site, a PDF or Homebrewery."
       @update:model-value="onType" @paste="onPaste" />
 
@@ -13,7 +14,7 @@
         <span :class="result.missing.length ? 'paste__warn' : 'paste__ok'" data-testid="paste-read">{{ readLine }}</span>
       </p>
       <p v-if="result.missing.length" class="paste__warn" data-testid="paste-missing">
-        <strong>Couldn't read: {{ result.missing.join(', ') }}.</strong> Fix the text, or open it and fill it in by hand.
+        <strong>Couldn't read: {{ result.missing.join(', ') }}.</strong> Fix the text, or save it and fill it in by hand.
       </p>
       <p v-if="result.unread.length" class="paste__warn" data-testid="paste-unread">
         Named in what you pasted but not read: {{ result.unread.join(', ') }}. Fix the text, or add them in the editor.
@@ -26,15 +27,22 @@
       <p v-if="unplaced.length" class="paste__warn" data-testid="paste-unplaced">
         <strong>Not placed in any ability:</strong> {{ unplacedLine }}. Add {{ unplaced.length === 1 ? 'it' : 'them' }} in the editor.
       </p>
-      <!-- THE CHECK, BEFORE ANYTHING IS SAVED (the checker order, part 2): the panel the sheet shows, for what was read;
-           no fix buttons, since nothing is saved until "Open in editor" -->
-      <div v-if="check" class="paste__check" data-testid="paste-check">
-        <BalanceDetails :result="check" id-base="paste" />
-      </div>
+      <!-- SAVE, OR SAVE AND EDIT (plans/HANDOFF-paste-shows-the-statblock-order-2026-12-28.md; Kenji, 28 December): nothing is
+           saved until one is pressed. When something was not read, the editor is the primary way on. Above the preview, so
+           both are on screen without scrolling. -->
       <div class="paste__actions">
-        <ParButton variant="primary" data-testid="paste-open" :disabled="!result.model" @click="open">
-          {{ result.missing.length || result.unread.length || unplaced.length ? 'Open in editor and fill it in' : 'Open in editor' }}
-        </ParButton>
+        <template v-if="needsFilling">
+          <ParButton variant="primary" data-testid="paste-edit" :disabled="!result.model" @click="open('edit')">Save and fill it in</ParButton>
+          <ParButton variant="secondary-filled" data-testid="paste-open" :disabled="!result.model" @click="open('view')">Save to my library</ParButton>
+        </template>
+        <template v-else>
+          <ParButton variant="primary" data-testid="paste-open" :disabled="!result.model" @click="open('view')">Save to my library</ParButton>
+          <ParButton variant="secondary-filled" data-testid="paste-edit" :disabled="!result.model" @click="open('edit')">Save and edit</ParButton>
+        </template>
+      </div>
+      <!-- THE MONSTER AS READ, BEFORE ANYTHING IS SAVED: its check (when its CR reads) and its card, as a shared link shows one -->
+      <div v-if="readAsMonster" class="paste__preview" data-testid="paste-check">
+        <MonsterPreview :sheet="result.model" :with-check="!result.missing.includes('CR')" id-base="paste" />
       </div>
     </template>
   </section>
@@ -49,20 +57,19 @@ import { ref, computed } from 'vue';
 import { ParButton, ParTextarea } from '@/parchment';
 import { parseStatblockText } from '@/tools/statblock-converter/statblock-text-parser.mjs';
 import { namesFromHtml } from '@/tools/statblock-converter/paste-names.mjs';
-import BalanceDetails from '@/tools/statblock-generator/components/BalanceDetails.vue';
-import { balanceCheck } from '@/tools/statblock-generator/format-2024/balance-check.mjs';
+import MonsterPreview from './MonsterPreview.vue';
 
-/** open ({ sheet, edition, text }): save this sheet and show it */
+/** open ({ sheet, edition, text, mode }): save this sheet and show it; `mode` 'edit' opens the sheet editor on it */
 const emit = defineEmits(['open']);
 
 const text = ref('');
 const names = ref([]);
 const result = computed(() => (text.value.trim() ? parseStatblockText(text.value, { names: names.value }) : null));
-// the check of what was read, on a copy, when the paste has a monster with a CR; nothing is written anywhere
-const check = computed(() => {
+// THE TEXT READS AS A MONSTER: a name and an armor class or hit points (a first word alone reads as a name). Then the box
+// shrinks and the preview shows; before it, neither, so half a word draws no card
+const readAsMonster = computed(() => {
   const r = result.value;
-  if (!r?.model || r.missing.includes('CR')) return null;
-  try { return balanceCheck(JSON.parse(JSON.stringify(r.model)), { edition: r.edition }); } catch { return null; }
+  return !!r?.model && !!String(r.model.name ?? '').trim() && !(r.missing.includes('AC') && r.missing.includes('HP'));
 });
 
 function onPaste(e) {
@@ -93,10 +100,13 @@ const readLine = computed(() => {
   return `Read: ${[...top, ...rows].join(', ') || 'nothing yet'}`;
 });
 
-function open() {
+// something the person has to fill in: missing, unread, or text that became part of no ability
+const needsFilling = computed(() => !!(result.value?.missing.length || result.value?.unread.length || unplaced.value.length));
+
+function open(mode = 'view') {
   const r = result.value;
   if (!r?.model) return;
-  emit('open', { sheet: JSON.parse(JSON.stringify(r.model)), edition: r.edition, text: text.value });
+  emit('open', { sheet: JSON.parse(JSON.stringify(r.model)), edition: r.edition, text: text.value, mode });
 }
 </script>
 
@@ -113,5 +123,5 @@ function open() {
 .paste__warn { margin: 0; font-size: 1.45rem; color: var(--par-color-text); }
 .paste__warn strong { font-weight: 600; }
 .paste__actions { display: flex; flex-wrap: wrap; gap: 1rem; }
-.paste__check { min-width: 0; padding-top: 0.4rem; border-top: 0.5px solid var(--par-color-border); }
+.paste__preview { min-width: 0; padding-top: 0.4rem; border-top: 0.5px solid var(--par-color-border); }
 </style>

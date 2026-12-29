@@ -320,7 +320,9 @@ export function parseStatblockText(rawText, { names = null } = {}) {
     .replace(/\u00a0/g, ' ')
     .replace(/\)(?=(?:AC|HP|Initiative|Speed)\b)/g, ')\n')
     .trim();
-  if (!text) return { ok: false, missing: ['everything'], edition: '2024', model: null };
+  // nothing left to read (a paste that is only a Homebrewery frame's first line): the same shape as any other result, so
+  // the paste screen reads its lists as it types (it threw on `unread`; 29 December)
+  if (!text) return { ok: false, missing: ['everything'], unread: [], unplaced: [], read: {}, edition: '2024', model: null };
   return parseNormalized(joinWrappedWords(text), { names });
 }
 
@@ -464,8 +466,9 @@ function to2024Model(p) {
     saves: Object.fromEntries(STAT_ORDER.map((s) => [s, p.saves[s] ?? modOf(p.stats[s] ?? 10)])),
     initiative_bonus: p.initiative_bonus,
     initiative_score: p.initiative_score ?? 10 + p.initiative_bonus,
-    cr: p.cr, cr_str: p.cr_str ?? String(p.cr), pb: p.pb, xp,
-    challenge_rating: `${p.cr_str ?? p.cr} (XP ${xp.toLocaleString('en-US')}; PB +${p.pb})`,
+    // a CR the paste did not give stays blank, never the word "null" (it showed on the card; 28 December)
+    cr: p.cr, cr_str: p.cr_str ?? (p.cr == null ? '' : String(p.cr)), pb: p.pb, xp,
+    challenge_rating: p.cr_str == null && p.cr == null ? '' : `${p.cr_str ?? p.cr} (XP ${xp.toLocaleString('en-US')}; PB +${p.pb})`,
     format: '2024',
     sections: p.sections,
   };
@@ -491,8 +494,9 @@ function to2014Legacy(p) {
   const legacy = {
     name: p.name,
     type_and_alignment: `${p.size} ${p.type.toLowerCase()}, ${p.alignment.toLowerCase()}`,
-    armor_class: p.ac_note ? `${p.ac} (${p.ac_note})` : String(p.ac),
-    hit_points: p.hp_formula ? `${p.hp} (${p.hp_formula})` : String(p.hp),
+    // a number the paste did not give stays blank, never the word "null" (it showed on the card; 28 December)
+    armor_class: p.ac == null ? '' : p.ac_note ? `${p.ac} (${p.ac_note})` : String(p.ac),
+    hit_points: p.hp == null ? '' : p.hp_formula ? `${p.hp} (${p.hp_formula})` : String(p.hp),
     speed: p.speed ?? '30 ft.',
     attributes,
     saving_throws: p.saving_throws_line ?? '',
@@ -503,7 +507,7 @@ function to2014Legacy(p) {
     condition_immunities: p.condition_immunities ?? '',
     senses: p.senses ?? '',
     languages: p.languages ?? '—',
-    challenge_rating: `${p.cr_str ?? p.cr} (${xp.toLocaleString('en-US')} XP)`,
+    challenge_rating: p.cr_str == null && p.cr == null ? '' : `${p.cr_str ?? p.cr} (${xp.toLocaleString('en-US')} XP)`,
     proficiency_bonus: `+${p.pb}`,
     abilities: [
       ...sectionArr('Traits'),
