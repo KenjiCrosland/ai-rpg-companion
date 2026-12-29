@@ -26,6 +26,9 @@ const MOVES = [...new Set([
   // the 2014 data order (15 December): the SRD 5.1 file corrected from the PDF; every block listed moved because its
   // data changed (the fields are named beside each in the fixture), with the parser untouched
   ...JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/paste-parse-moves-2026-12-15.json'), 'utf8')).moved,
+  // the legendary attacks and Roll20 order (28 December): the SRD 5.1 file's Psychic Drain carries "(Costs 2 Actions)" in its
+  // name, as the SRD prints it, not at the start of its text; the parser untouched for this block
+  'print14:Aboleth',
 ])];
 const STATS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const parser = new DOMParser(); // jest's own browser-like environment

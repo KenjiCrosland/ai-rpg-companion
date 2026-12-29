@@ -235,7 +235,9 @@ describe('9. the legendary note', () => {
     // hooves") is priced, 3 × 11, and outranks its Heal Self, which the text read priced at its healing dice (11)
     // 21 and 1 since the small-faults order (27 December): its Heal Self ("regains 11 (2d8 + 2) hit points") is healing, not
     // damage, and prices at nothing
-    expect(legendaryReasons(SRD14.map(([, b]) => b))).toEqual({ 'weaker-legendary': 21, unpriced: 1 });
+    // 21 → 22 with the legendary attacks and Roll20 order (28 December): the 2014 Vampire's Bite (cost 2, one bite) is priced,
+    // and weaker than its three unarmed strikes
+    expect(legendaryReasons(SRD14.map(([, b]) => b))).toEqual({ 'weaker-legendary': 22, unpriced: 1 });
   });
   test('a weaker legendary action names the one counted', () => {
     const tags = balanceCheck(clone(SRD.find((m) => m.name === 'Adult Black Dragon')), { edition: '2024' }).rowTags;

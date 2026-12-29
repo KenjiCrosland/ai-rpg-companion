@@ -377,6 +377,9 @@ function bonusAttacksOf(m, rows, view) {
   return out;
 }
 
+/** a legendary action written as usable once a round: one definition, for this read and for the page's pricing read
+ * (`format-2024/routine-read.mjs`), so the two can never disagree (moved here unchanged, 28 December) */
+export const LEGENDARY_ONCE = /can['’]t (?:take|use) this action again|once per round|only once/i;
 export function sustainedOf(m, edition = null) {
   const rows = attackRowsOf(m);
   // THE ACTION IS CHOSEN FROM ACTIONS (the homebrew order's part B): an attack in Bonus Actions is `bonusAttacksOf`'s,
@@ -492,7 +495,7 @@ export function sustainedOf(m, edition = null) {
     }
     const ref = /makes (one|two|\d+) ([A-Z][\w' -]+?) attacks?/.exec(e.text ?? '');
     const cost = costOf(e);
-    const once = /can['’]t (?:take|use) this action again|once per round|only once/i.test(e.text ?? '');
+    const once = LEGENDARY_ONCE.test(e.text ?? '');
     let per = 0;
     // "makes one weapon attack" / "makes one attack", naming no attack (the homebrew order's part N; Kenji's yes of 27
     // December): the strongest attack in Actions, as a legendary action naming it would be. Print names the attack.

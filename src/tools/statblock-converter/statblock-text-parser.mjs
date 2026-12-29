@@ -181,7 +181,8 @@ function splitSections(text, edition, names = null) {
     const end = idx + 1 < ordered.length ? ordered[idx + 1][1] : lines.length;
     const body = lines.slice(start + 1, end).filter(Boolean)
       // Legendary boilerplate/uses lines are structural, not entries.
-      .filter((l) => !/^(?:The [\w' -]+ can take \d+ legendary actions|Legendary Action Uses:|Only one legendary action)/i.test(l));
+      // Roll20 writes the first without "The" ("Tarrasque can take 3 legendary actions, …"; the Roll20 order, 28 December)
+      .filter((l) => !/^(?:(?:The )?[\w' -]+ can take \d+ legendary actions|Legendary Action Uses:|Only one legendary action)/i.test(l));
     const entries = parseEntries(body, names, unplacedOf(name));
     if (entries.length) sections[name] = entries;
   });
@@ -255,7 +256,9 @@ function parseEntries(lines, names = null, unplaced = null) {
       prev = line;
       continue;
     }
-    const m = OPEN_RE.exec(line);
+    // Roll20 writes a legendary action with no space after its name ("Attack.The tarrasque makes…"; the Roll20 order,
+    // 28 December): the same name shape, then a full stop and a capital with nothing between
+    const m = OPEN_RE.exec(line) ?? /^([A-Z][\w'’ -]{0,60}?(?:\s*\([^)\n]{1,40}\))?)\.(?=[A-Z])(\S.*)$/.exec(line);
 
     // a spell list's label is followed by a colon ("At will: …"); "Cantrip. The lich casts a cantrip." is a legendary action
     const tierLabel = m && line.slice(m[1].length).trimStart().startsWith(':') && /^(At Will|Cantrips?|\d+\/Day(?: Each)?|Constant)$/i.test(m[1].trim());

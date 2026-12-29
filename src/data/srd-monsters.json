@@ -64,8 +64,8 @@
         "description": "The aboleth makes one tail attack."
       },
       {
-        "name": "Psychic Drain",
-        "description": "(Costs 2 Actions). One creature charmed by the aboleth takes 10 (3d6) psychic damage, and the aboleth regains hit points equal to the damage the creature takes."
+        "name": "Psychic Drain (Costs 2 Actions)",
+        "description": "One creature charmed by the aboleth takes 10 (3d6) psychic damage, and the aboleth regains hit points equal to the damage the creature takes."
       }
     ],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/11/1000/1000/636238825975375671.jpeg"
@@ -13744,8 +13744,8 @@
         "description": "The vampire makes one unarmed strike."
       },
       {
-        "name": "Bite",
-        "description": "(Costs 2 Actions). The vampire makes one bite attack."
+        "name": "Bite (Costs 2 Actions)",
+        "description": "The vampire makes one bite attack."
       }
     ],
     "img_url": "https://media-waterdeep.cursecdn.com/avatars/thumbnails/0/91/1000/1000/636252738665379794.jpeg"

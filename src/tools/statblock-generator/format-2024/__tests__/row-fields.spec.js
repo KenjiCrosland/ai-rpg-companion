@@ -128,7 +128,10 @@ describe('2. the corpus law: no read row changes a number', () => {
     // breaths, two reactions and two swarms' "Bites" (renamed from "Bite.") in, unread as before
     // 550 → 552 read with the Multiattack gaps order (28 December): the Lamia's Claws and the Stone Giant's Multiattack, each
     // with the next row's stray text taken out of the SRD 5.1 file, read and come back exactly
-    'SRD 2014': { read: 552, exact: 538, spacing: 10, differs: 4, unread: 277 },
+    // unread 277 → 278 with the legendary attacks and Roll20 order (28 December): the 2014 Vampire's "Bite (Costs 2 Actions)",
+    // its cost now in its name, is a "use an attack" the form cannot point at (the attack row is named "Bite. (Bat or Vampire
+    // Form Only)"); the page's pricing read finds it
+    'SRD 2014': { read: 552, exact: 538, spacing: 10, differs: 4, unread: 278 },
     // stage 1 (4 December): the 2014 Multiattack reader reads the writer's "replace one attack with" tail: 8 more
     // recorded rows read, each differing only by print's lower-case attack names (the owner's ruling: follow print)
     // 6 December: the 10 recorded 2014 choice Multiattacks ("makes three attacks, using Rapier, Kick, or Pistol.") read;

@@ -400,7 +400,9 @@ describe('the generated sample (the recorded forties)', () => {
 // typical and seven 2014 monsters reading more damage (scripts/smoke-evidence/HANDOFF-balance-check-homebrew-report-2026-12-27.md)
 // 27 December (the upcast order, typical rebuilt again): 2014 inside 170 → 180 (rich 89 → 96), its damage band back to
 // 0.56–1.38 of typical as published casters read their slots at the slot's level
-const CALIBRATION = { 2024: { all: 330, allInside: 223, rich: 224, richInside: 140 }, 2014: { all: 317, allInside: 169, rich: 183, richInside: 90 } };
+const CALIBRATION = { 2024: { all: 330, allInside: 225, rich: 224, richInside: 140 }, 2014: { all: 317, allInside: 170, rich: 183, richInside: 90 } };
+// 28 December, last (the legendary attacks and Roll20 order): the Tarrasques, Mummy Lord, Vampire and Kraken priced with their
+// legendary attacks; inside every band 2024 223 → 225, 2014 169 → 170.
 // 28 December, later (the Multiattack gaps order): 2014 rich CRs inside every band 89 → 90.
 // 28 December (the Multiattack routine order): a Multiattack priced by its parts. The misread Wyvern, Tarrasque and the rest
 // had widened the damage band; read right, the band narrows (2014 high edge 1.38 → 1.33 of typical, 2024 low 0.65 → 0.67,

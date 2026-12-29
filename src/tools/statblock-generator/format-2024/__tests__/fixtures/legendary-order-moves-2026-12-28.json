@@ -1,0 +1,14 @@
+{
+ "note": "The legendary attacks and Roll20 order (plans/HANDOFF-legendary-attacks-and-roll20-order-2026-12-28.md): a legendary action that makes an attack with a choice is priced; the SRD 5.1 file's Vampire Bite and Aboleth Psychic Drain carry their cost in their names. Applied after the gaps order's by srd-data-orders.mjs.",
+ "dpr2014": {
+  "Kraken": 120,
+  "Tarrasque": 232,
+  "Vampire": 49
+ },
+ "dpr2024": {
+  "Mummy Lord": 122,
+  "Tarrasque": 216
+ },
+ "recorded": {},
+ "expected_values": {}
+}

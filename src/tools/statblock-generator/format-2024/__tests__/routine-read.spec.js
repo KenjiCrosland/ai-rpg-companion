@@ -7,6 +7,9 @@ import { readRowsView } from '../spell-damage.mjs';
 import { fromLegacyModel } from '../generate.mjs';
 import { readRow, rowContext, ensureRowIds } from '../row-fields.mjs';
 import { routineLinesForPricing } from '../routine-read.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseStatblockText } from '@/tools/statblock-converter/statblock-text-parser.mjs';
 import { sheetFromSrd } from '@/tools/statblock-maker/templates/srd-pick.mjs';
 
 let quiet;
@@ -15,7 +18,11 @@ afterAll(() => quiet.forEach((s) => s.mockRestore()));
 
 const checkOf = (s, ed) => balanceCheck(JSON.parse(JSON.stringify(s)), { edition: ed });
 /** the Multiattack's round as the page prices it */
-const routineRound = (s, ed) => checkOf(s, ed).damageWorking.rounds.find((r) => r.kind === 'attacks' && /^Multiattack/.test(r.label))?.value ?? null;
+const routineRound = (s, ed) => {
+  const r = checkOf(s, ed).damageWorking.rounds.find((x) => x.kind === 'attacks' && /^Multiattack/.test(x.label));
+  // the routine's own attacks: legendary damage rides on every round and is not part of the Multiattack
+  return r ? r.rows.filter((x) => x.part !== 'legendary').reduce((a, x) => a + x.amount, 0) : null;
+};
 const rowsOf = (s) => (s.sections ? s.sections.Actions : s.actions);
 
 describe('each monster: the routine its text states', () => {
@@ -131,5 +138,79 @@ describe('the form and the saved sheet are untouched', () => {
     checkOf(s, ed);
     expect(JSON.stringify(s)).toBe(before);
     expect(rowsOf(s).find((r) => /^Multiattack/.test(r.name)).fields).toBeUndefined();
+  });
+});
+
+/** what a sheet's legendary actions add to every round, as the page prices them */
+const legendaryOf = (s, ed) => Math.max(0, ...checkOf(s, ed).damageWorking.rounds.flatMap((r) => r.rows.filter((x) => x.part === 'legendary').map((x) => x.amount)));
+
+describe('a legendary action that makes an attack with a choice (the legendary attacks and Roll20 order)', () => {
+  // [edition, monster, what its legendary actions add a round, by hand: three uses a round, a cost-2 action once]
+  const CASES = [
+    ['2014', 'Tarrasque', 84], // "makes one claw attack or tail attack": 3 claws × 28 (its Chomp, cost 2, one bite 36, is less)
+    ['2024', 'Tarrasque', 84], // "…and it makes one Claw or Tail attack": 3 Claws × 28
+    ['2014', 'Vampire', 24], //   "makes one unarmed strike": 3 × 8, better than one bite at cost 2 (17)
+    ['2024', 'Mummy Lord', 75], // "makes one Rotting Fist or Channel Negative Energy attack": 3 × Channel Negative Energy 25
+    ['2014', 'Kraken', 60], //    "makes one tentacle attack or uses its Fling": 3 tentacles × 20, better than its Ink Cloud (16)
+  ];
+  test.each(CASES)('%s %s: %i a round', (ed, name, sum) => {
+    expect(legendaryOf(sheetFromSrd(name, ed), ed)).toBe(sum);
+  });
+  const withLegendary = (text) => {
+    const s = sheet('The testbeast makes one Bite attack and two Claw attacks.');
+    s.sections['Legendary Actions'] = [{ name: 'Strike', text }];
+    return s;
+  };
+  test('one that names no attack on the sheet, or two attacks, is left as it is priced today', () => {
+    for (const text of ['The testbeast makes one gore attack.', 'The testbeast makes one bite attack and one claw attack.']) {
+      const v = readRowsView(JSON.parse(JSON.stringify(withLegendary(text))), '2024');
+      expect([text, v.sections['Legendary Actions'][0].fields ?? null]).toEqual([text, null]);
+    }
+  });
+  test('"…or uses its X" where X is not an attack offers no attack: the attack before it is priced', () => {
+    expect(legendaryOf(withLegendary('The testbeast makes one bite attack or uses its Roar.'), '2024')).toBe(60); // 3 bites × 20
+  });
+  test.each([['2014', 'Tarrasque'], ['2024', 'Tarrasque'], ['2014', 'Vampire'], ['2024', 'Mummy Lord']])('%s %s: the form still does not read its legendary attack, and the saved sheet is unchanged', (ed, name) => {
+    const s = sheetFromSrd(name, ed);
+    const m = ensureRowIds(JSON.parse(JSON.stringify(s.sections ? s : fromLegacyModel(s))));
+    const ctx = rowContext(m, { edition: ed });
+    const leg = m.sections['Legendary Actions'].filter((r) => /makes one/.test(r.text) && !/Costs/.test(r.name));
+    expect(leg.length).toBeGreaterThan(0);
+    for (const r of leg) expect([r.name, readRow(r, 'Legendary Actions', ctx)?.fields?.kind ?? null]).toEqual([r.name, null]);
+    const before = JSON.stringify(s);
+    checkOf(s, ed);
+    expect(JSON.stringify(s)).toBe(before);
+  });
+});
+
+describe('a name equal with its spaces removed (the Roll20 order, part 3)', () => {
+  test('"one with its tai l" is the tail', () => {
+    expect(routineRound(sheet('The testbeast makes three attacks: one with its bite, one with its cl aw and one with its tail stinger.'), '2024')).toBe(38);
+  });
+  test('when two attacks match without their spaces, neither is chosen', () => {
+    const s = sheet('The testbeast makes two attacks: one with its bite and one with its tails pike.', [{ name: 'Tailspike', text: '*Melee Attack Roll:* +7, reach 5 ft. 7 (1d6 + 4) Piercing damage.' }, { name: 'Tail Spike', text: '*Melee Attack Roll:* +7, reach 5 ft. 7 (1d6 + 4) Piercing damage.' }]);
+    expect(readRowsView(JSON.parse(JSON.stringify(s)), '2024').sections.Actions[0].fields ?? null).toBeNull();
+  });
+});
+
+describe('Kenji\'s Roll20 paste of the Tarrasque, end to end (fixtures/roll20-tarrasque-2026-12-28.txt)', () => {
+  const text = fs.readFileSync(path.resolve(__dirname, '../../../statblock-converter/__tests__/fixtures/roll20-tarrasque-2026-12-28.txt'), 'utf8');
+  test('three legendary actions are read, nothing is left unplaced, and the check reads 148 and 232', () => {
+    const r = parseStatblockText(text);
+    expect(r.model.legendary_actions.map((x) => x.name)).toEqual(['Attack', 'Move', 'Chomp (Costs 2 Actions)']);
+    expect(r.unplaced).toEqual([]);
+    expect(routineRound(r.model, r.edition)).toBe(148); // "one with its tai l" read as its tail
+    expect(checkOf(r.model, r.edition).stats.find((x) => x.key === 'dpr').value).toBe(232);
+  });
+});
+
+describe('a sentence whose first "makes" is its alternative\'s (the legendary attacks and Roll20 order)', () => {
+  // "One Bite and two Claws or it makes three Psychic Bolts." (a third-party writer's way): the words before it are read too
+  const bolt = (dmg) => ({ name: 'Bolt', text: `*Ranged Attack Roll:* +7, range 60 ft. ${dmg} (3d6 + 4) Psychic damage.` });
+  test('the first routine counts when it is the better: 36', () => {
+    expect(routineRound(sheet('One Bite attack and two Claw attacks or it makes three Bolt attacks.', [bolt(10)]), '2024')).toBe(36); // 20 + 2 × 8
+  });
+  test('the alternative counts when it is the better: 42', () => {
+    expect(routineRound(sheet('One Bite attack and two Claw attacks or it makes three Bolt attacks.', [bolt(14)]), '2024')).toBe(42); // 3 × 14
   });
 });

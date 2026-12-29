@@ -105,9 +105,13 @@ export function roll20_2014(x) {
   const out = [x.name, x.type_and_alignment, `Armor Class ${x.armor_class}`, `Hit Points ${x.hit_points}`, `Speed ${x.speed}`, 'STR',
     ...sc.map(([, v], i) => `${v} (${signed(modOf(v))})${i < 5 ? ` ${sc[i + 1][0]}` : ''}`), ...details14(x), `Challenge ${x.challenge_rating}`];
   for (const [key, head] of SEC14) {
-    const rows = rows14(x, key).map(noAverage);
+    // Roll20's legendary section, as a real paste has it (the Roll20 order, 28 December): its preamble without "The", and
+    // each action's name with no space after its full stop ("Attack.The tarrasque makes…")
+    const legendary = key === 'legendary_actions';
+    const rows = (legendary ? (x[key] ?? []).map((e) => `${e.name}.${String(e.description ?? '').trim()}`) : rows14(x, key)).map(noAverage);
     if (!rows.length) continue;
     if (head) out.push(head);
+    if (legendary) out.push(`${x.name} can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature’s turn. ${x.name} regains spent legendary actions at the start of their turn.`);
     out.push(...rows);
   }
   return out.join('\n').trim();

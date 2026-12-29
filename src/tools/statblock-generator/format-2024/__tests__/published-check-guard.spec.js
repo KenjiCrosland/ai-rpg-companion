@@ -46,7 +46,7 @@ const MOVES = {
   '2014 Priest dpr': [14, 20],
   '2024 Guardian Naga dpr': [78, 80],
   '2024 Mage dpr': [61, 66],
-  '2024 Mummy Lord dpr': [39, 47],
+  '2024 Mummy Lord dpr': [39, 122], // 47 before the legendary attacks order
   // the D&D Beyond homebrew order (27 December): "makes as many Bite attacks as it has heads" is five Bites, the heads its
   // trait states (10 → 50)
   '2014 Hydra dpr': [10, 50],
@@ -111,20 +111,24 @@ const MOVES = {
   '2014 Purple Worm dpr': [44, 83],
   '2014 Roper dpr': [88, 22],
   '2014 Sahuagin dpr': [8, 7],
-  '2014 Tarrasque dpr': [180, 148],
+  '2014 Tarrasque dpr': [180, 232], // 148 before the legendary attacks order
   '2014 Tyrannosaurus Rex dpr': [66, 53],
   '2014 Werewolf dpr': [12, 13],
   '2014 Wyvern dpr': [70, 46],
   '2024 Barbed Devil dpr': [17, 34],
   '2024 Chimera dpr': [28, 39],
   '2024 Medusa dpr': [38, 39],
-  '2024 Tarrasque dpr': [76, 132],
+  '2024 Tarrasque dpr': [76, 216], // 132 before the legendary attacks order
   // the Multiattack gaps order (28 December; plans/HANDOFF-multiattack-gaps-order-2026-12-28.md): "makes two attacks, only
   // one of which can be a bite" is a bite and the best other attack, not two bites. Each lands on its text's own sum:
   // pre-approved by Kenji the same night ("yes pre-approved", for any move that lands on the sum its own text states)
-  '2014 Vampire dpr': [34, 25],
+  '2014 Vampire dpr': [34, 49], // 25 before the legendary attacks order
   '2014 Vampire Spawn dpr': [26, 21],
   '2014 Wererat dpr': [8, 10],
+  // the legendary attacks and Roll20 order (28 December; plans/HANDOFF-legendary-attacks-and-roll20-order-2026-12-28.md): a
+  // legendary action that makes an attack with a choice ("one claw attack or tail attack", "one tentacle attack or uses its
+  // Fling") is priced at the better attack. Each lands on its text's own sum: pre-approved by Kenji ("yes to both")
+  '2014 Kraken dpr': [76, 120],
 };
 
 let quiet;

@@ -16,9 +16,9 @@
  */
 import SPELLS from '@/data/spell-damage.json';
 import SRD_SPELLS from '@/data/srd-spells.json';
-import { allRows, sustainedOf, novasOf, novaUses, attackRowsOf, declaredOf, withAverages, SPELLCASTING_NAME } from '../reskin/damage-read.mjs';
+import { allRows, sustainedOf, novasOf, novaUses, attackRowsOf, declaredOf, withAverages, SPELLCASTING_NAME, LEGENDARY_ONCE } from '../reskin/damage-read.mjs';
 import { readRow, rowContext, ensureRowIds, bareName, ACTION_SECTIONS } from './row-fields.mjs';
-import { routineLinesForPricing } from './routine-read.mjs';
+import { routineLinesForPricing, legendaryAttackForPricing } from './routine-read.mjs';
 
 export const FIGHT_ROUNDS = 3;
 const TABLE = new Map(Object.entries(SPELLS.spells).map(([name, v]) => [name.toLowerCase(), { name, ...v }]));
@@ -210,6 +210,20 @@ export function readRowsView(m, edition = '2024') {
     const attacks = attackRowsOf(v).filter((a) => a.sec === 'Actions' && a.e !== multi);
     const lines = routineLinesForPricing(multi.text, attacks);
     if (lines) multi.fields = { kind: 'multiattack', lines, replace: null, also: null, readFor: 'pricing' };
+  }
+  // A LEGENDARY ACTION THAT MAKES AN ATTACK, WITH A CHOICE (plans/HANDOFF-legendary-attacks-and-roll20-order-2026-12-28.md):
+  // "makes one claw attack or tail attack" was counted as nothing; on this copy only, priced as the form's "use an
+  // attack" would be, at the better attack
+  const legendary = v.sections?.['Legendary Actions'] ?? [];
+  if (legendary.some((r) => !r.fields)) {
+    const attacks = attackRowsOf(v).filter((a) => a.sec === 'Actions');
+    for (const row of legendary) {
+      if (row.fields || declaredOf(row, 'Legendary Actions')) continue;
+      const use = legendaryAttackForPricing(row.text, attacks);
+      if (!use) continue;
+      row.fields = { kind: 'use-attack', count: use.count, row: use.row, before: '', readFor: 'pricing' };
+      if (LEGENDARY_ONCE.test(row.text ?? '')) row.once = true;
+    }
   }
   return v;
 }

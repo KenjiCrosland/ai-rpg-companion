@@ -38,6 +38,12 @@ function attackFor(word, attacks) {
   const exact = attacks.filter((a) => forms.includes(spokenName(a.e.name)));
   if (exact.length === 1) return exact[0];
   if (exact.length > 1) return null;
+  // the same name with its spaces removed (Roll20's own Tarrasque writes "tai l"), when exactly one attack is: never a
+  // spelling guess, only spaces (the legendary attacks and Roll20 order, part 3)
+  const squash = (x) => x.replace(/\s+/g, '');
+  const flat = attacks.filter((a) => forms.some((f) => squash(f) === squash(spokenName(a.e.name))));
+  if (flat.length === 1) return flat[0];
+  if (flat.length > 1) return null;
   const inside = attacks.filter((a) => forms.some((f) => f.length > 2 && new RegExp(`\\b${esc(f)}\\b`).test(spokenName(a.e.name))));
   return inside.length === 1 ? inside[0] : null;
 }
@@ -64,6 +70,9 @@ function partOf(raw, attacks, choices) {
   if (m) { const n = countOf(m[1]); const r = attackFor(m[2], attacks); return n && r ? { count: n, rows: [r] } : null; }
   m = /^(\w+) (.+?) attacks?$/.exec(p);
   if (m) { const n = countOf(m[1]); const rows = choiceOf(m[2], attacks); return n && rows ? { count: n, rows } : null; }
+  // a count and an attack's own name with no "attack" after it ("makes one unarmed strike")
+  m = /^(\w+) (.+)$/.exec(p);
+  if (m) { const n = countOf(m[1]); const r = n && attackFor(m[2], attacks); return n && r ? { count: n, rows: [r] } : null; }
   return null;
 }
 
@@ -146,7 +155,12 @@ export function routineLinesForPricing(text, attacks) {
   const at = sentences.findIndex((s) => /\bmakes\b/.test(s));
   const sentence = sentences[at];
   if (!sentence) return null;
-  const body = sentence.slice(sentence.search(/\bmakes\b/) + 'makes '.length).replace(/\.\s*$/, '');
+  // when the first "makes" is the alternative's ("One Bite and two Claws or it makes three Psychic Bolts"), the words before it
+  // are the first routine, read too
+  const first = sentence.search(/\bmakes\b/);
+  const body = /\bor (?:it )?$/.test(sentence.slice(0, first))
+    ? sentence.replace(/\.\s*$/, '')
+    : sentence.slice(first + 'makes '.length).replace(/\.\s*$/, '');
   let best = null; let bestSum = -1;
   for (const alt of body.split(/,? or (?:it )?makes /)) {
     const read = linesOfRoutine(alt, attacks);
@@ -164,4 +178,21 @@ export function routineLinesForPricing(text, attacks) {
     }
   }
   return best?.map((x) => ({ count: x.count, rows: x.rows.map((r) => r.e.id) })) ?? null;
+}
+
+/**
+ * A LEGENDARY ACTION THAT MAKES AN ATTACK (the legendary attacks and Roll20 order, part 1): "The tarrasque makes one claw
+ * attack or tail attack.", "…and it makes one Claw or Tail attack.", "The vampire makes one unarmed strike." Read as ONE
+ * part, a count and an attack or a choice of attacks; `{ count, row }` with the best of the choice, else null. "…or uses
+ * its Swallow" offers a row that is not an attack and is not part of the choice. More than one part ("one bite and one
+ * claw") fails the part's own all-or-nothing read, and is left as it is priced today.
+ */
+export function legendaryAttackForPricing(text, attacks) {
+  const sentence = String(text ?? '').split(/(?<=\.)\s+/).find((s) => /\bmakes?\b/.test(s));
+  if (!sentence) return null;
+  const body = sentence.slice(sentence.search(/\bmakes?\b/)).replace(/^makes? /, '').replace(/\.\s*$/, '').replace(/,? or (?:it )?uses? .+$/, '').trim();
+  const part = partOf(body, attacks, []);
+  if (!part || part === 'skip') return null;
+  const best = part.rows.slice().sort((a, b) => b.avg - a.avg)[0];
+  return { count: part.count, row: best.e.id };
 }
