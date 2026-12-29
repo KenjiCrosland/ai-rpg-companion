@@ -16,6 +16,7 @@
  * written as "undefined" or "[object Object]". Plain module: no Vue.
  */
 import { labelsFor } from '@/components/statblock-labels.mjs';
+import { SOURCES } from './expected-values.mjs';
 import { legendaryPreamble2014 } from '@/components/legendary-owner.mjs';
 import {
   checkLineText, playsLikeText, stripText, show, damageSum, damageLeftOutText, defenseLeavesOutText, factText, cr0Text, sourceText,
@@ -159,7 +160,7 @@ export function checkText(sheet, check) {
     dpr?.spellsNotCounted ? [SPELLS_NOT_COUNTED, unpricedSpellsTip(dpr)].filter(Boolean).join(' ') : '',
     dpr ? damageLeftOutText(dpr, { editHint: false }) : '',
     defenseLeavesOutText(check.defenseLeftOut, { onlyNamed: true }),
-    sourceText(check),
+    sourceText(check, SOURCES[ed]?.card),
   ];
   return paragraphs([
     head,

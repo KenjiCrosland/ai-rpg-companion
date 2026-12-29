@@ -76,6 +76,6 @@ Hit points. HP listed 117 but formula 16d8 + 32 averages 104⏎
 The average of its three best rounds: Moonbeam at level 8: 88 (two targets) · Moonbeam at level 7: 77 (two targets) · Moonbeam at level 6: 66 (two targets), plus 18 a round from legendary actions.⏎
 Spells not counted (not priced in the SRD table): conjure fey, friends, prestidgitation, armor of agathys, hex and crown of madness.⏎
 Defense compares hit points and armor class only: this sheet's immunities (Charmed) and reactions (Misty Escape (Recharges after a Short or Long Rest), Beguiling Defenses, Bend Luck (3/day)) are not weighed.⏎
-Only 6 SRD monsters exist at CR 10, so these values use a formula.
+Only 6 SRD monsters exist at CR 10, so these values use a formula (Blog of Holding's 5e Monster Manual on a Business Card).
 
 Checked with Kenji's Stat Block Maker: https://cros.land/dnd-5e-stat-block-maker/

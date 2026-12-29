@@ -85,7 +85,7 @@
       <p v-if="result.arithmetic === null" class="bc__note">The arithmetic could not be read on this sheet.</p>
       <p v-else-if="!result.arithmetic.length" class="bc__note">No arithmetic errors.</p>
     <p v-if="result.source" class="bc__note" data-testid="check-source">
-      {{ sourceSplit.pre }}<ParTooltip :text="srdTip"><button type="button" class="bc__term" data-testid="srd-term">SRD</button></ParTooltip>{{ sourceSplit.post }}<template v-if="result.source.hpFrom"> {{ HP_FROM_NOTE }}</template>
+      {{ sourceSplit.pre }}<ParTooltip :text="srdTip"><button type="button" class="bc__term" data-testid="srd-term">SRD</button></ParTooltip><template v-if="sourceSplit.toFormula">{{ sourceSplit.toFormula }}<a :href="sources.card.url" target="_blank" rel="noopener noreferrer" data-testid="check-formula-link" :title="cardName(sources.card)">formula</a>.</template><template v-else>{{ sourceSplit.post }}</template><template v-if="result.source.hpFrom">{{ ' ' }}{{ HP_FROM_PARTS[0] }}<a :href="SOURCES[2024].card.url" target="_blank" rel="noopener noreferrer" data-testid="check-hp-card-link" :title="cardName(SOURCES[2024].card)">{{ HP_FROM_PARTS[1] }}</a>{{ HP_FROM_PARTS[2] }}</template>
       <button type="button" class="bc__link" :aria-expanded="howOpen ? 'true' : 'false'" :aria-controls="`${idBase}-how`"
         data-testid="check-source-toggle" @click="howOpen = !howOpen">How we arrived at these numbers</button>
     </p>
@@ -118,7 +118,7 @@ import { ParButton, ParTooltip } from '@/parchment';
 import { SOURCES, cardTypical } from '../format-2024/expected-values.mjs';
 import { hpFixes, parseHpLine, applySheetFix, modOf } from '../format-2024/edit-help.mjs';
 import { openEdit, findingFixes, sheetWithFix } from '../format-2024/sheet-edit.mjs';
-import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum, damageLeftOutText, damageLeftOutShort, defenseLeavesOutText, OFFENSE_LEAVES_OUT, playsLikeText, playsLikeHow, FACT_LABEL, cr0Text, sourceParts, HP_FROM_NOTE } from './balance-words.mjs';
+import { show, isFar, toneOf, stripText, overallWord, sideWord, STRIP_LABEL, SPELLS_NOT_COUNTED, unpricedSpellsTip, damageSum, damageLeftOutText, damageLeftOutShort, defenseLeavesOutText, OFFENSE_LEAVES_OUT, playsLikeText, playsLikeHow, FACT_LABEL, cr0Text, sourceParts, HP_FROM_PARTS, cardName } from './balance-words.mjs';
 
 const props = defineProps({
   /** one `balanceCheck` result: the saved sheet's in read mode, the live edit copy's in edit mode */
@@ -288,7 +288,7 @@ function fixesFor(a, i) {
 }
 .bc__link:hover { color: var(--color-action-active); }
 .bc__how { margin: 0; padding-left: 2rem; display: flex; flex-direction: column; gap: 0.6rem; font-size: 1.35rem; color: var(--par-color-text-secondary); }
-.bc__how a { color: var(--color-action-hover); }
+.bc__how a, .bc__note a { color: var(--color-action-hover); }
 /* the 340 px side panel and a phone: the same table, a little tighter, with the strip's short stat names (HP, AC,
    Attack, Save DC, Damage) so every row stays on one line; the full name is still read to a screen reader */
 .bc--narrow { font-size: 1.4rem; }

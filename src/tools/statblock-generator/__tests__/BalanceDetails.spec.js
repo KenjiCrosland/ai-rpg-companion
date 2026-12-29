@@ -7,6 +7,7 @@ import { mount } from '@vue/test-utils';
 import monsters from '@/data/srd52-monsters.json';
 import BalanceDetails from '../components/BalanceDetails.vue';
 import { balanceCheck } from '../format-2024/balance-check.mjs';
+import { sheetFromSrd } from '@/tools/statblock-maker/templates/srd-pick.mjs';
 
 
 const print2024 = (Array.isArray(monsters) ? monsters : (monsters.monsters ?? Object.values(monsters))).filter((m) => m.sections);
@@ -94,5 +95,34 @@ describe('what the check leaves out, on the panel', () => {
   test('a sheet with nothing left out shows no line', () => {
     const r = balanceCheck(axeBeak, { edition: '2024' });
     expect(mount(BalanceDetails, { props: { result: r } }).find('[data-testid="damage-left-out"]').exists()).toBe(false);
+  });
+});
+
+describe('where typical came from, when it is a formula (Kenji, 28 December: "I don\'t see a link to the formula")', () => {
+  // the 2014 Tarrasque, the sheet in Kenji's screenshot: CR 30 has one SRD monster, so the business card's formula, and a
+  // 2014 sheet's hit points use the 2024 card's (the note that had run into the sentence before it)
+  const w = mount(BalanceDetails, { props: { result: balanceCheck(sheetFromSrd('Tarrasque', '2014'), { edition: '2014' }) } });
+  const line = w.find('[data-testid="check-source"]');
+  test('the word "formula" is a link to the card it is from, with no click on "How we arrived"', () => {
+    const a = line.find('[data-testid="check-formula-link"]');
+    expect(a.text()).toBe('formula');
+    expect(a.attributes('href')).toBe('https://www.blogofholding.com/?p=7338');
+    expect(a.attributes('title')).toBe("Blog of Holding's 5e Monster Manual on a Business Card");
+  });
+  test('the hit-point note links the 2024 card it names (Kenji: "I don\'t see the link here for 2024 version?")', () => {
+    const a = line.find('[data-testid="check-hp-card-link"]');
+    expect(a.text()).toBe("2024 card's formula");
+    expect(a.attributes('href')).toBe('https://www.blogofholding.com/?p=8469');
+  });
+  test('its sentences are set apart: "…use a formula. Hit points use…"', () => {
+    const text = line.text().replace(/\s+/g, ' ');
+    expect(text).toContain('so these values use a formula. Hit points use the 2024 card');
+    expect(text).not.toContain('formula.Hit');
+  });
+  test('a CR with enough SRD monsters names no formula and has no link', () => {
+    const v = mount(BalanceDetails, { props: { result: balanceCheck(JSON.parse(JSON.stringify(veteran)), { edition: '2024' }) } });
+    expect(v.find('[data-testid="check-formula-link"]').exists()).toBe(false);
+    expect(v.find('[data-testid="check-source"]').text()).toContain('monsters at CR 5.');
+    expect(v.find('[data-testid="check-source"]').text()).not.toContain('formula');
   });
 });

@@ -259,12 +259,20 @@ export function sourceParts(r) {
   const src = r?.source; const cr = r?.cr;
   if (!src) return { pre: '', post: '' };
   if (src.kind === 'srd') return { pre: `Compared with ${src.n} `, post: ` monsters at CR ${cr}.` };
-  if (src.n) return { pre: `Only ${src.n} `, post: ` ${src.n === 1 ? 'monster exists' : 'monsters exist'} at CR ${cr}, so these values use a formula.` };
-  return { pre: 'No ', post: ` monsters exist at CR ${cr}, so these values use a formula.` };
+  // a formula: `toFormula` runs up to the word "formula", which the page links to the card it is from (Kenji, 28 December:
+  // "I don't see a link to the formula"), and `post` is the whole of it for anything that wants plain words
+  const toFormula = `${src.n ? ` ${src.n === 1 ? 'monster exists' : 'monsters exist'}` : ' monsters exist'} at CR ${cr}, so these values use a `;
+  return { pre: src.n ? `Only ${src.n} ` : 'No ', post: `${toFormula}formula.`, toFormula };
 }
-export const HP_FROM_NOTE = "Hit points use the 2024 card's formula here: the 2018 one runs about a third below the SRD monsters at this CR.";
-export function sourceText(r) {
+/** the card a formula is from, as the page names it: "Blog of Holding's 2024 Monster Manual on a Business Card (v2)" */
+export const cardName = (card) => (card ? `${card.by}'s ${card.title}` : '');
+// in three parts, so the page can link the card it names (Kenji, 28 December); `HP_FROM_NOTE` is the whole of it
+export const HP_FROM_PARTS = ['Hit points use the ', "2024 card's formula", ' here: the 2018 one runs about a third below the SRD monsters at this CR.'];
+export const HP_FROM_NOTE = HP_FROM_PARTS.join('');
+/** the source line as plain words; a formula names the card it is from when `card` is given (a copied text has no link) */
+export function sourceText(r, card = null) {
   if (!r?.source) return '';
-  const { pre, post } = sourceParts(r);
-  return `${pre}SRD${post}${r.source.hpFrom ? ` ${HP_FROM_NOTE}` : ''}`;
+  const { pre, post, toFormula } = sourceParts(r);
+  const body = toFormula && card ? `${toFormula}formula (${cardName(card)}).` : post;
+  return `${pre}SRD${body}${r.source.hpFrom ? ` ${HP_FROM_NOTE}` : ''}`;
 }
