@@ -145,3 +145,26 @@ words, tried and then reverted:
   321 → 329, damage the same 7 → 6.
 
 Not applied: adding a word to a list is his to rule.
+
+## 8. "Or" in a name: ruled and done
+
+**Kenji, the same night: "yes add 'or', go ahead."** Fable made the change: "or" joins the paste reader's small name
+words (`NAME_SMALL_WORDS` in `statblock-text-parser.mjs`).
+
+- **The pasted Kraken** reads its three legendary actions, with nothing unplaced, and 120 damage, as our file does.
+- **Every 2014 layout** reads one more monster's rows the same as the file: D&D Beyond 315 → 316 of 317, the printed tab
+  table, d20srd and Roll20 314 → 315, 5e.tools 315 → 316, the PDF 308 → 309. Sheets with something unplaced: the
+  printed, D&D Beyond and Roll20 layouts 1 → 0, the PDF 2 → 1.
+- **Checked for the obvious hazard:** across the 5,064 pastes (21,581 rows) only two names hold an "or" outside a
+  "(…)" note. One is the Kraken's "Tentacle Attack or Fling", in nine layouts. The other is "Melee or Ranged Attack
+  Roll", in open5e 2024 only: the one layout we measure and do not support, which already reads 355 "Melee Attack
+  Roll" labels as names. No supported layout reads a label as a name.
+
+| Run | Line |
+|---|---|
+| jest (the check, the maker, the paste reader, the panel, util) | `Test Suites: 79 passed` · `Tests: 1586 passed` |
+| build | `built in 6.23s` |
+| e2e mocked | `283 passed (6.3m)`, kept awake |
+| gate | `12 passed (39.5s)` |
+
+The replays were not repeated: the generator does not use the paste reader.

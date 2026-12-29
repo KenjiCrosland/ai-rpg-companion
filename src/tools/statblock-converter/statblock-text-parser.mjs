@@ -219,7 +219,9 @@ function continuesRow(line, prev) {
 }
 
 /** an ability's name in the shape the patterns read one (at most six words, each capitalised or a small word) */
-const NAME_SMALL_WORDS = ['of', 'the', 'and', 'from', 'a', 'in'];
+// "or" added on Kenji's ruling (28 December: "yes add 'or'"): the SRD 5.1 Kraken's legendary "Tentacle Attack or Fling"
+// was read as text of the row above. Measured first: every 2014 layout reads one more monster's rows, nothing falls.
+const NAME_SMALL_WORDS = ['of', 'the', 'and', 'from', 'a', 'in', 'or'];
 const nameWordsOk = (name) => { const w = name.replace(/\(.*\)/, '').trim().split(/\s+/); return w.length <= 6 && w.every((x) => /^[A-Z0-9]/.test(x) || NAME_SMALL_WORDS.includes(x)); };
 /** a line that is only a name and its full stop ("Hand Crossbow (Humanoid or Hybrid Form Only).") */
 function isBareName(prev) {

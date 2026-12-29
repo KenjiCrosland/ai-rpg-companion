@@ -29,6 +29,8 @@ const MOVES = [...new Set([
   // the legendary attacks and Roll20 order (28 December): the SRD 5.1 file's Psychic Drain carries "(Costs 2 Actions)" in its
   // name, as the SRD prints it, not at the start of its text; the parser untouched for this block
   'print14:Aboleth',
+  // Kenji's ruling of 28 December, "or" is a small word in a name: the Kraken's "Tentacle Attack or Fling" is read as a row
+  'print14:Kraken',
 ])];
 const STATS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 const parser = new DOMParser(); // jest's own browser-like environment
@@ -54,10 +56,12 @@ describe('every layout reads to its target (the "after" table of the Part B repo
     // starts a line with a name-like phrase in the Archmage's longer spell list and the Green and Sea Hags' new Coven
     // Magic, and no longer in the Priest's (294 → 292)
     'D&D Beyond 2024': [330, 330, 330, 325],
-    'D&D Beyond 2014': [317, 317, 317, 315],
-    'printed 2014 tab table': [317, 317, 317, 314],
-    d20srd: [317, 317, 317, 314],
-    Roll20: [317, 317, 317, 314],
+    // each 2014 layout +1 on Kenji's ruling of 28 December ("or" is a small word in a name): the Kraken's legendary
+    // "Tentacle Attack or Fling" is a row of its own, not text of the row above
+    'D&D Beyond 2014': [317, 317, 317, 316],
+    'printed 2014 tab table': [317, 317, 317, 315],
+    d20srd: [317, 317, 317, 315],
+    Roll20: [317, 317, 317, 315],
     // Homebrewery +2 each (27 December, the homebrew order's part C): the paste's own "***Name.***" marks name its rows,
     // so the Dryad's "Speak with Beasts and Plants", the Kraken's "Tentacle Attack or Fling" and the Flesh Golem's
     // "Aversion to Fire" are rows of their own instead of text of the row above
@@ -67,11 +71,11 @@ describe('every layout reads to its target (the "after" table of the Part B repo
     // the 5e.tools and PDF order (14 December): 5e.tools reads as D&D Beyond 2024 and printed 2014 do; the PDFs' residue
     // is a column wrap that starts a line with a name-like phrase (the report lists them)
     '5e.tools 2024': [330, 330, 330, 325],
-    '5e.tools 2014': [317, 317, 317, 315],
+    '5e.tools 2014': [317, 317, 317, 316],
     'PDF 2024': [330, 330, 330, 292],
     // 306 → 308 with the Multiattack gaps order (28 December): our SRD 5.1 file's Lamia and Stone Giant no longer carry the
     // next row's text, so the PDF's own rows match them
-    'PDF 2014': [317, 317, 317, 308],
+    'PDF 2014': [317, 317, 317, 309],
   };
   for (const [kind, target] of Object.entries(TARGET)) {
     test(kind, () => {
@@ -324,7 +328,8 @@ describe('the messy-block order', () => {
     // the 2014 layouts left text unplaced on 3 blocks (4 in the PDF) before the 2014 data order; two of them were the
     // swarms whose action was stored as "Bite." with its own full stop
     // Homebrewery 2024 1 → 0 (27 December): its one block with unplaced text now reads its rows from the paste's marks
-    const TARGET = { 'D&D Beyond 2024': 1, 'Homebrewery 2024': 0, '5e.tools 2024': 1, 'PDF 2024': 1, 'source A': 1, 'printed 2014': 1, 'D&D Beyond 2014': 1, Roll20: 1, 'PDF 2014': 2 };
+    // the 2014 layouts each one fewer (28 December, "or" in a name): the Kraken's "Tentacle Attack or Fling" is placed
+    const TARGET = { 'D&D Beyond 2024': 1, 'Homebrewery 2024': 0, '5e.tools 2024': 1, 'PDF 2024': 1, 'source A': 1, 'printed 2014': 0, 'D&D Beyond 2014': 0, Roll20: 0, 'PDF 2014': 1 };
     for (const [kind, want] of Object.entries(TARGET)) {
       expect([kind, CORPUS.filter((c) => c.kind === kind && parseStatblockText(c.text).unplaced.length).length]).toEqual([kind, want]);
     }
