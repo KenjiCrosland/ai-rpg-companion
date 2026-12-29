@@ -225,7 +225,10 @@ describe('a caster whose damage reads far under', () => {
     // of typical with the rebuilt widths, so its Offense reads slightly under
     // 27 December (the homebrew order): the 2024 damage band's low edge moved 0.69 → 0.65 of typical with the rebuilt
     // widths, and the Couatl's Offense reads on target again (its damage, 11, is unchanged)
-    expect(got).toEqual([['Couatl', true, 'on', 'on'], ['Glabrezu', true, 'on', 'on'], ['Gynosphinx', undefined, 'on', 'on']]);
+    // 28 December (the uses-a-row order): the Glabrezu's "and uses Pummel or Spellcasting" adds Pummel (32 → 47, typical
+    // 60), so the caveat for a caster reading under no longer applies to it; the 2024 CR 4 damage typical rose 26 → 28 with
+    // the Succubus's move, and the Couatl's Offense reads slightly under again (its damage, 11, is unchanged; Overall holds)
+    expect(got).toEqual([['Couatl', true, 'slightly-under', 'on'], ['Glabrezu', undefined, 'on', 'on'], ['Gynosphinx', undefined, 'on', 'on']]);
   });
   test('a caster whose spells are priced is judged on its best three rounds, and the page gets the rounds that made it', () => {
     const r14 = balanceCheck(as2014Page(PRINT_2014_RAW.find((m) => m.name === 'Mage')), { edition: '2014' });
@@ -400,7 +403,8 @@ describe('the generated sample (the recorded forties)', () => {
 // typical and seven 2014 monsters reading more damage (scripts/smoke-evidence/HANDOFF-balance-check-homebrew-report-2026-12-27.md)
 // 27 December (the upcast order, typical rebuilt again): 2014 inside 170 → 180 (rich 89 → 96), its damage band back to
 // 0.56–1.38 of typical as published casters read their slots at the slot's level
-const CALIBRATION = { 2024: { all: 330, allInside: 225, rich: 224, richInside: 140 }, 2014: { all: 317, allInside: 170, rich: 183, richInside: 90 } };
+// 2024 allInside 226 since the uses-a-row order (28 December)
+const CALIBRATION = { 2024: { all: 330, allInside: 226, rich: 224, richInside: 140 }, 2014: { all: 317, allInside: 170, rich: 183, richInside: 90 } };
 // 28 December, last (the legendary attacks and Roll20 order): the Tarrasques, Mummy Lord, Vampire and Kraken priced with their
 // legendary attacks; inside every band 2024 223 → 225, 2014 169 → 170.
 // 28 December, later (the Multiattack gaps order): 2014 rich CRs inside every band 89 → 90.

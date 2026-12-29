@@ -52,7 +52,9 @@ const ROUTINE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/routin
 const GAPS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/gaps-order-moves-2026-12-28.json'), 'utf8'));
 // THE LEGENDARY ATTACKS AND ROLL20 ORDER (28 December): a legendary action that makes an attack with a choice is priced
 const LEGENDARY = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/legendary-order-moves-2026-12-28.json'), 'utf8'));
-const LATER_ORDERS = [HOMEBREW, UPCAST, DDB, FAULTS, ROUTINE, GAPS, LEGENDARY];
+// THE USES-A-ROW ORDER (28 December): "and uses Fling, Lightning Strike, or Swallow"; a legendary "uses Lightning Strike"
+const USES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/uses-order-moves-2026-12-28.json'), 'utf8'));
+const LATER_ORDERS = [HOMEBREW, UPCAST, DDB, FAULTS, ROUTINE, GAPS, LEGENDARY, USES];
 const keep = (moves, map) => Object.fromEntries(Object.entries(moves).filter(([n]) => n in map));
 export const dprAfterHomebrewOrder = (edition, map) => LATER_ORDERS.reduce((m, o) => ({ ...m, ...keep(edition === '2014' ? o.dpr2014 : o.dpr2024, m) }), map);
 /** a pinned map of recorded sheets, as the homebrew and upcast orders left it */

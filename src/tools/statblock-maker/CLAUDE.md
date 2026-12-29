@@ -72,7 +72,10 @@ is not an AI tool, and there are no handoffs to the generator before its first r
   (`format-2024/routine-read.mjs`, 28 December: the 2014 Tarrasque's bite, claws, horns and tail, not five bites; an
   alternative in a later sentence, "Alternatively, it makes two bomb attacks", priced when it is the better; "only one of
   which can be a bite" as a bite and the best other attack). Still on the old fallback: the 2014 Medusa's "either …--…--or …". A legendary action that makes an attack with a choice ("makes one
-  claw attack or tail attack") is priced the same way, at the better attack (the Tarrasque's three legendary claws). Named beside the damage figure instead of counted: a bonus-action save the form does not fit, any
+  claw attack or tail attack") is priced the same way, at the better attack (the Tarrasque's three legendary claws). A Multiattack that "uses" a row, or
+  one of several ("and uses Fling, Lightning Strike, or Swallow"), adds the best save among them, priced as the form's own
+  "and uses X"; a legendary action that "uses Lightning Strike" is priced as that save (the uses-a-row order, 29 December:
+  the 2024 Kraken 48 → 183). Named beside the damage figure instead of counted: a bonus-action save the form does not fit, any
   other row whose dice are damage that no read counts, and a spell with no figure. A GM's "counts as 0" takes any row
   out. **Defense is hit points and Armor Class only** (Kenji: defensive features are not weighed, because published
   monsters with them carry the same numbers); the Defense and Offense tiles' tooltips say what is not weighed, never at

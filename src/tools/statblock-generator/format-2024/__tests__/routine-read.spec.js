@@ -6,7 +6,7 @@ import { balanceCheck } from '../balance-check.mjs';
 import { readRowsView } from '../spell-damage.mjs';
 import { fromLegacyModel } from '../generate.mjs';
 import { readRow, rowContext, ensureRowIds } from '../row-fields.mjs';
-import { routineLinesForPricing } from '../routine-read.mjs';
+import { routineLinesForPricing, usedRowsForPricing, legendaryUsedRowForPricing } from '../routine-read.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseStatblockText } from '@/tools/statblock-converter/statblock-text-parser.mjs';
@@ -212,5 +212,96 @@ describe('a sentence whose first "makes" is its alternative\'s (the legendary at
   });
   test('the alternative counts when it is the better: 42', () => {
     expect(routineRound(sheet('One Bite attack and two Claw attacks or it makes three Bolt attacks.', [bolt(14)]), '2024')).toBe(42); // 3 × 14
+  });
+});
+
+describe('a Multiattack that uses a row, or one of several (plans/HANDOFF-uses-a-row-order-2026-12-28.md)', () => {
+  // [monster, the Multiattack's round by its text, by hand from the rows' own figures; a choice is its best one]
+  const CASES = [
+    ['Kraken', 84], //     2 Tentacles × 24 + Fling 18 × 2 (an area: the creature thrown and each creature where it lands),
+    //                     better than Lightning Strike 33 and Swallow 23
+    ['Succubus', 29], //   Fiendish Touch 16 + Draining Kiss 13 (Charm deals no damage)
+    ['Glabrezu', 47], //   2 Pincers × 16 + Pummel 15 (Spellcasting deals none)
+    ['Aboleth', 34], //    2 Tentacles × 12 + Consume Memories 10 (Dominate Mind is 2/Day)
+    ['Erinyes', 86], //    3 Withering Swords × 24 + Entangling Rope 14 ("and can use")
+    ['Mummy Lord', 50], // Rotting Fist or Channel Negative Energy, 25 either way, + Dreadful Glare 25 ("and it uses")
+  ];
+  test.each(CASES)('2024 %s: %i', (name, sum) => {
+    expect(routineRound(sheetFromSrd(name, '2024'), '2024')).toBe(sum);
+  });
+
+  const JET = { name: 'Scalding Jet', text: '*Dexterity Saving Throw:* DC 14, one creature within 30 feet. *Failure:* 21 (6d6) Fire damage. *Success:* Half damage.' };
+  const ROAR = { name: 'Roar', text: '*Wisdom Saving Throw:* DC 14, one creature within 30 feet. *Failure:* The target has the Frightened condition until the end of its next turn.' };
+  const ROUTINE = 'The testbeast makes one Bite attack and two Claw attacks'; // 20 + 2 × 8 = 36
+  test('a choice of a save with damage and one without: the save is added, 36 + 21', () => {
+    expect(routineRound(sheet(`${ROUTINE} and uses Roar or Scalding Jet.`, [JET, ROAR]), '2024')).toBe(57);
+  });
+  test.each([
+    ['a name that is not a row on the sheet', `${ROUTINE} and uses Scalding Jet or Tail Lash.`, [JET]],
+    ['rows with no damage', `${ROUTINE} and uses Roar.`, [ROAR]],
+    ['a limited row', `${ROUTINE} and uses Scalding Jet.`, [{ ...JET, name: 'Scalding Jet (Recharge 5-6)' }]],
+  ])('fails safe, the attacks alone (36): %s', (_, multi, extra) => {
+    expect(routineRound(sheet(multi, extra), '2024')).toBe(36);
+  });
+  test('"or uses X twice" is an alternative and "uses Reel," a step of the routine: neither is read as a use', () => {
+    const rows = [{ name: 'Holy Burst' }, { name: 'Reel' }];
+    expect(usedRowsForPricing('The planetar makes three Radiant Sword attacks or uses Holy Burst twice.', rows)).toBeNull();
+    expect(usedRowsForPricing('The roper makes four attacks with its tendrils, uses Reel, and makes one attack with its bite.', rows)).toBeNull();
+  });
+
+  test.each([['Kraken'], ['Succubus'], ['Glabrezu'], ['Aboleth'], ['Erinyes'], ['Mummy Lord']])('2024 %s: the form still does not read it, and the saved sheet is unchanged', (name) => {
+    const s = sheetFromSrd(name, '2024');
+    const m = ensureRowIds(JSON.parse(JSON.stringify(s)));
+    const multi = m.sections.Actions.find((r) => /^Multiattack/.test(r.name));
+    expect(readRow(multi, 'Actions', rowContext(m, { edition: '2024' }))?.fields ?? null).toBeNull();
+    const before = JSON.stringify(s);
+    checkOf(s, '2024');
+    expect(JSON.stringify(s)).toBe(before);
+  });
+});
+
+describe('a legendary action that uses a save in Actions (the uses-a-row order, part 2)', () => {
+  // [monster, what its legendary actions add a round, by hand: three uses a round; once a round is one]
+  const CASES = [
+    ['Kraken', 99], //     Storm Bolt "uses Lightning Strike": 3 × 33 (its Toxic Ink deals no damage)
+    ['Mummy Lord', 75], // Glare "uses Dreadful Glare", once a round, 25: weaker than 3 × Channel Negative Energy 25
+    ['Aboleth', 36], //    Psychic Drain "it uses Consume Memories", 3 × 10: weaker than 3 Lashes × 12
+  ];
+  test.each(CASES)('2024 %s: %i a round', (name, sum) => {
+    expect(legendaryOf(sheetFromSrd(name, '2024'), '2024')).toBe(sum);
+  });
+  const JET = { name: 'Scalding Jet', text: '*Dexterity Saving Throw:* DC 14, one creature within 30 feet. *Failure:* 21 (6d6) Fire damage. *Success:* Half damage.' };
+  const ROAR = { name: 'Roar', text: '*Wisdom Saving Throw:* DC 14, one creature within 30 feet. *Failure:* The target has the Frightened condition until the end of its next turn.' };
+  const withLegendary = (text, extra) => {
+    const s = sheet('The testbeast makes one Bite attack and two Claw attacks.', extra);
+    s.sections['Legendary Actions'] = [{ name: 'Blast', text }];
+    return s;
+  };
+  test('"The testbeast uses Scalding Jet.": 3 × 21; once a round, 21', () => {
+    expect(legendaryOf(withLegendary('The testbeast uses Scalding Jet.', [JET]), '2024')).toBe(63);
+    expect(legendaryOf(withLegendary('The testbeast uses Scalding Jet. The testbeast can\'t take this action again until the start of its next turn.', [JET]), '2024')).toBe(21);
+  });
+  test.each([
+    ['a save with no damage', 'The testbeast uses Roar.', [ROAR]],
+    ['a limited save', 'The testbeast uses Scalding Jet.', [{ ...JET, name: 'Scalding Jet (Recharge 5-6)' }]],
+    ['a save its own text limits', 'The testbeast uses Scalding Jet.', [{ ...JET, text: `${JET.text} The testbeast can do this only the first time it is Bloodied.` }]],
+    ['an attack', 'The testbeast uses Bite.', []],
+    ['a row not on the sheet', 'The testbeast uses Scalding Jet.', []],
+  ])('names %s: left as it is priced today', (_, text, extra) => {
+    const v = readRowsView(JSON.parse(JSON.stringify(withLegendary(text, extra))), '2024');
+    expect(v.sections['Legendary Actions'][0].fields ?? null).toBeNull();
+  });
+  test('the row is named whole, after "uses" or "uses its", up to "and" or the end of the clause', () => {
+    expect(legendaryUsedRowForPricing('The testbeast uses its Scalding Jet and moves.', [JET])?.name).toBe('Scalding Jet');
+    expect(legendaryUsedRowForPricing('The testbeast uses Scalding.', [JET])).toBeNull();
+  });
+  test('the form still does not read Storm Bolt, and the saved sheet is unchanged', () => {
+    const s = sheetFromSrd('Kraken', '2024');
+    const m = ensureRowIds(JSON.parse(JSON.stringify(s)));
+    const bolt = m.sections['Legendary Actions'].find((r) => r.name === 'Storm Bolt');
+    expect(readRow(bolt, 'Legendary Actions', rowContext(m, { edition: '2024' }))?.fields ?? null).toBeNull();
+    const before = JSON.stringify(s);
+    checkOf(s, '2024');
+    expect(JSON.stringify(s)).toBe(before);
   });
 });

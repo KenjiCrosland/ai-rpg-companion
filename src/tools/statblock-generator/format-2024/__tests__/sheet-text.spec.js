@@ -96,6 +96,8 @@ describe('the check half is the page\'s own', () => {
 });
 
 describe('the form', () => {
+  // "offense CR 4" since the uses-a-row order (28 December): the 2024 CR 4 damage typical rose 26 → 28; the Owlbear's own
+  // damage, 28, is unchanged
   test('the 2024 Owlbear, exactly', () => {
     expect(copyOf(sheetFromSrd('Owlbear', '2024'))).toBe(brk(`**Owlbear**⏎
 Large Monstrosity, Unaligned
@@ -119,7 +121,7 @@ CR 3 (XP 700; PB +2)
 **Balance check**
 
 Balance at CR 3: on target⏎
-Plays like its CR (defense CR 2, offense CR 5)
+Plays like its CR (defense CR 2, offense CR 4)
 
 - Hit points: 59 (typical 65, 9% under)
 - Armor class: 13 (typical 15, 2 under)

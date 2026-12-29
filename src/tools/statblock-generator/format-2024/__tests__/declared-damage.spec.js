@@ -227,8 +227,10 @@ describe('9. the legendary note', () => {
   };
   // 17 and 2 since the small-faults order (27 December): a legendary action's dice count only when they are damage, so the
   // 2024 Unicorn's Shimmering Shield (10 (3d6) Temporary Hit Points) prices at nothing, beside the Aboleth's Psychic Drain
-  test('SRD 2024: 17 legendary actions are priced and weaker; two price at nothing (the Aboleth\'s Psychic Drain, the Unicorn\'s Shimmering Shield)', () => {
-    expect(legendaryReasons(SRD.map(clone))).toEqual({ 'weaker-legendary': 17, unpriced: 2 });
+  // 18 and 1 since the uses-a-row order (28 December): the Aboleth's Psychic Drain ("it uses Consume Memories") is priced
+  // as that save, 3 × 10, weaker than its Lash
+  test('SRD 2024: 18 legendary actions are priced and weaker; one prices at nothing (the Unicorn\'s Shimmering Shield)', () => {
+    expect(legendaryReasons(SRD.map(clone))).toEqual({ 'weaker-legendary': 18, unpriced: 1 });
   });
   test('SRD 2014: 21 are priced and weaker; one prices at nothing (the Unicorn\'s Heal Self)', () => {
     // 22 since the homebrew order's part N (27 December): the Unicorn's legendary Hooves ("makes one attack with its

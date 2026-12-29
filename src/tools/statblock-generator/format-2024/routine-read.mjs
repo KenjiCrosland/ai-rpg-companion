@@ -196,3 +196,40 @@ export function legendaryAttackForPricing(text, attacks) {
   const best = part.rows.slice().sort((a, b) => b.avg - a.avg)[0];
   return { count: part.count, row: best.e.id };
 }
+
+/**
+ * THE ROWS A MULTIATTACK USES BESIDE ITS ATTACKS (the uses-a-row order, plans/HANDOFF-uses-a-row-order-2026-12-28.md):
+ * "…and uses Fling, Lightning Strike, or Swallow.", "…and can use Entangling Rope.", "…, and it uses Dreadful Glare.",
+ * "…and uses either Consume Memories or Dominate Mind if available." The rows of `rows` the routine sentence names after
+ * "and", a choice of which the monster uses one; null when there is no such clause or any name is not a row's own name.
+ * Only "and …": "or uses Holy Burst twice" is an alternative routine, and "uses Reel," between two attack parts is a step
+ * of the routine. Which of the rows counts, and what it is worth, is the damage read's answer (`readRowsView`).
+ */
+export function usedRowsForPricing(text, rows) {
+  const sentence = String(text ?? '').split(/(?<=\.)\s+/).find((s) => /\bmakes\b/.test(s));
+  if (!sentence) return null;
+  const after = sentence.slice(sentence.search(/\bmakes\b/));
+  const m = /,? and (?:it )?(?:can )?uses? (.+?)(?:,? and (?:it )?(?:then )?makes\b.*)?\.?$/.exec(after);
+  if (!m) return null;
+  const list = m[1].replace(/^(?:either )?(?:(?:its|his|her|their) )?/, '').replace(/ if available$/, '').trim();
+  const found = list.split(/,? or |, /).map((n) => {
+    const name = n.trim().replace(/^(?:its|his|her|their) /, '').toLowerCase();
+    const hits = rows.filter((r) => spokenName(r.name) === name);
+    return hits.length === 1 ? hits[0] : null;
+  });
+  return found.length && found.every(Boolean) ? found : null;
+}
+
+/**
+ * A LEGENDARY ACTION THAT USES A ROW IN ACTIONS (the uses-a-row order, part 2): "The kraken uses Lightning Strike.",
+ * "The mummy uses Dreadful Glare. The mummy can't take this action again …", "If the aboleth has at least one creature
+ * Charmed or Grappled, it uses Consume Memories and regains 5 (1d10) Hit Points." The one row of `rows` named after
+ * "uses" (its own name, whole), else null. Whether that row is a save it can be priced as is `readRowsView`'s answer.
+ */
+export function legendaryUsedRowForPricing(text, rows) {
+  const sentence = String(text ?? '').split(/(?<=\.)\s+/).find((s) => /\buses\b/.test(s));
+  const m = sentence && /\buses (?:(?:its|his|her|their) )?(.+?)(?: and |,|\.|$)/.exec(sentence);
+  if (!m) return null;
+  const hits = rows.filter((r) => spokenName(r.name) === m[1].trim().toLowerCase());
+  return hits.length === 1 ? hits[0] : null;
+}

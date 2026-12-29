@@ -1,0 +1,16 @@
+{
+ "note": "The uses-a-row order (plans/HANDOFF-uses-a-row-order-2026-12-28.md): a Multiattack that uses a row, or one of several, adds the best save among them; a legendary action that uses a save in Actions is priced as that save. Applied after the legendary attacks order's by srd-data-orders.mjs.",
+ "dpr2014": {},
+ "dpr2024": {
+  "Aboleth": 70,
+  "Erinyes": 86,
+  "Glabrezu": 47,
+  "Kraken": 183,
+  "Mummy Lord": 130,
+  "Succubus": 29
+ },
+ "recorded": {},
+ "expected_values": {
+  "2024": { "dpr": { "4": 28 } }
+ }
+}

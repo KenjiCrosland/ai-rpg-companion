@@ -46,7 +46,7 @@ const MOVES = {
   '2014 Priest dpr': [14, 20],
   '2024 Guardian Naga dpr': [78, 80],
   '2024 Mage dpr': [61, 66],
-  '2024 Mummy Lord dpr': [39, 122], // 47 before the legendary attacks order
+  '2024 Mummy Lord dpr': [39, 130], // 47 before the legendary attacks order; 122 before the uses-a-row order
   // the D&D Beyond homebrew order (27 December): "makes as many Bite attacks as it has heads" is five Bites, the heads its
   // trait states (10 → 50)
   '2014 Hydra dpr': [10, 50],
@@ -129,6 +129,15 @@ const MOVES = {
   // legendary action that makes an attack with a choice ("one claw attack or tail attack", "one tentacle attack or uses its
   // Fling") is priced at the better attack. Each lands on its text's own sum: pre-approved by Kenji ("yes to both")
   '2014 Kraken dpr': [76, 120],
+  // the uses-a-row order (28 December; plans/HANDOFF-uses-a-row-order-2026-12-28.md): a Multiattack that "uses" a row, or
+  // one of several ("and uses Fling, Lightning Strike, or Swallow"), adds the best save among them; a legendary action that
+  // "uses Lightning Strike" is priced as that save. Each lands on its text's own sum: pre-approved by Kenji ("yes
+  // pre-approved"). The Mummy Lord's move is above.
+  '2024 Kraken dpr': [48, 183], //   2 Tentacles 48 + Fling 18 at two targets 36; Storm Bolt 3 × Lightning Strike 33
+  '2024 Succubus dpr': [16, 29], //  Fiendish Touch 16 + Draining Kiss 13
+  '2024 Glabrezu dpr': [32, 47], //  2 Pincers 32 + Pummel 15
+  '2024 Aboleth dpr': [60, 70], //   2 Tentacles 24 + Consume Memories 10, legendary 36
+  '2024 Erinyes dpr': [72, 86], //   3 Withering Swords 72 + Entangling Rope 14
 };
 
 let quiet;

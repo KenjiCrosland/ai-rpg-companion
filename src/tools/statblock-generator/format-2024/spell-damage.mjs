@@ -16,9 +16,9 @@
  */
 import SPELLS from '@/data/spell-damage.json';
 import SRD_SPELLS from '@/data/srd-spells.json';
-import { allRows, sustainedOf, novasOf, novaUses, attackRowsOf, declaredOf, withAverages, SPELLCASTING_NAME, LEGENDARY_ONCE } from '../reskin/damage-read.mjs';
+import { allRows, sustainedOf, novasOf, novaUses, attackRowsOf, declaredOf, withAverages, SPELLCASTING_NAME, LEGENDARY_ONCE, unlimitedSavesOf, gateOf, TEXT_GATE } from '../reskin/damage-read.mjs';
 import { readRow, rowContext, ensureRowIds, bareName, ACTION_SECTIONS } from './row-fields.mjs';
-import { routineLinesForPricing, legendaryAttackForPricing } from './routine-read.mjs';
+import { routineLinesForPricing, legendaryAttackForPricing, usedRowsForPricing, legendaryUsedRowForPricing } from './routine-read.mjs';
 
 export const FIGHT_ROUNDS = 3;
 const TABLE = new Map(Object.entries(SPELLS.spells).map(([name, v]) => [name.toLowerCase(), { name, ...v }]));
@@ -210,6 +210,19 @@ export function readRowsView(m, edition = '2024') {
     const attacks = attackRowsOf(v).filter((a) => a.sec === 'Actions' && a.e !== multi);
     const lines = routineLinesForPricing(multi.text, attacks);
     if (lines) multi.fields = { kind: 'multiattack', lines, replace: null, also: null, readFor: 'pricing' };
+    // "…and uses Fling, Lightning Strike, or Swallow" (plans/HANDOFF-uses-a-row-order-2026-12-28.md): each row named is
+    // tried as the form's own "and uses X", priced as the damage read prices that today, and the best one is kept. A
+    // row with no damage, a limit or no save is worth nothing there, so it is never the one kept.
+    const used = lines && usedRowsForPricing(multi.text, (v.sections?.Actions ?? []).filter((r) => r !== multi));
+    if (used) {
+      let best = null; let bestValue = 0;
+      for (const r of used) {
+        multi.fields.also = r.id;
+        const value = unlimitedSavesOf(v, edition).uses.reduce((a, u) => a + u.value, 0);
+        if (value > bestValue) { best = r.id; bestValue = value; }
+      }
+      multi.fields.also = best;
+    }
   }
   // A LEGENDARY ACTION THAT MAKES AN ATTACK, WITH A CHOICE (plans/HANDOFF-legendary-attacks-and-roll20-order-2026-12-28.md):
   // "makes one claw attack or tail attack" was counted as nothing; on this copy only, priced as the form's "use an
@@ -220,7 +233,15 @@ export function readRowsView(m, edition = '2024') {
     for (const row of legendary) {
       if (row.fields || declaredOf(row, 'Legendary Actions')) continue;
       const use = legendaryAttackForPricing(row.text, attacks);
-      if (!use) continue;
+      if (!use) {
+        // "The kraken uses Lightning Strike." (the uses-a-row order, part 2): priced as that save, when the row in Actions
+        // it names is a save with damage the reader read, and has no limit of its own
+        const target = legendaryUsedRowForPricing(row.text, v.sections?.Actions ?? []);
+        if (target?.fields?.kind !== 'save' || !target.fields.damage?.length || gateOf(target) || TEXT_GATE.test(target.text ?? '')) continue;
+        row.fields = { ...JSON.parse(JSON.stringify(target.fields)), readFor: 'pricing' };
+        if (LEGENDARY_ONCE.test(row.text ?? '')) row.once = true;
+        continue;
+      }
       row.fields = { kind: 'use-attack', count: use.count, row: use.row, before: '', readFor: 'pricing' };
       if (LEGENDARY_ONCE.test(row.text ?? '')) row.once = true;
     }
