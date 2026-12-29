@@ -4,7 +4,7 @@
     <span
       v-if="text"
       class="par-tooltip"
-      :class="placementClass"
+      :class="[placementClass, align === 'start' ? 'par-tooltip--start' : null]"
       role="tooltip"
     >{{ text }}</span>
   </span>
@@ -34,6 +34,11 @@
  *   text      — tooltip body. If empty, the tooltip element isn't rendered.
  *   placement — 'top' (default) or 'bottom'. Picks which side of the
  *               target the tooltip sits on; arrow follows.
+ *   align     — 'center' (default) or 'start'. 'start' sets the tooltip's
+ *               left edge at the target's, for a target at the start of a
+ *               line: centred, half the tooltip hangs off the left of
+ *               whatever holds it, and a box that scrolls or clips cuts it
+ *               off (the balance check's "SRD", 29 December).
  */
 
 import { computed } from 'vue';
@@ -47,6 +52,11 @@ const props = defineProps({
     type: String,
     default: 'top',
     validator: (v) => ['top', 'bottom'].includes(v),
+  },
+  align: {
+    type: String,
+    default: 'center',
+    validator: (v) => ['center', 'start'].includes(v),
   },
 });
 
@@ -176,5 +186,17 @@ const placementClass = computed(() => `par-tooltip--${props.placement}`);
 .par-tooltip-wrapper:focus-within > .par-tooltip {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* Start alignment: the tooltip's left edge at the target's; the arrow sits
+   over the target's first letters. After the rules above so it wins. */
+.par-tooltip--start { left: 0; }
+.par-tooltip--start.par-tooltip--top { transform: translate(0, 4px); }
+.par-tooltip--start.par-tooltip--bottom { transform: translate(0, -4px); }
+.par-tooltip--start::before { left: 1.6rem; }
+.par-tooltip--start::after { left: 1.6rem; }
+.par-tooltip-wrapper:hover > .par-tooltip--start,
+.par-tooltip-wrapper:focus-within > .par-tooltip--start {
+  transform: translate(0, 0);
 }
 </style>

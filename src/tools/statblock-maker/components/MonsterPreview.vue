@@ -49,5 +49,9 @@ const drawable = computed(() => {
 
 <style scoped>
 .preview { display: flex; flex-direction: column; gap: 1.6rem; min-width: 0; }
-.preview__check, .preview__card { min-width: 0; overflow-x: auto; }
+/* the check does not scroll: a scrolling box clips what pokes out of it, and its tooltips do (the "SRD" tooltip lost its
+   left side; Kenji, 29 December). On a phone the panel uses its compact table and keeps to its width. Only the card,
+   which can be wider than a phone, scrolls sideways. */
+.preview__check { min-width: 0; }
+.preview__card { min-width: 0; overflow-x: auto; }
 </style>

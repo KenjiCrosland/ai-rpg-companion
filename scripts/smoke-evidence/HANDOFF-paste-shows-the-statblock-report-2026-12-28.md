@@ -117,3 +117,26 @@ them in, and the line above says "Couldn't read: ability scores".
 | build | `built in 8.64s` |
 | e2e mocked | `285 passed (5.7m)`, kept awake |
 | gate | `12 passed (33.0s)` |
+
+## 7. After the deploy: the "SRD" tooltip lost its left side (Kenji, 29 December)
+
+He saw it on the live site and took it for a production style problem. It was ours, and it showed on the dev server
+too (the tooltip started 35 px left of what clipped it).
+
+- **The cause:** the tooltip is centred on its word, and "SRD" starts its line, so half the tooltip hangs off the left
+  of the panel. `MonsterPreview` wrapped the check in a box with `overflow-x: auto`, and a scrolling box clips what
+  pokes out of it. The shared-link view had done the same since it was built.
+- **The fixes:**
+  - the check no longer scrolls (only the card, which can be wider than a phone);
+  - `ParTooltip` has `align="start"`, its left edge at the target's, used for the two terms at the panel's left edge,
+    "SRD" and "Defense". Without it the tooltip still ran a few pixels past the page's own container, more in
+    production, where it renders wider.
+- **A test:** `maker-share.spec.js` hovers the three terms with a tooltip in the unsaved preview and fails if anything
+  between the tooltip and the page clips it, or it runs off the screen. It was red before each fix.
+
+| Run | Line |
+|---|---|
+| jest (parchment, the panel, the maker, the cards) | `Test Suites: 18 passed` · `Tests: 240 passed` |
+| build | `built in 6.91s` |
+| e2e mocked | `286 passed (6.0m)`, kept awake |
+| gate | `12 passed (33.8s)` |

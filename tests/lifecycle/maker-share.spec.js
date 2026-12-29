@@ -50,6 +50,28 @@ test.describe('Stat block maker — the checker up front', () => {
     await expect(page.locator('#sheet-bar-details')).toBeVisible();
     expect((await sheets(page)).map((s) => s.name)).toEqual(['Yellow Emu']);
   });
+  test('a tooltip in the unsaved preview is not cut off by the preview (Kenji, 29 December: the "SRD" tooltip lost its left side)', async ({ page }) => {
+    await gotoTool(page, 'statblock-maker');
+    await paste(page, homebrew('archfey.md'));
+    // the three terms with a tooltip: the two at the panel's left edge ("SRD", "Defense") and "Offense"
+    for (const id of ['srd-term', 'defense-leaves-out', 'offense-leaves-out']) {
+      const term = page.getByTestId('paste-check').getByTestId(id);
+      await term.scrollIntoViewIfNeeded();
+      await term.hover();
+      // nothing between the tooltip and the page clips it: every ancestor that would reaches as far as the tooltip does
+      const cut = await term.evaluate((el) => {
+        const tip = el.closest('.par-tooltip-wrapper').querySelector('.par-tooltip').getBoundingClientRect();
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          const cs = getComputedStyle(p);
+          if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+          const r = p.getBoundingClientRect();
+          if (tip.left < r.left - 1 || tip.right > r.right + 1) return `${p.className}: the tooltip runs ${Math.round(tip.left)}–${Math.round(tip.right)}, the clip ${Math.round(r.left)}–${Math.round(r.right)}`;
+        }
+        return tip.left < 0 || tip.right > innerWidth ? `off the screen: ${Math.round(tip.left)}–${Math.round(tip.right)}` : null;
+      });
+      expect([id, cut]).toEqual([id, null]);
+    }
+  });
   test('"Save and edit" saves the pasted monster and opens the sheet editor on it', async ({ page }) => {
     await gotoTool(page, 'statblock-maker');
     await paste(page, homebrew('yellow-emu.md'));
